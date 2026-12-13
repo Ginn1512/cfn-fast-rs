@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+<!-- Source of docs/social-preview.png (1280x640, Settings > Social preview). Fonts: Inter, Inter Display, JetBrains Mono. Render: open at 1280x640 and screenshot. -->
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1280px;height:640px;overflow:hidden;background:#0b0f17;font-family:Inter,sans-serif;color:#f0f6fc;position:relative}
+.grid{position:absolute;inset:0;background-image:radial-gradient(#1c2433 1.4px,transparent 1.4px);background-size:32px 32px;background-position:16px 16px}
+.glow{position:absolute;width:760px;height:760px;right:-200px;top:-260px;background:radial-gradient(closest-side,rgba(47,129,247,.28),rgba(47,129,247,0));}
+.wrap{position:absolute;inset:0;padding:76px 88px}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:22px;color:#8b949e;letter-spacing:.2px}
+.eyebrow b{color:#79c0ff;font-weight:500}
+h1{font-family:'Inter Display',Inter,sans-serif;font-weight:800;font-size:116px;letter-spacing:-3.5px;line-height:1;margin-top:22px}
+h1 span{color:#58a6ff}
+.tag{font-size:34px;color:#c9d1d9;margin-top:22px;letter-spacing:-.3px}
+.logo{position:absolute;right:96px;top:92px;width:236px;height:236px;filter:drop-shadow(0 18px 40px rgba(23,71,201,.45))}
+.stats{position:absolute;left:88px;right:88px;top:368px;display:flex;border-top:1px solid #21262d;padding-top:30px}
+.st{flex:1;padding-right:24px}
+.st+.st{border-left:1px solid #21262d;padding-left:32px}
+.n{font-family:'Inter Display',Inter,sans-serif;font-weight:700;font-size:60px;letter-spacing:-1.5px;line-height:1}
+.n.a{color:#58a6ff}
+.l{font-size:20px;color:#8b949e;margin-top:10px;line-height:1.35}
+.l b{color:#c9d1d9;font-weight:500}
+.foot{position:absolute;left:88px;right:88px;bottom:44px;display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:21px;color:#8b949e}
+.foot .p{color:#7ee787}
+.foot .c{color:#e6edf3}
+</style></head><body>
+<div class="grid"></div><div class="glow"></div>
+<img class="logo" src="logo.svg">
+<div class="wrap">
+<div class="eyebrow">drop-in replacement for <b>cfn-lint 1.61.0</b></div>
+<h1>CFN-Fast-<span>RS</span></h1>
+<div class="tag">The CloudFormation linter, line for line. In Rust.</div>
+</div>
+<div class="stats">
+<div class="st"><div class="n a">53×</div><div class="l"><b>faster</b> on 300 AWS<br>sample templates</div></div>
+<div class="st"><div class="n">40×</div><div class="l"><b>smaller</b>: one 4.1 MB<br>file, no Python</div></div>
+<div class="st"><div class="n">1 : 1</div><div class="l"><b>same output</b>: rule ids,<br>messages, lines, order</div></div>
+<div class="st"><div class="n">3</div><div class="l"><b>systems</b>: Linux,<br>macOS, Windows</div></div>
+</div>
+<div class="foot"><div><span class="p">$</span> <span class="c">cfnrs template.yaml</span></div><div>github.com/Ginn1512/cfn-fast-rs</div></div>
+</body></html>

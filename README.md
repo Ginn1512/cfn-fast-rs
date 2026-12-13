@@ -1,4 +1,4 @@
-# CFN-Fast-RS
+# <img src="docs/logo.svg" width="40" height="40" alt="" align="top"> CFN-Fast-RS
 
 [![ci](https://github.com/Ginn1512/cfn-fast-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/Ginn1512/cfn-fast-rs/actions/workflows/ci.yml)
 [![licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
