@@ -22,6 +22,17 @@ thread_local! {
     static FILE: RefCell<Option<String>> = const { RefCell::new(None) };
 }
 
+/// A path as this system writes it, with `/` between parts: on Windows `C:\x\t.yaml` becomes `C:/x/t.yaml`
+/// (Windows opens either form).
+fn slashes(p: &str) -> String {
+    if cfg!(windows) { p.replace('\\', "/") } else { p.to_string() }
+}
+
+/// Absolute: `/...`, or on Windows a drive (`C:/...`).
+fn is_abs(p: &str) -> bool {
+    p.starts_with('/') || (cfg!(windows) && p.as_bytes().get(1) == Some(&b':'))
+}
+
 /// Python's `os.path.normpath` on a POSIX path.
 fn normpath(p: &str) -> String {
     let abs = p.starts_with('/');
@@ -96,6 +107,31 @@ fn resolve<'t>(v: &'t Node, scenario: &dyn Fn(&str) -> Option<bool>) -> Result<O
 }
 
 /// Condition names of `get_conditions_from_property`, in order of appearance.
+/// Indexes of the entries of `a` whose key is not a key of `b`, in the order Python iterates `set(a) - set(b)`: the
+/// difference set is built by adding, in `set(a)`'s order, each key `b` lacks. Keys that are not all strings keep the
+/// order they are written in.
+fn diff_order(a: &[(Node, Node)], b: &[(Node, Node)]) -> Vec<usize> {
+    let left: Vec<usize> = (0..a.len()).filter(|&i| !b.iter().any(|(n, _)| n.py_key() == a[i].0.py_key())).collect();
+    let names: Option<Vec<&str>> = a.iter().map(|(k, _)| k.as_str()).collect();
+    let Some(names) = names else { return left };
+    let mut all = crate::pyhash::PySet::new();
+    names.iter().for_each(|n| all.add(n));
+    let mut diff = crate::pyhash::PySet::new();
+    for n in all.iter() {
+        if left.iter().any(|&i| names[i] == n) {
+            diff.add(n);
+        }
+    }
+    diff.iter().filter_map(|n| left.iter().copied().find(|&i| names[i] == n)).collect()
+}
+
+/// The condition name `n` as it is written in `v` (borrowed from the template, as the scenarios keep it).
+fn find_name<'t>(v: &'t Node, n: &str) -> Option<&'t str> {
+    let mut all = Vec::new();
+    conditions(v, &mut all);
+    all.into_iter().find(|x| *x == n)
+}
+
 fn conditions<'t>(v: &'t Node, out: &mut Vec<&'t str>) {
     match &v.kind {
         Kind::Map(m) => {
@@ -136,10 +172,14 @@ type Group<'t> = (Option<Vec<(&'t str, bool)>>, Option<&'t Node>, Option<&'t Nod
 /// E3043 for one resource; `None` when the original would raise or the scenarios are not ported.
 fn stack(name: &Node, props: &Node, location_key: &str, base: &str, out: &mut Vec<Finding>) -> Done {
     let (loc_node, params_entry) = (props.get(location_key), props.entry("Parameters"));
-    let mut names = Vec::new();
+    // `get_conditions_scenarios_from_object({location_key: ..., "Parameters": ...})`: the union of the two values'
+    // condition sets, listed in Python's set order (`list(con)`, so `PYTHONHASHSEED` decides the order the conditions
+    // are named in a message; corpus stacks.yaml)
+    let mut con = crate::pyhash::PySet::new();
     for v in [loc_node, params_entry.map(|e| &e.1)].into_iter().flatten() {
-        conditions(v, &mut names);
+        con = con.union(&crate::rules_e3019::property_conditions(v));
     }
+    let names: Vec<&str> = con.iter().filter_map(|n| [loc_node, params_entry.map(|e| &e.1)].into_iter().flatten().find_map(|v| find_name(v, n))).collect();
     let mut groups: Vec<Group> = Vec::new();
     let fake = (name.clone(), empty_map());
     let ctx = Ctx { path: vec![Seg::Key(&fake), Seg::Key(&fake)], cfn_path: Vec::new(), functions: Vec::new(), strict_types: false, unresolvable: false, add_cfn_lint_keyword: false, validate_dynamic_references: false, swaps: 0 };
@@ -166,7 +206,8 @@ fn stack(name: &Node, props: &Node, location_key: &str, base: &str, out: &mut Ve
         if loc.starts_with("http://") || loc.starts_with("https://") || loc.starts_with("s3://") {
             continue;
         }
-        let path = if loc.starts_with('/') { normpath(loc) } else { normpath(&format!("{base}/{loc}")) };
+        let loc = slashes(loc);
+        let path = if is_abs(&loc) { normpath(&loc) } else { normpath(&format!("{base}/{loc}")) };
         if dyn_ref(&path) || !params.is_map() {
             continue;
         }
@@ -178,9 +219,14 @@ fn stack(name: &Node, props: &Node, location_key: &str, base: &str, out: &mut Ve
         let text = scenario.as_ref().map(|s| s.iter().map(|(k, v)| format!("when condition \"{k}\" is {}", if *v { "True" } else { "False" })).collect::<Vec<_>>().join(" and "));
         let at = format!("Resources/{resource}/Properties/Parameters");
         let (own, theirs) = (params.entries(), nested.entries());
+        // `for key in set(a) - set(b)`: the order of the difference set (corpus sam_stacks.yaml)
+        let own_order = diff_order(own, theirs);
+        let own: Vec<&(Node, Node)> = own_order.iter().map(|&i| &own[i]).collect();
+        let their_order = diff_order(theirs, params.entries());
+        let theirs: Vec<&(Node, Node)> = their_order.iter().map(|&i| &theirs[i]).collect();
         for entry in own {
             let k = &entry.0;
-            if !theirs.iter().any(|(n, _)| n.py_key() == k.py_key()) {
+            {
                 let (msg, node) = match &text {
                     None => (format!("Specified parameter \"{}\" doesn't exist in nested stack template at {at}/{}", key_text(k), key_text(k)), key_position(entry).unwrap_or((params_key.start, params_key.end))),
                     Some(t) => (format!("Specified parameter \"{}\" doesn't exist in nested stack template {t}", key_text(k)), (params_key.start, params_key.end)),
@@ -193,7 +239,7 @@ fn stack(name: &Node, props: &Node, location_key: &str, base: &str, out: &mut Ve
             }
         }
         for (k, v) in theirs {
-            if !own.iter().any(|(n, _)| n.py_key() == k.py_key()) {
+            {
                 // `.get("Default")` on a parameter that is not a mapping raises
                 if !v.is_map() {
                     return Err(Some(format!("'{}' object has no attribute 'get'", py_type(v))));
@@ -212,9 +258,9 @@ fn stack(name: &Node, props: &Node, location_key: &str, base: &str, out: &mut Ve
 }
 
 fn e3043(t: &Node, out: &mut Vec<Finding>) -> Done {
-    let file = FILE.with(|f| f.borrow().clone()).ok_or(None)?;
-    let cwd = std::env::current_dir().ok().ok_or(None)?.to_string_lossy().into_owned();
-    let abs = if file.starts_with('/') { normpath(&file) } else { normpath(&format!("{cwd}/{file}")) };
+    let file = slashes(&FILE.with(|f| f.borrow().clone()).ok_or(None)?);
+    let cwd = slashes(&std::env::current_dir().ok().ok_or(None)?.to_string_lossy());
+    let abs = if is_abs(&file) { normpath(&file) } else { normpath(&format!("{cwd}/{file}")) };
     let base = abs.rsplit_once('/').map_or("/", |(d, _)| if d.is_empty() { "/" } else { d }).to_string();
     for (ty, key) in [("AWS::CloudFormation::Stack", "TemplateURL"), ("AWS::Serverless::Application", "Location")] {
         for (name, res) in t.get("Resources").ok_or(None)?.entries() {

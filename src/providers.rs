@@ -117,7 +117,7 @@ fn schema_id(region: &str, resource_type: &str) -> Option<usize> {
             std::cmp::Ordering::Greater => hi = mid,
         }
     };
-    let table = ix.tables[r].get_or_init(|| block(1 + r).chunks_exact(2).map(|b| u16::from_le_bytes([b[0], b[1]])).collect());
+    let table = ix.tables[r].get_or_init(|| block(1 + r).as_chunks::<2>().0.iter().map(|b| u16::from_le_bytes(*b)).collect());
     let id = table[t];
     (id != u16::MAX).then_some(id as usize)
 }
@@ -281,7 +281,7 @@ fn override_on() -> bool {
 fn all_types(region: &str) -> Vec<String> {
     let ix = index();
     let r = ix.regions.iter().position(|x| x == region).or_else(|| ix.regions.iter().position(|x| x == "us-east-1")).unwrap_or(0);
-    let table = ix.tables[r].get_or_init(|| block(1 + r).chunks_exact(2).map(|b| u16::from_le_bytes([b[0], b[1]])).collect());
+    let table = ix.tables[r].get_or_init(|| block(1 + r).as_chunks::<2>().0.iter().map(|b| u16::from_le_bytes(*b)).collect());
     let mut out: Vec<String> = (0..ix.types.len()).filter(|&t| table[t] != u16::MAX).map(|t| String::from_utf8_lossy(ix.name(t)).into_owned()).collect();
     out.extend(registry().lock().map(|r| r.keys().cloned().collect::<Vec<_>>()).unwrap_or_default());
     out
@@ -387,7 +387,7 @@ mod tests {
             assert!(s.get("typeName").is_some());
         }
         for r in 0..ix.regions.len() {
-            let t = ix.tables[r].get_or_init(|| block(1 + r).chunks_exact(2).map(|b| u16::from_le_bytes([b[0], b[1]])).collect());
+            let t = ix.tables[r].get_or_init(|| block(1 + r).as_chunks::<2>().0.iter().map(|b| u16::from_le_bytes(*b)).collect());
             assert_eq!(t.len(), ix.types.len());
         }
     }

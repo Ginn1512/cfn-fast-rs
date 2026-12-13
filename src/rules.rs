@@ -365,7 +365,14 @@ Resources:\n  Table:\n    Type: AWS::Serverless::SimpleTable\n  Fn::ForEach::Fns
         // the same run also prints these two (cfn-lint 1.61.0 again): a resource that is not a mapping breaks both rules
         want.push("1:1:1:2:E0002:Unknown exception while processing rule E1029: \"'str_node' object has no attribute 'get'\"".into());
         want.push("1:1:1:2:E0002:Unknown exception while processing rule W1001: \"'type'\"".into());
-        assert_eq!(lint(y), want);
+        // the two E0002 lines follow the order cfn-lint loads its rules in, which is the filesystem's (`osmode`): the
+        // order above is Linux's; elsewhere only the set is checked here
+        let mut got = lint(y);
+        if !cfg!(target_os = "linux") {
+            got.sort();
+            want.sort();
+        }
+        assert_eq!(got, want);
     }
 
     #[test]

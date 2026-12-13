@@ -15,13 +15,37 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - name: Test
-        run: cargo test --release
+        run: cargo test --release --no-fail-fast
       - name: Lint the cfn-lint fixtures
         shell: bash
         run: |
           ./target/release/cfnrs --version
           ./target/release/cfnrs -f parseable corpus/templates/good/generic.yaml && echo "generic.yaml: no findings"
           ./target/release/cfnrs -f parseable corpus/templates/bad/generic.yaml | head -20 || true
+  compare:
+    # cfn-lint 1.61.0 itself on the same runner: every line of cfnrs is checked against the real thing on each system
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install cfn-lint==1.61.0
+      - run: cargo build --release
+      - name: Compare with cfn-lint
+        shell: bash
+        run: |
+          set +e
+          python scripts/compare.py target/release/cfnrs > compare.txt
+          code=$?
+          cat compare.txt
+          echo "${{ matrix.os }}: $(tail -1 compare.txt)" >> "$GITHUB_STEP_SUMMARY"
+          exit $code
   clippy:
     runs-on: ubuntu-latest
     steps:

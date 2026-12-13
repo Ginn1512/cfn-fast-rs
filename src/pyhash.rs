@@ -56,10 +56,9 @@ fn sip13(k0: u64, k1: u64, data: &[u8]) -> u64 {
         *v1 = v1.rotate_left(17) ^ *v2;
         *v2 = v2.rotate_left(32);
     };
-    let chunks = data.chunks_exact(8);
-    let tail = chunks.remainder();
+    let (chunks, tail) = data.as_chunks::<8>();
     for c in chunks {
-        let m = u64::from_le_bytes(c.try_into().unwrap_or([0; 8]));
+        let m = u64::from_le_bytes(*c);
         v3 ^= m;
         round(&mut v0, &mut v1, &mut v2, &mut v3);
         v0 ^= m;

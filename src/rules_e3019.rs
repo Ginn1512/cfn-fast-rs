@@ -103,7 +103,7 @@ thread_local! {
 }
 
 /// `get_conditions_from_property`.
-fn property_conditions(v: &Node) -> PySet {
+pub(crate) fn property_conditions(v: &Node) -> PySet {
     let mut out = PySet::new();
     if let Some(f) = is_if(v) {
         if let Kind::Seq(items) = &f.kind
