@@ -32,10 +32,13 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y musl-tools
       - name: Build
         run: cargo build --release --locked --target ${{ matrix.target }}
-      - name: Check the binary runs
+      - name: Check the binary runs and keeps its speed
         if: matrix.target != 'x86_64-apple-darwin'
         shell: bash
-        run: ./target/${{ matrix.target }}/release/cfnrs --version
+        run: |
+          ./target/${{ matrix.target }}/release/cfnrs --version
+          # every fixture in one run: a slow allocator (musl's, before mimalloc) shows here as seconds, not a fraction
+          python3 -c "import subprocess,sys,time; t=time.time(); subprocess.run([sys.argv[1], '-f', 'parseable', '--', 'corpus/templates/**/*.yaml'], capture_output=True); print(f'fixtures: {time.time() - t:.2f} s')" ./target/${{ matrix.target }}/release/cfnrs
       - name: Name the asset
         shell: bash
         run: |
@@ -60,5 +63,9 @@ jobs:
         run: |
           cd assets && sha256sum cfnrs-* > SHA256SUMS && cat SHA256SUMS
           tag="${{ inputs.tag || github.ref_name }}"
+          # a draft of the same version from an earlier run is replaced; a published release is never touched
+          if [ "$(gh release view "$tag" --repo "${{ github.repository }}" --json isDraft --jq .isDraft 2>/dev/null)" = "true" ]; then
+            gh release delete "$tag" --repo "${{ github.repository }}" --yes
+          fi
           gh release create "$tag" --repo "${{ github.repository }}" --target "${{ github.sha }}" --draft \
             --title "CFN-Fast-RS $tag" --generate-notes cfnrs-* SHA256SUMS

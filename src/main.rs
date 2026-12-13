@@ -44,6 +44,10 @@ mod transform;
 
 use std::process::ExitCode;
 
+#[cfg(target_env = "musl")]
+#[global_allocator]
+static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
 fn main() -> ExitCode {
     // the schema walk recurses deeply on nested templates: the main thread's stack is 8 MB on Linux but 1 MB on Windows
     // (a stack overflow there, 0xC00000FD, on tests/nesting/n5-s3-ifs-243.yaml): run on a thread with the same 8 MB

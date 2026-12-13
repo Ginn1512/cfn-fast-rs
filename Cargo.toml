@@ -17,6 +17,11 @@ path = "src/main.rs"
 [dependencies]
 libyaml-safer = "0.3.0"
 
+# musl's allocator is slow when the workers allocate in parallel (the static Linux release ran ~16x slower than the glibc
+# build on 300 templates); mimalloc only there, every other target keeps the system allocator
+[target.'cfg(target_env = "musl")'.dependencies]
+mimalloc = { version = "0.1", default-features = false }
+
 [profile.release]
 lto = "fat"
 codegen-units = 1
