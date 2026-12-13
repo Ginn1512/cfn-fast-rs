@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="499" viewBox="0 0 720 499" role="img" aria-labelledby="t"><title id="t">cfn-lint and cfnrs print the same three findings for one template; cfn-lint takes 0.871 s, cfnrs 0.009 s</title>
+<rect x="0.5" y="0.5" width="719" height="498" rx="10" fill="#0d1117" stroke="#30363d"/>
+<path d="M0 10a10 10 0 0 1 10-10h700a10 10 0 0 1 10 10v20h-720z" fill="#161b22"/>
+<text x="360.0" y="19.5" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="11.5" fill="#8b949e" text-anchor="middle">same template, same output</text>
+<g font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="13" xml:space="preserve">
+<text x="20" y="50"><tspan fill="#7ee787">$ </tspan><tspan fill="#e6edf3">time </tspan><tspan fill="#e6edf3">cfn-lint test.yaml</tspan></text>
+<text x="20" y="69"><tspan fill="#d29922">W7001</tspan><tspan fill="#e6edf3"> Mapping &#x27;BucketMap&#x27; is defined but not used</tspan></text>
+<text x="20" y="88"><tspan fill="#8b949e">test.yaml:4:3</tspan></text>
+<text x="20" y="107"><tspan fill="#8b949e"></tspan></text>
+<text x="20" y="126"><tspan fill="#ff7b72">E3012</tspan><tspan fill="#e6edf3"> &#x27;!Explode Retention&#x27; is not of type &#x27;integer&#x27;</tspan></text>
+<text x="20" y="145"><tspan fill="#8b949e">test.yaml:30:13</tspan></text>
+<text x="20" y="164"><tspan fill="#8b949e"></tspan></text>
+<text x="20" y="183"><tspan fill="#ff7b72">E3001</tspan><tspan fill="#e6edf3"> Additional properties are not allowed (&#x27;ExplodeMap&#x27; was unexpected)</tspan></text>
+<text x="20" y="202"><tspan fill="#8b949e">test.yaml:32:5</tspan></text>
+<text x="20" y="221"><tspan fill="#8b949e"></tspan></text>
+<text x="20" y="240"><tspan fill="#8b949e">real  </tspan><tspan fill="#e6edf3">0m0.871s</tspan></text>
+<text x="20" y="278"><tspan fill="#7ee787">$ </tspan><tspan fill="#e6edf3">time </tspan><tspan fill="#e6edf3">cfnrs test.yaml</tspan></text>
+<text x="20" y="297"><tspan fill="#d29922">W7001</tspan><tspan fill="#e6edf3"> Mapping &#x27;BucketMap&#x27; is defined but not used</tspan></text>
+<text x="20" y="316"><tspan fill="#8b949e">test.yaml:4:3</tspan></text>
+<text x="20" y="335"><tspan fill="#8b949e"></tspan></text>
+<text x="20" y="354"><tspan fill="#ff7b72">E3012</tspan><tspan fill="#e6edf3"> &#x27;!Explode Retention&#x27; is not of type &#x27;integer&#x27;</tspan></text>
+<text x="20" y="373"><tspan fill="#8b949e">test.yaml:30:13</tspan></text>
+<text x="20" y="392"><tspan fill="#8b949e"></tspan></text>
+<text x="20" y="411"><tspan fill="#ff7b72">E3001</tspan><tspan fill="#e6edf3"> Additional properties are not allowed (&#x27;ExplodeMap&#x27; was unexpected)</tspan></text>
+<text x="20" y="430"><tspan fill="#8b949e">test.yaml:32:5</tspan></text>
+<text x="20" y="449"><tspan fill="#8b949e"></tspan></text>
+<text x="20" y="468"><tspan fill="#8b949e">real  </tspan><tspan fill="#58a6ff">0m0.009s</tspan></text>
+</g></svg>

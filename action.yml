@@ -16,6 +16,7 @@ runs:
       env:
         GH_TOKEN: ${{ github.token }}
         VERSION: ${{ inputs.version }}
+        ACTION_REPO: ${{ github.action_repository }}
       run: |
         case "${RUNNER_OS}-${RUNNER_ARCH}" in
           Linux-X64) asset=cfnrs-x86_64-unknown-linux-musl ;;
@@ -26,9 +27,15 @@ runs:
           *) echo "unsupported runner ${RUNNER_OS}-${RUNNER_ARCH}"; exit 1 ;;
         esac
         tag_args=(); [ "$VERSION" != "latest" ] && tag_args=("$VERSION")
-        gh release download "${tag_args[@]}" --repo "${{ github.action_repository }}" --pattern "$asset" --dir "$RUNNER_TEMP"
+        gh release download "${tag_args[@]}" --repo "${ACTION_REPO:-Ginn1512/cfn-fast-rs}" --pattern "$asset" --dir "$RUNNER_TEMP"
         mv "$RUNNER_TEMP/$asset" "$RUNNER_TEMP/cfnrs$([ "$RUNNER_OS" = Windows ] && echo .exe)"
         chmod +x "$RUNNER_TEMP"/cfnrs* && echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
     - name: Run cfnrs
       shell: bash
-      run: cfnrs ${{ inputs.args }}
+      env:
+        ARGS: ${{ inputs.args }}
+      # The arguments arrive through the environment (never spliced into the script), and set -f keeps bash from
+      # expanding "**/*.yaml" itself: cfnrs expands patterns the way cfn-lint does, files at the top level included.
+      run: |
+        set -f
+        cfnrs $ARGS
