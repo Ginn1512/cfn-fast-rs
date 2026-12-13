@@ -1,12 +1,65 @@
 # CFN-Fast-RS
 
-Package `cfn-fast-rs`, command `cfnrs`.
+[![ci](https://github.com/Ginn1512/cfn-fast-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/Ginn1512/cfn-fast-rs/actions/workflows/ci.yml)
+[![licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-A CloudFormation template linter in Rust that aims to give the same answers as
-[cfn-lint](https://github.com/aws-cloudformation/cfn-lint): same rule ids, same messages, same line and column, for
-every rule. Smaller, lighter and much sooner.
+**A drop-in, line-for-line compatible replacement for [cfn-lint](https://github.com/aws-cloudformation/cfn-lint), written in Rust.**
+Same rule ids, same messages, same line and column, same order, same exit code: swap `cfn-lint` for `cfnrs` and nothing
+else in your pipeline changes, except that it finishes in a fraction of the time.
 
-**Status: early.** Do not replace cfn-lint with this yet. The block below is generated, not written by hand.
+Package `cfn-fast-rs`, command `cfnrs`. Matches cfn-lint **1.61.0**.
+
+| | cfn-lint 1.61.0 | cfnrs | |
+|---|---|---|---|
+| install | 166 MB (Python + packages) | **4.1 MB**, one file, no runtime | 40× smaller |
+| start-up (`--version`) | 554 ms · 71 MB | **2 ms** · 11.5 MB | ~275× |
+| one 5 KB template | 895 ms · 120 MB | **17 ms** · 11.5 MB | ~53× |
+| one 58 KB template | 1.39 s · 122 MB | **58 ms** · 13.6 MB | ~24× |
+| 300 templates of [aws-cloudformation-templates](https://github.com/aws-cloudformation/aws-cloudformation-templates) | 30.3 s | **0.57 s** | ~53× |
+
+Same 4-vCPU Linux machine, median of several runs, cfn-lint with bytecode precompiled. On the 300 real templates both
+print the same 1,131 lines in the same order. Reproduce with `python3 scripts/bench.py -- <command>`.
+
+## Install
+
+```bash
+cargo install --git https://github.com/Ginn1512/cfn-fast-rs --locked   # Rust 1.88 or newer
+```
+
+Prebuilt binaries for Linux (x86_64, aarch64), macOS (Apple silicon, Intel) and Windows are attached to each
+[release](https://github.com/Ginn1512/cfn-fast-rs/releases).
+
+## Use
+
+Exactly as cfn-lint: same flags, same configuration files (`.cfnlintrc`, `Metadata: cfn-lint`), same output formats.
+
+```bash
+cfnrs template.yaml
+cfnrs -f parseable -i W3005 -- "templates/**/*.yaml"
+cfnrs -f sarif -o results.sarif templates/      # default, quiet, parseable, pretty, json, junit, sarif
+```
+
+**GitHub Actions**
+
+```yaml
+- uses: Ginn1512/cfn-fast-rs@v0.1.0
+  with:
+    args: "templates/**/*.yaml"
+```
+
+**pre-commit**
+
+```yaml
+- repo: https://github.com/Ginn1512/cfn-fast-rs
+  rev: v0.1.0
+  hooks:
+    - id: cfnrs
+```
+
+## How compatibility is proven
+
+cfn-lint itself is the oracle; nothing counts until its output is reproduced exactly. Every number below comes from
+running cfn-lint 1.61.0 and cfnrs on the same files and comparing every line.
 
 <!-- ledger:start -->
 ```text
@@ -18,103 +71,65 @@ command line: 27/29 flags, 6/6 output formats
 ```
 <!-- ledger:end -->
 
-## Why
-
-cfn-lint is the standard linter for CloudFormation (about 19 million downloads a month on PyPI, December 2026). It is
-written in Python. Measured on one 4-vCPU Linux container, cfn-lint 1.61.0 with bytecode precompiled, cfnrs built with
-`--release`:
-
-| | cfn-lint 1.61.0 | cfnrs |
-|---|---|---|
-| installed size | 155 MB | 2.3 MB, one file (resource schemas for 45 regions inside) |
-| `--version` | 0.6 s | 2 ms |
-| peak memory, one 4.6 KB template | 120 MB | 4.9 MB |
-| peak memory, one 98 KB template | 122 MB | 5.4 MB |
-| one 4.6 KB template | 1.3 s | 9 ms |
-| all 260 fixture templates in one run | 19.8 s | about 0.4 s |
-
-The last two rows are **not** a like-for-like speed claim yet: cfn-lint runs all of its rules, cfnrs runs the few it has.
-Size, start-up and memory are comparable today; speed becomes comparable as the ledger fills.
-
-## How correctness is checked
-
-cfn-lint itself is the oracle, and nothing counts until it is identical.
-
-- `corpus/` holds cfn-lint's own 260 fixture templates. `oracle/` holds every finding cfn-lint 1.61.0 reports on them,
-  the list of its 330 rules, and its command-line flags.
-- `scripts/ledger.py` runs cfnrs on the same files and compares finding by finding: file, rule id, start line and
-  column, end line and column, and message must all match.
-- The ledger is fail-closed. A rule is `proven` only when every original case is reproduced and nothing extra is
-  reported. A rule that never fires on the corpus is `no-original-case`: unproven until a case exists, whatever the code
-  says. One extra finding makes the run fail.
-- Fixtures are not enough. `scripts/fetch_eco.sh` fetches 315 public templates (AWS's sample repository, pinned), and the
-  ledger compares cfnrs with cfn-lint on those too. A rule that is identical on the fixtures but not on real templates
-  stays switched off until it is: W3005 matched 116 of 116 fixture cases and still disagreed on 37 real-world ones (its
-  cause was cfn-lint's per-template and per-resource `ignore_checks`, now ported).
-- 191 of cfn-lint's 330 rules never fire on its own fixtures, so there was nothing to compare them with. `corpus/cases/`
-  adds one minimal template per rule (123 so far), each confirmed to fire in cfn-lint. Sixteen rule ids turned out to be
-  unreachable in the released 1.61.0; `corpus/cases/README.md` says why and which id appears instead.
-- Broken templates are a third check. `scripts/mutate.py` breaks each template in exactly one place (delete a key, swap a
-  value for a wrong type, rename a key, ...), 12,000 times, and cfn-lint judges every mutant. `corpus/mut/` keeps the
-  smallest mutants for each rule that fired (634 files, 148 rules). This found disagreements the first two checks could
-  not: for example cfn-lint drops its whole dependency graph when a resource type contains a single `{`, because it
-  builds labels with `str.format`. cfnrs reproduces that. cfn-lint itself exits with a traceback on 79 of the 12,000
-  mutants; `corpus/mut-crash/` keeps 40 of them and the ledger fails if cfnrs does not get through all of them.
-- Output formats are compared byte for byte with cfn-lint's, exit code included. One caveat: when a SARIF report has
-  two or more rules, cfn-lint lists them in the order of a Python `set`, which changes from run to run; cfnrs lists them
-  in order of first appearance, so those reports match cfn-lint's only up to that order. `--build-graph` writes the same
-  `.dot` file as cfn-lint with pydot (894 of 894 files identical).
-- The YAML parser is a Rust port of libyaml, the parser cfn-lint itself uses, so positions and syntax-error messages
-  match by construction.
+- **cfn-lint's own fixtures** (`corpus/`), every rule: identical, as the block above says. The 12 rules without an
+  original case cannot fire in 1.61.0; `corpus/cases/README.md` shows why, from cfn-lint's own code.
+- **Every pull request, on Linux, Windows and macOS**: CI installs cfn-lint 1.61.0 on each runner and compares every line
+  of the fixture run (`scripts/compare.py`): 1,110 of 1,110 lines, same order, on all three systems.
+- **Millions of broken templates.** `scripts/mutate.py` and a condition generator break templates in one place each;
+  cfn-lint judged every variant on Linux, on Windows and on ARM machines: over 3 million so far. cfnrs prints **no line
+  cfn-lint does not** on any of them. It still misses about 0.2 % of cfn-lint's lines on these deliberately broken
+  templates (mostly exotic `Fn::If`, `AWS::LanguageExtensions` and SAM shapes); each one becomes a test when fixed.
+- **Templates written by a language model** (about 2,000, run through cfn-lint): no extra line.
+- **The operating system matters, and is reproduced.** cfn-lint's output differs by system: the order of `E0002` lines
+  follows the order the filesystem lists its rule files (NTFS on Windows, ext4 hashing on Linux, APFS name hashing on
+  macOS), Windows prints `\r\n` and `\` in paths, and `glob` folds case there. cfnrs follows the system it runs on;
+  `--cfn-lint-os linux|windows|macos` picks another, `--python-hash-seed N` reproduces `PYTHONHASHSEED=N` (the order of
+  Python sets in some messages).
 
 Full table: [LEDGER.md](LEDGER.md). What was learned by taking cfn-lint apart, and the design that follows: [DESIGN.md](DESIGN.md).
 
-## Use
+## Known differences
 
-```bash
-cargo build --release
-target/release/cfnrs template.yaml other.json     # same output and exit code as cfn-lint
-target/release/cfnrs -f parseable -i W3005 -- "templates/**/*.yaml"   # all six formats: default, quiet, parseable, pretty, json, junit, sarif
-python scripts/ledger.py --write                  # re-run the comparison, regenerate LEDGER.md and the block above
-cargo test --release
-```
-
-Runs on Linux, macOS and Windows (one static binary; `cargo build --release --target x86_64-pc-windows-gnu` cross-builds the
-Windows one, `cargo zigbuild --release --target aarch64-apple-darwin` (or `x86_64-apple-darwin`) the macOS ones). cfn-lint's output itself differs by operating system, and cfnrs follows the system it runs on: the order of
-`E0002` lines (cfn-lint runs its rules in the order an unsorted `os.walk` lists them: NTFS name order on Windows, the
-filesystem's order on Linux, APFS name-hash order on macOS: worked out from the APFS key layout, not yet checked on a
-real Mac), line ends (`\r\n` on Windows) and template names: on Windows `glob` joins with `\`, accepts
-`\` in patterns and folds case (`*.yaml` finds `D.YAML`), and a directory reads as "Permission denied" (checked byte for
-byte against cfn-lint on a Windows PC). `--cfn-lint-os linux|windows|macos` picks another one; `--python-hash-seed N` (default 0) reproduces cfn-lint under `PYTHONHASHSEED=N` (set order in messages and output order).
-`--keep-going` (cfnrs only, off by default): a template whose `Metadata` names a region cfn-lint does not know is
-skipped with the same error line instead of stopping the whole run; the exit code then also carries 32.
+- `--update-specs` and `--update-iam-policies` (cfn-lint maintainer commands that download new data) are not
+  implemented; the resource schemas of cfn-lint 1.61.0 are built in.
+- A SARIF report with two or more rules lists them in order of first appearance; cfn-lint lists them in the order of a
+  Python `set`, which changes from run to run.
+- On templates broken on purpose, about 0.2 % of cfn-lint's lines are not reported yet (see above). Never an extra one.
 
 ## Extra checks (`--extra-rules`)
 
 Off by default, so the output stays cfn-lint's. With `--extra-rules`, cfnrs also reports mistakes cfn-lint 1.61.0 lets
-through (ideas from trying AWS's cloudformation-validate on the same templates; code and messages are cfnrs's own). They
-use the 91xx ids no cfn-lint rule takes, and behave like any rule (`-i W91`, `Metadata` `ignore_checks`, exit code 4):
+through. They use the 91xx ids no cfn-lint rule takes and behave like any rule (`-i W91`, `Metadata` `ignore_checks`,
+exit code 4):
 
 | Id | Reports |
 |---|---|
 | W9101 | an ingress rule from `0.0.0.0/0` or `::/0` to SSH, RDP, a database port, or every port |
 | W9102 | a `String` parameter named like a password, secret, token or API key without `NoEcho: true` |
-| W9103 | an RDS DB instance or cluster with `StorageEncrypted` missing or false (not one that takes its storage from a cluster or snapshot) |
+| W9103 | an RDS DB instance or cluster with `StorageEncrypted` missing or false |
 | W9104 | an RDS DB instance with `PubliclyAccessible: true` |
 | W9105 | `Effect: Allow` with `NotAction` or `NotResource` in a policy statement |
-| W9106 | an unknown key in a rule or an assertion of `Rules`, with a "did you mean" (`AssetDescription` in AWS's own samples) |
+| W9106 | an unknown key in a rule or an assertion of `Rules`, with a "did you mean" |
 | W9107 | a condition defined exactly like an earlier one |
 
-Only literal values are judged; a value behind a function is left alone. On the 315 public templates of the real-world
-check they report 20 lines (16 W9101, 4 W9106), all of them real.
+`--keep-going` (cfnrs only): a template whose `Metadata` names a region cfn-lint does not know is skipped with the same
+error line instead of stopping the whole run; the exit code then also carries 32.
 
-## Roadmap
+## Build and test
 
-1. Every rule that has an original case: 139 of 330 today. Ported in order of how often they fire.
-2. Original cases for the other 191 rules, generated by running cfn-lint on new templates.
-3. The transforms (`AWS::LanguageExtensions`, SAM), every command-line flag and every output format.
+```bash
+cargo build --release
+cargo test --release
+python3 scripts/ledger.py --write                        # compare with cfn-lint's recorded output, regenerate LEDGER.md
+python3 scripts/compare.py target/release/cfnrs          # compare with an installed cfn-lint 1.61.0, line by line
+```
+
+## Contributing
+
+Bug reports are most useful with the template (or the smallest part of it that shows the problem) and cfn-lint's output
+for it: any line where cfnrs and cfn-lint 1.61.0 disagree is a bug. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits
 
-Rule ids, messages and the fixture templates come from cfn-lint (MIT-0). YAML parsing by `libyaml-safer` (MIT). This
-project is not affiliated with Amazon Web Services. MIT licence.
+Rule ids, messages, resource schemas and the fixture templates come from cfn-lint (MIT-0). YAML parsing follows libyaml
+through `libyaml-safer` (MIT). This project is not affiliated with Amazon Web Services. MIT licence.

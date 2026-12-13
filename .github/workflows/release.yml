@@ -1,0 +1,57 @@
+name: release
+# A tag v* builds the five binaries action.yml downloads and attaches them to a DRAFT release: it is published by hand.
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-musl, asset: cfnrs-x86_64-unknown-linux-musl, musl: true }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl, asset: cfnrs-aarch64-unknown-linux-musl, musl: true }
+          - { os: macos-latest, target: aarch64-apple-darwin, asset: cfnrs-aarch64-apple-darwin }
+          - { os: macos-latest, target: x86_64-apple-darwin, asset: cfnrs-x86_64-apple-darwin }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, asset: cfnrs-x86_64-pc-windows-msvc.exe }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - if: matrix.musl
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - name: Build
+        run: cargo build --release --locked --target ${{ matrix.target }}
+      - name: Check the binary runs
+        if: matrix.target != 'x86_64-apple-darwin'
+        shell: bash
+        run: ./target/${{ matrix.target }}/release/cfnrs --version
+      - name: Name the asset
+        shell: bash
+        run: |
+          src=target/${{ matrix.target }}/release/cfnrs
+          [ -f "$src.exe" ] && src="$src.exe"
+          mkdir -p out && cp "$src" "out/${{ matrix.asset }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: out/${{ matrix.asset }}
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+      - name: Draft the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd assets && sha256sum cfnrs-* > SHA256SUMS && cat SHA256SUMS
+          gh release create "${{ github.ref_name }}" --repo "${{ github.repository }}" --draft \
+            --title "CFN-Fast-RS ${{ github.ref_name }}" --generate-notes cfnrs-* SHA256SUMS
