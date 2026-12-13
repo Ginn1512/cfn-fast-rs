@@ -1,0 +1,1 @@
+{"Parameters": {"VPN": {"Type": {}, "AllowedPattern": "^\\/"}}, "Resources": {"Bucket": {"Type": "AWS::S3::Bucket"}}}

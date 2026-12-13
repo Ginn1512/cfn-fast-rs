@@ -1,0 +1,1 @@
+{"Conditions": {"C": {"Fn::Equals": ["a", {"Ref": "AWS::Region"}]}}, "Resources": {"A": {"Type": "AWS::SNS::Topic"}, "B": {"Type": "AWS::SNS::Topic", "Properties": {"DisplayName": {"Fn::If": [{"x": 1}, {"Ref": "A"}, "x"]}}}, "Z": {"Type": "AWS::SNS::Topic", "Condition": "C"}, "Q": {"Type": "AWS::SNS::Topic", "Properties": {"DisplayName": {"Fn::GetAtt": ["Z", "TopicName"]}}}}}

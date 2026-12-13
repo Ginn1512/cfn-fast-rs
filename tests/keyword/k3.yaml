@@ -1,0 +1,61 @@
+Resources:
+  F1:
+    Type: AWS::Lambda::Function
+    Properties:
+      Role: arn:aws:iam::123456789012:role/x
+      Code:
+        ZipFile: "x = 1"
+  F2:
+    Type: AWS::Lambda::Function
+    Properties:
+      Role: arn:aws:iam::123456789012:role/x
+      PackageType: Zip
+      Handler: a.b
+      Code:
+        S3Bucket: b
+        S3Key: k
+  F3:
+    Type: AWS::Lambda::Function
+    Properties:
+      Role: arn:aws:iam::123456789012:role/x
+      Runtime: nodejs4.3
+      Handler: !Ref AWS::NoValue
+      Code:
+        S3Bucket: b
+        S3Key: k
+  F4:
+    Type: AWS::Lambda::Function
+    Properties:
+      Role: arn:aws:iam::123456789012:role/x
+      Runtime: python3.12
+      Handler: a.b
+      Code: ./src
+  F5:
+    Type: AWS::Lambda::Function
+    Properties:
+      Role: arn:aws:iam::123456789012:role/x
+      PackageType: Image
+      Code:
+        ImageUri: x
+  F6:
+    Type: AWS::Lambda::Function
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks: [W2533]
+    Properties:
+      Role: arn:aws:iam::123456789012:role/x
+      Code:
+        ZipFile: "x = 1"
+  Layer:
+    Type: AWS::Lambda::LayerVersion
+    Properties:
+      Content: ./layer
+  Stack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: s3://bucket/key.yaml
+  Stack2:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: nested.yaml

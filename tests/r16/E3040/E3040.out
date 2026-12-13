@@ -1,0 +1,25 @@
+E3040.yaml:7:7:7:9:E3040:Read only properties are not allowed ('Ro')
+E3040.yaml:9:7:9:9:E3040:Read only properties are not allowed ('Rs')
+E3040.yaml:10:7:10:9:E3040:Read only properties are not allowed ('Rr')
+E3040.yaml:11:13:11:15:E3040:Read only properties are not allowed ('In')
+E3040.yaml:12:14:12:15:E3040:Read only properties are not allowed ('N')
+E3040.yaml:12:22:12:23:E3040:Read only properties are not allowed ('N')
+E3040.yaml:13:7:13:10:E3040:Read only properties are not allowed ('Arr')
+E3040.yaml:13:13:13:14:E3040:Read only properties are not allowed ('*')
+E3040.yaml:13:16:13:17:E3040:Read only properties are not allowed ('*')
+E3040.yaml:14:7:14:10:E3040:Read only properties are not allowed ('Num')
+E3040.yaml:19:24:19:25:E3040:Read only properties are not allowed ('Ro')
+E3040.yaml:19:27:19:44:W1028:['Fn::If', 2] is not reachable. When setting condition 'IsProd' to False from current status True
+E3040.yaml:21:26:21:28:E3040:Read only properties are not allowed ('In')
+E3040.yaml:21:35:21:37:E3040:Read only properties are not allowed ('In')
+E3040.yaml:21:34:21:41:W1028:['Fn::If', 2] is not reachable. When setting condition 'IsProd' to False from current status True
+E3040.yaml:22:27:22:28:E3040:Read only properties are not allowed ('N')
+E3040.yaml:22:35:22:52:W1028:['Fn::If', 2] is not reachable. When setting condition 'IsProd' to False from current status True
+E3040.yaml:25:5:25:15:E3040:Read only properties are not allowed ('Properties')
+E3040.yaml:26:7:26:9:E3040:Read only properties are not allowed ('Ro')
+E3040.yaml:27:7:27:10:E3040:Read only properties are not allowed ('Ro2')
+E3040.yaml:35:7:35:9:E3040:Read only properties are not allowed ('Ro')
+E3040.yaml:52:7:52:9:E3040:Read only properties are not allowed ('S1')
+E3040.yaml:53:7:53:9:E3040:Read only properties are not allowed ('S2')
+E3040.yaml:54:7:54:9:E1101:Exception "'int' object is not iterable" raised while validating 'cfnLint'
+E3040.yaml:57:7:57:9:E3040:Read only properties are not allowed ('S6')

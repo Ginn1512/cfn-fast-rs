@@ -1,0 +1,1 @@
+--config-file my.yaml -f quiet i.json

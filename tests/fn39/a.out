@@ -1,0 +1,39 @@
+7:3:7:4:E3004:Circular Dependencies for resource B. Circular dependency with [B]
+10:20:10:23:E1020:{'Fn::If': ['KhongCo', 'a', 'b']} is not one of ['P', 'B', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+10:20:10:23:E1020:{'Fn::If': ['KhongCo', 'a', 'b']} is not of type 'string'
+10:37:10:44:E1020:'KhongCo' is not one of ['C']
+12:17:12:20:E1020:'a' is not one of ['P', 'B', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+12:17:12:20:E1020:'b' is not one of ['P', 'B', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+12:17:12:20:E3024:'a' is not one of ['P', 'B', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+12:17:12:20:E3024:'b' is not one of ['P', 'B', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+13:19:13:22:E1020:{'Fn::ToJsonString': 1} is not one of ['P', 'B', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+13:19:13:22:E1020:{'Fn::ToJsonString': 1} is not of type 'string'
+13:19:13:22:E1031:Fn::ToJsonString is not supported without 'AWS::LanguageExtensions' transform
+13:19:13:22:E3024:{'Fn::ToJsonString': 1} is not one of ['P', 'B', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+13:19:13:22:E3024:{'Fn::ToJsonString': 1} is not of type 'string'
+15:25:15:34:W1020:'Fn::Sub' isn't needed because there are no variables
+16:17:16:20:E1020:{'Fn::Length': 'x'} is not one of ['P', 'B', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+16:17:16:20:E1020:{'Fn::Length': 'x'} is not of type 'string'
+16:17:16:20:E1030:Fn::Length is not supported without 'AWS::LanguageExtensions' transform
+16:17:16:20:E3024:{'Fn::Length': 'x'} is not one of ['P', 'B', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+16:17:16:20:E3024:{'Fn::Length': 'x'} is not of type 'string'
+19:25:19:37:E1020:['a'] is not of type 'string'
+19:25:19:37:E3024:['a'] is not of type 'string'
+21:43:21:44:E1020:'a' is not one of []
+21:43:21:44:E3024:'a' is not one of []
+22:17:22:20:E1020:{'Foo': 1} is not one of ['P', 'B', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+22:17:22:20:E1020:{'Foo': 1} is not of type 'string'
+22:17:22:20:E3024:{'Foo': 1} is not one of ['P', 'B', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+22:17:22:20:E3024:{'Foo': 1} is not of type 'string'
+23:19:23:22:E1020:{'Fn::If': ['C', 'a']} is not one of ['P', 'B', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+23:19:23:22:E1020:{'Fn::If': ['C', 'a']} is not of type 'string'
+23:25:23:33:E1020:expected minimum item count: 3, found: 2
+23:19:23:22:E3024:{'Fn::If': ['C', 'a']} is not one of ['P', 'B', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+23:19:23:22:E3024:{'Fn::If': ['C', 'a']} is not of type 'string'
+23:25:23:33:E3024:expected minimum item count: 3, found: 2
+26:13:26:16:E6101:{'Fn::If': ['KhongCo', 'a', 'b']} is not one of ['P', 'B', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+26:13:26:16:E6101:{'Fn::If': ['KhongCo', 'a', 'b']} is not of type 'string'
+26:30:26:37:E6101:'KhongCo' is not one of ['C']
+28:21:28:24:E6101:{'Fn::If': ['KhongCo', 'a', 'b']} is not one of ['P', 'B', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+28:21:28:24:E6101:{'Fn::If': ['KhongCo', 'a', 'b']} is not of type 'string'
+28:38:28:45:E6101:'KhongCo' is not one of ['C']

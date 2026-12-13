@@ -1,0 +1,9 @@
+1:146:1:171:E3030:None is not one of ['EC2', 'EXTERNAL', 'FARGATE', 'MANAGED_INSTANCES']
+1:694:1:706:E3052:'NetworkConfiguration' is a required property
+1:146:1:171:E3054:[] does not contain items matching 'FARGATE'
+1:811:1:822:E3502:Source queue type 'FIFO' does not match destination queue type 'standard'
+1:1810:1:1821:E3698:{'Ref': 'RestApi2'} was expected
+1:2572:1:2583:E3705:15 is greater than the maximum of 10
+1:2899:1:2907:E3707:'aurora-mysql' was expected
+1:1237:1:1243:E3708:'COGNITO_USER_POOLS' is not one of ['TOKEN', 'REQUEST']
+1:2708:1:2728:W2501:Password shouldn't be hardcoded for Resources/AuroraCluster/Properties/MasterUserPassword

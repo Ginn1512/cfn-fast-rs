@@ -1,0 +1,83 @@
+Parameters:
+  Sg:
+    Type: String
+Resources:
+  B1:
+    Type: AWS::S3::Bucket
+    Properties:
+      AccessControl: Private
+  B2:
+    Type: AWS::S3::Bucket
+    Properties:
+      AccessControl: !Ref AWS::NoValue
+  B3:
+    Type: AWS::S3::Bucket
+    Properties:
+      AccessControl: ""
+  B4:
+    Type: AWS::S3::Bucket
+    Properties:
+      AccessControl: !Ref Sg
+  Dist:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Aliases:
+          - www.example.com
+          - Bad.Example.com
+          - "a.*.example.com"
+          - "{{resolve:ssm:/x}}"
+        DefaultCacheBehavior:
+          TargetOriginId: o
+          ViewerProtocolPolicy: allow-all
+          ForwardedValues:
+            QueryString: false
+        Origins:
+          - Id: o
+            DomainName: o.example.com
+            CustomOriginConfig:
+              OriginProtocolPolicy: http-only
+  R1:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneName: example.com.
+      Name: a.example.com.
+      Type: A
+      TTL: "60"
+      ResourceRecords: ["1.2.3.4", "01.2.3.4", "1.2.3", "256.1.1.1", "::1", " 1.2.3.4"]
+  R2:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneName: example.com.
+      Name: b.example.com.
+      Type: AAAA
+      TTL: "60"
+      ResourceRecords: ["::1", "::", "1::", "1:2:3:4:5:6:7:8", "1:2:3:4:5:6:1.2.3.4", "::ffff:1.2.3.4", "1::2::3", "fe80::1%eth0", "12345::1", ":1:2:3:4:5:6:7", "1:2:3:4:5:6:7:", "g::1", "1:2:3:4:5:6:7:8:9", "1.2.3.4", !Ref Sg]
+  R3:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneName: example.com.
+      Name: c.example.com.
+      Type: TXT
+      TTL: "60"
+      ResourceRecords: ['"ok"', test]
+  Ing:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: sg-12345678
+      IpProtocol: tcp
+      CidrIp: 10.0.0.0/8
+  Ing2:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: sg-12345678
+      IpProtocol: 6
+      FromPort: 1
+      CidrIp: 10.0.0.0/8
+  Ing3:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: sg-12345678
+      IpProtocol: "-1"
+      CidrIp: 10.0.0.0/8

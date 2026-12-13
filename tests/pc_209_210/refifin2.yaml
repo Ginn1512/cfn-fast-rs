@@ -1,0 +1,27 @@
+Parameters:
+  P: {Type: String}
+Conditions:
+  C: !Equals [!Ref P, x]
+Resources:
+  T1:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Select [0, !Split [",", {"Ref": {"Fn::If": [Missing1, a, b]}}]]
+  T2:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: v
+      CidrBlock: !Select [0, !Cidr [{"Ref": {"Fn::If": [Missing2, a, b]}}, 2, 8]]
+  T3:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: v
+      AvailabilityZone: !Select [0, !GetAZs {"Ref": {"Fn::If": [Missing3, a, b]}}]
+  T4:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !ImportValue {"Ref": {"Fn::If": [Missing4, a, b]}}
+  T5:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !GetAtt [T4, {"Ref": {"Fn::If": [Missing5, a, b]}}]

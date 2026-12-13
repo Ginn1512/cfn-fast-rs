@@ -1,0 +1,1 @@
+-s empty.txt -f quiet g.yaml

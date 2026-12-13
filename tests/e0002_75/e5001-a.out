@@ -1,0 +1,2 @@
+1:1:1:2:E0002:Unknown exception while processing rule E5001: "'str_node' object has no attribute 'get'"
+5:5:5:15:E3012:'x' is not of type object

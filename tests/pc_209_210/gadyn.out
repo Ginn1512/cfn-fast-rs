@@ -1,0 +1,4 @@
+gadyn.yaml:5:7:5:31:E3530:'Statement' is a required property
+gadyn.yaml:9:7:9:18:E1010:Exception "a bytes-like object is required, not 'NoneType'" raised while validating 'fn_getatt'
+gadyn.yaml:10:7:10:23:E1010:Exception "'{{resolve:ssm:x}}'" raised while validating 'fn_getatt'
+gadyn.yaml:13:5:13:10:E6101:Exception "'{{resolve:secretsmanager:a:SecretString:b}}'" raised while validating 'fn_getatt'

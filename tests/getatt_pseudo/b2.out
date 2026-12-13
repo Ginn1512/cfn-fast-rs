@@ -1,0 +1,5 @@
+b.yaml:10:27:10:46:E1010:'arn:aws:cloudformation:us-east-1:123456789012:stack/teststack/51af3dc0-da77-11e4-872e-1234567db123' is not one of ['teststack', 'T', 'Q'] when {'Ref': 'AWS::StackId'} is resolved
+b.yaml:10:27:10:46:E1010:'arn:aws-cn:cloudformation:cn-north-1:123456789012:stack/teststack/51af3dc0-da77-11e4-872e-1234567db123' is not one of ['teststack', 'T', 'Q'] when {'Ref': 'AWS::StackId'} is resolved
+b.yaml:11:29:11:57:E1020:{'Ref': 'AWS::NotificationARNs'} is not of type 'string'
+b.yaml:13:35:13:53:E1010:'us-east-1' is not one of ['teststack', 'T', 'Q'] when {'Ref': 'AWS::Region'} is resolved
+b.yaml:19:27:19:45:E1010:'us-east-1' is not one of ['teststack', 'T', 'Q'] when {'Ref': 'AWS::Region'} is resolved

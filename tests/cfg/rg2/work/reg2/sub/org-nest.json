@@ -1,0 +1,24 @@
+{
+  "typeName": "Org::Nest::Res",
+  "description": "nested",
+  "definitions": {
+    "Rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Port": {"type": "integer", "minimum": 1},
+        "Proto": {"type": "string", "enum": ["tcp", "udp"]}
+      },
+      "required": ["Port"]
+    }
+  },
+  "properties": {
+    "Rules": {"type": "array", "items": {"$ref": "#/definitions/Rule"}, "maxItems": 2},
+    "Tags": {"type": "array", "items": {"type": "string"}},
+    "Enabled": {"type": "boolean"},
+    "Arn": {"type": "string"}
+  },
+  "additionalProperties": false,
+  "readOnlyProperties": ["/properties/Arn"],
+  "primaryIdentifier": ["/properties/Arn"]
+}

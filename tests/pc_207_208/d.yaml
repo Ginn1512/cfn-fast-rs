@@ -1,0 +1,14 @@
+Resources:
+  W:
+    Type: AWS::CloudFormation::WaitCondition
+    CreationPolicy:
+      Fn::If: "{{resolve:secretsmanager:a:SecretString:b}}"
+  B:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName:
+        Fn::If: "{{resolve:secretsmanager:a:SecretString:b}}"
+Outputs:
+  O:
+    Value:
+      Fn::If: "{{resolve:secretsmanager:a:SecretString:b}}"

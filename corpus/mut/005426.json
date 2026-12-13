@@ -1,0 +1,1 @@
+{"Resources": {"CustomResource4": {"Type": "Custom::SpecifiedCustomResource", "Properties": "${AWS::Region}"}}}

@@ -1,0 +1,4 @@
+Metadata:
+  cfn-lint:
+    config:
+      ignore_checks: [W2001]

@@ -1,0 +1,3 @@
+template-file-path: g.yaml
+parameters:
+  A: b

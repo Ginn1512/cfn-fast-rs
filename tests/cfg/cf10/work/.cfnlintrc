@@ -1,0 +1,4 @@
+configure_rules:
+  E3031:
+    exceptions:
+      - ^Zzz

@@ -1,0 +1,34 @@
+Metadata:
+  com.aws.cloudformation.Context:
+    arch: [a]
+    owner: 5
+    ref: x
+    why: misplaced
+    1: one
+Resources:
+  A:
+    Type: AWS::SNS::Topic
+    Metadata:
+      com.aws.cloudformation.Context: [x]
+  B:
+    Type: AWS::SNS::Topic
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: 5
+        must: [ok, 3, {a: b}]
+        deps: nope
+        mutable: 7
+        mutability: {X: free-to-tune, Y: 2, Z: nope}
+        trust: {conf: maybe, note: 1, extra: z}
+        arch: x
+  C:
+    Type: AWS::SNS::Topic
+    Metadata:
+      com.aws.cloudformation.Context:
+        trust: text
+        mutability: [a]
+        why: fine
+  D:
+    Type: AWS::SNS::Topic
+    Metadata:
+      com.aws.cloudformation.Context: null

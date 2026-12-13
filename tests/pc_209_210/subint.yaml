@@ -1,0 +1,9 @@
+Resources:
+  S:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: {"Fn::Sub": 0}
+  T:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: {"Fn::Sub": 0}

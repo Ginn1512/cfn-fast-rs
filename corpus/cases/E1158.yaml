@@ -1,0 +1,7 @@
+Resources:
+  S:
+    Type: AWS::SNS::Subscription
+    Properties:
+      TopicArn: 'arn:aws:sns:us-east-1:abc:topic'
+      Protocol: email
+      Endpoint: a@b.com

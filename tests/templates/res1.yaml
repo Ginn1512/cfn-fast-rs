@@ -1,0 +1,6 @@
+Resources:
+  A: ~
+  B: !If [C, ~, ~]
+Conditions:
+  C: !Equals [a, b]
+AWSTemplateFormatVersion: "{{resolve:ssm:v}}"

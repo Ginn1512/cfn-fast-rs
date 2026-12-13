@@ -1,0 +1,1 @@
+-z rules.txt -f quiet g.yaml

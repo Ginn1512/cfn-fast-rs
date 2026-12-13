@@ -1,0 +1,12 @@
+Transform: AWS::LanguageExtensions
+Parameters:
+  Env: {Type: String, Default: x}
+Conditions:
+  P: !Equals [!Ref Env, prod]
+Resources:
+  Q:
+    Type: AWS::SQS::Queue
+    Condition: P
+    Properties:
+      QueueName: !GetAtt [!Ref "AWS::AccountId", Arn]
+      RedrivePolicy: {deadLetterTargetArn: !GetAtt [!Ref "AWS::Partition", Arn]}

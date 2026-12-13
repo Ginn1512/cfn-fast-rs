@@ -1,0 +1,41 @@
+Transform: AWS::Serverless-2016-10-31
+Globals:
+  Function:
+    Runtime: python3.6
+    Timeout: 30
+Resources:
+  OnlyGlobals:
+    Type: AWS::Serverless::Function
+  NoValueProps:
+    Type: AWS::Serverless::Function
+    Properties:
+      Ref: AWS::NoValue
+  Inline:
+    Type: AWS::Serverless::Function
+    IgnoreGlobals: '*'
+    Properties:
+      InlineCode: "def h(e, c): pass"
+  ByUri:
+    Type: AWS::Serverless::Function
+    IgnoreGlobals: [Runtime]
+    Properties:
+      CodeUri: src/
+      Handler: app.h
+  Image:
+    Type: AWS::Serverless::Function
+    IgnoreGlobals: '*'
+    Properties:
+      ImageUri: 123456789012.dkr.ecr.us-east-1.amazonaws.com/a:latest
+  ImageZip:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Zip
+      ImageUri: 123456789012.dkr.ecr.us-east-1.amazonaws.com/a:latest
+      Handler: app.h
+      Runtime: python3.12
+  Deprecated:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: app.h
+      Runtime: python3.6

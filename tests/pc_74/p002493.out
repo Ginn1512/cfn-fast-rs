@@ -1,0 +1,6 @@
+1:1:1:2:E0002:Unknown exception while processing rule E3019: "object of type 'int' has no len()"
+1:1:1:2:E0002:Unknown exception while processing rule E3026: "object of type 'int' has no len()"
+1:1753:1:1761:E1028:99999999999 is not of type 'array'
+1:1167:1:1172:E3026:"AutomaticFailoverEnabled" must be misssing or True when setting up a cluster when when condition "isCluster" is True at Resources/BasicReplicationGroup/Properties/CacheParameterGroupName/Fn::If/1/Ref/AutomaticFailoverEnabled
+1:2490:1:2495:E3026:"NumCacheClusters" must be greater than one when creating a cluster at Resources/ThirdReplicationGroup/Properties/CacheParameterGroupName/Ref/NumCacheClusters
+1:3053:1:3058:E3026:"NumCacheClusters" must be greater than one when creating a cluster at Resources/FourtReplicationGroup/Properties/CacheParameterGroupName/Ref/NumCacheClusters

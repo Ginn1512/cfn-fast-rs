@@ -1,0 +1,66 @@
+Mappings:
+  MapName:
+    TopKey1:
+      SecondKey1: a
+      Dict: {a: b}
+  Regions:
+    us-east-1:
+      SecondKey1: a
+  Acct:
+    '1234':
+      a: b
+  Tr:
+    Fn::Transform: {Name: x}
+Resources:
+  A:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !FindInMap [MapName, "", SecondKey1]
+  B:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !FindInMap [MapName, "x", !Join ["", [a, b]]]
+  D:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !FindInMap [MapName, 5, SecondKey1]
+  E:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !FindInMap [MapName, TopKey1, 7]
+  F:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !FindInMap [Nope, TopKey1, SecondKey1]
+  G:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !FindInMap [Regions, !Ref AWS::Region, SecondKey1]
+  H:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !FindInMap [Regions, !Ref AWS::Region, Missing]
+  I:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !FindInMap [MapName, !Ref AWS::Region, SecondKey1]
+  J:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !FindInMap [MapName, Nope, SecondKey1, {DefaultValue: x}]
+  K:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !FindInMap [MapName, !Ref AWS::StackId, Nope]
+  L:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !FindInMap [MapName, TopKey1, Dict]
+  M:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !FindInMap [Acct, !Ref AWS::AccountId, a]
+  N:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !FindInMap [Tr, x, y]

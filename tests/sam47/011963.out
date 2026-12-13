@@ -1,0 +1,39 @@
+1:440:1:448:E3002:Additional properties are not allowed ('Method' was unexpected)
+1:407:1:413:E3002:Additional properties are not allowed ('Path' was unexpected)
+1:392:1:404:E3003:'Bucket' is a required property
+1:392:1:404:E3003:'Events' is a required property
+1:392:1:404:E3003:'Topic' is a required property
+1:392:1:404:E3003:'Stream' is a required property
+1:392:1:404:E3003:'Cluster' is a required property
+1:392:1:404:E3003:'DatabaseName' is a required property
+1:392:1:404:E3003:'SourceAccessConfigurations' is a required property
+1:392:1:404:E3003:'Queue' is a required property
+1:392:1:404:E3003:'Pattern' is a required property
+1:392:1:404:E3003:'FilterPattern' is a required property
+1:392:1:404:E3003:'LogGroupName' is a required property
+1:392:1:404:E3003:'Sql' is a required property
+1:392:1:404:E3003:'Trigger' is a required property
+1:392:1:404:E3003:'UserPool' is a required property
+1:392:1:404:E3003:'Topics' is a required property
+1:392:1:404:E3003:'Broker' is a required property
+1:392:1:404:E3003:'Queues' is a required property
+1:369:1:374:E3017:{'Type': 'Api', 'Properties': {'Path': {'Fn::ToJsonString': 1}, 'Method': 'GET'}} is not valid under any of the given schemas
+1:377:1:383:E3030:'Api' is not one of ['S3']
+1:377:1:383:E3030:'Api' is not one of ['SNS']
+1:377:1:383:E3030:'Api' is not one of ['Kinesis']
+1:377:1:383:E3030:'Api' is not one of ['DynamoDB']
+1:377:1:383:E3030:'Api' is not one of ['DocumentDB']
+1:377:1:383:E3030:'Api' is not one of ['SQS']
+1:377:1:383:E3030:'Api' is not one of ['Schedule']
+1:377:1:383:E3030:'Api' is not one of ['ScheduleV2']
+1:377:1:383:E3030:'Api' is not one of ['CloudWatchEvent']
+1:377:1:383:E3030:'Api' is not one of ['EventBridgeRule']
+1:377:1:383:E3030:'Api' is not one of ['CloudWatchLogs']
+1:377:1:383:E3030:'Api' is not one of ['IoTRule']
+1:377:1:383:E3030:'Api' is not one of ['AlexaSkill']
+1:377:1:383:E3030:'Api' is not one of ['Cognito']
+1:377:1:383:E3030:'Api' is not one of ['HttpApi']
+1:377:1:383:E3030:'Api' is not one of ['MSK']
+1:377:1:383:E3030:'Api' is not one of ['MQ']
+1:377:1:383:E3030:'Api' is not one of ['SelfManagedKafka']
+1:407:1:413:E1031:Fn::ToJsonString is not supported without 'AWS::LanguageExtensions' transform

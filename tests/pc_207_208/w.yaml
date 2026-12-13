@@ -1,0 +1,21 @@
+Conditions:
+  C1: !Equals ["{{resolve:ssm:x}}", "yes"]
+  C2: !Equals ["{{resolve:bad}}", "yes"]
+  C3: !Equals ["{{resolve:secretsmanager:a:SecretString:b}}", "yes"]
+  C4: !Equals ["${x}", "yes"]
+  C5: !Equals ["{{resolve:ssm-secure:x}}", "yes"]
+  C6: !Equals ["{{ resolve:ssm:x }}", "yes"]
+  C7: !Equals ["{{resolve:ssm:x}}", "{{resolve:ssm:x}}"]
+  C8: !Equals ["a{{resolve:ssm:x}}b", "yes"]
+Resources:
+  Q:
+    Type: AWS::SQS::Queue
+    Condition: C1
+Outputs:
+  O2: {Condition: C2, Value: x}
+  O3: {Condition: C3, Value: x}
+  O4: {Condition: C4, Value: x}
+  O5: {Condition: C5, Value: x}
+  O6: {Condition: C6, Value: x}
+  O7: {Condition: C7, Value: x}
+  O8: {Condition: C8, Value: x}

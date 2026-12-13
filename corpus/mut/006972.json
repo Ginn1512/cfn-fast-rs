@@ -1,0 +1,1 @@
+{"AWSTemplateFormatVersion": "2010-09-09", "Transform": {"Fn::Join": ["", "x"]}, "Resources": {"FirstLogGroup": {"Type": "AWS::Logs::LogGroup", "Properties": {"RetentionInDays": 30}}, "SecondLogGroup": {"Type": "AWS::Logs::LogGroup", "Properties": {"RetentionInDays": 30}}}}

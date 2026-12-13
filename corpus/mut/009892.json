@@ -1,0 +1,1 @@
+{"AWSTemplateFormatVersion": "2010-09-09", "Resources": {"NestedStack": {"Type": "AWS::CloudFormation::Stack", "DeletionPolicy": "Delete", "UpdateReplacePolicy": "Delete", "Properties": {"TemplateURL": {"Fn::ImportValue": {"Fn::GetAtt": ["A", "B"]}}}}}}

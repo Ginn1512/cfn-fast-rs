@@ -1,0 +1,22 @@
+{
+  "Resources": {
+    "SM": {
+      "Type": "AWS::StepFunctions::StateMachine",
+      "Properties": {
+        "RoleArn": "arn:aws:iam::123456789012:role/x",
+        "DefinitionString": "{\"StartAt\": \"A\", \"States\": {\"A\": {\"Type\": \"Pass\", \"Next\": \"B\", \"X\": 1}, \"B\": {\"Type\": \"Succeed\", \"Next\": \"A\"}}}",
+        "Definition": {
+          "StartAt": "Q",
+          "States": {"A": {"Type": "Pass", "End": true, "Y": 2}}
+        }
+      }
+    },
+    "SM2": {
+      "Type": "AWS::StepFunctions::StateMachine",
+      "Properties": {
+        "RoleArn": "arn:aws:iam::123456789012:role/x",
+        "DefinitionString": "[1, 2]"
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+digraph "template" {
+Vpc [label="Vpc\n<AWS::EC2::VPC>", color=black, shape=ellipse, type=Resource];
+Subnet [label="Subnet\n<AWS::EC2::Subnet>", color=black, shape=ellipse, type=Resource];
+EndpointA [label="EndpointA\n<AWS::EC2::VPCEndpoint>", color=black, shape=ellipse, type=Resource];
+EndpointB [label="EndpointB\n<AWS::EC2::VPCEndpoint>", color=black, shape=ellipse, type=Resource];
+Subnet -> Vpc [key=0, source_paths="[\"Properties\", \"VpcId\"]", label=Ref, color=black];
+EndpointA -> Vpc [key=0, source_paths="[\"Properties\", \"VpcId\"]", label=Ref, color=black];
+EndpointA -> Subnet [key=0, source_paths="[\"Properties\", \"SubnetIds\", 0]", label=Ref, color=black];
+EndpointB -> Vpc [key=0, source_paths="[\"Properties\", \"VpcId\"]", label=Ref, color=black];
+EndpointB -> Subnet [key=0, source_paths="[\"Properties\", \"SubnetIds\", 0]", label=Ref, color=black];
+}

@@ -1,0 +1,1 @@
+-f parseable --override-spec o.json -t t.yaml

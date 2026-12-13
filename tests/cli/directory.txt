@@ -1,0 +1,7 @@
+args: -t templates/bad
+stdin: 
+code: 2
+---
+E0000 Template references a directory, not a file: templates/bad
+templates/bad:1:1
+

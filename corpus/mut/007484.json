@@ -1,0 +1,1 @@
+{"AWSTemplateFormatVersion": "2010-09-09", "Parameters": {"Flag": {"Type": "x", "AllowedValues": ["true", "false"], "Default": true}, "Count": {"Type": "Number", "AllowedValues": ["1", "2", "3"], "Default": 2}}, "Resources": {}}

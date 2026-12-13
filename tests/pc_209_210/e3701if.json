@@ -1,0 +1,10 @@
+{"Conditions": {"C": {"Fn::Equals": [{"Ref": "AWS::Region"}, "us-east-1"]}},
+ "Resources": {"P": {"Type": "AWS::CodePipeline::Pipeline", "Properties": {"RoleArn": "arn:aws:iam::123456789012:role/x",
+  "ArtifactStore": {"Location": "b", "Type": "S3"},
+  "Stages": [
+   {"Name": "S", "Actions": [{"Name": "G", "ActionTypeId": {"Category": "Source", "Owner": "AWS", "Provider": "S3", "Version": "1"}, "OutputArtifacts": [{"Name": "A"}], "Configuration": {"S3Bucket": "b", "S3ObjectKey": "k"}}]},
+   {"Name": "B", "Actions": [{"Fn::If": ["C",
+      {"Name": "X", "ActionTypeId": {"Category": "Source", "Owner": "AWS", "Provider": "S3", "Version": "1"}, "OutputArtifacts": [{"Name": "D"}], "Configuration": {"S3Bucket": "b", "S3ObjectKey": "k"}},
+      {"Name": "X", "ActionTypeId": {"Category": "Source", "Owner": "AWS", "Provider": "S3", "Version": "1"}, "OutputArtifacts": [{"Name": "D"}], "InputArtifacts": [{"Name": "Z"}], "Configuration": {"S3Bucket": "b", "S3ObjectKey": "k"}}]}]},
+   {"Name": "S2", "Actions": [{"Name": "G2", "ActionTypeId": {"Category": "Source", "Owner": "AWS", "Provider": "S3", "Version": "1"}, "OutputArtifacts": [{"Name": "A"}, {"Name": "D"}], "Configuration": {"S3Bucket": "b", "S3ObjectKey": "k"}}]}
+  ]}}}}

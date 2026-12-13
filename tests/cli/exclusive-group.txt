@@ -1,0 +1,4 @@
+args: -t templates/bad/string.yaml --deployment-files x
+stdin: 
+code: 1
+---

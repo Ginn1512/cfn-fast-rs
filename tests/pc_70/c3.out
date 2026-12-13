@@ -1,0 +1,3 @@
+1:211:1:219:E1028:{'x': 1} is not one of ['C']
+1:211:1:219:E1028:{'x': 1} is not of type 'string'
+1:302:1:315:W1001:GetAtt to resource 'A' that may not be available when condition 'C' is False at Resources/Q/Properties/DisplayName

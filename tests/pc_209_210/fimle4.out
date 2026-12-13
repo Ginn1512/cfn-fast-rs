@@ -1,0 +1,2 @@
+fimle4.yaml:11:50:11:60:E1011:'SecondKey3' is not one of ['SecondKey1', 'SecondKey2'] for mapping 'MapName' and key 'TopKey1'
+fimle4.yaml:15:80:15:85:E1011:Additional properties are not allowed ('Other' was unexpected)

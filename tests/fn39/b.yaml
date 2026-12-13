@@ -1,0 +1,29 @@
+Parameters:
+  P:
+    Type: String
+Conditions:
+  C: !Equals [!Ref P, x]
+Resources:
+  B:
+    Type: AWS::S3::Bucket
+    Properties:
+      Tags:
+        - Key: {Ref: {"Fn::Cidr": ["10.0.0.0/16", 2, 8]}}
+          Value: {Ref: {"Fn::GetAZs": ""}}
+        - Key: {Ref: {"Fn::ImportValue": "x"}}
+          Value: {Ref: {"Fn::Split": [",", "a,b"]}}
+        - Key: {Ref: {"Fn::Transform": {"Name": "x"}}}
+          Value: {Ref: {"Condition": "C"}}
+        - Key: {Ref: {"Fn::Equals": [a, b]}}
+          Value: {Ref: {"Fn::GetStackOutput": {"a": 1}}}
+        - Key: {Ref: {"Fn::Split": [a]}}
+          Value: {Ref: {"Fn::If": [C, P, B]}}
+        - Key: {Ref: {"Fn::If": [C, P]}}
+          Value: {Ref: {"Fn::If": [1, P, B]}}
+        - Key: {Ref: {"Fn::If": [C, P, {"Fn::Sub": "x"}]}}
+          Value: {Ref: {"Fn::If": [C, {"Ref": "AWS::NoValue"}, [x]]}}
+  Q:
+    Type: AWS::SNS::Topic
+    Properties:
+      Subscription: {Ref: {"Fn::If": [KhongCo, a, b]}}
+      TopicName: {Ref: {"Fn::Base64": "a"}}

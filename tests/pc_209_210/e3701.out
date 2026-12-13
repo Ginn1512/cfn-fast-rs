@@ -1,0 +1,4 @@
+e3701.json:1:443:1:448:E3012:['a'] is not of type 'object'
+e3701.json:1:673:1:679:E3701:'MyApp' is not previously defined as an 'OutputArtifact'
+e3701.json:1:996:1:1002:E3701:'MyApp' is not previously defined as an 'OutputArtifact'
+e3701.json:1:1234:1:1240:E3701:'MyApp' is not previously defined as an 'OutputArtifact'

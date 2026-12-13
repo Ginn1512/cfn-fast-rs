@@ -1,0 +1,2 @@
+templates: [i.json, p.yaml]
+ignore_templates: [p.yaml]

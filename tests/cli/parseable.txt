@@ -1,0 +1,7 @@
+args: -f parseable templates/bad/duplicate.yaml
+stdin: 
+code: 2
+---
+templates/bad/duplicate.yaml:3:3:3:13:E0000:Duplicate found 'mySnsTopic' (line 3)
+templates/bad/duplicate.yaml:9:3:9:13:E0000:Duplicate found 'mySnsTopic' (line 9)
+templates/bad/duplicate.yaml:13:3:13:13:E0000:Duplicate found 'mySnsTopic' (line 13)

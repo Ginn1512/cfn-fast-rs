@@ -1,0 +1,48 @@
+Parameters:
+  Name:
+    Type: String
+Resources:
+  B1:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: {Ref: {"Fn::Select": [9, [a]]}}
+  B2:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: {Ref: {"Fn::Base64": [a]}}
+  B3:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: {Ref: {"Fn::Select": [0, [a]]}}
+  B4:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: {Ref: {"Ref": Nope}}
+  B5:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: {Ref: {"Fn::Join": [",", [{Ref: Nope2}]]}}
+  B6:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: {Ref: {"Fn::Split": [",", a]}}
+  B7:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: {Ref: {"Fn::Sub": "${Nope3}"}}
+  B8:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: {Ref: {"Fn::GetAZs": bogus}}
+  B9:
+    Type: AWS::S3::Bucket
+    Properties:
+      Tags: [{Key: {Ref: {"Fn::Cidr": [a, 300, 8]}}, Value: x}]
+  B10:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: {"Fn::Join": ["", [{Ref: {"Fn::Select": [5, [a]]}}]]}
+  B11:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: {Ref: {"Ref": Name}}

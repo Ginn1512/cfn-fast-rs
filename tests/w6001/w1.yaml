@@ -1,0 +1,54 @@
+Parameters:
+  P:
+    Type: String
+Conditions:
+  C: !Equals [!Ref P, a]
+Resources:
+  B:
+    Type: AWS::SNS::Topic
+Outputs:
+  O1:
+    Value: !ImportValue x
+  O2:
+    Value: !Join ["", [a, !ImportValue y]]
+  O3:
+    Value: !Sub ["${a}", {a: !ImportValue z}]
+  O4:
+    Value: !Select [0, !Split [",", !ImportValue w]]
+  O5:
+    Value: !If [C, !ImportValue v, b]
+  O6:
+    Value:
+      Ref:
+        Fn::ImportValue: u
+  O7:
+    Value: !Base64 {"Fn::ImportValue": t}
+  O8:
+    Value: b
+    Export:
+      Name: !ImportValue s
+  O9:
+    Value: !GetAtt [B, !ImportValue r]
+  O10:
+    Value: !Join [",", !Split [",", !ImportValue q]]
+  O11:
+    Value: !ImportValue {"Fn::Sub": "${AWS::StackName}-x"}
+  O12:
+    Value: !FindInMap [!ImportValue m, a, b]
+  O13:
+    Value: !Select [!ImportValue i, [a, b]]
+  O14:
+    Value: !Sub
+      - "${a}-${b}"
+      - a: !Join ["", [!ImportValue j]]
+        b: !If [C, !ImportValue k, !Ref AWS::NoValue]
+  O15:
+    Value: !GetAZs {"Fn::ImportValue": g}
+  O16:
+    Value: !Cidr [!ImportValue c, 2, 5]
+  O17:
+    Value: !Join [!ImportValue d, [a]]
+  O18:
+    Value: [!ImportValue e]
+  O19:
+    Value: !ImportValue [x, y]

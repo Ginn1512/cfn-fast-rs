@@ -1,0 +1,9 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Parameters:
+  Q: {Type: String, Pattern: "^a+$"}
+  R: {Type: "List<Number>", AllowedValues: [1, 2]}
+  X: {Type: String, Default: ok}
+  Y: bad
+Resources:
+  Topic:
+    Type: AWS::SNS::Topic

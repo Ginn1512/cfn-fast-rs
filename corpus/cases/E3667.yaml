@@ -1,0 +1,5 @@
+Resources:
+  R:
+    Type: AWS::Redshift::Cluster
+    Properties:
+      NodeType: not.a.type

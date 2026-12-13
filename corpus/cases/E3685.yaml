@@ -1,0 +1,8 @@
+Resources:
+  F:
+    Type: AWS::Lambda::Function
+    Properties:
+      PackageType: Image
+      Role: arn:aws:iam::123456789012:role/r
+      Code: {ImageUri: 123456789012.dkr.ecr.us-east-1.amazonaws.com/r:1}
+      Handler: index.handler

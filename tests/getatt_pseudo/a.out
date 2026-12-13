@@ -1,0 +1,9 @@
+a.yaml:10:27:10:48:E1010:'123456789012' is not one of ['B', 'T', 'Q'] when {'Ref': 'AWS::AccountId'} is resolved
+a.yaml:10:27:10:48:E3024:'123456789012' is not one of ['B', 'T', 'Q'] when {'Ref': 'AWS::AccountId'} is resolved
+a.yaml:12:27:12:48:E1010:'aws' is not one of ['B', 'T', 'Q'] when {'Ref': 'AWS::Partition'} is resolved
+a.yaml:12:27:12:48:E3024:'aws' is not one of ['B', 'T', 'Q'] when {'Ref': 'AWS::Partition'} is resolved
+a.yaml:14:27:14:48:E1010:'teststack' is not one of ['B', 'T', 'Q'] when {'Ref': 'AWS::StackName'} is resolved
+a.yaml:14:27:14:48:E3024:'teststack' is not one of ['B', 'T', 'Q'] when {'Ref': 'AWS::StackName'} is resolved
+a.yaml:15:27:15:48:E1010:'amazonaws.com' is not one of ['B', 'T', 'Q'] when {'Ref': 'AWS::URLSuffix'} is resolved
+a.yaml:19:27:19:45:E1010:'us-east-1' is not one of ['B', 'T', 'Q'] when {'Ref': 'AWS::Region'} is resolved
+a.yaml:22:21:22:39:E6101:'us-east-1' is not one of ['B', 'T', 'Q'] when {'Ref': 'AWS::Region'} is resolved

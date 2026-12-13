@@ -1,0 +1,5 @@
+e8004av.json:1:310:1:321:E1001:expected minimum property count: 1, found: 0
+e8004av.json:1:95:1:110:E2001:'sg-12345' is not of type 'array'
+e8004av.json:1:249:1:260:E8004:'isProduction' is not one of []
+e8004av.json:1:280:1:291:E8004:'isPrimary' is not one of []
+e8004av.json:1:209:1:233:W8001:Condition isPrimaryAndProduction not used

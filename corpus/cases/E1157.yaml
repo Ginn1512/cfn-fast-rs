@@ -1,0 +1,5 @@
+Resources:
+  Q:
+    Type: AWS::SQS::Queue
+    Properties:
+      KmsMasterKeyId: 'arn:aws:kms:us-east-1:123456789012:foo/bar'

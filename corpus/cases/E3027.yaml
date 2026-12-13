@@ -1,0 +1,8 @@
+Resources:
+  R:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: 'rate(5 minute)'
+      State: ENABLED
+      Targets:
+        - {Arn: 'arn:aws:sqs:us-east-1:123456789012:q', Id: t}

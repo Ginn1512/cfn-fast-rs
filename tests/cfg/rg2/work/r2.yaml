@@ -1,0 +1,31 @@
+Parameters:
+  Port:
+    Type: Number
+Resources:
+  A:
+    Type: Org::Nest::Res
+    Properties:
+      Rules:
+        - Port: 0
+          Proto: icmp
+        - Proto: tcp
+        - Port: 5
+          Extra: x
+      Tags: [a, 1]
+      Enabled: maybe
+  B:
+    Type: Org::Nest::Res
+    Properties:
+      Rules:
+        - Port: !Ref Port
+      Enabled: true
+  C:
+    Type: Org::Thing::Res
+    Properties:
+      Name: !Join ["", [a, b, c]]
+      Count: !Ref Port
+Outputs:
+  X:
+    Value: !GetAtt B.Arn
+  Y:
+    Value: !Ref B

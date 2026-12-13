@@ -1,0 +1,5 @@
+module.yaml:8:7:8:16:E1020:'Missing' is not valid under any of the given schemas
+module.yaml:8:7:8:16:E3030:'Missing' is not one of ['Mod', 'Q', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+module.yaml:8:7:8:16:E3031:'Missing' does not match '^Mod.+'
+module.yaml:11:3:11:4:E1020:'Missing' is not one of ['AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+module.yaml:11:3:11:4:W8001:Condition C not used

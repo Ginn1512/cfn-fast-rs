@@ -1,0 +1,7 @@
+Resources:
+  R:
+    Type: AWS::SageMaker::DataQualityJobDefinition
+    Properties:
+      JobResources:
+        ClusterConfig:
+          InstanceType: not.a.type

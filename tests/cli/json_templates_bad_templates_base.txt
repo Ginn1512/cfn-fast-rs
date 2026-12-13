@@ -1,0 +1,111 @@
+args: -f json -t templates/bad/templates/base.yaml
+stdin:
+code: 2
+---
+[
+    {
+        "Filename": "templates/bad/templates/base.yaml",
+        "Id": "7558fc4e-f8a7-0af5-cf4a-52f04c14bb6d",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 25,
+                "LineNumber": 1
+            },
+            "Path": [
+                "AWSTemplateFormatVersion"
+            ],
+            "Start": {
+                "ColumnNumber": 1,
+                "LineNumber": 1
+            }
+        },
+        "Message": "'2010-09-10' is not one of ['2010-09-09']",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the basic CloudFormation template components are properly configured",
+            "Id": "E1001",
+            "ShortDescription": "Basic CloudFormation Template Configuration",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    },
+    {
+        "Filename": "templates/bad/templates/base.yaml",
+        "Id": "00f9afcb-665d-fdc9-1f04-56516a7077ac",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 10,
+                "LineNumber": 2
+            },
+            "Path": [
+                "Transform"
+            ],
+            "Start": {
+                "ColumnNumber": 1,
+                "LineNumber": 2
+            }
+        },
+        "Message": "'Name' is a required property",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Validate that the transforms section of a template is properly configured",
+            "Id": "E1005",
+            "ShortDescription": "Validate Transform configuration",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/transform-section-structure.html"
+        }
+    },
+    {
+        "Filename": "templates/bad/templates/base.yaml",
+        "Id": "c1a915f4-8943-09f2-5151-7a1b0b00f165",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 6,
+                "LineNumber": 3
+            },
+            "Path": [
+                "Transform",
+                "key"
+            ],
+            "Start": {
+                "ColumnNumber": 3,
+                "LineNumber": 3
+            }
+        },
+        "Message": "Additional properties are not allowed ('key' was unexpected)",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Validate that the transforms section of a template is properly configured",
+            "Id": "E1005",
+            "ShortDescription": "Validate Transform configuration",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/transform-section-structure.html"
+        }
+    },
+    {
+        "Filename": "templates/bad/templates/base.yaml",
+        "Id": "7440d084-94e4-de2e-6429-790ede7aa313",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 10,
+                "LineNumber": 4
+            },
+            "Path": [
+                "Resources"
+            ],
+            "Start": {
+                "ColumnNumber": 1,
+                "LineNumber": 4
+            }
+        },
+        "Message": "expected minimum property count: 1, found: 0",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the basic CloudFormation template components are properly configured",
+            "Id": "E1001",
+            "ShortDescription": "Basic CloudFormation Template Configuration",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    }
+]

@@ -1,0 +1,29 @@
+Parameters:
+  Env:
+    Type: String
+Mappings:
+  location:
+    us-east-1:
+      primary: "True"
+Conditions:
+  isPrimary: !Equals ["True", !FindInMap [location, !Ref "AWS::Region", primary]]
+  isProd: !Equals [!Ref Env, Prod]
+Resources:
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: {}
+  F1:
+    Type: AWS::Lambda::Function
+    Properties:
+      Handler: index.handler
+      Role: !If [isPrimary, !GetAtt Role.Arn, !Ref "AWS::NoValue"]
+      Code: {ZipFile: "x"}
+      Runtime: python3.12
+  F2:
+    Type: AWS::Lambda::Function
+    Properties:
+      Handler: index.handler
+      Role: !If [isProd, !GetAtt Role.Arn, !Ref "AWS::NoValue"]
+      Code: {ZipFile: "x"}
+      Runtime: python3.12

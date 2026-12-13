@@ -1,0 +1,28 @@
+Parameters:
+  P:
+    Type: String
+Conditions:
+  C: !Equals [!Ref P, x]
+Resources:
+  B:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: {Ref: {"Fn::If": [KhongCo, a, b]}}
+      Tags:
+        - Key: {Ref: {"Fn::If": [C, a, b]}}
+          Value: {Ref: {"Fn::ToJsonString": 1}}
+        - Key: {Ref: {"Ref": P}}
+          Value: {Ref: {"Fn::Sub": "x"}}
+        - Key: {Ref: {"Fn::Length": "x"}}
+          Value: {Ref: {"Fn::GetAtt": [B, Arn]}}
+        - Key: {Ref: {"Fn::Join": ["", [a]]}}
+          Value: {Ref: {"Fn::Base64": [a]}}
+        - Key: {Ref: {"Fn::Select": [0, [a]]}}
+          Value: {Ref: {"Fn::FindInMap": [a, b, c]}}
+        - Key: {Ref: {"Foo": 1}}
+          Value: {Ref: {"Fn::If": [C, a]}}
+Outputs:
+  O:
+    Value: {Ref: {"Fn::If": [KhongCo, a, b]}}
+  O2:
+    Value: !If [C, {Ref: {"Fn::If": [KhongCo, a, b]}}, x]

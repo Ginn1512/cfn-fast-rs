@@ -1,0 +1,6 @@
+Resources:
+  B:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      Type: application
+      Subnets: [subnet-12345678]

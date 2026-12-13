@@ -1,0 +1,27 @@
+Parameters:
+  Good:
+    Type: String
+    Default: a
+  Num:
+    Type: Number
+    AllowedPattern: x
+  ListP:
+    Type: CommaDelimitedList
+    MaxValue: 3
+  Bad1:
+    Type: String
+    Default: [a]
+    NoEcho: maybe
+  Bad2:
+    Description: 5
+  Bad3:
+    Type: String
+    Extra: 1
+  Bad4: text
+  "bad name":
+    Type: String
+Resources:
+  Q:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Ref Good

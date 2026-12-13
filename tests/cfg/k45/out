@@ -1,0 +1,1 @@
+'output_file' cannot be set in @CWD@/.cfnlintrc; set it with a CLI flag, --config-file, or ~/.cfnlintrc

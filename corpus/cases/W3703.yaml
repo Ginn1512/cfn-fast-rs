@@ -1,0 +1,4 @@
+Resources:
+  G:
+    Type: AWS::EC2::VPNGateway
+    Properties: {Type: ipsec.2}

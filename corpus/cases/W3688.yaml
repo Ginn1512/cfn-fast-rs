@@ -1,0 +1,4 @@
+Resources:
+  C:
+    Type: AWS::RDS::DBCluster
+    Properties: {Engine: aurora-mysql, SnapshotIdentifier: snap, MasterUsername: u}

@@ -1,0 +1,8 @@
+# flags: --include-experimental
+Resources:
+  T:
+    Type: AWS::SNS::Topic
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: store events
+        unknownfield: x

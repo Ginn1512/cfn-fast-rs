@@ -1,0 +1,1 @@
+-r bad-region -f quiet b.yaml

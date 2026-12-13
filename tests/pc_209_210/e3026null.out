@@ -1,0 +1,4 @@
+e3026null.json:1:1:1:2:E0002:Unknown exception while processing rule E3026: "'NoneType' object is not iterable"
+e3026null.json:1:1167:1:1172:E3026:"AutomaticFailoverEnabled" must be misssing or True when setting up a cluster when when condition "isCluster" is True at Resources/BasicReplicationGroup/Properties/CacheParameterGroupName/Fn::If/1/Ref/AutomaticFailoverEnabled
+e3026null.json:1:2472:1:2477:E3026:"NumCacheClusters" must be greater than one when creating a cluster at Resources/ThirdReplicationGroup/Properties/CacheParameterGroupName/Ref/NumCacheClusters
+e3026null.json:1:3035:1:3040:E3026:"NumCacheClusters" must be greater than one when creating a cluster at Resources/FourtReplicationGroup/Properties/CacheParameterGroupName/Ref/NumCacheClusters

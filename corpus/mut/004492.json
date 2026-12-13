@@ -1,0 +1,1 @@
+{"Resources": {"Module": {"Fn::Length": "x"}}, "Outputs": {"OutputModuleAtt": {"Value": {"Ref": "ModuleResource"}}}}

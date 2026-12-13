@@ -1,0 +1,9 @@
+Resources:
+  F:
+    Type: AWS::Lambda::Function
+    Properties:
+      Handler: index.handler
+      Runtime: python3.12
+      Role: arn:aws:iam::123456789012:role/r
+      Code: {ZipFile: x}
+      Architectures: !Split [',', 'x86_64,badarch']

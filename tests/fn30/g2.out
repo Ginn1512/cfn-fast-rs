@@ -1,0 +1,7 @@
+7:7:7:16:E1010:'Nope' is not one of ['B1', 'T']
+8:7:8:18:E1010:'Nope.X' is not one of ['Arn', 'DomainName', 'DualStackDomainName', 'RegionalDomainName', 'MetadataTableConfiguration.S3TablesDestination.TableNamespace', 'MetadataTableConfiguration.S3TablesDestination.TableArn', 'MetadataConfiguration.Destination', 'MetadataConfiguration.JournalTableConfiguration.TableName', 'MetadataConfiguration.JournalTableConfiguration.TableArn', 'MetadataConfiguration.InventoryTableConfiguration.TableName', 'MetadataConfiguration.InventoryTableConfiguration.TableArn', 'MetadataConfiguration.AnnotationTableConfiguration.TableName', 'MetadataConfiguration.AnnotationTableConfiguration.TableArn', 'WebsiteURL'] in ['us-east-1']
+9:7:9:21:E1019:'Nope' is not one of ['B1', 'T']
+11:25:11:30:E1010:'Nope5' is not one of ['B1', 'T']
+11:25:11:30:E3024:'Nope5' is not one of ['B1', 'T']
+12:11:12:16:E1019:'Nope6' is not one of ['B1', 'T']
+12:11:12:16:E3024:'Nope6' is not one of ['B1', 'T']

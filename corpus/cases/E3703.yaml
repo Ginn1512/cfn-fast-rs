@@ -1,0 +1,19 @@
+Resources:
+  P:
+    Type: AWS::CodePipeline::Pipeline
+    Properties:
+      RoleArn: arn:aws:iam::123456789012:role/r
+      ArtifactStore: {Type: S3, Location: b}
+      Stages:
+        - Name: S
+          Actions:
+            - Name: a
+              ActionTypeId: {Category: Source, Owner: AWS, Provider: S3, Version: '1'}
+              Configuration: {S3Bucket: b, S3ObjectKey: k}
+              OutputArtifacts: [{Name: src}]
+        - Name: D
+          Actions:
+            - Name: d
+              ActionTypeId: {Category: Deploy, Owner: AWS, Provider: CloudFormation, Version: '1'}
+              InputArtifacts: [{Name: src}]
+              Configuration: {ActionMode: CREATE_UPDATE, StackName: s, TemplatePath: 'other::t.yaml'}

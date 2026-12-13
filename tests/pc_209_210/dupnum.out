@@ -1,0 +1,1 @@
+dupnum.yaml:1:1:1:1:E0000:Template could not be parsed: 'int' object has no attribute 'start_mark'

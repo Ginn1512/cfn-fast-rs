@@ -1,0 +1,29 @@
+Resources:
+  Z:
+    Type: AWS::Route53::HostedZone
+    Properties:
+      Name: example.com
+  G:
+    Type: AWS::Route53::RecordSetGroup
+    Properties:
+      HostedZoneId: !Ref Z
+      RecordSets:
+        - Name: www1.example.com
+          Type: AAAA
+          TTL: "300"
+          ResourceRecords:
+            - "bad1"
+            - null
+            - "bad2"
+            - "bad3"
+  R:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneId: !Ref Z
+      Name: www2.example.com
+      Type: AAAA
+      TTL: "300"
+      ResourceRecords:
+        - "bad4"
+        - null
+        - "bad5"

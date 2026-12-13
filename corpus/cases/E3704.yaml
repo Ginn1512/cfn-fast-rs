@@ -1,0 +1,7 @@
+Resources:
+  R:
+    Type: AWS::ElastiCache::ReplicationGroup
+    Properties:
+      ReplicationGroupDescription: d
+      Engine: valkey
+      CacheNodeType: cache.t3.micro

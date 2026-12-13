@@ -1,0 +1,13 @@
+digraph "template" {
+PollerFunctionIamRole [label="PollerFunctionIamRole\n<AWS::IAM::Role>", color=black, shape=ellipse, type=Resource];
+PollerFunction [label="PollerFunction\n<AWS::Lambda::Function>", color=black, shape=ellipse, type=Resource];
+PollerEventRuleIamRole [label="PollerEventRuleIamRole\n<AWS::IAM::Role>", color=black, shape=ellipse, type=Resource];
+PollerEventRule [label="PollerEventRule\n<AWS::Events::Rule>", color=black, shape=ellipse, type=Resource];
+PollerFunctionEventInvokePermission [label="PollerFunctionEventInvokePermission\n<AWS::Lambda::Permission>", color=black, shape=ellipse, type=Resource];
+PollerFunction -> PollerFunctionIamRole [key=0, source_paths="[\"Properties\", \"Role\"]", label=GetAtt, color=black];
+PollerEventRuleIamRole -> PollerFunction [key=0, source_paths="[\"Properties\", \"Policies\", 0, \"PolicyDocument\", \"Statement\", 0, \"Resource\", 0]", label=GetAtt, color=black];
+PollerEventRule -> PollerEventRuleIamRole [key=0, source_paths="[\"Properties\", \"RoleArn\"]", label=GetAtt, color=black];
+PollerEventRule -> PollerFunction [key=0, source_paths="[\"Properties\", \"Targets\", 0, \"Arn\"]", label=GetAtt, color=black];
+PollerFunctionEventInvokePermission -> PollerFunction [key=0, source_paths="[\"Properties\", \"FunctionName\"]", label=Ref, color=black];
+PollerFunctionEventInvokePermission -> PollerEventRule [key=0, source_paths="[\"Properties\", \"SourceArn\"]", label=GetAtt, color=black];
+}

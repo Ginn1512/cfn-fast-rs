@@ -1,0 +1,1 @@
+{"Resources": {"MyReport": {"Fn::GetAtt": ["KhongCo", "Arn"]}}, "Outputs": {"TpsCode": {"Value": {"Fn::GetAtt": ["MyReport", "TPSCode"]}}}}

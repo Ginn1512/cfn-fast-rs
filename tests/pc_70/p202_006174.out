@@ -1,0 +1,7 @@
+1:499:1:510:E1018:expected minimum item count: 2, found: 1
+1:723:1:728:E1020:'Github' is not one of ['TestPipeline', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+1:264:1:273:E1156:'arn:aws:iam:::role/AWSCodePipelineRole' is not a 'AWS::IAM::Role.Arn' with pattern '^arn:aws[a-zA-Z-]*:iam::\\d{12}:role/.+$'
+1:264:1:273:E3031:'arn:aws:iam:::role/AWSCodePipelineRole' does not match 'arn:aws(-[\\w]+)*:iam::[0-9]{12}:role/.*'
+1:758:1:768:E3700:'Source' is not one of ['Build', 'Approval', 'Deploy', 'Test', 'Invoke', 'Compute']
+1:1230:1:1236:E3701:'MyApp' is not previously defined as an 'OutputArtifact'
+1:499:1:510:E3702:expected minimum item count: 2, found: 1 when using {'Owner': 'ThirdParty', 'Category': 'Source', 'Provider': 'GitHub'}

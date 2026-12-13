@@ -1,0 +1,1 @@
+-r us-east-1 bad -f quiet g.yaml

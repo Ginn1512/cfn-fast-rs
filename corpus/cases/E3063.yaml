@@ -1,0 +1,8 @@
+Resources:
+  D:
+    Type: AWS::GuardDuty::Detector
+    Properties:
+      Enable: true
+      DataSources: {S3Logs: {Enable: true}}
+      Features:
+        - {Name: S3_DATA_EVENTS, Status: ENABLED}

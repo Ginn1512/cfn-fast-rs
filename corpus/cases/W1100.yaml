@@ -1,0 +1,9 @@
+Resources:
+  T:
+    Type: AWS::SNS::Topic
+    Properties: &p
+      TopicName: a
+  U:
+    Type: AWS::SNS::Topic
+    Properties:
+      <<: *p

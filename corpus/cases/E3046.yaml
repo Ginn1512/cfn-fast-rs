@@ -1,0 +1,10 @@
+Resources:
+  T:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      ContainerDefinitions:
+        - Name: c
+          Image: nginx
+          LogConfiguration:
+            LogDriver: awslogs
+            Options: {awslogs-group: g}

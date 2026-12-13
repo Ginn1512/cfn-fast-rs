@@ -1,0 +1,20 @@
+Transform: AWS::LanguageExtensions
+Parameters:
+  Stage:
+    Type: String
+    Default: Prod
+Conditions:
+  IsProd: !Equals [!Ref Stage, Prod]
+Mappings:
+  MapName:
+    TopKey1:
+      SecondKey1: a
+Resources:
+  M:
+    Type: AWS::AppMesh::Mesh
+    Properties:
+      MeshName: !FindInMap [x, !If [IsProd, TopKey1, TopKey2], !If [IsProd, SecondKey1, SecondKey2]]
+  N:
+    Type: AWS::AppMesh::Mesh
+    Properties:
+      MeshName: !FindInMap [MapName, TopKey1, !If [IsProd, SecondKey1, SecondKey2]]

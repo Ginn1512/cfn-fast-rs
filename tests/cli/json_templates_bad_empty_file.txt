@@ -1,0 +1,30 @@
+args: -f json -t templates/bad/empty_file.yaml
+stdin:
+code: 2
+---
+[
+    {
+        "Filename": "templates/bad/empty_file.yaml",
+        "Id": "ac17eb8d-aec2-24bd-d36b-c0859aff544e",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 1,
+                "LineNumber": 1
+            },
+            "Path": [],
+            "Start": {
+                "ColumnNumber": 1,
+                "LineNumber": 1
+            }
+        },
+        "Message": "'Resources' is a required property",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the basic CloudFormation template components are properly configured",
+            "Id": "E1001",
+            "ShortDescription": "Basic CloudFormation Template Configuration",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    }
+]

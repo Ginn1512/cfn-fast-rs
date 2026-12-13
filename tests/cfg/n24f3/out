@@ -1,0 +1,13 @@
+pty.json:1:19:1:22:E2900:{'a': 1} is not of type 'string', 'integer', 'number', 'boolean'
+pty.json:1:70:1:73:E2900:[1, 2] is not of type 'string', 'integer', 'number', 'boolean'
+pty.json:1:119:1:122:E2900:'a,b' is not of type 'array'
+pty.json:1:167:1:170:E2900:['x'] is not of type 'string', 'integer', 'number', 'boolean'
+pty.json:1:167:1:170:E2900:['x'] is not one of ['x', 'y']
+t.yaml:3:3:3:4:W2001:Parameter S not used.
+t.yaml:3:3:3:4:W2001:Parameter S not used.
+t.yaml:4:3:4:4:W2001:Parameter N not used.
+t.yaml:4:3:4:4:W2001:Parameter N not used.
+t.yaml:5:3:5:4:W2001:Parameter L not used.
+t.yaml:5:3:5:4:W2001:Parameter L not used.
+t.yaml:6:3:6:4:W2001:Parameter E not used.
+t.yaml:6:3:6:4:W2001:Parameter E not used.

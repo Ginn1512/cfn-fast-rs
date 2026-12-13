@@ -1,0 +1,6 @@
+Resources:
+  C:
+    Type: AWS::RDS::DBCluster
+    Properties:
+      Engine: mysql
+      MonitoringRoleArn: arn:aws:iam::123456789012:role/r

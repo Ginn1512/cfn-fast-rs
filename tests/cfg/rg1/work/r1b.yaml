@@ -1,0 +1,28 @@
+Resources:
+  Good:
+    Type: Org::Thing::Res
+    Properties:
+      Name: abc
+      Count: 3
+  Bad:
+    Type: Org::Thing::Res
+    Properties:
+      Name: ab
+      Count: 30
+      Mode: z
+      Extra: 1
+  Missing:
+    Type: Org::Thing::Res
+    Properties:
+      Count: 1
+  Other:
+    Type: Org::Other::Res
+    Properties:
+      A: 1
+Outputs:
+  A:
+    Value: !GetAtt Good.Arn
+  B:
+    Value: !GetAtt Good.Id
+  C:
+    Value: !Ref Good

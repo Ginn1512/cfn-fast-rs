@@ -1,0 +1,2 @@
+1:328:1:358:E3001:'SNSTopicWithSecretNameInRef ' does not match any of the regexes: '^[a-zA-Z0-9]+$'
+1:296:1:305:W2010:Don't use 'NoEcho' parameter 'NoEchoParam' in resource metadata

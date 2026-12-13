@@ -1,0 +1,6 @@
+AWS::S3::Bucket BucketName == "x" ERROR
+AWS::S3::Bucket BucketName != "My_Bad_Bucket" WARN
+AWS::RDS::DBInstance Engine IN [postgres, aurora] ERROR "engine khong duoc phep"
+AWS::RDS::DBInstance DBInstanceClass REGEX_MATCH "^db\.t3" ERROR
+AWS::EC2::SecurityGroup GroupDescription IS NOT_DEFINED
+AWS::Lambda::Function Timeout >= 10 ERROR

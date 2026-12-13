@@ -1,0 +1,4 @@
+args: -f q x
+stdin: 
+code: 1
+---

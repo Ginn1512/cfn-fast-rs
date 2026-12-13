@@ -1,0 +1,9 @@
+e8004.json:1:2758:1:2770:E3003:'Role' is a required property
+e8004.json:1:903:1:915:E8004:'us-east-1a' is not one of ['location']
+e8004.json:1:1225:1:1244:W1001:Ref to resource 'mySubnet' that may not be available when condition 'isPrimaryAndProduction' is False and when condition 'isDevelopment' is True at Resources/myInstance1/Properties/SubnetId/Fn::If/1
+e8004.json:1:1527:1:1539:W1028:['Fn::If', 2] is not reachable. When setting condition 'isPrimary' to False. Where existing status for condition 'isPrimaryAndProduction' is True
+e8004.json:1:2208:1:2219:W1028:['Fn::If', 2] is not reachable. When setting condition 'isPrimary' to False. Where existing status for condition 'isPrimaryAndProduction' is True
+e8004.json:1:2977:1:2986:W2531:Runtime 'nodejs18.x' was deprecated on '2025-09-01'. Creation was disabled on '2027-07-29' and update on '2027-08-31'. Please consider updating to 'nodejs24.x'
+e8004.json:1:1602:1:1615:W3698:'VirtualName' is ignored when 'Ebs' is specified
+e8004.json:1:647:1:664:W8001:Condition isNotProduction not used
+e8004.json:1:780:1:805:W8001:Condition isPrimaryAndProdOrStage not used

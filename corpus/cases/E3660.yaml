@@ -1,0 +1,5 @@
+Resources:
+  A:
+    Type: AWS::ApiGateway::RestApi
+    Properties:
+      Description: no name

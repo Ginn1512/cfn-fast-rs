@@ -1,0 +1,15 @@
+Mappings:
+  M:
+    K:
+      a: "{{resolve:ssm:x}}"
+      b: AWS::Region
+      c: ~
+      d: {x: 1}
+      "": 1
+    "": {a: 1}
+    E: {}
+  N: [1]
+  O: ~
+  "x-y": {a: {b: 1}}
+Resources:
+  T: {Type: AWS::SNS::Topic}

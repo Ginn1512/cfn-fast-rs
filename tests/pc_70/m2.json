@@ -1,0 +1,1 @@
+{"Resources": {"Module": {"Type": "AWS::S3::Bucket", "Properties": {"Fn::ToJsonString": 1}}}}

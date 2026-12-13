@@ -1,0 +1,1 @@
+-f parseable -s reg2/sub -s reg -t r2.yaml

@@ -1,0 +1,62 @@
+args: -f json -t templates/bad/modules/bad_has_create_policy.yaml
+stdin:
+code: 2
+---
+[
+    {
+        "Filename": "templates/bad/modules/bad_has_create_policy.yaml",
+        "Id": "483dc63e-fbd8-2bf1-d69d-026e523d33ea",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 19,
+                "LineNumber": 6
+            },
+            "Path": [
+                "Resources",
+                "MyModule",
+                "CreationPolicy"
+            ],
+            "Start": {
+                "ColumnNumber": 5,
+                "LineNumber": 6
+            }
+        },
+        "Message": "False schema does not allow {'EnableVersionUpgrade': False}",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the basic CloudFormation resources are properly configured",
+            "Id": "E3001",
+            "ShortDescription": "Basic CloudFormation Resource Check",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    },
+    {
+        "Filename": "templates/bad/modules/bad_has_create_policy.yaml",
+        "Id": "14c8fe16-a1b4-1eb2-c328-529bb7928d17",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 19,
+                "LineNumber": 6
+            },
+            "Path": [
+                "Resources",
+                "MyModule",
+                "CreationPolicy"
+            ],
+            "Start": {
+                "ColumnNumber": 5,
+                "LineNumber": 6
+            }
+        },
+        "Message": "CreationPolicy is not permitted within Modules",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Check that Modules resources are valid",
+            "Id": "E5001",
+            "ShortDescription": "Check that Modules resources are valid",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/"
+        }
+    }
+]

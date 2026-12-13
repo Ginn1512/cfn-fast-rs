@@ -1,0 +1,74 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Parameters:
+  Env:
+    Type: String
+    Default: dev
+Conditions:
+  IsDev: !Equals [!Ref Env, dev]
+  JoinCond: !Equals [!Join ["", [!Ref Env, x]], devx]
+Mappings:
+  Map:
+    devx:
+      Key: ami-12345678
+Resources:
+  Bucket:
+    Type: AWS::S3::Bucket
+    Metadata:
+      Other:
+        Thing: !Join ["", [a, !Ref Env]]
+      AWS::CloudFormation::Init:
+        config:
+          commands:
+            01:
+              command: !Join ["", ["echo ", !Ref Env]]
+          files:
+            /tmp/a:
+              content: !Join ["", [x, !Ref Env]]
+    Properties:
+      BucketName: !If [IsDev, !Join ["", [b, !Ref Env]], !Join ["-", [c, !Ref Env]]]
+      Tags:
+        - Key: Name
+          Value: !Join ["", [!Ref Env, "-bucket"]]
+        - Key: Sel
+          Value: !Select [0, [!Join ["", [s, !Ref Env]]]]
+        - Key: Sub
+          Value: !Sub
+            - "${X}y"
+            - X: !Join ["", [v, !Ref Env]]
+        - Key: Nested
+          Value: !Join ["", [!Join ["", [n, !Ref Env]], z]]
+  Inst:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !FindInMap [Map, !Join ["", [!Ref Env, x]], Key]
+      UserData: !Base64 {"Fn::Join": ["", ["#!/bin/sh\n", !Ref Env]]}
+  Ignored:
+    Type: AWS::EC2::Instance
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks: [I1022]
+    Properties:
+      ImageId: ami-12345678
+      UserData: !Base64 {"Fn::Join": ["", ["#!/bin/sh\n", !Ref Env]]}
+      Tags:
+        - Key: Name
+          Value: !Join ["", [!Ref Env, "-i"]]
+  IgnoredParent:
+    Type: AWS::EC2::Instance
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks: [E3024]
+    Properties:
+      ImageId: ami-12345678
+      Tags:
+        - Key: Name
+          Value: !Join ["", [!Ref Env, "-p"]]
+Outputs:
+  Out:
+    Value: !Join ["", [!Ref Env, !GetAtt Bucket.Arn, !Sub "a${Env}"]]
+  NotSub:
+    Value: !Join ["", [!Ref Env, !Sub ["${A}", {A: b}]]]
+  Other:
+    Value: !Join ["", [!Ref Env, !Select [0, [a]]]]

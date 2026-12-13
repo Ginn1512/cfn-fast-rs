@@ -1,0 +1,1 @@
+{"IncludeResourceTypes":["AWS::SQS::Queue"],"Patches":{"AWS::SNS::Topic":[{"op":"remove","path":"/x"}]}}

@@ -1,0 +1,19 @@
+1:1:1:2:E0002:Unknown exception while processing rule E2015: "'int' object is not iterable"
+1:1811:1:1822:E1001:expected minimum property count: 1, found: 0
+1:345:1:360:E2001:99999999999 is not of type 'array'
+1:551:1:560:E2001:{'Ref': 'AWS::NoValue'} is not of type 'string'
+1:637:1:646:E2001:{'Ref': 'myMinLength'} is not of type 'string'
+1:605:1:611:E2001:{'Ref': 'myMaxLength'} is not of type 'string'
+1:59:1:77:W2001:Parameter myAllowedPattern not used.
+1:157:1:169:W2001:Parameter myMinValue not used.
+1:220:1:232:W2001:Parameter myMaxValue not used.
+1:283:1:299:W2001:Parameter myAllowedValue not used.
+1:514:1:530:W2001:Parameter MyEmptyDefault not used.
+1:588:1:602:W2001:Parameter MyRefDefault not used.
+1:673:1:692:W2001:Parameter CDLAllowedPattern not used.
+1:893:1:911:W2001:Parameter CDLAllowedValues not used.
+1:1132:1:1160:W2001:Parameter CDLAllowedValuesWithSpaces not used.
+1:1387:1:1420:W2001:Parameter StringDefaultNotInAllowedValues not used.
+1:1498:1:1529:W2001:Parameter BoolDefaultNotInAllowedValues not used.
+1:1600:1:1632:W2001:Parameter BoolDefaultNotAllowedByPattern not used.
+1:1707:1:1740:W2001:Parameter NumberDefaultNotInAllowedValues not used.

@@ -1,0 +1,5 @@
+args: -f json -t templates/good/generic.yaml
+stdin:
+code: 0
+---
+[]

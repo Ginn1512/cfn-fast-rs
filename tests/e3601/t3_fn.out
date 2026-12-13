@@ -1,0 +1,6 @@
+t3_fn.yaml:9:7:9:23:W1020:'Fn::Sub' isn't needed because there are no variables
+t3_fn.yaml:15:7:15:23:E3012:{'Fn::Join': ['', ['{', '}']], 'Khac': 1} is not of type 'string'
+t3_fn.yaml:15:7:15:23:E3601:'StartAt' is a required property
+t3_fn.yaml:15:7:15:23:E3601:'States' is a required property
+t3_fn.yaml:16:9:16:17:E3601:Additional properties are not allowed ('Fn::Join' was unexpected)
+t3_fn.yaml:17:9:17:13:E3601:Additional properties are not allowed ('Khac' was unexpected)

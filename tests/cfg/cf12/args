@@ -1,0 +1,1 @@
+-f parseable -x E1001:sections=Other -t t.yaml

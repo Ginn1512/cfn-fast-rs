@@ -1,0 +1,60 @@
+Resources:
+  G:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: x
+      GroupName: 'bad|name'
+      VpcId: vpc-1
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIpv6: zzz
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIpv6: '2001:db8::1/32'
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIpv6: '2001:db8::/32'
+  S:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref G
+      CidrBlock: 10.0.0.0/24
+      Ipv6CidrBlock: 'fe80::1%eth0/64'
+  P:
+    Type: AWS::EC2::PrefixList
+    Properties:
+      PrefixListName: p
+      AddressFamily: IPv6
+      MaxEntries: 4
+      Entries:
+        - Cidr: '::/129'
+        - Cidr: '::/128'
+  F:
+    Type: AWS::Lambda::Function
+    Properties:
+      Role: 'bad role'
+      Handler: index.h
+      Runtime: python3.12
+      Code:
+        ZipFile: x
+      Layers:
+        - 'arn:aws:lambda:us-east-1:123456789012:layer:x:1'
+  L:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: 'bad name!'
+  B:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: 'Bad_Name'
+  I:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: ami-12
+      SubnetId: subnet-zz
+      SecurityGroupIds:
+        - sg-12

@@ -1,0 +1,6 @@
+Resources:
+  C:
+    Type: AWS::RDS::DBCluster
+    Properties:
+      Engine: aurora-mysql
+      AllocatedStorage: 100

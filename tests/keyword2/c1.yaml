@@ -1,0 +1,16 @@
+Resources:
+  C:
+    Type: AWS::CertificateManager::Certificate
+    Properties:
+      DomainName: a.example.com
+      DomainValidationOptions:
+        - DomainName: a.example.com
+          ValidationDomain: other.com
+        - DomainName: b.example.com
+          ValidationDomain: example.com
+        - DomainName: example.com
+          ValidationDomain: example.com
+        - DomainName: xexample.com
+          ValidationDomain: example.com
+        - DomainName: !Ref AWS::Region
+          ValidationDomain: example.com

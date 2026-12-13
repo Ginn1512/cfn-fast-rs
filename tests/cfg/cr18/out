@@ -1,0 +1,1 @@
+t.yaml:18:7:18:29:E9002:['Resources', 'Q2', 'Properties', 'MessageRetentionPeriod'] must not be defined

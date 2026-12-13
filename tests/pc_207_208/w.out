@@ -1,0 +1,9 @@
+w.yaml:2:3:2:5:W8003:['yes', '{{resolve:ssm:x}}'] will always return False
+w.yaml:3:16:3:33:E1050:expected minimum item count: 3, found: 2
+w.yaml:3:16:3:33:E1050:'bad' is not one of ['ssm', 'ssm-secure', 'secretsmanager']
+w.yaml:4:16:4:61:E1051:Dynamic reference 'resolve:secretsmanager:a:SecretString:b' to secrets manager can only be used in resource properties
+w.yaml:5:3:5:5:W8003:['${x}', 'yes'] will always return False
+w.yaml:6:16:6:42:E1027:Dynamic reference 'resolve:ssm-secure:x' to SSM secure strings can only be used in resource properties
+w.yaml:7:16:7:37:W1053:'{{ resolve:ssm:x }}' has spaces and will not be resolved as a dynamic reference. Remove spaces from '{{resolve:...}}'
+w.yaml:8:3:8:5:W8003:['{{resolve:ssm:x}}', '{{resolve:ssm:x}}'] will always return True or False
+w.yaml:9:3:9:5:W8003:['a{{resolve:ssm:x}}b', 'yes'] will always return False

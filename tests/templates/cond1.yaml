@@ -1,0 +1,12 @@
+Conditions:
+  C: !Equals [2020-01-01, 1:30]
+  D: [~, {a: ~}]
+  E:
+    Fn::If: [x, ~, [~]]
+Rules:
+  R:
+    Assertions:
+      - Assert: ~
+Resources:
+  T: {Type: AWS::SNS::Topic}
+AWSTemplateFormatVersion: "2010-09-09"

@@ -1,0 +1,6 @@
+Transform: AWS::LanguageExtensions
+Mappings:
+  N:
+    1: {b: c}
+Resources:
+  R1: {Type: AWS::SNS::Topic}

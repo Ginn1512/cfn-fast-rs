@@ -1,0 +1,389 @@
+args: -f junit -t mut/000225.json
+stdin:
+code: 2
+---
+<?xml version="1.0" ?>
+<testsuites disabled="0" errors="0" failures="2" tests="330" time="0.0">
+	<testsuite disabled="0" errors="0" failures="2" name="CloudFormation Lint" skipped="22" tests="330" time="0">
+		<testcase name="E4002 Validate the configuration of the Metadata section" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/metadata-section-structure.html"/>
+		<testcase name="W4005 Validate cfnlint configuration in the Metadata" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-cloudformation-interface.html"/>
+		<testcase name="I4010 Template or architecture-relevant resource has no Context block">
+			<skipped type="skipped" message="Experimental rule - not enabled"/>
+		</testcase>
+		<testcase name="W4012 Context field does not match the schema">
+			<skipped type="skipped" message="Experimental rule - not enabled"/>
+		</testcase>
+		<testcase name="W4011 Context block has no 'why'">
+			<skipped type="skipped" message="Experimental rule - not enabled"/>
+		</testcase>
+		<testcase name="E4001 Metadata Interface have appropriate properties" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-cloudformation-interface.html"/>
+		<testcase name="W4001 Metadata Interface parameters exist" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-cloudformation-interface.html"/>
+		<testcase name="E8006 Check Fn::Or structure for validity" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-conditions.html#intrinsic-function-reference-conditions-or"/>
+		<testcase name="E8005 Check Fn::Not structure for validity" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-conditions.html#intrinsic-function-reference-conditions-not"/>
+		<testcase name="E8001 Conditions have appropriate properties" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/conditions-section-structure.html"/>
+		<testcase name="E8007 Check Condition structure for validity" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-conditions.html#intrinsic-function-reference-conditions-and"/>
+		<testcase name="E8002 Check if the referenced Conditions are defined" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/conditions-section-structure.html"/>
+		<testcase name="W8003 Fn::Equals will always return true or false" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-conditions.html#intrinsic-function-reference-conditions-equals"/>
+		<testcase name="W8001 Check if Conditions are Used" url="https://github.com/aws-cloudformation/cfn-lint"/>
+		<testcase name="E8004 Check Fn::And structure for validity" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-conditions.html#intrinsic-function-reference-conditions-and"/>
+		<testcase name="E8003 Check Fn::Equals structure for validity" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-conditions.html#intrinsic-function-reference-conditions-equals"/>
+		<testcase name="E1005 Validate Transform configuration" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/transform-section-structure.html"/>
+		<testcase name="E0200 Validate parameter file configuration" url="https://github.com/aws-cloudformation/cfn-lint"/>
+		<testcase name="W1011 Instead of REFing a parameter for a secret use a dynamic reference" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/security-best-practices.html#creds"/>
+		<testcase name="E2001 Parameters have appropriate properties" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/parameters-section-structure.html"/>
+		<testcase name="W3034 Check if parameter values are between min and max" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/cfn-schema-specification.md#number-size"/>
+		<testcase name="E2002 Parameters have appropriate type" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/best-practices.html#parmtypes"/>
+		<testcase name="E2015 Default value is within parameter constraints" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/parameters-section-structure.html"/>
+		<testcase name="I2010 Parameter limit">
+			<skipped type="skipped" message="Ignored rule"/>
+		</testcase>
+		<testcase name="W2002 Parameter type is not officially supported by CloudFormation" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/cloudformation-supplied-parameter-types.html"/>
+		<testcase name="W2001 Check if Parameters are Used" url="https://github.com/aws-cloudformation/cfn-lint"/>
+		<testcase name="E2010 Parameter limit not exceeded" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/cloudformation-limits.html"/>
+		<testcase name="I2003 Validate AllowedPattern is a valid regexs">
+			<skipped type="skipped" message="Ignored rule"/>
+		</testcase>
+		<testcase name="W2010 NoEcho parameters are not masked when used in Metadata and Outputs" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/parameters-section-structure.html"/>
+		<testcase name="W2030 Check if parameters have a valid value" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/cfn-schema-specification.md#enum"/>
+		<testcase name="I2011 Parameter name limit">
+			<skipped type="skipped" message="Ignored rule"/>
+		</testcase>
+		<testcase name="E2003 Parameters have appropriate names" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/cloudformation-limits.html"/>
+		<testcase name="W2031 Check if parameters have a valid value based on an allowed pattern" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/cfn-schema-specification.md#pattern"/>
+		<testcase name="E2011 Validate the name for a parameter" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/cloudformation-limits.html"/>
+		<testcase name="E1003 Validate the max size of a description" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/cloudformation-limits.html"/>
+		<testcase name="I1002 Validate approaching the template size limit">
+			<skipped type="skipped" message="Ignored rule"/>
+		</testcase>
+		<testcase name="E1002 Validate if a template size is too large" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/cloudformation-limits.html"/>
+		<testcase name="I1003 Validate if we are approaching the max size of a description">
+			<skipped type="skipped" message="Ignored rule"/>
+		</testcase>
+		<testcase name="E1004 Template description can only be a string" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/template-description-structure.html"/>
+		<testcase name="W6001 Check Outputs using ImportValue" url="https://github.com/aws-cloudformation/cfn-lint"/>
+		<testcase name="E6001 Check the properties of Outputs" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/outputs-section-structure.html"/>
+		<testcase name="E6003 Check the type of Outputs" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/outputs-section-structure.html"/>
+		<testcase name="E6005 Validate the Output condition is valid" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/outputs-section-structure.html"/>
+		<testcase name="E6011 Check property names in Outputs" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/outputs-section-structure.html"/>
+		<testcase name="E6101 Validate that outputs values are a string" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/outputs-section-structure.html"/>
+		<testcase name="I6010 Output limit">
+			<skipped type="skipped" message="Ignored rule"/>
+		</testcase>
+		<testcase name="E6102 Validate that output exports have values of strings" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/outputs-section-structure.html"/>
+		<testcase name="E6010 Output limit not exceeded" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/cloudformation-limits.html"/>
+		<testcase name="I6011 Output name limit">
+			<skipped type="skipped" message="Ignored rule"/>
+		</testcase>
+		<testcase name="E6002 Outputs have required properties" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/outputs-section-structure.html"/>
+		<testcase name="E1159 Validate ACM certificate ARN format" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/format_keyword.md#AWS::ACM::Certificate.Arn"/>
+		<testcase name="E1158 Validate SNS topic ARN format" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/format_keyword.md#AWS::SNS::Topic.Arn"/>
+		<testcase name="E1152 Validate AMI id format" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/format_keyword.md#AWS::EC2::Image.Id"/>
+		<testcase name="E1165 Validate IAM role name format" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/format_keyword.md#AWS::IAM::Role.Name"/>
+		<testcase name="E1164 Validate KMS alias name format" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/format_keyword.md#AWS::KMS::Alias.AliasName"/>
+		<testcase name="E1160 Validate Lambda function ARN format" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/format_keyword.md#AWS::Lambda::Function.Arn"/>
+		<testcase name="E1161 Validate S3 bucket name format" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/format_keyword.md#AWS::S3::Bucket.Name"/>
+		<testcase name="E1151 Validate VPC id format" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/format_keyword.md#AWS::EC2::VPC.Id"/>
+		<testcase name="E1155 Validate CloudWatch logs group name" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/format_keyword.md#AWS::Logs::LogGroup.Name"/>
+		<testcase name="E1154 Validate VPC subnet id format" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/format_keyword.md#AWS::EC2::Subnet.Id"/>
+		<testcase name="E1103 Validate the format of a value"/>
+		<testcase name="E1162 Validate KMS key ID format" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/format_keyword.md#AWS::KMS::Key.Id"/>
+		<testcase name="E1156 Validate IAM role ARN format" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/format_keyword.md#AWS::IAM::Role.Arn"/>
+		<testcase name="E1153 Validate security group name" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/format_keyword.md#AWS::EC2::SecurityGroup.Name"/>
+		<testcase name="E1157 Validate KMS key ARN format" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/format_keyword.md#AWS::KMS::Key.Arn"/>
+		<testcase name="E1150 Validate security group format" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/format_keyword.md#AWS::EC2::SecurityGroup.Id"/>
+		<testcase name="E1700 Rules have the appropriate configuration" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/rules-section-structure.html"/>
+		<testcase name="E1702 Validate the configuration of Rules RuleCondition" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/rules-section-structure.html"/>
+		<testcase name="E1701 Validate the configuration of Assertions" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/rules-section-structure.html"/>
+		<testcase name="E0002 Error processing rule on the template" url="https://github.com/aws-cloudformation/cfn-lint"/>
+		<testcase name="E0000 Parsing error found when parsing the template" url="https://github.com/aws-cloudformation/cfn-lint"/>
+		<testcase name="E0003 Error with cfn-lint configuration" url="https://github.com/aws-cloudformation/cfn-lint"/>
+		<testcase name="E0001 Error found when transforming the template" url="https://github.com/aws-cloudformation/cfn-lint"/>
+		<testcase name="E3055 Check CreationPolicy values for Resources" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-attribute-creationpolicy.html"/>
+		<testcase name="E3007 Unique resource and parameter names" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/resources-section-structure.html"/>
+		<testcase name="W3697 Resource type is from a service in maintenance mode" url="https://docs.aws.amazon.com/general/latest/gr/maintenance_services.html"/>
+		<testcase name="E3710 Resource type is from a service that has been shut down" url="https://docs.aws.amazon.com/general/latest/gr/full_shutdown_services.html"/>
+		<testcase name="E5001 Check that Modules resources are valid" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/"/>
+		<testcase name="E3001 Basic CloudFormation Resource Check" url="https://github.com/aws-cloudformation/cfn-lint">
+			<failure type="'Type' is a required property" message="'Type' is a required property at mut/000225.json:1:58"/>
+			<failure type="Additional properties are not allowed ('Fn::Cidr' was unexpected)" message="Additional properties are not allowed ('Fn::Cidr' was unexpected) at mut/000225.json:1:80"/>
+		</testcase>
+		<testcase name="W3001 SAM resource-level properties are ignored" url="https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-specification.html"/>
+		<testcase name="E3019 Validate that all resources have unique primary identifiers" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/resources-section-structure.html"/>
+		<testcase name="E3004 Resource dependencies are not circular" url="https://github.com/aws-cloudformation/cfn-lint"/>
+		<testcase name="E3015 Validate the resource condition is valid" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/resources-section-structure.html"/>
+		<testcase name="E3006 Validate the CloudFormation resource type" url="https://github.com/aws-cloudformation/cfn-lint"/>
+		<testcase name="E3724 Validate Globals section and IgnoreGlobals entries" url="https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-specification-template-anatomy-globals.html"/>
+		<testcase name="I3011 Check stateful resources have a set UpdateReplacePolicy/DeletionPolicy">
+			<skipped type="skipped" message="Ignored rule"/>
+		</testcase>
+		<testcase name="I3100 Checks for legacy instance type generations">
+			<skipped type="skipped" message="Ignored rule"/>
+		</testcase>
+		<testcase name="E3028 Validate the metadata section of a resource" url="https://github.com/aws-cloudformation/cfn-lint"/>
+		<testcase name="W3696 Resource type is from a service that is sunsetting" url="https://docs.aws.amazon.com/general/latest/gr/sunset_services.html"/>
+		<testcase name="I3010 Resource limit">
+			<skipped type="skipped" message="Ignored rule"/>
+		</testcase>
+		<testcase name="E3038 Check if Serverless Resources have Serverless Transform" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/transform-aws-serverless.html"/>
+		<testcase name="E3035 Check DeletionPolicy values for Resources" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-attribute-deletionpolicy.html"/>
+		<testcase name="E3010 Resource limit not exceeded" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/cloudformation-limits.html"/>
+		<testcase name="E3005 Check DependsOn values for Resources" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-attribute-dependson.html"/>
+		<testcase name="E3066 SAM resource attributes require the Serverless Transform" url="https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/managing-permissions-connectors.html"/>
+		<testcase name="I3042 ARNs should use correctly placed Pseudo Parameters">
+			<skipped type="skipped" message="Ignored rule"/>
+		</testcase>
+		<testcase name="W3005 Check obsolete DependsOn configuration for Resources" url="https://aws.amazon.com/blogs/devops/optimize-aws-cloudformation-templates/"/>
+		<testcase name="E3036 Check UpdateReplacePolicy values for Resources" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-attribute-updatereplacepolicy.html"/>
+		<testcase name="I3012 Resource name limit">
+			<skipped type="skipped" message="Ignored rule"/>
+		</testcase>
+		<testcase name="W3011 Check resources with UpdateReplacePolicy/DeletionPolicy have both" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-attribute-deletionpolicy.html"/>
+		<testcase name="I3013 Check resources with auto expiring content have explicit retention period">
+			<skipped type="skipped" message="Ignored rule"/>
+		</testcase>
+		<testcase name="E3009 Check CloudFormation init configuration" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-init.html#aws-resource-cloudformation-init-syntax"/>
+		<testcase name="E3011 Check property names in Resources" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/cloudformation-limits.html"/>
+		<testcase name="E3667 Validate RedShift cluster node type"/>
+		<testcase name="E3043 Validate parameters for in a nested stack" url="https://github.com/aws-cloudformation/cfn-lint"/>
+		<testcase name="W3673 Iops below the gp3 baseline is raised rather than rejected" url="https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html"/>
+		<testcase name="E3715 VirtualName must use ephemeral device format when Ebs is absent" url="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/block-device-mapping-concepts.html"/>
+		<testcase name="E3673 Validate if an ImageId is required"/>
+		<testcase name="E3060 Validate subnet CIDRs do not overlap with other subnets" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-subnet.html"/>
+		<testcase name="E3687 Validate to and from ports based on the protocol"/>
+		<testcase name="E3628 Validate EC2 instance types based on region"/>
+		<testcase name="E3064 Validate unique PrivateDnsEnabled per service per VPC" url="https://docs.aws.amazon.com/vpc/latest/privatelink/manage-dns-names.html"/>
+		<testcase name="E3714 Validate LaunchTemplate SecurityGroup and Subnet are in the same VPC" url="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-launch-templates.html"/>
+		<testcase name="W3687 Validate that ports aren't specified for certain protocols"/>
+		<testcase name="W3698 VirtualName is ignored when Ebs is specified" url="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/block-device-mapping-concepts.html"/>
+		<testcase name="W3672 Validate block device mappings that are only checked at launch" url="https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"/>
+		<testcase name="E3059 Validate subnet CIDRs are within the CIDRs of the VPC" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-subnet.html"/>
+		<testcase name="E3022 Resource SubnetRouteTableAssociation Properties" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-subnet-route-table-assoc.html"/>
+		<testcase name="W3671 Iops is ignored for certain EBS volume types" url="https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"/>
+		<testcase name="W3700 Non-standard Domain values are converted to vpc" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-eip.html"/>
+		<testcase name="E3688 Validate that to and from ports are both -1"/>
+		<testcase name="E3671 Validate block device mapping configuration"/>
+		<testcase name="W3703 VPNGateway Type should be ipsec.1" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-vpngateway.html"/>
+		<testcase name="E3674 Primary cannoy be True when PrivateIpAddress is specified"/>
+		<testcase name="W3694 SNS Subscription Endpoint should match Protocol" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-sns-subscription.html"/>
+		<testcase name="E3638 Validate DynamoDB BillingMode pay per request configuration"/>
+		<testcase name="E3639 When BillingMode is Provisioned you must specify ProvisionedThroughput"/>
+		<testcase name="E3039 AttributeDefinitions / KeySchemas mismatch" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-dynamodb-table.html"/>
+		<testcase name="E3615 Validate the period is a valid value"/>
+		<testcase name="E3047 Validate ECS Fargate tasks have the right combination of CPU and memory" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ecs-taskdefinition.html#cfn-ecs-taskdefinition-memory"/>
+		<testcase name="E3048 Validate ECS Fargate tasks have required properties and values" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ecs-taskdefinition.html#cfn-ecs-taskdefinition-memory"/>
+		<testcase name="E3054 Validate ECS service using Fargate uses TaskDefinition that allows Fargate"/>
+		<testcase name="E3052 Validate ECS service requires NetworkConfiguration"/>
+		<testcase name="E3713 Validate Fargate ECS services use supported log drivers" url="https://docs.aws.amazon.com/AmazonECS/latest/developerguide/using_awslogs.html"/>
+		<testcase name="E3049 Validate ECS tasks with dynamic host port have traffic-port ELB target groups"/>
+		<testcase name="E3046 Validate ECS task logging configuration for awslogs"/>
+		<testcase name="E3044 ECS service using FARGATE or EXTERNAL can only use SchedulingStrategy of REPLICA" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ecs-service.html#cfn-ecs-service-schedulingstrategy"/>
+		<testcase name="E3042 Validate at least one essential container is specified" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-ecs-taskdefinition-containerdefinitions.html#cfn-ecs-taskdefinition-containerdefinition-essential"/>
+		<testcase name="E3053 Validate ECS task definition is has correct values for 'HostPort'"/>
+		<testcase name="E3643 Validate SageMaker transform instance types based on region"/>
+		<testcase name="E3640 Validate SageMaker processing instance types based on region"/>
+		<testcase name="E3642 Validate SageMaker hosting instance types based on region"/>
+		<testcase name="E3644 Validate SageMaker cluster instance types based on region"/>
+		<testcase name="E3501 Validate SQS queue properties are valid" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-sqs-queue.html"/>
+		<testcase name="E3502 Validate SQS DLQ queues are the same type" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-sqs-queue.html"/>
+		<testcase name="E3725 Validate FSx file system StorageCapacity based on FileSystemType" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-fsx-filesystem.html#cfn-fsx-filesystem-storagecapacity"/>
+		<testcase name="E3621 Validate the instance types for AppStream Fleet"/>
+		<testcase name="E3503 ValidationDomain is superdomain of DomainName" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-certificatemanager-certificate-domainvalidationoption.html#cfn-certificatemanager-certificate-domainvalidationoption-validationdomain"/>
+		<testcase name="E3679 Validate ELB protocols that require certificates have a certificate specified" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-elasticloadbalancing-loadbalancer-listeners.html#cfn-elasticloadbalancing-loadbalancer-listeners-sslcertificateid"/>
+		<testcase name="E3676 Validate ELBv2 protocols that require certificates have a certificate specified" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-elasticloadbalancingv2-listener.html#cfn-elasticloadbalancingv2-listener-certificates"/>
+		<testcase name="E3680 Application load balancers require at least 2 subnets"/>
+		<testcase name="E3684 Validate target group health check protocol property restrictions"/>
+		<testcase name="E3681 Validate target group target type property restrictions"/>
+		<testcase name="E3683 Validate target group protocol property restrictions"/>
+		<testcase name="E3711 Validate ListenerRule target group protocol is not GENEVE" url="https://docs.aws.amazon.com/elasticloadbalancing/latest/gateway/target-groups.html"/>
+		<testcase name="E3601 Validate the structure of a StateMachine definition" url="https://docs.aws.amazon.com/step-functions/latest/dg/amazon-states-language-state-machine-structure.html"/>
+		<testcase name="E3636 Validate CodeBuild projects using S3 also have Location"/>
+		<testcase name="E3670 Validate the instance types for an AmazonMQ Broker"/>
+		<testcase name="E3723 ResourcePath must start with / when method settings are configured" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-apigateway-stage-methodsetting.html"/>
+		<testcase name="W3660 Validate if multiple resources are modifying a Rest API definition"/>
+		<testcase name="E3698 API Gateway Stage and Deployment must use the same RestApi" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-apigateway-stage.html"/>
+		<testcase name="E3699 API Gateway Method and Authorizer must use the same RestApi" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-apigateway-method.html"/>
+		<testcase name="E3718 Validate API Gateway Authorizer TTL based on type" url="https://docs.aws.amazon.com/apigateway/latest/api/API_CreateAuthorizer.html"/>
+		<testcase name="E3660 RestApi requires a name when not using an OpenAPI specification"/>
+		<testcase name="W3705 MethodSettings entry is ignored without any setting properties" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-apigateway-stage-methodsetting.html"/>
+		<testcase name="E3708 API Gateway Method AuthorizationType must match Authorizer Type" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-apigateway-method.html"/>
+		<testcase name="E3617 Validate ManagedBlockchain instance type"/>
+		<testcase name="E3704 Validate TransitEncryptionEnabled is set when using Valkey engine" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-elasticache-replicationgroup.html#cfn-elasticache-replicationgroup-transitencryptionenabled"/>
+		<testcase name="E3026 Check Elastic Cache Redis Cluster settings" url="https://github.com/aws-cloudformation/cfn-lint"/>
+		<testcase name="E3695 Validate Elasticache Cluster Engine and Engine Version" url="https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/supported-engine-versions.html"/>
+		<testcase name="E3647 Validate ElastiCache cluster cache node type"/>
+		<testcase name="E3027 Validate AWS Event ScheduleExpression format" url="https://docs.aws.amazon.com/AmazonCloudWatch/latest/events/ScheduledEvents.html"/>
+		<testcase name="E3694 Validates RDS DB Cluster instance class"/>
+		<testcase name="E3707 Validate RDS DBInstance Engine matches DBCluster Engine" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-rds-dbinstance.html"/>
+		<testcase name="E3025 Validates RDS DB Instance Class"/>
+		<testcase name="E3686 Validate allowed properties when using a serverless RDS DB cluster"/>
+		<testcase name="W3693 Validate Aurora DB cluster configuration for ignored properties" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-rds-dbcluster.html#cfn-rds-dbcluster-engineversion"/>
+		<testcase name="W3691 Validate DB Instance Engine Version is not deprecated" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-rds-dbinstance.html#cfn-rds-dbinstance-engineversion"/>
+		<testcase name="E3682 Validate when using Aurora certain properies aren't required"/>
+		<testcase name="E3689 Validate MonitoringInterval and MonitoringRoleArn are used together" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-rds-dbcluster.html#cfn-rds-dbcluster-monitoringinterval"/>
+		<testcase name="W3689 When using a source DB certain properties are ignored"/>
+		<testcase name="W3688 When restoring DBCluster certain properties are ignored"/>
+		<testcase name="W3699 ReplicaMode is ignored for non-Oracle/Db2 engines" url="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/oracle-read-replicas.html"/>
+		<testcase name="E3719 Validate RDS BackupRetentionPeriod configuration" url="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.html"/>
+		<testcase name="E3690 Validate DB Cluster Engine and Engine Version" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-rds-dbcluster.html#cfn-rds-dbcluster-engineversion"/>
+		<testcase name="E3691 Validate DB Instance Engine and Engine Version" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-rds-dbinstance.html#cfn-rds-dbinstance-engine"/>
+		<testcase name="W3690 Validate DB Cluster Engine Version is not deprecated" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-rds-dbcluster.html#cfn-rds-dbcluster-engineversion"/>
+		<testcase name="E3062 Validates RDS DB Instance Class based on Engine and EngineVersion"/>
+		<testcase name="E3720 Validate StorageEncrypted is set when KmsKeyId is specified" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-rds-dbinstance.html"/>
+		<testcase name="E3709 Validate RDS DBInstance StorageEncrypted matches DBCluster" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-rds-dbinstance.html"/>
+		<testcase name="E3692 Validate Multi-AZ DB cluster configuration" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-rds-dbcluster.html#cfn-rds-dbcluster-engineversion"/>
+		<testcase name="E3721 Validate ReplicaMode value for Oracle and Db2 engines" url="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/oracle-read-replicas.html"/>
+		<testcase name="E3693 Validate Aurora DB cluster configuration" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-rds-dbcluster.html#cfn-rds-dbcluster-engineversion"/>
+		<testcase name="E3712 TargetTrackingScaling policy requires ASG MaxSize greater than MinSize" url="https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html"/>
+		<testcase name="E3056 EC2 health check type cannot be combined with other types" url="https://docs.aws.amazon.com/autoscaling/ec2/userguide/health-checks-overview.html"/>
+		<testcase name="E3706 MaxSize must be greater than or equal to MinSize" url="https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-simple-step.html"/>
+		<testcase name="E3635 Validate Neptune DB instance class"/>
+		<testcase name="E3512 Validate resource based IAM polices" url="https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html"/>
+		<testcase name="I3510 Validate statement resources match the actions">
+			<skipped type="skipped" message="Ignored rule"/>
+		</testcase>
+		<testcase name="E3510 Validate identity based IAM polices" url="https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html"/>
+		<testcase name="E3050 Check if REFing to a IAM resource with path set" url="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements.html"/>
+		<testcase name="W2511 Check IAM Resource Policies syntax" url="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements.html"/>
+		<testcase name="E3514 Validate IAM resource policy resource ARNs" url="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_identifiers.html"/>
+		<testcase name="W3037 Check IAM Permission configuration" url="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_action.html"/>
+		<testcase name="E3530 Validate IAM trust polices" url="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements_principal.html"/>
+		<testcase name="E3513 Validate ECR repository policy" url="https://docs.aws.amazon.com/AmazonECR/latest/userguide/repository-policies.html"/>
+		<testcase name="W3002 Warn when properties are configured to only work with the package command" url="https://docs.aws.amazon.com/cli/latest/reference/cloudformation/package.html"/>
+		<testcase name="E3012 Check resource properties values" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/cfn-schema-specification.md#type"/>
+		<testcase name="E3034 Check if a number is between min and max" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/cfn-schema-specification.md#number-range"/>
+		<testcase name="E3017 Check Properties that need at least one of a list of properties" url="https://github.com/aws-cloudformation/cfn-lint"/>
+		<testcase name="W2506 Check if ImageId Parameters have the correct type" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/best-practices.html#parmtypes"/>
+		<testcase name="E3021 Validate that when a property is specified that other properties should be included" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/cfn-schema-specification.md#dependentrequired"/>
+		<testcase name="E3024 Validate tag configuration" url="https://docs.aws.amazon.com/tag-editor/latest/userguide/tagging.html"/>
+		<testcase name="E3008 Validate an array in order" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/cfn-schema-specification.md#prefixitems"/>
+		<testcase name="W2501 Check if Password Properties are correctly configured" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/best-practices.html#creds"/>
+		<testcase name="E3032 Check if a array has between min and max number of values specified" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/cfn-schema-specification.md#arraylength"/>
+		<testcase name="E3065 Check if a list has more unique values than allowed" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/cfn-schema-specification.md#maxuniqueitems"/>
+		<testcase name="E3020 Validate that when a property is specified another property should be excluded" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/cfn-schema-specification.md#dependentexcluded"/>
+		<testcase name="E3014 Validate only one of a set of required properties are specified" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/cfn-schema-specification.md#requiredxor"/>
+		<testcase name="E3030 Check if properties have a valid value" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/cfn-schema-specification.md#enum"/>
+		<testcase name="E3058 Validate at least one of the properties are required" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/cfn-schema-specification.md#requiredor"/>
+		<testcase name="E3002 Resource properties are invalid" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/cfn-schema-specification.md#properties"/>
+		<testcase name="W3010 Availability zone properties should not be hardcoded" url="https://github.com/aws-cloudformation/cfn-lint"/>
+		<testcase name="E3033 Check if a string has between min and max number of values specified" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/cfn-schema-specification.md#length"/>
+		<testcase name="E3031 Check if property values adhere to a specific pattern" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/cfn-schema-specification.md#pattern"/>
+		<testcase name="E3037 Check if a list has duplicate values" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/cfn-schema-specification.md#uniqueitems"/>
+		<testcase name="E3003 Required Resource properties are missing" url="https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/cfn-schema-specification.md#required"/>
+		<testcase name="E3018 Check Properties that need only one of a list of properties" url="https://github.com/aws-cloudformation/cfn-lint"/>
+		<testcase name="I3037 Check if a list that allows duplicates has any duplicates">
+			<skipped type="skipped" message="Ignored rule"/>
+		</testcase>
+		<testcase name="E3040 Validate we aren't configuring read only properties" url="https://docs.aws.amazon.com/cloudformation-cli/latest/userguide/resource-type-schema.html#schema-properties-readonlyproperties"/>
+		<testcase name="E3641 Validate GameLift Fleet EC2 instance type"/>
+		<testcase name="E3653 Validate OpenSearch domain cluster instance type"/>
+		<testcase name="E3620 Validate a DocDB DB Instance class"/>
+		<testcase name="E3722 Cookies Forward must be a valid enum when CachePolicyId is absent" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-cloudfront-distribution-cookies.html"/>
+		<testcase name="E3013 CloudFront Aliases" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-cloudfront-distribution-distributionconfig.html#cfn-cloudfront-distribution-distributionconfig-aliases"/>
+		<testcase name="W3704 ForwardedValues is ignored when CachePolicyId is specified" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-cloudfront-distribution-cachebehavior.html"/>
+		<testcase name="E3057 Validate that CloudFront TargetOriginId is a specified Origin" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-cloudfront-distribution-defaultcachebehavior.html#cfn-cloudfront-distribution-defaultcachebehavior-targetoriginid"/>
+		<testcase name="E3672 Validate the cluster node type for a DAX Cluster"/>
+		<testcase name="E3697 Validate Lambda environment variables do not exceed 4 KB" url="https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html"/>
+		<testcase name="E3633 Validate Lambda event source mapping StartingPosition is used correctly"/>
+		<testcase name="E3705 Validate SQS FIFO queue EventSourceMapping BatchSize is at most 10" url="https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html"/>
+		<testcase name="E3696 LogLevel is not supported when LogFormat is set to Text"/>
+		<testcase name="W2531 Check if EOL Lambda Function Runtimes are used" url="https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html"/>
+		<testcase name="I2530 Validate that SnapStart is configured for &gt;= Java11 runtimes">
+			<skipped type="skipped" message="Ignored rule"/>
+		</testcase>
+		<testcase name="E3677 Validate Lambda using ZipFile requires an allowable runtime"/>
+		<testcase name="E2531 Validate if lambda runtime is deprecated" url="https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html"/>
+		<testcase name="E3634 Validate Lambda event source mapping starting position is used with SQS"/>
+		<testcase name="W3663 Validate SourceAccount is required property" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-lambda-permission.html#cfn-lambda-permission-sourceaccount"/>
+		<testcase name="W3702 awslayer ARN format may not be available" url="https://docs.aws.amazon.com/lambda/latest/dg/chapter-layers.html"/>
+		<testcase name="E3716 Validate Lambda layer ARN length based on region" url="https://docs.aws.amazon.com/lambda/latest/dg/chapter-layers.html"/>
+		<testcase name="E3685 Container image functions cannot use Handler, Runtime, or Layers"/>
+		<testcase name="W2533 Check required properties for Lambda if the deployment package is a .zip file" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-lambda-function.html"/>
+		<testcase name="E2533 Check if Lambda Function Runtimes are updatable" url="https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html"/>
+		<testcase name="E3717 Validate Lambda function Timeout based on CapacityProviderConfig" url="https://docs.aws.amazon.com/lambda/latest/dg/configuration-timeout.html"/>
+		<testcase name="E3505 Validate SQS 'VisibilityTimeout' is greater than a function's 'Timeout'" url="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html"/>
+		<testcase name="W2530 Validate that SnapStart is properly configured" url="https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html"/>
+		<testcase name="E2530 SnapStart supports the configured runtime" url="https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html"/>
+		<testcase name="E2529 Check for SubscriptionFilters have beyond 5 attachments to a CloudWatch Log Group" url="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/cloudwatch_limits_cwl.html"/>
+		<testcase name="E3678 Using the ZipFile attribute requires a runtime to be specified"/>
+		<testcase name="W3664 Validate Lambda permission Principal matches SourceArn resource type" url="https://docs.aws.amazon.com/lambda/latest/dg/access-control-resource-based.html"/>
+		<testcase name="E3663 Validate Lambda environment variable names aren't reserved" url="https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html"/>
+		<testcase name="E3504 Check minimum 90 period is met between BackupPlan cold and delete" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-backup-backupplan-lifecycleresourcetype.html"/>
+		<testcase name="E3051 Validate the structure of a SSM document" url="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_elements.html"/>
+		<testcase name="W3701 SSM Parameter Name should not use /aws/ or /ssm/ prefix" url="https://docs.aws.amazon.com/systems-manager/latest/userguide/sysman-paramstore-su-create.html"/>
+		<testcase name="W3045 Controlling access to an S3 bucket should be done with bucket policies" url="https://docs.aws.amazon.com/AmazonS3/latest/userguide/about-object-ownership.html"/>
+		<testcase name="E3061 Validate the days for tierings in IntelligentTieringConfigurations" url="https://docs.aws.amazon.com/AmazonS3/latest/userguide/about-object-ownership.html"/>
+		<testcase name="E3045 Validate AccessControl are set with OwnershipControls" url="https://docs.aws.amazon.com/AmazonS3/latest/userguide/about-object-ownership.html"/>
+		<testcase name="E3063 Validate GuardDuty Detector property exclusivity" url="https://docs.aws.amazon.com/pt_br/guardduty/latest/ug/guardduty-features-activation-model.html"/>
+		<testcase name="E3016 Check the configuration of a resources UpdatePolicy" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-attribute-updatepolicy.html"/>
+		<testcase name="E3702 Validate the number of input and output artifacts in a CodePipeline"/>
+		<testcase name="E3700 Validate CodePipeline Source actions are only in the first stage"/>
+		<testcase name="E3701 Validate input and output artifact names are used properly"/>
+		<testcase name="E3703 Validate the configuration of a pipeline action"/>
+		<testcase name="E3652 Validate Elasticsearch domain cluster instance"/>
+		<testcase name="E3023 Validate Route53 RecordSets" url="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/ResourceRecordTypes.html"/>
+		<testcase name="E3661 Validate Route53 health check has AlarmIdentifier when using CloudWatch"/>
+		<testcase name="E3029 Validate Route53 record set aliases" url="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/ResourceRecordTypes.html"/>
+		<testcase name="E3041 RecordSet HostedZoneName is a superdomain of or equal to Name" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-route53-recordset.html#cfn-route53-recordset-name"/>
+		<testcase name="E3675 Validate EMR cluster instance type"/>
+		<testcase name="W1100 Validate if the template is using YAML merge" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/template-formats.html"/>
+		<testcase name="W1101 Validate if the template is using YAML aliases" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/template-formats.html"/>
+		<testcase name="E7001 Mappings are appropriately configured" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/mappings-section-structure.html"/>
+		<testcase name="E7002 Check property names in Mappings" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/mappings-section-structure.html"/>
+		<testcase name="I7010 Mapping limit">
+			<skipped type="skipped" message="Ignored rule"/>
+		</testcase>
+		<testcase name="W7001 Check if Mappings are Used" url="https://github.com/aws-cloudformation/cfn-lint"/>
+		<testcase name="E7010 Max number of properties for Mappings" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/cloudformation-limits.html"/>
+		<testcase name="I7002 Mapping name limit">
+			<skipped type="skipped" message="Ignored rule"/>
+		</testcase>
+		<testcase name="E1021 Base64 validation of parameters" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-base64.html"/>
+		<testcase name="W1035 Validate the values that come from a Fn::Select function" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-select.html"/>
+		<testcase name="E1016 ImportValue validation of parameters" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-importvalue.html"/>
+		<testcase name="W1028 Check Fn::If has a path that cannot be reached" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-conditions.html#intrinsic-function-reference-conditions-if"/>
+		<testcase name="E1015 GetAz validation of parameters" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-getavailabilityzones.html"/>
+		<testcase name="E1028 Check Fn::If structure for validity" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-conditions.html#intrinsic-function-reference-conditions-if"/>
+		<testcase name="E1052 Validate dynamic references to SSM are in a valid location" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/dynamic-references.html#dynamic-references-ssm"/>
+		<testcase name="W1030 Validate the values that come from a Ref function" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-ref.html"/>
+		<testcase name="W1036 Validate the values that come from a Fn::GetAZs function" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-getavailabilityzones.html"/>
+		<testcase name="E1022 Join validation of parameters" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-join.html"/>
+		<testcase name="W1054 Pseudo-parameter string found without Ref" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/pseudo-parameter-reference.html"/>
+		<testcase name="W1053 Dynamic references should not contain spaces" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/dynamic-references.html"/>
+		<testcase name="E1027 Check dynamic references secure strings are in supported locations" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/dynamic-references.html"/>
+		<testcase name="W1034 Validate the values that come from a Fn::FindInMap function" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-findinmap.html"/>
+		<testcase name="E1032 Validates ForEach functions" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-getatt.html"/>
+		<testcase name="E1011 FindInMap validation of configuration" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-findinmap.html"/>
+		<testcase name="E1051 Validate dynamic references to secrets manager are only in resource properties" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/dynamic-references.html#dynamic-references-secretsmanager"/>
+		<testcase name="E1040 Check if GetAtt matches destination format" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/best-practices.html#parmtypes"/>
+		<testcase name="E1041 Check if Ref matches destination format" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/best-practices.html#parmtypes"/>
+		<testcase name="W1019 Validate that parameters to a Fn::Sub are used" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-sub.html"/>
+		<testcase name="W1020 Sub isn't needed if it doesn't have a variable defined" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-sub.html"/>
+		<testcase name="W1031 Validate the values that come from a Fn::Sub function" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-sub.html"/>
+		<testcase name="E1029 Sub is required if a variable is used in a string" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-sub.html"/>
+		<testcase name="E1018 Split validation of parameters" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-split.html"/>
+		<testcase name="E1033 GetStackOutput validation of parameters" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference.html"/>
+		<testcase name="I1022 Use Sub instead of Join">
+			<skipped type="skipped" message="Ignored rule"/>
+		</testcase>
+		<testcase name="W1033 Validate the values that come from a Fn::Split function" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-split.html"/>
+		<testcase name="W1032 Validate the values that come from a Fn::Join function" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-join.html"/>
+		<testcase name="E1050 Validate the structure of a dynamic reference" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/dynamic-references.html"/>
+		<testcase name="W1051 Validate dynamic references to secrets manager are not used when a secrets manager ARN was expected" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/dynamic-references.html#dynamic-references-secretsmanager"/>
+		<testcase name="W1001 Ref/GetAtt to resource that is available when conditions are applied" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-ref.html"/>
+		<testcase name="E1020 Ref validation of value" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-ref.html"/>
+		<testcase name="E1030 Length validation of parameters" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-length.html"/>
+		<testcase name="E1010 GetAtt validation of parameters" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-getatt.html"/>
+		<testcase name="E1024 Cidr validation of parameters" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-cidr.html">
+			<failure type="999 is greater than the maximum of 256" message="999 is greater than the maximum of 256 at mut/000225.json:1:80"/>
+		</testcase>
+		<testcase name="E1031 ToJsonString validation of parameters" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference.html"/>
+		<testcase name="W1040 Validate the values that come from a Fn::ToJsonString function" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-ToJsonString.html"/>
+		<testcase name="E1017 Select validation of parameters" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-select.html"/>
+		<testcase name="E1019 Sub validation of parameters" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-sub.html"/>
+		<testcase name="E0100 Validate deployment file configuration" url="https://github.com/aws-cloudformation/cfn-lint"/>
+		<testcase name="E2900 Validate deployment file parameters are valid against template parameters" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/parameters-section-structure.html"/>
+		<testcase name="E1101 Validate an item against additional checks"/>
+		<testcase name="E1001 Basic CloudFormation Template Configuration" url="https://github.com/aws-cloudformation/cfn-lint"/>
+	</testsuite>
+</testsuites>
+

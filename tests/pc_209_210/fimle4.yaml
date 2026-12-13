@@ -1,0 +1,19 @@
+Transform: AWS::LanguageExtensions
+Mappings:
+  MapName:
+    TopKey1:
+      SecondKey1: a
+      SecondKey2: b
+Resources:
+  C:
+    Type: AWS::ECS::Cluster
+    Properties:
+      ClusterName: !FindInMap [MapName, TopKey1, SecondKey3, "{{resolve:secretsmanager:a:SecretString:b}}"]
+  D:
+    Type: AWS::ECS::Cluster
+    Properties:
+      ClusterName: !FindInMap [MapName, TopKey1, SecondKey3, {DefaultValue: x, Other: y}]
+  E:
+    Type: AWS::ECS::Cluster
+    Properties:
+      ClusterName: !FindInMap [MapName, TopKey1, SecondKey3, {DefaultValue: x}]

@@ -1,0 +1,2 @@
+1:1:1:2:E0002:Unknown exception while processing rule E5001: "'NoneType' object has no attribute 'get'"
+9:5:9:15:E3012:None is not of type object

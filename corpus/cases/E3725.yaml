@@ -1,0 +1,7 @@
+Resources:
+  F:
+    Type: AWS::FSx::FileSystem
+    Properties:
+      FileSystemType: LUSTRE
+      StorageCapacity: 600
+      SubnetIds: [subnet-12345678]

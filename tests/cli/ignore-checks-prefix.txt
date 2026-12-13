@@ -1,0 +1,4 @@
+args: -i W2001 W3 -f parseable templates/good/generic.yaml
+stdin: 
+code: 0
+---

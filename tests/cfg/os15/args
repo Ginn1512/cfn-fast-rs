@@ -1,0 +1,1 @@
+-f parseable -r eu-west-1 -o o.json -t t.yaml

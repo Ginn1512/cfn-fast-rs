@@ -1,0 +1,9 @@
+Resources:
+  B:
+    Type: AWS::S3::Bucket
+    Properties:
+      IntelligentTieringConfigurations:
+        - Id: x
+          Status: Enabled
+          Tierings:
+            - {AccessTier: ARCHIVE_ACCESS, Days: 30}

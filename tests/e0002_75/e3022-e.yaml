@@ -1,0 +1,11 @@
+Resources:
+  B:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: r
+      SubnetId: {Fn::If: [{x: 1}, s, t]}
+  C:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: r
+      SubnetId: {Fn::GetAtt: a}

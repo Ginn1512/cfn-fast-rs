@@ -1,0 +1,32 @@
+Conditions:
+  IsUsEast1: !Equals [!Ref AWS::Region, us-east-1]
+  IsWest: !Equals [!Ref AWS::Region, us-west-2]
+Resources:
+  A:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        DefaultCacheBehavior: !If [IsUsEast1, !Ref AWS::Region, {}]
+  B:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        DefaultCacheBehavior: !If [IsUsEast1, {}, !Ref AWS::Region]
+  C:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        DefaultCacheBehavior: !If [IsWest, !Ref AWS::Region, {}]
+  D:
+    Type: AWS::DocDB::DBCluster
+    Condition: IsUsEast1
+    Properties:
+      BackupRetentionPeriod: !Ref AWS::Region
+  E:
+    Type: AWS::DocDB::DBCluster
+    Condition: IsWest
+    Properties:
+      BackupRetentionPeriod: !Ref AWS::Region

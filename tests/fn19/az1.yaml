@@ -1,0 +1,65 @@
+Parameters:
+  Reg:
+    Type: String
+    Default: bogus
+Resources:
+  I1:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: vpc-1
+      AvailabilityZone: !Select [0, {"Fn::GetAZs": null}]
+  I2:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: vpc-1
+      AvailabilityZone: !Select [0, !GetAZs bogus]
+  I3:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: vpc-1
+      AvailabilityZone: !Select [0, !GetAZs 5]
+  I4:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: vpc-1
+      AvailabilityZone: !Select [0, !GetAZs [a]]
+  I5:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: vpc-1
+      AvailabilityZone: !Select [0, !GetAZs {Ref: Reg}]
+  I6:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: vpc-1
+      AvailabilityZone: !Select [0, !GetAZs {"Fn::Base64": x}]
+  I7:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: vpc-1
+      AvailabilityZone: !GetAZs ''
+  I8:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: vpc-1
+      AvailabilityZone: !Join ['', !GetAZs null]
+  I9:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: vpc-1
+      AvailabilityZone: !Select [9, !GetAZs '']
+  I10:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: vpc-1
+      AvailabilityZone: !Select [0, !GetAZs {Ref: AWS::Region}]
+  I11:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: vpc-1
+      AvailabilityZone: !Select [0, !GetAZs {Ref: Nope}]
+  I12:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: vpc-1
+      AvailabilityZone: !Select [0, !GetAZs true]

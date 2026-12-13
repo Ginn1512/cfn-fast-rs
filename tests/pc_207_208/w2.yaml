@@ -1,0 +1,23 @@
+Parameters:
+  P: {Type: String}
+Conditions:
+  C1: !Equals ["${P}", "yes"]
+  C2: !Equals ["${AWS::Region}", "yes"]
+  C3: !Equals ["${Q.Arn}", "yes"]
+  C4: !Equals ["${Q}", "yes"]
+  C5: !Equals ["${!P}", "yes"]
+  C6: !Equals ["x-${P}-{{resolve:ssm:y}}", "yes"]
+  C7: !Equals ["{{resolve:ssm:x}}", !Ref P]
+  C8: !Equals ["${Nope}", "yes"]
+Resources:
+  Q:
+    Type: AWS::SQS::Queue
+    Condition: C1
+Outputs:
+  O2: {Condition: C2, Value: x}
+  O3: {Condition: C3, Value: x}
+  O4: {Condition: C4, Value: x}
+  O5: {Condition: C5, Value: x}
+  O6: {Condition: C6, Value: x}
+  O7: {Condition: C7, Value: x}
+  O8: {Condition: C8, Value: x}

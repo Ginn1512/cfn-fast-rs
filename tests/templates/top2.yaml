@@ -1,0 +1,6 @@
+Resources: {T: {Type: AWS::SNS::Topic}}
+Outputs:
+  O: {Value: ~}
+Parameters: ~
+Description: ~
+AWSTemplateFormatVersion: [2010-09-09]

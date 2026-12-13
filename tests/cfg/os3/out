@@ -1,0 +1,2 @@
+t.yaml:5:5:5:9:E3006:Resource type 'AWS::SQS::Queue' does not exist in 'us-east-1'
+t.yaml:10:5:10:9:E3006:Resource type 'AWS::SNS::Topic' does not exist in 'us-east-1'

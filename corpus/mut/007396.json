@@ -1,0 +1,1 @@
+{"Parameters": {"VPN": {}}, "Resources": {"Bucket": {"Type": "AWS::S3::Bucket"}}}

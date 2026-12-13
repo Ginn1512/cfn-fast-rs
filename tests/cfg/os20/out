@@ -1,0 +1,2 @@
+t.yaml:11:5:11:15:E3003:'VisibilityTimeout' is a required property
+t.yaml:13:7:13:19:E3034:10 is greater than the maximum of 5

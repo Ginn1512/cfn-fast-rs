@@ -1,0 +1,12 @@
+Resources:
+  B1:
+    Type: AWS::S3::Bucket
+  T:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !GetAtt Nope.Arn
+      DisplayName: !GetAtt B1.Nope.X
+      KmsMasterKeyId: !Sub "${Nope.A.B}"
+      Tags:
+        - Key: !GetAtt [Nope5, Arn]
+          Value: !Sub "${Nope6.Arn}"

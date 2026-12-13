@@ -1,0 +1,3 @@
+21:11:21:19:E3009:1 does not match any of the regexes: '^.+$'
+43:33:43:58:E1011:{'Fn::Join': ['', [{'Ref': 'Env'}, 'x']]} is not of type 'string'
+8:3:8:11:W8001:Condition JoinCond not used

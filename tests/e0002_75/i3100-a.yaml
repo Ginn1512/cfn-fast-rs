@@ -1,0 +1,11 @@
+Resources:
+  A:
+    Type: AWS::EC2::Instance
+    Properties:
+      InstanceType: m1.small
+  B:
+    Type: AWS::RDS::DBInstance
+    Properties: 3
+  C:
+    Type: AWS::EC2::Instance
+    Properties: [1]

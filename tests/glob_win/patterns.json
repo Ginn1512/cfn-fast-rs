@@ -1,0 +1,1 @@
+["g/**/*.yaml", "g/*.yaml", "g/**", "G/*.YAML", "g\\**\\*.yaml", "g/sub2/*", "g/[ab].yaml", "./g/Sub/../*.yaml"]

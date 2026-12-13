@@ -1,0 +1,51 @@
+Resources:
+  SM:
+    Type: AWS::StepFunctions::StateMachine
+    Properties:
+      RoleArn: arn:aws:iam::123456789012:role/x
+      Definition:
+        StartAt: Nope
+        Comment: 5
+        Extra: 1
+        States:
+          P:
+            Type: Parallel
+            Branches:
+              - StartAt: B1
+                States:
+                  B1:
+                    Type: Pass
+                    End: true
+              - StartAt: Missing
+                States:
+                  B2:
+                    Type: Pass
+                    End: true
+                    Bogus: x
+            Next: M
+          M:
+            Type: Map
+            ItemProcessor:
+              StartAt: Gone
+              States:
+                I1:
+                  Type: Succeed
+            Iterator:
+              StartAt: I2
+              States:
+                I2:
+                  Type: Taskk
+            Next: W
+          W:
+            Type: Wait
+            Seconds: abc
+            Next: T
+          T:
+            Type: Task
+            Resource: arn:aws:states:::lambda:invoke
+            TimeoutSeconds: "12"
+            Catch:
+              - ErrorEquals: States.ALL
+                Next: W
+                Foo: 1
+            End: true

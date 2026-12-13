@@ -1,0 +1,3 @@
+t.yaml:8:7:8:16:E9004:Must equal check failed
+t.yaml:9:7:9:19:W9003:a
+t.yaml:22:7:22:17:E9005:Must not equal check failed

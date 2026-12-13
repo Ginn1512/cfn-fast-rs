@@ -1,0 +1,42 @@
+Parameters:
+  Envs:
+    Type: CommaDelimitedList
+  Name:
+    Type: String
+Conditions:
+  IsProd: !Equals [!Ref Bucket, prod]
+  IsList: !Not [!Equals [!Ref Envs, '']]
+  IsMissing: !Equals ['', !Ref Missing]
+  Nested: !Equals [!Join ['', [!Ref Nope]], x]
+Resources:
+  Bucket:
+    Type: AWS::S3::Bucket
+    Metadata:
+      guard:
+        SuppressedRules: [!Ref Gone]
+      AWS::CloudFormation::Init:
+        config:
+          commands:
+            a:
+              command: !Ref Lost
+  Wait:
+    Type: AWS::CloudFormation::WaitCondition
+    CreationPolicy: !Ref Name
+  Wait2:
+    Type: AWS::CloudFormation::WaitCondition
+    CreationPolicy:
+      ResourceSignal:
+        Count: !Ref Envs
+  Group:
+    Type: AWS::AutoScaling::AutoScalingGroup
+    UpdatePolicy: !Sub '${Name}'
+    Properties:
+      MaxSize: '1'
+      MinSize: '0'
+Outputs:
+  Out:
+    Value: !Ref Nothing
+    Export:
+      Name: !Ref Bucket
+  Out2:
+    Value: !Join ['', [!Ref Envs]]

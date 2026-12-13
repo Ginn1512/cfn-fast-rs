@@ -1,0 +1,15 @@
+{
+ "Resources": {
+  "B1": {"Type": "AWS::S3::Bucket"},
+  "T": {"Type": "AWS::SNS::Topic", "Properties": {
+    "TopicName": {"Fn::GetAtt": "Nope.Arn"},
+    "DisplayName": {"Fn::GetAtt": ["Nope2", "Arn"]},
+    "KmsMasterKeyId": {"Fn::Join": ["", [{"Fn::GetAtt": ["Nope3", "Arn"]}]]},
+    "SignatureVersion": {"Fn::Sub": "x-${Nope4.Arn}-${B1.Nope}-${My-B.Arn}"},
+    "TracingConfig": {"Fn::GetAtt": "B1"},
+    "ContentBasedDeduplication": {"Fn::GetAtt": ["B1"]},
+    "FifoTopic": {"Fn::GetAtt": ["B1", "Arn", "x"]},
+    "ArchivePolicy": {"Fn::GetAtt": ["B1", "Nope"]}
+  }}
+ }
+}

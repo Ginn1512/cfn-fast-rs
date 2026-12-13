@@ -1,0 +1,1 @@
+{"AWSTemplateFormatVersion": "2010-09-09", "Parameters": {"myEnvironment": {"Type": "String", "AllowedValues": "sg-12345"}}, "Conditions": {"isProduction": {"Fn::Equals": [{"Ref": "myEnvironment"}, "prod"]}, "isPrimaryAndProduction": {"Fn::And": [{"Condition": "isProduction"}, {"Condition": "isPrimary"}]}}, "Resources": {}}

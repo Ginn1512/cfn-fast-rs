@@ -1,0 +1,16 @@
+23:11:23:12:E1020:'Missing' is not valid under any of the given schemas
+23:11:23:12:E3030:'Missing' is not one of ['Stage', 'Fn', 'Topic', 'FnRole', 'Fn.Version', 'Fn.Alias', 'ServerlessDeploymentApplication', 'FnDeploymentGroup', 'CodeDeployServiceRole', 'FnGetPermission', 'ServerlessRestApi', 'ServerlessRestApiStage', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+23:11:23:12:E3031:'Missing' does not match '^Fn.+'
+23:11:23:12:E3031:'Missing' does not match '^ServerlessRestApi.+'
+26:11:26:12:E1019:'Nope' is not valid under any of the given schemas
+26:11:26:12:E3030:'Nope' is not one of ['Stage', 'Fn', 'Topic', 'FnRole', 'Fn.Version', 'Fn.Alias', 'ServerlessDeploymentApplication', 'FnDeploymentGroup', 'CodeDeployServiceRole', 'FnGetPermission', 'ServerlessRestApi', 'ServerlessRestApiStage', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+26:11:26:12:E3031:'Nope' does not match '^Fn.+'
+26:11:26:12:E3031:'Nope' does not match '^ServerlessRestApi.+'
+30:7:30:8:E1020:'Gone' is not valid under any of the given schemas
+30:7:30:8:E3028:'Gone' is not one of ['Stage', 'Fn', 'Topic', 'FnRole', 'Fn.Version', 'Fn.Alias', 'ServerlessDeploymentApplication', 'FnDeploymentGroup', 'CodeDeployServiceRole', 'FnGetPermission', 'ServerlessRestApi', 'ServerlessRestApiStage', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+30:7:30:8:E3028:'Gone' does not match '^Fn.+'
+30:7:30:8:E3028:'Gone' does not match '^ServerlessRestApi.+'
+32:7:32:16:E1020:'Absent' is not valid under any of the given schemas
+32:7:32:16:E3030:'Absent' is not one of ['Stage', 'Fn', 'Topic', 'FnRole', 'Fn.Version', 'Fn.Alias', 'ServerlessDeploymentApplication', 'FnDeploymentGroup', 'CodeDeployServiceRole', 'FnGetPermission', 'ServerlessRestApi', 'ServerlessRestApiStage', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+32:7:32:16:E3031:'Absent' does not match '^Fn.+'
+32:7:32:16:E3031:'Absent' does not match '^ServerlessRestApi.+'

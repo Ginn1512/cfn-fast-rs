@@ -1,0 +1,5 @@
+dynmeta.yaml:5:7:5:8:E1051:Dynamic reference 'resolve:secretsmanager:a:SecretString:b' to secrets manager can only be used in resource properties
+dynmeta.yaml:6:11:6:56:E1051:Dynamic reference 'resolve:secretsmanager:a:SecretString:b' to secrets manager can only be used in resource properties
+dynmeta.yaml:8:43:8:88:E1051:Dynamic reference 'resolve:secretsmanager:a:SecretString:b' to secrets manager can only be used in resource properties
+dynmeta.yaml:11:16:11:25:E1051:Dynamic reference 'resolve:secretsmanager:a:SecretString:b' to secrets manager can only be used in resource properties
+dynmeta.yaml:13:7:13:12:E1051:Dynamic reference 'resolve:secretsmanager:a:SecretString:b' to secrets manager can only be used in resource properties

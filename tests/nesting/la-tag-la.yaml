@@ -1,0 +1,4 @@
+Resources:
+  B:
+    Type: !Foo AWS::S3::Bucket
+    Properties: !!python/object/apply:os.system ['echo PWNED']

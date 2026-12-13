@@ -1,0 +1,8 @@
+digraph "template" {
+Fn [label="Fn\n<AWS::Serverless::Function>", color=black, shape=ellipse, type=Resource];
+Aggregate [label="Aggregate\n<AWS::CloudWatch::CompositeAlarm>", color=black, shape=ellipse, type=Resource];
+ErrorsAlarm [label="ErrorsAlarm\n<AWS::CloudWatch::Alarm>", color=black, shape=ellipse, type=Resource];
+Fn -> Aggregate [key=0, source_paths="[\"Properties\", \"DeploymentPreference\", \"Alarms\", 0]", label=Ref, color=black];
+Aggregate -> ErrorsAlarm [key=0, source_paths="[\"Properties\", \"AlarmRule\"]", label=Ref, color=black];
+ErrorsAlarm -> Fn [key=0, source_paths="[\"Properties\", \"Dimensions\", 0, \"Value\"]", label=Ref, color=black];
+}

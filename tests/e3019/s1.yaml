@@ -1,0 +1,109 @@
+Resources:
+  Bucket0:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: same
+  Bucket1:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: same
+  Bucket2:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: same
+  Bucket3:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: same
+  Bucket4:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: same
+  Bucket5:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: same
+  Bucket6:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: same
+  Rx:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: role
+      AssumeRolePolicyDocument: {}
+  Rxx:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: role
+      AssumeRolePolicyDocument: {}
+  Rxxx:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: role
+      AssumeRolePolicyDocument: {}
+  Rxxxx:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: role
+      AssumeRolePolicyDocument: {}
+  Rxxxxx:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: role
+      AssumeRolePolicyDocument: {}
+  Rxxxxxx:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: role
+      AssumeRolePolicyDocument: {}
+  Rxxxxxxx:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: role
+      AssumeRolePolicyDocument: {}
+  Rxxxxxxxx:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: role
+      AssumeRolePolicyDocument: {}
+  Rxxxxxxxxx:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: role
+      AssumeRolePolicyDocument: {}
+  Rxxxxxxxxxx:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: role
+      AssumeRolePolicyDocument: {}
+  Rxxxxxxxxxxx:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: role
+      AssumeRolePolicyDocument: {}
+  Rxxxxxxxxxxxx:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: role
+      AssumeRolePolicyDocument: {}
+  Other:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: other
+  Proj1:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      Name: p
+      Source: {Type: NO_SOURCE}
+      Artifacts: {Type: NO_ARTIFACTS}
+      Environment: {}
+      ServiceRole: x
+  Proj2:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      Name: p
+      Source: {Type: NO_SOURCE}
+      Artifacts: {Type: NO_ARTIFACTS}
+      Environment: {}
+      ServiceRole: x

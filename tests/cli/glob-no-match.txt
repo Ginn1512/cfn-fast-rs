@@ -1,0 +1,7 @@
+args: templates/nothere*
+stdin: 
+code: 2
+---
+E0003 templates/nothere* could not be processed by glob.glob
+None:1:1
+

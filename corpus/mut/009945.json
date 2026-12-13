@@ -1,0 +1,1 @@
+{"Resources": {"Module": {"Fn::Cidr": ["10.0.0.0/8", 999, 40]}}, "Outputs": {"OutputModuleAtt": {"Value": {"Ref": "ModuleResource"}}}}

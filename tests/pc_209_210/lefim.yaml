@@ -1,0 +1,28 @@
+Transform: AWS::LanguageExtensions
+Parameters:
+  Env: {Type: String, Default: Prod}
+Mappings:
+  M1:
+    a: {b: c, l: [x, y], d: {e: f}, n: null}
+    us-east-1: {b: c2}
+  M2:
+    k: {z: w}
+  Empty: {}
+Resources:
+  R1: {Type: AWS::SNS::Topic, Properties: {TopicName: !FindInMap [M1, a, b]}}
+  R2: {Type: AWS::SNS::Topic, Properties: {TopicName: !FindInMap [M1, a, l]}}
+  R3: {Type: AWS::SNS::Topic, Properties: {TopicName: !FindInMap [M1, a, d]}}
+  R4: {Type: AWS::SNS::Topic, Properties: {TopicName: !FindInMap [M1, a, n]}}
+  R5: {Type: AWS::SNS::Topic, Properties: {TopicName: !FindInMap [Nope, a, b]}}
+  R6: {Type: AWS::SNS::Topic, Properties: {TopicName: !FindInMap [Nope, zz, z]}}
+  R7: {Type: AWS::SNS::Topic, Properties: {TopicName: !FindInMap [Nope, zz, qq]}}
+  R8: {Type: AWS::SNS::Topic, Properties: {TopicName: !FindInMap [Empty, a, b]}}
+  R9: {Type: AWS::SNS::Topic, Properties: {TopicName: !FindInMap [M1, !Ref AWS::Region, b]}}
+  R10: {Type: AWS::SNS::Topic, Properties: {TopicName: !FindInMap [M1, !Ref AWS::Region, qq]}}
+  R11: {Type: AWS::SNS::Topic, Properties: {TopicName: !FindInMap [M1, !Ref Env, b]}}
+  R12: {Type: AWS::SNS::Topic, Properties: {TopicName: !FindInMap [M2, k, b]}}
+  R13: {Type: AWS::SNS::Topic, Properties: {TopicName: !FindInMap [M1, zz, b]}}
+  R14: {Type: AWS::SNS::Topic, Properties: {TopicName: !FindInMap [M1, a, !Ref Env]}}
+  R15: {Type: AWS::SNS::Topic, Properties: {TopicName: !FindInMap [!Ref Env, a, b]}}
+  R16: {Type: AWS::SNS::Topic, Properties: {TopicName: !FindInMap [M1, a, {"Fn::Sub": "b"}]}}
+  R17: {Type: AWS::SNS::Topic, Properties: {TopicName: !FindInMap [M1, 1, b]}}

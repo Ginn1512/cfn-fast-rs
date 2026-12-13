@@ -1,0 +1,1 @@
+{"Parameters": {"One": {"Type": {"Fn::Select": [9, ["a"]]}}, "Two": {"Type": "String"}}, "Resources": {}}

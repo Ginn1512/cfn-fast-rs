@@ -1,0 +1,9 @@
+Resources:
+  G:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Protocol: TCP
+      Port: 80
+      VpcId: vpc-12345678
+      HealthCheckProtocol: TCP
+      Matcher: {HttpCode: '200'}

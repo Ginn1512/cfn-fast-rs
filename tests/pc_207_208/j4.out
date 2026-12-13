@@ -1,0 +1,5 @@
+j4.json:28:8:28:22:E3016:'abc' is not of type 'integer'
+j4.json:29:8:29:13:E3016:Additional properties are not allowed ('Bad' was unexpected)
+j4.json:55:4:55:18:E1022:1 is not of type 'array'
+j4.json:97:9:97:14:E1020:'Nope' is not one of ['LT', 'A', 'B', 'C', 'D', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+j4.json:130:9:130:18:E1019:'Nope2' is not one of ['LT', 'A', 'B', 'C', 'D', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']

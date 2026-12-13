@@ -1,0 +1,24 @@
+Parameters:
+  P:
+    Type: String
+  L:
+    Type: CommaDelimitedList
+Rules:
+  R1:
+    RuleCondition: !Equals [!Ref L, x]
+    Assertions:
+      - Assert: !Equals [!Ref Missing, x]
+      - Assert: !Equals [x, !Ref Missing3]
+      - Assert: !And [!Equals [!Ref Missing4, x], !Equals [!Ref P, x]]
+      - Assert: !Equals [!Ref [a], !Ref L]
+  R2:
+    RuleCondition: !Not [!Equals [!Ref Missing5, x]]
+    Assertions:
+      - Assert: !Equals [!Ref P, !Ref Missing6]
+  R3:
+    RuleCondition: !Equals [!Ref Missing7, !Ref Missing8]
+    Assertions:
+      - Assert: !Contains [[a], !Ref Missing9]
+Resources:
+  B:
+    Type: AWS::SNS::Topic

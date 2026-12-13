@@ -1,0 +1,66 @@
+args: -f sarif -t mut/000326.json
+stdin:
+code: 2
+---
+{
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "cfn-lint",
+          "rules": [
+            {
+              "id": "E3014",
+              "fullDescription": {
+                "text": "Make sure that Resources properties that are required exist. Along with other properties not being specified"
+              },
+              "helpUri": "https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/cfn-schema-specification.md#requiredxor",
+              "shortDescription": {
+                "text": "Validate only one of a set of required properties are specified"
+              }
+            }
+          ],
+          "version": "1.61.0",
+          "informationUri": "https://github.com/aws-cloudformation/cfn-lint",
+          "shortDescription": {
+            "text": "Validates AWS CloudFormation templates against the resource specification and additional checks."
+          }
+        }
+      },
+      "results": [
+        {
+          "message": {
+            "text": "Only one of ['CidrBlock', 'Ipv4IpamPoolId'] is a required property"
+          },
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 334,
+                  "endLine": 1,
+                  "startColumn": 322,
+                  "startLine": 1
+                },
+                "artifactLocation": {
+                  "uri": "mut/000326.json",
+                  "uriBaseId": "EXECUTIONROOT"
+                }
+              }
+            }
+          ],
+          "ruleId": "E3014"
+        }
+      ],
+      "originalUriBaseIds": {
+        "EXECUTIONROOT": {
+          "description": {
+            "text": "The directory in which cfn-lint was run."
+          }
+        }
+      }
+    }
+  ],
+  "version": "2.1.0",
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/cos02/schemas/sarif-schema-2.1.0.json"
+}

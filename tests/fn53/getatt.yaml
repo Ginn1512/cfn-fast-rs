@@ -1,0 +1,42 @@
+Resources:
+  Cap:
+    Type: AWS::EC2::CapacityReservation
+    Properties:
+      AvailabilityZone: us-east-1a
+      InstanceCount: 1
+      InstanceType: t2.micro
+      InstancePlatform: Linux/UNIX
+  Q:
+    Type: AWS::SQS::Queue
+  P1:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Value: !GetAtt Cap.InstanceCount
+  P2:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Value: {"Fn::GetAtt": [-1, "Arn"]}
+  P3:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Value: {"Fn::GetAtt": ["Q", 5]}
+  P4:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Value: {"Fn::GetAtt": ["Q", {"Ref": "AWS::Region"}]}
+  P5:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Value: !GetAtt Q.Nope
+Outputs:
+  A:
+    Value: !Sub "${Cap.InstanceCount}"
+  B:
+    Value: !GetAtt Cap.EphemeralStorage
+  C:
+    Value: {"Fn::GetAtt": [true, "Arn"]}

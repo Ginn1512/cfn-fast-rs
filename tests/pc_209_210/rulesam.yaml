@@ -1,0 +1,20 @@
+Transform: [AWS::LanguageExtensions, AWS::Serverless-2016-10-31]
+Parameters:
+  VpcId:
+    Type: String
+  Environment:
+    Fn::If: [Missing, a, b]
+Rules:
+  R:
+    RuleCondition: !Equals [!Ref Environment, Prod]
+    Assertions:
+      - Assert: !Not [!Equals [!Ref VpcId, ""]]
+Resources:
+  W:
+    Type: AWS::CloudFormation::WaitConditionHandle
+  F:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: python3.12
+      Handler: a.b
+      InlineCode: x

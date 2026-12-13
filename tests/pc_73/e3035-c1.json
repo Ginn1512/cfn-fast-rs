@@ -1,0 +1,1 @@
+{"Parameters": {"Env": {"Type": "String"}}, "Resources": {"PolicyList": {"Type": "AWS::RDS::DBInstance", "Properties": {"AllocatedStorage": "5", "DBInstanceClass": "db.m1.small", "Engine": "MySQL"}, "UpdateReplacePolicy": {"Fn::Sub": "${Missing}"}, "DeletionPolicy": {"Fn::Sub": "${Missing}"}}, "Q": {"Type": "AWS::SNS::Topic", "DeletionPolicy": {"Fn::Sub": "${Env}"}}}}

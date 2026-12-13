@@ -1,0 +1,22 @@
+w4012.yaml:12:7:12:37:W4012:A: 'Context' does not match expected shape. Expected a mapping of Context fields, got a scalar/list. Fix the field to match the expected shape: object.
+w4012.yaml:17:9:17:12:W4012:B: 'why' does not match expected shape. 5 is not of type 'string'. Fix the field to match the expected shape: string.
+w4012.yaml:18:23:18:29:W4012:B: 'must.2' does not match expected shape. {'a': 'b'} is not of type 'string'. Fix the field to match the expected shape: array of strings.
+w4012.yaml:18:9:18:13:W4012:B: 'must.1' does not match expected shape. 3 is not of type 'string'. Fix the field to match the expected shape: array of strings.
+w4012.yaml:19:9:19:13:W4012:B: 'deps' does not match expected shape. 'nope' is not of type 'array'. Fix the field to match the expected shape: array of strings.
+w4012.yaml:20:9:20:16:W4012:B: 'mutable' does not match expected shape. 7 is not of type 'string'. Fix the field to match the expected shape: one of: must-never-change, change-with-constraints, review-required, free-to-tune.
+w4012.yaml:20:9:20:16:W4012:B: 'mutable' value '7' is not a recognized value. Use one of the allowed values: must-never-change, change-with-constraints, review-required, free-to-tune.
+w4012.yaml:21:39:21:40:W4012:B: 'mutability.Y' does not match expected shape. 2 is not of type 'string'. Fix the field to match the expected shape: mapping of property name to mutability level.
+w4012.yaml:21:39:21:40:W4012:B: 'mutability.Y' value '2' is not a recognized value. Use one of the allowed values: must-never-change, change-with-constraints, review-required, free-to-tune.
+w4012.yaml:21:45:21:46:W4012:B: 'mutability.Z' value 'nope' is not a recognized value. Use one of the allowed values: must-never-change, change-with-constraints, review-required, free-to-tune.
+w4012.yaml:22:17:22:21:W4012:B: 'trust.conf' value 'maybe' is not a recognized value. Use one of the allowed values: high, medium, low.
+w4012.yaml:22:30:22:34:W4012:B: 'trust.note' does not match expected shape. 1 is not of type 'string'. Fix the field to match the expected shape: object with required 'src' and 'conf'.
+w4012.yaml:22:39:22:44:W4012:B: 'trust.extra' does not match expected shape. Additional properties are not allowed ('extra' was unexpected). Fix the field to match the expected shape: object with required 'src' and 'conf'.
+w4012.yaml:22:9:22:14:W4012:B: 'trust' does not match expected shape. 'src' is a required property. Fix the field to match the expected shape: object with required 'src' and 'conf'.
+w4012.yaml:23:9:23:13:W4012:B: 'arch' belongs at template level. Move the field to the correct level. Template level: arch, must, owner, ref. Resource level: deps, must, mutability, mutable, trust, why.
+w4012.yaml:28:9:28:14:W4012:C: 'trust' does not match expected shape. 'text' is not of type 'object'. Fix the field to match the expected shape: object with required 'src' and 'conf'.
+w4012.yaml:29:9:29:19:W4012:C: 'mutability' does not match expected shape. ['a'] is not of type 'object'. Fix the field to match the expected shape: mapping of property name to mutability level.
+w4012.yaml:2:3:2:33:W4012:Template: '1' is not a recognized Context field. Remove it or use one of: arch, must, owner, ref.
+w4012.yaml:3:5:3:9:W4012:Template: 'arch' does not match expected shape. ['a'] is not of type 'string'. Fix the field to match the expected shape: string.
+w4012.yaml:4:5:4:10:W4012:Template: 'owner' does not match expected shape. 5 is not of type 'string'. Fix the field to match the expected shape: string.
+w4012.yaml:5:5:5:8:W4012:Template: 'ref' does not match expected shape. 'x' is not of type 'array'. Fix the field to match the expected shape: array of ref entries (each a URI string or {at, has?, scope?} object).
+w4012.yaml:6:5:6:8:W4012:Template: 'why' belongs at resource level. Move the field to the correct level. Template level: arch, must, owner, ref. Resource level: deps, must, mutability, mutable, trust, why.

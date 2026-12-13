@@ -1,0 +1,4 @@
+e3724ord.json:1:128:1:138:E3002:Additional properties are not allowed ('Runtimex' was unexpected. Did you mean 'Runtime'?)
+e3724ord.json:1:450:1:459:E3724:'Runtime' is not a valid global property for 'Function'. Valid properties are: ['Runtimex', 'Timeout']
+e3724ord.json:1:128:1:138:E3724:Additional properties are not allowed ('Runtimex' was unexpected. Did you mean 'Runtime'?)
+e3724ord.json:1:688:1:697:W2533:Properties ['Runtime'] missing for zip file deployment at Resources/InheritsGlobalsFunction/Properties

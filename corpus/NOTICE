@@ -1,0 +1,12 @@
+The templates in this directory are the test fixtures of cfn-lint
+(https://github.com/aws-cloudformation/cfn-lint, commit 5f7faf7, test/fixtures/templates),
+copied unchanged. Copyright Amazon.com, Inc. or its affiliates. Licensed MIT-0.
+Many of them are deliberately invalid: they are test inputs, not examples to deploy.
+
+corpus/mut/ and corpus/mut-crash/ are not copies: each file is one of the templates above, or one of the templates of
+https://github.com/aws-cloudformation/aws-cloudformation-templates (commit a0f43bc, Apache-2.0, Copyright Amazon.com,
+Inc. or its affiliates), changed in exactly one place by scripts/mutate.py and written back as JSON. They are broken on
+purpose. corpus/mut-crash/ holds mutants on which cfn-lint 1.61.0 exits with a Python traceback.
+
+corpus/cases/ holds one small template per rule, written for this project to make that rule fire; some values come from
+cfn-lint's unit tests (MIT-0).

@@ -1,0 +1,5 @@
+Resources:
+  R:
+    Type: AWS::AmazonMQ::Broker
+    Properties:
+      HostInstanceType: not.a.type

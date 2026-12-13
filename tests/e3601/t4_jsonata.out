@@ -1,0 +1,8 @@
+t4_jsonata.yaml:14:13:14:22:E3601:Additional properties are not allowed ('InputPath' was unexpected)
+t4_jsonata.yaml:22:17:22:25:E3601:Additional properties are not allowed ('Variable' was unexpected)
+t4_jsonata.yaml:27:13:27:24:E3601:Additional properties are not allowed ('SecondsPath' was unexpected)
+t4_jsonata.yaml:39:13:39:23:E3601:Additional properties are not allowed ('Parameters' was unexpected)
+t4_jsonata.yaml:45:13:45:22:E3601:Additional properties are not allowed ('Arguments' was unexpected)
+t4_jsonata.yaml:51:7:51:23:E3601:Additional properties are not allowed ('InputPath' was unexpected)
+t4_jsonata.yaml:51:7:51:23:E3601:Additional properties are not allowed ('Parameters' was unexpected)
+t4_jsonata.yaml:51:7:51:23:E3601:Additional properties are not allowed ('ItemsPath' was unexpected)

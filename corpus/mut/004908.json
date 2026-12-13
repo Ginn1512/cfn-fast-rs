@@ -1,0 +1,1 @@
+{"AWSTemplateFormatVersion": "2010-09-09", "Resources": {"SomeManagedPolicy": {"Type": "AWS::IAM::ManagedPolicy", "Properties": {"Description": "Example1? Managed Policy\n", "PolicyDocument": {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Resource": "*", "Actionx": ["s3:ListBucket", "s3:GetObject"]}]}}}}}

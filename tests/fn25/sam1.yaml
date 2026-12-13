@@ -1,0 +1,33 @@
+Transform: AWS::Serverless-2016-10-31
+Parameters:
+  Stage:
+    Type: String
+Conditions:
+  IsBeta: !Equals [!Ref Stage, beta]
+Resources:
+  Fn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      CodeUri: .
+      AutoPublishAlias: live
+      Events:
+        Get:
+          Type: Api
+          Properties:
+            Path: /
+            Method: get
+      Environment:
+        Variables:
+          A: !Ref Missing
+          B: !Ref FnExtra
+          C: !Ref Fn.Version
+          D: !Sub "${Nope}-${FnRole}-${ServerlessRestApi}"
+  Topic:
+    Type: AWS::SNS::Topic
+    Metadata:
+      X: !Ref Gone
+    Properties:
+      TopicName: !Ref Absent
+      DisplayName: !If [IsBeta, !Ref ServerlessDeploymentApplication, !Ref CodeDeployServiceRole]

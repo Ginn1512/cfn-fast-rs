@@ -1,0 +1,1 @@
+{"Patches":{"AWS::SQS::Queue":[{"op":"add","path":"/properties/QueueName/maxLength","value":3}]}}

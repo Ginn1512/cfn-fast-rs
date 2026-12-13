@@ -1,0 +1,11 @@
+Resources:
+  M:
+    Type: AWS::MSK::Cluster
+    Properties:
+      ClusterName: m
+      KafkaVersion: 3.5.1
+      NumberOfBrokerNodes: 2
+      BrokerNodeGroupInfo:
+        InstanceType: kafka.m5.large
+        ClientSubnets: [subnet-12345678, subnet-12345678]
+        SecurityGroups: [sg-12345678, sg-12345678]

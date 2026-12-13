@@ -1,0 +1,28 @@
+Transform: AWS::Serverless-2016-10-31
+Resources:
+  SM:
+    Type: AWS::StepFunctions::StateMachine
+    Properties:
+      RoleArn: arn:aws:iam::123456789012:role/x
+      DefinitionString: '{"StartAt": "Bad", "States": {"A": {"Type": "Nope"}}}'
+  SM2:
+    Type: AWS::StepFunctions::StateMachine
+    Properties:
+      RoleArn: arn:aws:iam::123456789012:role/x
+      Definition:
+        StartAt: Bad
+        States:
+          A:
+            Type: Pass
+            End: true
+  SF:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Definition:
+        StartAt: Gone
+        States:
+          A:
+            Type: Pass
+            Result: 1
+            Extra: 2
+            End: true

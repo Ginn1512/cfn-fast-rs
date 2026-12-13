@@ -1,0 +1,47 @@
+Parameters:
+  S:
+    Type: String
+  C:
+    Type: String
+Conditions:
+  Cnd: !Equals [!Ref S, a]
+Resources:
+  A1:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: rt-1
+  A2:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: rt-2
+  A3:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Condition: Cnd
+    Properties:
+      RouteTableId: rt-3
+      SubnetId: !Ref S
+  A4:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: rt-4
+      SubnetId: !Ref S
+  A5:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: rt-5
+      SubnetId: !If [Cnd, !Ref S, !GetAtt Sub.SubnetId]
+  A6:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: rt-6
+      SubnetId: !GetAtt Sub.SubnetId
+  A7:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: rt-7
+      SubnetId: subnet-1
+  A8:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: rt-8
+      SubnetId: subnet-1

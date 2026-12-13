@@ -1,0 +1,8 @@
+d8.json:1:47:1:50:E2900:'zz' does not match '^a+$'
+t2.yaml:3:21:3:28:E2001:'Pattern' is not one of ['AllowedPattern', 'AllowedValues', 'ConstraintDescription', 'Default', 'Description', 'MaxLength', 'MinLength', 'NoEcho', 'Type']
+t2.yaml:3:21:3:28:E2001:Additional properties are not allowed ('Pattern' was unexpected)
+t2.yaml:3:3:3:4:W2001:Parameter Q not used.
+t2.yaml:4:3:4:4:W2001:Parameter R not used.
+t2.yaml:5:3:5:4:W2001:Parameter X not used.
+t2.yaml:6:3:6:4:E2001:'bad' is not of type 'object'
+t2.yaml:6:3:6:4:W2001:Parameter Y not used.

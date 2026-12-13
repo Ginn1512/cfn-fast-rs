@@ -1,0 +1,43 @@
+b1.yaml:7:5:7:9:W2002:'List<AWS::EC2::KeyPair::KeyName>' is not an officially documented CloudFormation parameter type. While CloudFormation may accept this type, it will not validate the parameter value.
+b1.yaml:9:5:9:9:E2002:'Strin' is not one of ['AWS::EC2::AvailabilityZone::Name', 'AWS::EC2::Image::Id', 'AWS::EC2::Instance::Id', 'AWS::EC2::KeyPair::KeyName', 'AWS::EC2::SecurityGroup::GroupName', 'AWS::EC2::SecurityGroup::Id', 'AWS::EC2::Subnet::Id', 'AWS::EC2::VPC::Id', 'AWS::EC2::Volume::Id', 'AWS::Route53::HostedZone::Id', 'AWS::SSM::Parameter::Name', 'AWS::SSM::Parameter::Value<AWS::EC2::AvailabilityZone::Name>', 'AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>', 'AWS::SSM::Parameter::Value<AWS::EC2::Instance::Id>', 'AWS::SSM::Parameter::Value<AWS::EC2::KeyPair::KeyName>', 'AWS::SSM::Parameter::Value<AWS::EC2::SecurityGroup::GroupName>', 'AWS::SSM::Parameter::Value<AWS::EC2::SecurityGroup::Id>', 'AWS::SSM::Parameter::Value<AWS::EC2::Subnet::Id>', 'AWS::SSM::Parameter::Value<AWS::EC2::VPC::Id>', 'AWS::SSM::Parameter::Value<AWS::EC2::Volume::Id>', 'AWS::SSM::Parameter::Value<AWS::Route53::HostedZone::Id>', 'AWS::SSM::Parameter::Value<AWS::SSM::Parameter::Name>', 'AWS::SSM::Parameter::Value<CommaDelimitedList>', 'AWS::SSM::Parameter::Value<List<AWS::EC2::AvailabilityZone::Name>>', 'AWS::SSM::Parameter::Value<List<AWS::EC2::Image::Id>>', 'AWS::SSM::Parameter::Value<List<AWS::EC2::Instance::Id>>', 'AWS::SSM::Parameter::Value<List<AWS::EC2::SecurityGroup::GroupName>>', 'AWS::SSM::Parameter::Value<List<AWS::EC2::SecurityGroup::Id>>', 'AWS::SSM::Parameter::Value<List<AWS::EC2::Subnet::Id>>', 'AWS::SSM::Parameter::Value<List<AWS::EC2::VPC::Id>>', 'AWS::SSM::Parameter::Value<List<AWS::EC2::Volume::Id>>', 'AWS::SSM::Parameter::Value<List<AWS::Route53::HostedZone::Id>>', 'AWS::SSM::Parameter::Value<List<Number>>', 'AWS::SSM::Parameter::Value<List<String>>', 'AWS::SSM::Parameter::Value<Number>', 'AWS::SSM::Parameter::Value<String>', 'CommaDelimitedList', 'List<AWS::EC2::AvailabilityZone::Name>', 'List<AWS::EC2::Image::Id>', 'List<AWS::EC2::Instance::Id>', 'List<AWS::EC2::SecurityGroup::GroupName>', 'List<AWS::EC2::SecurityGroup::Id>', 'List<AWS::EC2::Subnet::Id>', 'List<AWS::EC2::VPC::Id>', 'List<AWS::EC2::Volume::Id>', 'List<AWS::Route53::HostedZone::Id>', 'List<Number>', 'List<String>', 'Number', 'String']
+b1.yaml:12:5:12:9:E3038:'AWS::Serverless::Function' type used without the serverless transform 'AWS::Serverless-2016-10-31'
+b1.yaml:13:5:13:15:E3066:'Connectors' is a SAM resource attribute that requires the serverless transform 'AWS::Serverless-2016-10-31'
+b1.yaml:16:9:16:16:E3005:'Missing' is not one of ['Db', 'Eip', 'Asg', 'Inst', 'Rec', 'Bucket', 'Plan', 'Stage', 'Pipe']
+b1.yaml:24:5:24:14:E3005:'Db' is not one of ['Fn', 'Eip', 'Asg', 'Inst', 'Rec', 'Bucket', 'Plan', 'Stage', 'Pipe']
+b1.yaml:27:7:27:18:W3699:'ReplicaMode' is ignored when 'Engine' is 'mysql'
+b1.yaml:28:7:28:25:W1011:Use dynamic references over parameters for secrets
+b1.yaml:29:7:29:23:W3010:Avoid hardcoding availability zones 'us-east-1a'
+b1.yaml:34:7:34:13:W3700:'Standardx' is not a standard Domain value. Non-standard values are silently converted to 'vpc'.
+b1.yaml:40:7:40:22:E3056:EC2 cannot be combined with other health check types. Got 'ELB, EC2'
+b1.yaml:41:27:41:37:W3010:Avoid hardcoding availability zones 'us-east-1b'
+b1.yaml:48:11:48:22:W3698:'VirtualName' is ignored when 'Ebs' is specified
+b1.yaml:51:13:51:17:W3671:'Iops' is ignored when 'VolumeType' is 'gp2'
+b1.yaml:56:7:56:11:E3041:'www.example.org' must be a subdomain of or equal to 'example.com'
+b1.yaml:57:7:57:21:E3041:'example.com' must end in a dot
+b1.yaml:69:15:69:19:E3061:80 is less than the minimum of 90
+b1.yaml:71:15:71:19:E3061:800 is greater than the maximum of 730
+b1.yaml:81:15:81:30:E3504:DeleteAfterDays 100 must be at least 90 days after MoveToColdStorageAfterDays 30
+b1.yaml:88:11:90:3:W3705:MethodSettings entry has no effect without a setting property (LoggingLevel, MetricsEnabled, CachingEnabled, etc.)
+b1.yaml:99:30:99:38:E3700:'Build' is not one of ['Source']
+b1.yaml:103:30:103:38:E3700:'Source' is not one of ['Build', 'Approval', 'Deploy', 'Test', 'Invoke', 'Compute']
+c1.yaml:7:11:7:21:E3503:'other.com' must be a superdomain of 'a.example.com'
+c1.yaml:13:11:13:21:E3503:'example.com' must be a superdomain of 'xexample.com'
+s1.yaml:5:7:5:25:E3027:'minute' is not one of ['minutes', 'hours', 'days']
+s1.yaml:9:7:9:25:E3027:'minutes' is not one of ['minute', 'hour', 'day']
+s1.yaml:13:7:13:25:E3027:'0' is less than the minimum of 0
+s1.yaml:17:7:17:25:E3027:'' is not of type 'string'
+s1.yaml:17:7:17:25:E3031:'rate()' does not match '^(rate\\(.+\\)|cron\\(.+\\))?$'
+s1.yaml:21:7:21:25:E3027:'a' is not of type 'integer'
+s1.yaml:25:7:25:25:E3027:'5' has to be of format rate(Value Unit)
+s1.yaml:29:7:29:25:E3027:'x' has to be of format rate(Value Unit)
+s1.yaml:37:7:37:25:E3027:'0' specifies both Day-of-month and Day-of-week. (Minutes Hours Day-of-month Month Day-of-week Year)
+s1.yaml:41:7:41:25:E3027:'0' is not of length 6. (Minutes Hours Day-of-month Month Day-of-week Year)
+s1.yaml:45:7:45:25:E3027:'' is not of type 'string'
+s1.yaml:45:7:45:25:E3031:'cron()' does not match '^(rate\\(.+\\)|cron\\(.+\\))?$'
+s1.yaml:49:7:49:25:E3027:'every 5' has to be either 'cron()' or 'rate()'
+s1.yaml:49:7:49:25:E3031:'every 5' does not match '^(rate\\(.+\\)|cron\\(.+\\))?$'
+v1.yaml:13:5:13:15:E3060:'10.0.0.0/23' overlaps with '10.0.0.0/24'
+v1.yaml:20:7:20:16:E3002:'10.0.0.1/24' is not a 'ipv4-network'
+v1.yaml:30:5:30:15:E3064:Only one Interface VPC Endpoint per service can have 'PrivateDnsEnabled' set to true in a VPC. A second endpoint will fail to create due to a conflicting private DNS domain.
+b1.yaml:98:15:100:9:E3702:'InputArtifacts' is a required property when using {'Owner': 'AWS', 'Category': 'Build', 'Provider': 'CodeBuild'}
+b1.yaml:102:15:104:1:E3702:'OutputArtifacts' is a required property when using {'Owner': 'AWS', 'Category': 'Source', 'Provider': 'S3'}

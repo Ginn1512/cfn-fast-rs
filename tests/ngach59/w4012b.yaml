@@ -1,0 +1,19 @@
+Metadata:
+  com.aws.cloudformation.Context: null
+Resources:
+  LogRetentionX:
+    Type: AWS::SNS::Topic
+    Metadata:
+      com.aws.cloudformation.Context: 5
+  B:
+    Type: AWS::SNS::Topic
+    Metadata:
+      com.aws.cloudformation.Context:
+        mutable: true
+        must: [true, null, 1.5]
+        deps:
+          - a
+          - 4
+        trust: {src: infer, conf: low, 7: x}
+        owner: me
+        ref: [a]

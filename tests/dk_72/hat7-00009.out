@@ -1,0 +1,37 @@
+37:3:37:7:W8001:Condition C2 not used
+98:3:98:7:W8003:[{'Ref': 'P1'}, {'Ref': 'P1'}] will always return True or False
+132:3:132:8:W8003:[{'Ref': 'P0'}, {'Ref': 'P0'}] will always return True or False
+257:7:259:8:W1001:Ref to resource 'T0' that may not be available when condition 'C16' is False and when condition 'C3' is True at Resources/T1/Properties/TopicName/Fn::If/1
+282:9:292:10:W1028:['Fn::If', 2] is not reachable. When setting condition 'C18' to False. Where existing status for condition 'C12' is True
+298:9:303:10:W1001:GetAtt to resource 'T0' that may not be available when condition 'C16' is False and when condition 'C12' is False and when condition 'C11' is True at Resources/T1/Properties/DisplayName/Fn::If/2/Fn::If/1
+320:4:320:15:E3005:'T0' will not exist when condition 'C16' is False
+320:4:320:15:W3005:'T0' dependency already enforced by a 'Ref' at 'Resources/T1/Properties/TopicName/Fn::If/1'
+320:4:320:15:W3005:'T0' dependency already enforced by a 'Ref' at 'Resources/T1/Properties/DisplayName/Fn::If/1/Fn::If/2/Fn::If/2'
+320:4:320:15:W3005:'T0' dependency already enforced by a 'GetAtt' at 'Resources/T1/Properties/DisplayName/Fn::If/2/Fn::If/1'
+348:4:348:15:W3005:'T0' dependency already enforced by a 'GetAtt' at 'Resources/T2/Properties/TopicName/Fn::If/1'
+359:9:361:10:W1001:Ref to resource 'T0' that may not be available when condition 'C16' is False and when condition 'C3' is True and when condition 'C7' is True and when condition 'C15' is True at Resources/T3/Properties/TopicName/Fn::If/1/Fn::If/1
+365:11:367:12:W1028:['Fn::If', 1] is not reachable. When setting condition 'C5' to True. Where existing status for condition 'C3' is True and condition 'C7' is False and condition 'C15' is True
+381:9:383:10:W1028:['Fn::If', 1] is not reachable. When setting condition 'C1' to True. Where existing status for condition 'C3' is False and condition 'C15' is True
+384:9:386:10:W1001:Ref to resource 'T0' that may not be available when condition 'C16' is False and when condition 'C3' is False and when condition 'C1' is False and when condition 'C15' is True at Resources/T3/Properties/TopicName/Fn::If/2/Fn::If/2
+409:5:409:18:W1001:GetAtt to resource 'T2' that may not be available when condition 'C12' is False at Resources/T4/Properties/DisplayName
+427:4:427:15:E3005:'T2' will not exist when condition 'C12' is False
+442:9:447:10:W1001:GetAtt to resource 'T2' that may not be available when condition 'C12' is False at Resources/T6/Properties/TopicName/Fn::If/2/Fn::If/2
+457:4:457:15:W3005:'T2' dependency already enforced by a 'GetAtt' at 'Resources/T6/Properties/TopicName/Fn::If/2/Fn::If/2'
+465:5:465:18:W1001:Ref to resource 'T6' that may not be available when condition 'C13' is False at Resources/T7/Properties/DisplayName
+469:4:469:15:E3005:'T0' will not exist when condition 'C16' is False
+493:4:493:15:W3005:'T2' dependency already enforced by a 'GetAtt' at 'Resources/T8/Properties/DisplayName/Fn::If/1'
+529:7:531:8:W1001:Ref to resource 'T0' that may not be available when condition 'C16' is False and when condition 'C8' is False and when condition 'C14' is True at Resources/T9/Properties/DisplayName/Fn::If/2
+541:5:541:16:W1001:Ref to resource 'T2' that may not be available when condition 'C12' is False and when condition 'C7' is True at Resources/T10/Properties/TopicName
+555:5:555:18:W1001:GetAtt to resource 'T2' that may not be available when condition 'C12' is False at Resources/T11/Properties/DisplayName
+567:5:567:16:W1001:GetAtt to resource 'T6' that may not be available when condition 'C13' is False at Resources/T12/Properties/TopicName
+592:9:602:10:W1028:['Fn::If', 1] is not reachable. When setting condition 'C9' to True. Where existing status for condition 'C0' is True and condition 'C1' is False
+595:11:597:12:W1028:['Fn::If', 1] is not reachable. When setting condition 'C3' to True. Where existing status for condition 'C0' is True and condition 'C1' is False
+619:9:619:12:W1028:['Fn::If', 2] is not reachable. When setting condition 'C0' to False from current status True. Where existing status for condition 'C17' is True
+630:11:632:12:W1028:['Fn::If', 2] is not reachable. When setting condition 'C15' to False. Where existing status for condition 'C0' is True and condition 'C10' is False and condition 'C17' is False
+673:11:678:12:W1028:['Fn::If', 1] is not reachable. When setting condition 'C16' to True. Where existing status for condition 'C0' is True and condition 'C1' is True and condition 'C12' is False
+686:7:691:8:W1001:GetAtt to resource 'T13' that may not be available when condition 'C0' is False at Resources/T15/Properties/TopicName/Fn::If/2
+706:11:706:14:W1028:['Fn::If', 2] is not reachable. When setting condition 'C11' to False from current status True. Where existing status for condition 'C1' is True and condition 'C10' is True
+715:11:720:12:W1028:['Fn::If', 2] is not reachable. When setting condition 'C1' to False from current status True. Where existing status for condition 'C10' is True and condition 'C11' is False
+774:11:776:12:W1028:['Fn::If', 1] is not reachable. When setting condition 'C9' to True. Where existing status for condition 'C0' is True and condition 'C11' is True and condition 'C16' is True
+793:9:793:12:W1028:['Fn::If', 2] is not reachable. When setting condition 'C0' to False from current status True. Where existing status for condition 'C11' is False
+813:4:813:15:E3005:'T17' will not exist when condition 'C12' is False and when condition 'C16' is True

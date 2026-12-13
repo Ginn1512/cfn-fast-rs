@@ -1,0 +1,57 @@
+Resources:
+  R0:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: "rate(5 minute)"
+  R1:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: "rate(1 minutes)"
+  R2:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: "rate(0 minute)"
+  R3:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: "rate()"
+  R4:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: "rate(a b)"
+  R5:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: "rate(5)"
+  R6:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: "rate(x) y)"
+  R7:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: "cron(0 12 * * ? *)"
+  R8:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: "cron(0 12 * * 1 *)"
+  R9:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: "cron(0 12 *)"
+  R10:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: "cron()"
+  R11:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: "every 5"
+  R12:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: "rate(1 day)"
+  R13:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: "rate(05 days)"

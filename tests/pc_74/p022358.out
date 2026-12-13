@@ -1,0 +1,19 @@
+1:1:1:2:E0002:Unknown exception while processing rule E2015: "unhashable type: 'dict_node'"
+1:1896:1:1907:E1001:expected minimum property count: 1, found: 0
+1:544:1:560:E2001:{'Fn::GetAtt': ['Missing', 'Arn']} is not of type 'string'
+1:636:1:645:E2001:{'Ref': 'AWS::NoValue'} is not of type 'string'
+1:722:1:731:E2001:{'Ref': 'myMinLength'} is not of type 'string'
+1:690:1:696:E2001:{'Ref': 'myMaxLength'} is not of type 'string'
+1:59:1:77:W2001:Parameter myAllowedPattern not used.
+1:157:1:169:W2001:Parameter myMinValue not used.
+1:220:1:232:W2001:Parameter myMaxValue not used.
+1:283:1:299:W2001:Parameter myAllowedValue not used.
+1:599:1:615:W2001:Parameter MyEmptyDefault not used.
+1:673:1:687:W2001:Parameter MyRefDefault not used.
+1:758:1:777:W2001:Parameter CDLAllowedPattern not used.
+1:978:1:996:W2001:Parameter CDLAllowedValues not used.
+1:1217:1:1245:W2001:Parameter CDLAllowedValuesWithSpaces not used.
+1:1472:1:1505:W2001:Parameter StringDefaultNotInAllowedValues not used.
+1:1583:1:1614:W2001:Parameter BoolDefaultNotInAllowedValues not used.
+1:1685:1:1717:W2001:Parameter BoolDefaultNotAllowedByPattern not used.
+1:1792:1:1825:W2001:Parameter NumberDefaultNotInAllowedValues not used.

@@ -1,0 +1,7 @@
+Foo:
+  a: 1
+Resources:
+  Queue:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: "10"

@@ -1,0 +1,41 @@
+Resources:
+  P:
+    Type: AWS::CodeBuild::Project
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks: [E3636]
+    Properties:
+      Name: p
+      ServiceRole: arn:aws:iam::123456789012:role/r
+      Artifacts: {Type: S3}
+      Environment: {ComputeType: BUILD_GENERAL1_SMALL, Image: i, Type: LINUX_CONTAINER}
+      Source: {Type: NO_SOURCE, BuildSpec: x}
+  P2:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      Name: p
+      ServiceRole: arn:aws:iam::123456789012:role/r
+      Artifacts: {Type: S3, Location: !If [C, b, !Ref AWS::NoValue]}
+      Environment: {ComputeType: BUILD_GENERAL1_SMALL, Image: i, Type: LINUX_CONTAINER}
+      Source: {Type: NO_SOURCE, BuildSpec: x}
+  M:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      FunctionName: f
+      EventSourceArn: !Sub arn:aws:kinesis:${AWS::Region}:123456789012:stream/s
+  M2:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      FunctionName: f
+      EventSourceArn: arn:aws:sqs:us-east-1:123456789012:q
+      StartingPosition: LATEST
+  D:
+    Type: AWS::RDS::DBInstance
+    Properties:
+      DBInstanceClass: db.t3.micro
+      Engine: [mysql]
+      AllocatedStorage: '20'
+      KmsKeyId: alias/aws/rds
+Conditions:
+  C: !Equals [!Ref AWS::Region, us-east-1]

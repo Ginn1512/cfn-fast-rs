@@ -1,0 +1,12 @@
+1:1:1:2:E0002:Unknown exception while processing rule E3039: "'list' object has no attribute 'get'"
+1:1:1:2:E0002:Unknown exception while processing rule E3039: "'str_node' object has no attribute 'get'"
+1:1:1:2:E0002:Unknown exception while processing rule E3039: "'list_node' object has no attribute 'get'"
+4:5:4:15:E3639:'ProvisionedThroughput' is a required property
+8:11:8:14:E3012:['x'] is not of type 'object'
+14:5:14:15:E3639:'ProvisionedThroughput' is a required property
+18:19:18:20:E3012:'x' is not of type 'object'
+18:7:18:16:E3012:['x'] is not of type 'object', 'string'
+18:7:18:16:E3018:['x'] is not valid under any of the given schemas
+21:5:21:15:E3639:'ProvisionedThroughput' is a required property
+29:11:29:20:E3033:'g' is shorter than 3
+30:23:30:26:E3012:[1] is not of type 'object'

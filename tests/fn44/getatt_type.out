@@ -1,0 +1,9 @@
+5:7:5:31:E3530:'Statement' is a required property
+11:9:11:18:E1010:{'Fn::GetAtt': ['R', 'Arn']} is not of type 'object'
+14:7:14:14:W2531:Runtime 'nodejs18.x' was deprecated on '2025-09-01'. Creation was disabled on '2027-07-29' and update on '2027-08-31'. Please consider updating to 'nodejs24.x'
+20:21:20:33:E1010:{'Fn::GetAtt': ['R', 'Arn']} is not of type 'object'
+23:7:23:14:W2531:Runtime 'nodejs18.x' was deprecated on '2025-09-01'. Creation was disabled on '2027-07-29' and update on '2027-08-31'. Please consider updating to 'nodejs24.x'
+29:21:29:33:E1010:{'Fn::GetAtt': ['R', 'RoleId']} is not of type 'object'
+32:7:32:14:W2531:Runtime 'nodejs18.x' was deprecated on '2025-09-01'. Creation was disabled on '2027-07-29' and update on '2027-08-31'. Please consider updating to 'nodejs24.x'
+38:9:38:18:E1010:{'Fn::GetAtt': ['R', 'RoleId']} is not of type 'object'
+41:7:41:14:W2531:Runtime 'nodejs18.x' was deprecated on '2025-09-01'. Creation was disabled on '2027-07-29' and update on '2027-08-31'. Please consider updating to 'nodejs24.x'

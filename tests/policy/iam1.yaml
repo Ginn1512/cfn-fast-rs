@@ -1,0 +1,72 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Parameters:
+  Arn:
+    Type: String
+Resources:
+  Bucket:
+    Type: AWS::S3::Bucket
+  BucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Bucket
+      PolicyDocument:
+        Version: "2008-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: "*"
+            Action:
+              - s3:GetObject
+              - sqs:SendMessage
+              - s3:NoSuchThing
+              - s3:Get*
+              - s3:Zz*
+            Resource: "*"
+          - Effect: Allow
+            Principal: "*"
+            Action: s3:GetObject
+            Resource: not-an-arn
+  Policy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      PolicyDocument:
+        Version: 2008-10-17
+        Statement:
+          - Effect: Allow
+            Action:
+              - nosuchservice:Get
+              - iam:GetLoginProfile
+            Resource: arn:aws:s3:::bucket/key
+          - Effect: Allow
+            Action: [s3:PutObject, "ec2:*"]
+            Resource: arn:aws:s3:::bucket/*
+          - Effect: Allow
+            Action: s3:PutObject
+            Resource: !Ref Arn
+          - Effect: Deny
+            Action: [s3:PutObject, NoColon, s3:Nope]
+            Resource: !GetAtt Bucket.Arn
+  Queue:
+    Type: AWS::SQS::Queue
+  QueuePolicy:
+    Type: AWS::SQS::QueuePolicy
+    Properties:
+      Queues: [!Ref Queue]
+      PolicyDocument: '{"Version": "2008-10-17", "Statement": [{"Effect": "Allow", "Principal": "*", "Action": ["s3:GetObject", "sqs:Bogus"], "Resource": "bad"}]}'
+  Param1:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Value: x
+      Name: /aws/reserved
+  Param2:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Value: x
+      Name: SSMthing
+  Param3:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Value: x
+      Name: /my/app/name

@@ -1,0 +1,4 @@
+e3039raise.json:1:1:1:2:E0002:Unknown exception while processing rule E3039: "'str_node' object has no attribute 'get'"
+e3039raise.json:1:1138:1:1141:E3012:'a' is not of type 'object'
+e3039raise.json:1:1124:1:1135:E3012:['a'] is not of type 'object', 'string'
+e3039raise.json:1:1124:1:1135:E3018:['a'] is not valid under any of the given schemas

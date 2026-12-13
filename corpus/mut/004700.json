@@ -1,0 +1,1 @@
+{"AWSTemplateFormatVersion": "2010-09-09", "Resources": {"MyKey": {"Type": "AWS::KMS::Key", "Metadata": "2010-09-10"}}}

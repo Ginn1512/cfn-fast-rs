@@ -1,0 +1,5 @@
+Resources:
+  H:
+    Type: AWS::Route53::HealthCheck
+    Properties:
+      HealthCheckConfig: {Type: CLOUDWATCH_METRIC}

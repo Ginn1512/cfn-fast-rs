@@ -1,0 +1,18 @@
+refifin2.yaml:4:3:4:4:W8001:Condition C not used
+refifin2.yaml:9:44:9:49:E1020:{'Fn::If': ['Missing1', 'a', 'b']} is not one of ['P', 'T1', 'T2', 'T3', 'T4', 'T5', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+refifin2.yaml:9:44:9:49:E1020:{'Fn::If': ['Missing1', 'a', 'b']} is not of type 'string'
+refifin2.yaml:9:63:9:71:E1020:'Missing1' is not one of ['C']
+refifin2.yaml:13:7:13:12:E1151:'v' is not a 'AWS::EC2::VPC.Id' with pattern '^vpc-(([0-9A-Fa-f]{8})|([0-9A-Fa-f]{17}))$'
+refifin2.yaml:14:38:14:43:E1020:{'Fn::If': ['Missing2', 'a', 'b']} is not one of ['P', 'T1', 'T2', 'T3', 'T4', 'T5', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+refifin2.yaml:14:38:14:43:E1020:{'Fn::If': ['Missing2', 'a', 'b']} is not of type 'string'
+refifin2.yaml:14:57:14:65:E1020:'Missing2' is not one of ['C']
+refifin2.yaml:17:5:17:15:E3058:One of ['CidrBlock', 'Ipv4IpamPoolId', 'Ipv6IpamPoolId', 'Ipv6CidrBlock'] is a required property
+refifin2.yaml:18:7:18:12:E1151:'v' is not a 'AWS::EC2::VPC.Id' with pattern '^vpc-(([0-9A-Fa-f]{8})|([0-9A-Fa-f]{17}))$'
+refifin2.yaml:19:46:19:51:E1020:{'Fn::If': ['Missing3', 'a', 'b']} is not one of ['P', 'T1', 'T2', 'T3', 'T4', 'T5', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+refifin2.yaml:19:46:19:51:E1020:{'Fn::If': ['Missing3', 'a', 'b']} is not of type 'string'
+refifin2.yaml:19:65:19:73:E1020:'Missing3' is not one of ['C']
+refifin2.yaml:23:32:23:37:E1020:{'Fn::If': ['Missing4', 'a', 'b']} is not one of ['P', 'T1', 'T2', 'T3', 'T4', 'T5', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+refifin2.yaml:23:32:23:37:E1020:{'Fn::If': ['Missing4', 'a', 'b']} is not of type 'string'
+refifin2.yaml:23:51:23:59:E1020:'Missing4' is not one of ['C']
+refifin2.yaml:27:32:27:37:E1020:{'Fn::If': ['Missing5', 'a', 'b']} is not one of ['P', 'T1', 'T2', 'T3', 'T4', 'T5', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+refifin2.yaml:27:32:27:37:E1020:{'Fn::If': ['Missing5', 'a', 'b']} is not of type 'string'

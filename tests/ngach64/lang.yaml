@@ -1,0 +1,31 @@
+Conditions:
+  C1: !Equals [!Ref AWS::Region, {"Fn::ToJsonString": 1}]
+  C2: !Equals [!Ref AWS::Region, {"Fn::Length": [1]}]
+Resources:
+  Q:
+    Type: AWS::SQS::Queue
+    Metadata:
+      guard:
+        SuppressedRules: [{"Fn::ToJsonString": 1}, {"Fn::Length": [1]}]
+      deep: {a: {b: [{"Fn::ToJsonString": 1}]}}
+      Comment: {"Fn::Length": 1}
+      Other: {"Fn::ToJsonString": [1]}
+    Properties:
+      QueueName: !Ref {"Fn::Length": [1]}
+      Tags:
+        - Key: !Length [1]
+          Value: !ToJsonString [1]
+  R:
+    Type: AWS::EC2::Instance
+    Metadata:
+      Bad: null
+      AWS::CloudFormation::Init:
+        config:
+          files:
+            /etc/x: {contentx: a}
+          commands: vpc-zzz
+    Properties:
+      ImageId: ami-12345678
+Outputs:
+  O:
+    Value: !Length [1]

@@ -1,0 +1,9 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Parameters:
+  S: {Type: String}
+  N: {Type: Number, Default: 5}
+  L: {Type: CommaDelimitedList, Default: "a,b"}
+  E: {Type: String, AllowedValues: [x, y], Default: x}
+Resources:
+  Topic:
+    Type: AWS::SNS::Topic

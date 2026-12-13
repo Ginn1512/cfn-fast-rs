@@ -1,0 +1,35 @@
+args: -f json -t templates/bad/override/required.yaml
+stdin:
+code: 4
+---
+[
+    {
+        "Filename": "templates/bad/override/required.yaml",
+        "Id": "7004ecd3-4ed6-f643-0a07-7972b8d376de",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 20,
+                "LineNumber": 10
+            },
+            "Path": [
+                "Resources",
+                "myS3Bucket",
+                "Properties",
+                "AccessControl"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 10
+            }
+        },
+        "Message": "'AccessControl' is a legacy property. Consider using 'AWS::S3::BucketPolicy' instead",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Nearly all access control configurations can be more successfully achieved with bucket policies. Consider using bucket policies instead of access control.",
+            "Id": "W3045",
+            "ShortDescription": "Controlling access to an S3 bucket should be done with bucket policies",
+            "Source": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/about-object-ownership.html"
+        }
+    }
+]

@@ -1,0 +1,1 @@
+Invalid configuration in .cfnlintrc at format: 'nope' is not one of ['quiet', 'parseable', 'json', 'junit', 'pretty', 'sarif']

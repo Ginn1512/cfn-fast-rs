@@ -1,0 +1,19 @@
+rulesrq2.json:1:17:1:20:W2001:Parameter U not used.
+rulesrq2.json:2:36:2:48:E8003:'x' is not of type 'array'
+rulesrq2.json:3:31:3:34:E8003:[1] is not of type 'string'
+rulesrq2.json:4:16:4:28:E1001:None is not of type 'array', 'boolean', 'integer', 'number', 'object', 'string'
+rulesrq2.json:4:16:4:28:E8003:None is not of type 'string'
+rulesrq2.json:4:16:4:28:E8003:expected maximum item count: 2, found: 3
+rulesrq2.json:5:16:5:28:E8003:{} is not of type 'array'
+rulesrq2.json:6:62:6:65:E8005:'x' is not of type 'array'
+rulesrq2.json:7:49:7:52:E8003:'x' is not of type 'array'
+rulesrq2.json:8:28:8:37:E8006:1 is not of type 'boolean'
+rulesrq2.json:8:28:8:37:E8006:2 is not of type 'boolean'
+rulesrq2.json:8:28:8:37:E8006:expected maximum item count: 1, found: 2
+rulesrq2.json:8:64:8:66:E8006:[] is not of type 'string'
+rulesrq2.json:8:68:8:70:E8006:{} is not of type 'string'
+rulesrq2.json:9:16:9:25:E1001:None is not of type 'array', 'boolean', 'integer', 'number', 'object', 'string'
+rulesrq2.json:9:16:9:25:E8005:None is not of type 'array'
+rulesrq2.json:10:16:10:25:E8004:expected maximum item count: 10, found: 11
+rulesrq2.json:11:55:11:63:E8006:{'a': 1} is not of type 'string'
+rulesrq2.json:11:28:11:36:E8006:expected minimum item count: 2, found: 1

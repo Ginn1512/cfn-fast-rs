@@ -1,0 +1,6 @@
+refint.yaml:9:26:9:31:E1020:0 is not valid under any of the given schemas
+refint.yaml:9:26:9:31:E3030:0 is not one of ['F', 'T', 'FRole', 'F.Version', 'F.Alias', 'ServerlessDeploymentApplication', 'FDeploymentGroup', 'CodeDeployServiceRole', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+refint.yaml:9:26:9:31:E3031:'0' does not match '^F.+'
+refint.yaml:13:19:13:24:E1020:0 is not valid under any of the given schemas
+refint.yaml:13:19:13:24:E3030:0 is not one of ['F', 'T', 'FRole', 'F.Version', 'F.Alias', 'ServerlessDeploymentApplication', 'FDeploymentGroup', 'CodeDeployServiceRole', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+refint.yaml:13:19:13:24:E3031:'0' does not match '^F.+'

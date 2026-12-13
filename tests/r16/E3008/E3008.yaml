@@ -1,0 +1,7 @@
+Resources:
+  T:
+    Type: My::Org::Thing
+    Properties:
+      Pair: [1, "x"]
+      Pair2: [1]
+      Names: {abc: 1}

@@ -1,0 +1,17 @@
+Resources:
+  T:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      ContainerDefinitions:
+        - Name: c
+          Image: nginx
+          PortMappings: [{ContainerPort: 8080, HostPort: 0}]
+  G:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties: {HealthCheckPort: '3000', Port: 8080, Protocol: HTTP, VpcId: vpc-12345678}
+  S:
+    Type: AWS::ECS::Service
+    Properties:
+      TaskDefinition: !Ref T
+      LoadBalancers:
+        - {TargetGroupArn: !Ref G, ContainerName: c, ContainerPort: 8080}

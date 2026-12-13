@@ -1,0 +1,2 @@
+# Lines cfn-rs leaves out on purpose (silent rather than guessed), one per line with a comment above it. None now:
+# the Fn::If scenarios of a value are built (nhánh 65), which brought back b2.yaml:19 E3636.

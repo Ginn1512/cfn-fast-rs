@@ -1,0 +1,7 @@
+Resources:
+  C:
+    Type: AWS::ElastiCache::CacheCluster
+    Properties:
+      CacheNodeType: cache.t3.micro
+      NumCacheNodes: 1
+      Engine: mysql

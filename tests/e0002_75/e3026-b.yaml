@@ -1,0 +1,14 @@
+Resources:
+  P:
+    Type: AWS::ElastiCache::ParameterGroup
+    Properties:
+  R:
+    Type: AWS::ElastiCache::ReplicationGroup
+    Properties:
+      ReplicationGroupDescription: d
+      CacheParameterGroupName: {Ref: P}
+  S:
+    Type: AWS::ElastiCache::ReplicationGroup
+    Properties:
+      ReplicationGroupDescription: d
+      CacheParameterGroupName: {Ref: [x]}

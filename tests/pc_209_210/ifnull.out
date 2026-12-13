@@ -1,0 +1,5 @@
+ifnull.json:1:1:1:2:E0002:Unknown exception while processing rule E3019: "object of type 'NoneType' has no len()"
+ifnull.json:1:613:1:632:E1028:Exception "'NoneType' object is not subscriptable" raised while validating 'fn_if'
+ifnull.json:1:324:1:350:E3530:'Statement' is a required property
+ifnull.json:1:581:1:607:E3530:'Statement' is a required property
+ifnull.json:1:727:1:753:E3530:'Statement' is a required property

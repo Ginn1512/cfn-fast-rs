@@ -1,0 +1,114 @@
+args: -f json -t templates/good/parameters/used_transform_language_extension.json
+stdin:
+code: 4
+---
+[
+    {
+        "Filename": "templates/good/parameters/used_transform_language_extension.json",
+        "Id": "02445172-3145-348d-e73a-91f7b412a92c",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 46,
+                "LineNumber": 44
+            },
+            "Path": [
+                "Conditions",
+                "IsParamAEnabled"
+            ],
+            "Start": {
+                "ColumnNumber": 17,
+                "LineNumber": 44
+            }
+        },
+        "Message": "Condition IsParamAEnabled not used",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the conditions defined are used",
+            "Id": "W8001",
+            "ShortDescription": "Check if Conditions are Used",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    },
+    {
+        "Filename": "templates/good/parameters/used_transform_language_extension.json",
+        "Id": "ee8111ba-d746-3766-3ab8-d6344a780111",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 46,
+                "LineNumber": 44
+            },
+            "Path": [
+                "Conditions",
+                "IsParamBEnabled"
+            ],
+            "Start": {
+                "ColumnNumber": 17,
+                "LineNumber": 44
+            }
+        },
+        "Message": "Condition IsParamBEnabled not used",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the conditions defined are used",
+            "Id": "W8001",
+            "ShortDescription": "Check if Conditions are Used",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    },
+    {
+        "Filename": "templates/good/parameters/used_transform_language_extension.json",
+        "Id": "ea949728-adb4-80ac-39dd-32acd05f838e",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 46,
+                "LineNumber": 44
+            },
+            "Path": [
+                "Conditions",
+                "IsParamCEnabled"
+            ],
+            "Start": {
+                "ColumnNumber": 17,
+                "LineNumber": 44
+            }
+        },
+        "Message": "Condition IsParamCEnabled not used",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the conditions defined are used",
+            "Id": "W8001",
+            "ShortDescription": "Check if Conditions are Used",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    },
+    {
+        "Filename": "templates/good/parameters/used_transform_language_extension.json",
+        "Id": "2972d84e-9fa9-fc22-da36-eb6ac907b7b9",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 46,
+                "LineNumber": 44
+            },
+            "Path": [
+                "Conditions",
+                "IsParamDEnabled"
+            ],
+            "Start": {
+                "ColumnNumber": 17,
+                "LineNumber": 44
+            }
+        },
+        "Message": "Condition IsParamDEnabled not used",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the conditions defined are used",
+            "Id": "W8001",
+            "ShortDescription": "Check if Conditions are Used",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    }
+]

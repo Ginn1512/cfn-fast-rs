@@ -1,0 +1,19 @@
+Transform: AWS::LanguageExtensions
+Conditions:
+  C: !Equals [!Ref "AWS::Region", us-east-1]
+Resources:
+  teststack:
+    Type: AWS::SQS::Queue
+  T:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !GetAtt [!Ref "AWS::StackId", Arn]
+      DisplayName: !GetAtt [!Ref "AWS::NotificationARNs", Arn]
+      KmsMasterKeyId: !GetAtt [!Ref "AWS::StackName", Arn]
+      FifoTopic: !If [C, !GetAtt [!Ref "AWS::Region", Arn], !Ref "AWS::NoValue"]
+      SignatureVersion: !GetAtt [!Ref "AWS::NoValue", Arn]
+  Q:
+    Type: AWS::SQS::Queue
+    Condition: C
+    Properties:
+      QueueName: !GetAtt [!Ref "AWS::Region", Arn]

@@ -1,0 +1,66 @@
+args: -f sarif -t mut/000796.json
+stdin:
+code: 2
+---
+{
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "cfn-lint",
+          "rules": [
+            {
+              "id": "E3034",
+              "fullDescription": {
+                "text": "Check numbers (integers and floats) for its value being between the minimum and maximum"
+              },
+              "helpUri": "https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/cfn-schema-specification.md#number-range",
+              "shortDescription": {
+                "text": "Check if a number is between min and max"
+              }
+            }
+          ],
+          "version": "1.61.0",
+          "informationUri": "https://github.com/aws-cloudformation/cfn-lint",
+          "shortDescription": {
+            "text": "Validates AWS CloudFormation templates against the resource specification and additional checks."
+          }
+        }
+      },
+      "results": [
+        {
+          "message": {
+            "text": "-1 is less than the minimum of 2"
+          },
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 3699,
+                  "endLine": 1,
+                  "startColumn": 3672,
+                  "startLine": 1
+                },
+                "artifactLocation": {
+                  "uri": "mut/000796.json",
+                  "uriBaseId": "EXECUTIONROOT"
+                }
+              }
+            }
+          ],
+          "ruleId": "E3034"
+        }
+      ],
+      "originalUriBaseIds": {
+        "EXECUTIONROOT": {
+          "description": {
+            "text": "The directory in which cfn-lint was run."
+          }
+        }
+      }
+    }
+  ],
+  "version": "2.1.0",
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/cos02/schemas/sarif-schema-2.1.0.json"
+}

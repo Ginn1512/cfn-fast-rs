@@ -1,0 +1,10 @@
+Resources:
+  A:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !FindInMap [M, a, b]
+      DelaySeconds: !FindInMap [!Ref AWS::Region, a, b]
+  B:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !FindInMap [M, a, b, {DefaultValue: x}]

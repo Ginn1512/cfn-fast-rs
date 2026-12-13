@@ -1,0 +1,96 @@
+//! cfnrs: a fast CloudFormation template linter. Rule ids, messages, positions and the command line follow cfn-lint.
+mod cli;
+mod conditions;
+mod custom_rules;
+mod dot;
+mod fn_schema;
+mod osmode;
+mod rules_extra;
+mod gather;
+mod format;
+mod formats;
+mod graph;
+mod jsonpatch;
+mod load;
+mod lzma;
+mod providers;
+mod pyre;
+mod rules;
+mod rules_fn;
+mod rules_graph;
+mod rules_bulk;
+mod rules_bulk2;
+mod rules_keyword;
+mod rules_fnval;
+mod resolve;
+mod rules_misc;
+mod rules_raise;
+mod rules_solo;
+mod rules_nested;
+mod rules_params;
+mod rules_policy;
+mod rules_res2;
+mod pyhash;
+mod rules_e3019;
+mod rules_e3601;
+mod rules_i2003;
+mod rules_resources;
+mod rules_schema;
+mod rules_76;
+mod rules_r16;
+mod rules_sections;
+mod schema;
+mod transform;
+
+use std::process::ExitCode;
+
+fn main() -> ExitCode {
+    let mut argv: Vec<String> = std::env::args().skip(1).collect();
+    // `--python-hash-seed N`: the PYTHONHASHSEED whose set order the messages follow (E3019); default 0
+    match pyhash::take_flag(&mut argv) {
+        Ok(seed) => pyhash::set_seed(seed.unwrap_or(0)),
+        Err(e) => {
+            eprintln!("cfn-lint: error: {e}");
+            return ExitCode::from(2);
+        }
+    }
+    // `--cfn-lint-os linux|windows|macos`: print as cfn-lint does on that system (default: the one cfnrs runs on)
+    osmode::take_keep_going(&mut argv);
+    rules_extra::take_flag(&mut argv);
+    if let Err(e) = osmode::take_flag(&mut argv) {
+        eprintln!("cfn-lint: error: {e}");
+        return ExitCode::from(2);
+    }
+    if argv.first().is_some_and(|a| a == "--implemented") {
+        println!("{}", rules::IMPLEMENTED.join("\n"));
+        println!("{}", rules_keyword::PROVEN.join("\n"));
+        println!("{}", rules_keyword::on().join("\n"));
+        println!("{}", rules_misc::PROVEN.join("\n"));
+        println!("{}", rules_nested::PROVEN.join("\n"));
+        println!("{}", rules_sections::PROVEN.join("\n"));
+        println!("{}", [rules_policy::PROVEN, rules_res2::PROVEN].concat().join("\n"));
+        println!("{}", rules_fnval::PROVEN.join("\n"));
+        println!("{}", rules_e3019::PROVEN.join("\n"));
+        println!("{}", rules_e3601::PROVEN.join("\n"));
+        for r in rules_i2003::PROVEN {
+            println!("{r}");
+        }
+        println!("{}", rules_76::PROVEN.join("\n"));
+        let (on, off) = rules_bulk::ids();
+        println!("{}", on.join("\n"));
+        if rules::unproven() {
+            println!("{}", rules::UNPROVEN.join("\n"));
+            println!("{}", rules_misc::UNPROVEN.join("\n"));
+            println!("{}", rules_nested::UNPROVEN.join("\n"));
+            println!("{}", off.join("\n"));
+        }
+        return ExitCode::SUCCESS;
+    }
+    let code = cli::run(&argv);
+    if std::env::var_os("CFNRS_PEAK_RSS").is_some() {
+        // Benchmark aid (Linux): the process's own peak memory, read from the kernel, on stderr.
+        let status = std::fs::read_to_string("/proc/self/status").unwrap_or_default();
+        eprintln!("{}", status.lines().find(|l| l.starts_with("VmHWM")).unwrap_or("VmHWM: unknown"));
+    }
+    ExitCode::from(code as u8)
+}

@@ -1,0 +1,2 @@
+t.yaml:3:5:3:9:E3006:Resource type 'AWS::S3::Bucket' does not exist in 'us-east-1'
+t.yaml:12:7:12:16:E3033:'tt' is longer than 1

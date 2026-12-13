@@ -1,0 +1,1 @@
+{"Patches":{"AWS::SQS::Queue":[{"op":"add","path":"/required","value":["VisibilityTimeout"]},{"op":"replace","path":"/properties/DelaySeconds/maximum","value":5}]}}

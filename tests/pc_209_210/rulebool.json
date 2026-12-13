@@ -1,0 +1,7 @@
+{"Parameters": {"U": {"Type": "String"}}, "Conditions": {"C": {"Fn::Equals": [{"Ref": "U"}, "a"]}},
+ "Rules": {"R": {"Assertions": [
+   {"Assert": {"Fn::And": [{"Fn::Equals": [{"Ref": "U"}, "a"]}, {}, -1, "x", "true", {"Ref": "U"}, {"Condition": "Z"}]}},
+   {"Assert": {"Fn::Or": [{"Fn::And": [{}, true]}, {"Fn::Not": ["q"]}, {"Condition": "C"}]}},
+   {"Assert": {"Fn::Not": [[]]}}],
+  "RuleCondition": {"Fn::Not": [{"Fn::And": [{}, true]}]}}},
+ "Resources": {"B": {"Type": "AWS::SNS::Topic"}}}

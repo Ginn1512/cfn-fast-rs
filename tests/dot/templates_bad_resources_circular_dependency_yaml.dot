@@ -1,0 +1,26 @@
+digraph "template" {
+mySecurityGroupVpc1 [label="mySecurityGroupVpc1\n<AWS::EC2::SecurityGroup>", color=black, shape=ellipse, type=Resource];
+mySecurityGroupVpc2 [label="mySecurityGroupVpc2\n<AWS::EC2::SecurityGroup>", color=black, shape=ellipse, type=Resource];
+mySecurityGroupVpc3 [label="mySecurityGroupVpc3\n<AWS::EC2::SecurityGroup>", color=black, shape=ellipse, type=Resource];
+myInstance [label="myInstance\n<AWS::EC2::Instance>", color=black, shape=ellipse, type=Resource];
+myInstanceProfile [label="myInstanceProfile\n<AWS::IAM::InstanceProfile>", color=black, shape=ellipse, type=Resource];
+myBucket [label="myBucket\n<AWS::S3::Bucket>", color=black, shape=ellipse, type=Resource];
+myKms [label="myKms\n<AWS::KMS::Key>", color=black, shape=ellipse, type=Resource];
+myBucketPolicy [label="myBucketPolicy\n<AWS::S3::BucketPolicy>", color=black, shape=ellipse, type=Resource];
+myRoleToWriteToS3 [label="myRoleToWriteToS3\n<AWS::IAM::Role>", color=black, shape=ellipse, type=Resource];
+myInstanceSub [label="myInstanceSub\n<AWS::EC2::Instance>", color=black, shape=ellipse, type=Resource];
+taskdefinition [label="taskdefinition\n<AWS::ECS::TaskDefinition>", color=black, shape=ellipse, type=Resource];
+mySecurityGroupVpc1 -> mySecurityGroupVpc2 [key=0, source_paths="[\"Properties\", \"SecurityGroupIngress\", 1, \"SourceSecurityGroupId\"]", label=GetAtt, color=black];
+mySecurityGroupVpc2 -> mySecurityGroupVpc1 [key=0, source_paths="[\"Properties\", \"SecurityGroupIngress\", 0, \"SourceSecurityGroupId\"]", label=GetAtt, color=black];
+mySecurityGroupVpc3 -> mySecurityGroupVpc3 [key=0, source_paths="[\"Properties\", \"SecurityGroupIngress\", 0, \"SourceSecurityGroupId\"]", label=Ref, color=black];
+myInstance -> myInstanceProfile [key=0, source_paths="[\"DependsOn\"]", label=DependsOn, color=black];
+myInstance -> myInstanceProfile [key=1, source_paths="[\"Properties\", \"IamInstanceProfile\"]", label=Ref, color=black];
+myInstanceProfile -> myRoleToWriteToS3 [key=0, source_paths="[\"DependsOn\"]", label=DependsOn, color=black];
+myInstanceProfile -> myRoleToWriteToS3 [key=1, source_paths="[\"Properties\", \"Roles\", 0]", label=Ref, color=black];
+myBucket -> myKms [key=0, source_paths="[\"DependsOn\"]", label=DependsOn, color=black];
+myBucket -> myKms [key=1, source_paths="[\"Properties\", \"BucketEncryption\", \"ServerSideEncryptionConfiguration\", 0, \"ServerSideEncryptionByDefault\", \"KMSMasterKeyID\"]", label=Ref, color=black];
+myKms -> myInstanceProfile [key=0, source_paths="[\"Properties\", \"KeyPolicy\", \"Statement\", 2, \"Principal\", \"AWS\", 1]", label=Ref, color=black];
+myBucketPolicy -> myBucket [key=0, source_paths="[\"Properties\", \"Bucket\"]", label=Ref, color=black];
+myRoleToWriteToS3 -> myKms [key=0, source_paths="[\"DependsOn\"]", label=DependsOn, color=black];
+myRoleToWriteToS3 -> myKms [key=1, source_paths="[\"Properties\", \"Policies\", 0, \"PolicyDocument\", \"Statement\", 0, \"Condition\", \"StringEquals\", \"s3:x-amz-server-side-encryption-aws-kms-key-id\"]", label=Ref, color=black];
+}

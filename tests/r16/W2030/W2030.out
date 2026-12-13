@@ -1,0 +1,4 @@
+W2030.yaml:6:5:6:12:W2030:'Nope' is not one of ['B', 'Q1', 'Q2', 'Q3', 'T'] when {'Ref': 'P'} is resolved
+W2030.yaml:16:5:16:12:W2030:'5' is not one of ['B', 'Q1', 'Q2', 'Q3', 'T'] when {'Ref': 'P4'} is resolved
+W2030.yaml:45:27:45:45:E1010:'us-east-1' is not one of ['B', 'Q1', 'Q2', 'Q3', 'T'] when {'Ref': 'AWS::Region'} is resolved
+W2030.yaml:45:27:45:45:E3024:'us-east-1' is not one of ['B', 'Q1', 'Q2', 'Q3', 'T'] when {'Ref': 'AWS::Region'} is resolved

@@ -1,0 +1,86 @@
+args: -f json -t templates/bad/mappings/name.yaml
+stdin:
+code: 6
+---
+[
+    {
+        "Filename": "templates/bad/mappings/name.yaml",
+        "Id": "1623cd31-adc6-41fc-92c2-f9341726eef0",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 11,
+                "LineNumber": 3
+            },
+            "Path": [
+                "Mappings",
+                "Bad.Name"
+            ],
+            "Start": {
+                "ColumnNumber": 3,
+                "LineNumber": 3
+            }
+        },
+        "Message": "'Bad.Name' does not match any of the regexes: '^[a-zA-Z0-9]+$'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Check if Mappings are properly configured",
+            "Id": "E7001",
+            "ShortDescription": "Mappings are appropriately configured",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/mappings-section-structure.html"
+        }
+    },
+    {
+        "Filename": "templates/bad/mappings/name.yaml",
+        "Id": "1108ab48-e0c5-4653-fecb-77c5c43dc928",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 11,
+                "LineNumber": 3
+            },
+            "Path": [
+                "Mappings",
+                "Bad.Name"
+            ],
+            "Start": {
+                "ColumnNumber": 3,
+                "LineNumber": 3
+            }
+        },
+        "Message": "Mapping 'Bad.Name' is defined but not used",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the mappings defined are used",
+            "Id": "W7001",
+            "ShortDescription": "Check if Mappings are Used",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    },
+    {
+        "Filename": "templates/bad/mappings/name.yaml",
+        "Id": "9baf947e-918d-66e7-8b93-b86111c74cd7",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 10,
+                "LineNumber": 10
+            },
+            "Path": [
+                "Resources"
+            ],
+            "Start": {
+                "ColumnNumber": 1,
+                "LineNumber": 10
+            }
+        },
+        "Message": "expected minimum property count: 1, found: 0",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the basic CloudFormation template components are properly configured",
+            "Id": "E1001",
+            "ShortDescription": "Basic CloudFormation Template Configuration",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    }
+]

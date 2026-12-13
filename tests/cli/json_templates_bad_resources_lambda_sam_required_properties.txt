@@ -1,0 +1,151 @@
+args: -f json -t templates/bad/resources/lambda/sam_required_properties.yaml
+stdin:
+code: 4
+---
+[
+    {
+        "Filename": "templates/bad/resources/lambda/sam_required_properties.yaml",
+        "Id": "4c84e206-a6ad-adb7-56c2-81ea7b17f221",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 14,
+                "LineNumber": 8
+            },
+            "Path": [
+                "Resources",
+                "MissingBoth",
+                "Properties",
+                "CodeUri"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 8
+            }
+        },
+        "Message": "Properties ['Handler', 'Runtime'] missing for zip file deployment at Resources/MissingBoth/Properties",
+        "ParentId": null,
+        "Rule": {
+            "Description": "When the package type is Zip, you must also specify the `handler` and `runtime` properties.",
+            "Id": "W2533",
+            "ShortDescription": "Check required properties for Lambda if the deployment package is a .zip file",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-lambda-function.html"
+        }
+    },
+    {
+        "Filename": "templates/bad/resources/lambda/sam_required_properties.yaml",
+        "Id": "ec3142ba-e344-3d40-90db-36c2d04be2f4",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 14,
+                "LineNumber": 15
+            },
+            "Path": [
+                "Resources",
+                "MissingRuntime",
+                "Properties",
+                "CodeUri"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 15
+            }
+        },
+        "Message": "Properties ['Runtime'] missing for zip file deployment at Resources/MissingRuntime/Properties",
+        "ParentId": null,
+        "Rule": {
+            "Description": "When the package type is Zip, you must also specify the `handler` and `runtime` properties.",
+            "Id": "W2533",
+            "ShortDescription": "Check required properties for Lambda if the deployment package is a .zip file",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-lambda-function.html"
+        }
+    },
+    {
+        "Filename": "templates/bad/resources/lambda/sam_required_properties.yaml",
+        "Id": "c42a68ae-849a-5ebc-9742-7200c56c2123",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 14,
+                "LineNumber": 20
+            },
+            "Path": [
+                "Resources",
+                "MissingHandler",
+                "Properties",
+                "Runtime"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 20
+            }
+        },
+        "Message": "Runtime 'python3.9' was deprecated on '2025-12-15'. Creation was disabled on '2027-07-29' and update on '2027-08-31'. Please consider updating to 'python3.14'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Check if an EOL Lambda Runtime is specified and give a warning if used. ",
+            "Id": "W2531",
+            "ShortDescription": "Check if EOL Lambda Function Runtimes are used",
+            "Source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html"
+        }
+    },
+    {
+        "Filename": "templates/bad/resources/lambda/sam_required_properties.yaml",
+        "Id": "6e2fb6dd-94c7-87e9-004a-d61db11f22f3",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 17,
+                "LineNumber": 21
+            },
+            "Path": [
+                "Resources",
+                "MissingHandler",
+                "Properties",
+                "InlineCode"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 21
+            }
+        },
+        "Message": "Properties ['Handler'] missing for zip file deployment at Resources/MissingHandler/Properties",
+        "ParentId": null,
+        "Rule": {
+            "Description": "When the package type is Zip, you must also specify the `handler` and `runtime` properties.",
+            "Id": "W2533",
+            "ShortDescription": "Check required properties for Lambda if the deployment package is a .zip file",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-lambda-function.html"
+        }
+    },
+    {
+        "Filename": "templates/bad/resources/lambda/sam_required_properties.yaml",
+        "Id": "9cec62b6-3b1c-d764-0224-91094a7fcfda",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 18,
+                "LineNumber": 28
+            },
+            "Path": [
+                "Resources",
+                "ZipWithStrayImageUri",
+                "Properties",
+                "PackageType"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 28
+            }
+        },
+        "Message": "Properties ['Handler', 'Runtime'] missing for zip file deployment at Resources/ZipWithStrayImageUri/Properties",
+        "ParentId": null,
+        "Rule": {
+            "Description": "When the package type is Zip, you must also specify the `handler` and `runtime` properties.",
+            "Id": "W2533",
+            "ShortDescription": "Check required properties for Lambda if the deployment package is a .zip file",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-lambda-function.html"
+        }
+    }
+]

@@ -1,0 +1,35 @@
+args: -f json -t templates/bad/resources_iam_instanceprofile_roles.yaml
+stdin:
+code: 2
+---
+[
+    {
+        "Filename": "templates/bad/resources_iam_instanceprofile_roles.yaml",
+        "Id": "1687301b-134d-4cba-bb98-f2f7b7a6988c",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 12,
+                "LineNumber": 7
+            },
+            "Path": [
+                "Resources",
+                "IamUser",
+                "Properties",
+                "Roles"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 7
+            }
+        },
+        "Message": "expected maximum item count: 1, found: 2",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Check array for the number of items in the list to validate they are between the minimum and maximum",
+            "Id": "E3032",
+            "ShortDescription": "Check if a array has between min and max number of values specified",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/cfn-schema-specification.md#arraylength"
+        }
+    }
+]

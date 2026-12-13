@@ -1,0 +1,36 @@
+16:19:16:22:E1020:{'Condition': 'C'} is not one of ['P', 'B', 'Q', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+16:19:16:22:E1020:{'Condition': 'C'} is not of type 'string'
+16:19:16:22:E3024:{'Condition': 'C'} is not one of ['P', 'B', 'Q', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+16:19:16:22:E3024:{'Condition': 'C'} is not of type 'string'
+17:17:17:20:E1020:{'Fn::Equals': ['a', 'b']} is not one of ['P', 'B', 'Q', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+17:17:17:20:E1020:{'Fn::Equals': ['a', 'b']} is not of type 'string'
+17:17:17:20:E3024:{'Fn::Equals': ['a', 'b']} is not one of ['P', 'B', 'Q', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+17:17:17:20:E3024:{'Fn::Equals': ['a', 'b']} is not of type 'string'
+18:48:18:51:E1020:Additional properties are not allowed ('a' was unexpected)
+18:25:18:45:E1020:'StackName' is a required property
+18:25:18:45:E1020:'OutputName' is a required property
+18:48:18:51:E3024:Additional properties are not allowed ('a' was unexpected)
+18:25:18:45:E3024:'StackName' is a required property
+18:25:18:45:E3024:'OutputName' is a required property
+19:23:19:34:E1020:expected minimum item count: 2, found: 1
+19:23:19:34:E3024:expected minimum item count: 2, found: 1
+21:17:21:20:E1020:{'Fn::If': ['C', 'P']} is not one of ['P', 'B', 'Q', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+21:17:21:20:E1020:{'Fn::If': ['C', 'P']} is not of type 'string'
+21:23:21:31:E1020:expected minimum item count: 3, found: 2
+21:17:21:20:E3024:{'Fn::If': ['C', 'P']} is not one of ['P', 'B', 'Q', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+21:17:21:20:E3024:{'Fn::If': ['C', 'P']} is not of type 'string'
+21:23:21:31:E3024:expected minimum item count: 3, found: 2
+22:19:22:22:E1020:{'Fn::If': [1, 'P', 'B']} is not one of ['P', 'B', 'Q', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+22:19:22:22:E1020:{'Fn::If': [1, 'P', 'B']} is not of type 'string'
+22:25:22:33:E1020:1 is not one of ['C']
+22:19:22:22:E3024:{'Fn::If': [1, 'P', 'B']} is not one of ['P', 'B', 'Q', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+22:19:22:22:E3024:{'Fn::If': [1, 'P', 'B']} is not of type 'string'
+22:25:22:33:E3024:1 is not one of ['C']
+23:41:23:50:W1020:'Fn::Sub' isn't needed because there are no variables
+24:19:24:22:E1020:['x'] is not one of ['P', 'B', 'Q', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+24:19:24:22:E1020:['x'] is not of type 'string'
+24:19:24:22:E3024:['x'] is not one of ['P', 'B', 'Q', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+24:19:24:22:E3024:['x'] is not of type 'string'
+28:22:28:25:E1020:{'Fn::If': ['KhongCo', 'a', 'b']} is not one of ['P', 'B', 'Q', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+28:22:28:25:E1020:{'Fn::If': ['KhongCo', 'a', 'b']} is not of type 'string'
+28:39:28:46:E1020:'KhongCo' is not one of ['C']

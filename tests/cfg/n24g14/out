@@ -1,0 +1,137 @@
+[
+    {
+        "Filename": "t.yaml",
+        "Id": "a454aeca-5f3c-4f71-c61b-84c84c32bb81",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 11,
+                "LineNumber": 2
+            },
+            "Path": [
+                "Parameters",
+                "Z"
+            ],
+            "Start": {
+                "ColumnNumber": 1,
+                "LineNumber": 2
+            }
+        },
+        "Message": "Additional properties are not allowed ('Z' was unexpected)",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Validates that required properties are provided, allowed values are valid, types are correct, and the pattern matches in a deployment file for the parameters specified in a template",
+            "Id": "E2900",
+            "ShortDescription": "Validate deployment file parameters are valid against template parameters",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/parameters-section-structure.html"
+        }
+    },
+    {
+        "Filename": "t.yaml",
+        "Id": "037e5d04-4753-127f-e738-f393df67e616",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 4,
+                "LineNumber": 3
+            },
+            "Path": [
+                "Parameters",
+                "S"
+            ],
+            "Start": {
+                "ColumnNumber": 3,
+                "LineNumber": 3
+            }
+        },
+        "Message": "Parameter S not used.",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the parameters defined are used",
+            "Id": "W2001",
+            "ShortDescription": "Check if Parameters are Used",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    },
+    {
+        "Filename": "t.yaml",
+        "Id": "d3d09e14-65e9-e791-ecce-cbf8bd7ff74f",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 4,
+                "LineNumber": 4
+            },
+            "Path": [
+                "Parameters",
+                "N"
+            ],
+            "Start": {
+                "ColumnNumber": 3,
+                "LineNumber": 4
+            }
+        },
+        "Message": "Parameter N not used.",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the parameters defined are used",
+            "Id": "W2001",
+            "ShortDescription": "Check if Parameters are Used",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    },
+    {
+        "Filename": "t.yaml",
+        "Id": "ac9f7f5a-4067-6031-9240-00bf96b3515f",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 4,
+                "LineNumber": 5
+            },
+            "Path": [
+                "Parameters",
+                "L"
+            ],
+            "Start": {
+                "ColumnNumber": 3,
+                "LineNumber": 5
+            }
+        },
+        "Message": "Parameter L not used.",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the parameters defined are used",
+            "Id": "W2001",
+            "ShortDescription": "Check if Parameters are Used",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    },
+    {
+        "Filename": "t.yaml",
+        "Id": "b232d19e-ae88-2d6b-3f25-b757971aa6b5",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 4,
+                "LineNumber": 6
+            },
+            "Path": [
+                "Parameters",
+                "E"
+            ],
+            "Start": {
+                "ColumnNumber": 3,
+                "LineNumber": 6
+            }
+        },
+        "Message": "Parameter E not used.",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the parameters defined are used",
+            "Id": "W2001",
+            "ShortDescription": "Check if Parameters are Used",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    }
+]

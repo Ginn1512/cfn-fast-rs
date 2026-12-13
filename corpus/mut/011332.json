@@ -1,0 +1,1 @@
+{"Resources": {"CustomResource4": "{{resolve:secretsmanager:a:SecretString:b}}"}}

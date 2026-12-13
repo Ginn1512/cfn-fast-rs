@@ -1,0 +1,34 @@
+args: -f json -t templates/bad/transform/no_properties.yaml
+stdin:
+code: 2
+---
+[
+    {
+        "Filename": "templates/bad/transform/no_properties.yaml",
+        "Id": "ac156214-6292-928a-5689-0bc0e725c628",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 8,
+                "LineNumber": 7
+            },
+            "Path": [
+                "Resources",
+                "MyApi",
+                "Properties"
+            ],
+            "Start": {
+                "ColumnNumber": 3,
+                "LineNumber": 7
+            }
+        },
+        "Message": "'StageName' is a required property",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Make sure that Resources properties that are required exist",
+            "Id": "E3003",
+            "ShortDescription": "Required Resource properties are missing",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/cfn-schema-specification.md#required"
+        }
+    }
+]

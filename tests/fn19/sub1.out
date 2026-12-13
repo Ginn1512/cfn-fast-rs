@@ -1,0 +1,14 @@
+8:7:8:17:E1019:'Nope' is not one of ['Subnets', 'B1', 'B2', 'B3', 'B4', 'I5', 'B6', 'B7', 'B8', 'B9', 'B10', 'B11', 'B12', 'B13', 'B14', 'B15', 'B16', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+12:7:12:17:E1019:'Nope' is not one of ['Subnets', 'B1', 'B2', 'B3', 'B4', 'I5', 'B6', 'B7', 'B8', 'B9', 'B10', 'B11', 'B12', 'B13', 'B14', 'B15', 'B16', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+16:34:16:35:E1020:'Nope2' is not one of ['Subnets', 'B1', 'B2', 'B3', 'B4', 'I5', 'B6', 'B7', 'B8', 'B9', 'B10', 'B11', 'B12', 'B13', 'B14', 'B15', 'B16', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+20:7:20:17:E1019:{'a': 'b'} is not of type 'array', 'string'
+25:33:25:42:E1021:{'Rain::Embed': 'x'} is not of type 'array', 'string'
+29:34:29:35:E1019:['x'] is not of type 'string'
+33:7:33:17:E1022:'Nope3' is not one of ['Subnets', 'B1', 'B2', 'B3', 'B4', 'I5', 'B6', 'B7', 'B8', 'B9', 'B10', 'B11', 'B12', 'B13', 'B14', 'B15', 'B16', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+37:7:37:17:E1019:'Subnets' is not of type 'string'
+45:7:45:17:E1019:expected maximum item count: 2, found: 3
+45:28:45:29:E1019:'b' is not of type 'object'
+49:7:49:11:E1019:{'Fn::Sub': 'x'} is not of type 'array'
+53:7:53:17:E1019:Exception "a bytes-like object is required, not 'int'" raised while validating 'fn_sub'
+65:34:65:35:E1020:'A' is not one of ['Subnets', 'B1', 'B2', 'B3', 'B4', 'I5', 'B6', 'B7', 'B8', 'B9', 'B10', 'B11', 'B12', 'B13', 'B14', 'B15', 'B16', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+69:7:69:17:E1019:'Nope' is not one of ['B1', 'B2', 'B3', 'B4', 'I5', 'B6', 'B7', 'B8', 'B9', 'B10', 'B11', 'B12', 'B13', 'B14', 'B15', 'B16']

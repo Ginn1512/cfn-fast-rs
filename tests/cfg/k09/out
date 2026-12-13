@@ -1,0 +1,26 @@
+W3005: Check obsolete DependsOn configuration for Resources i.json:45
+W3005: Check obsolete DependsOn configuration for Resources i.json:139
+W3005: Check obsolete DependsOn configuration for Resources i.json:211
+W3005: Check obsolete DependsOn configuration for Resources i.json:324
+W2001: Check if Parameters are Used p.yaml:4
+W2001: Check if Parameters are Used p.yaml:8
+W2001: Check if Parameters are Used p.yaml:12
+W2001: Check if Parameters are Used p.yaml:16
+W2001: Check if Parameters are Used p.yaml:23
+W2001: Check if Parameters are Used p.yaml:27
+W2001: Check if Parameters are Used p.yaml:31
+W2001: Check if Parameters are Used p.yaml:37
+W2001: Check if Parameters are Used p.yaml:42
+W2001: Check if Parameters are Used p.yaml:48
+W2001: Check if Parameters are Used p.yaml:58
+W2001: Check if Parameters are Used p.yaml:67
+W2001: Check if Parameters are Used p.yaml:76
+W2001: Check if Parameters are Used p.yaml:78
+W2001: Check if Parameters are Used p.yaml:81
+W2001: Check if Parameters are Used p.yaml:87
+W2001: Check if Parameters are Used p.yaml:93
+W2001: Check if Parameters are Used p.yaml:97
+W2001: Check if Parameters are Used p.yaml:101
+W2001: Check if Parameters are Used p.yaml:105
+W2001: Check if Parameters are Used p.yaml:109
+E1001: Basic CloudFormation Template Configuration p.yaml:114

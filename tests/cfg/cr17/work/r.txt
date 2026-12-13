@@ -1,0 +1,1 @@
+AWS::SQS::Queue QueueName NOT_IN [abcdef,ghijk] WARN "x"

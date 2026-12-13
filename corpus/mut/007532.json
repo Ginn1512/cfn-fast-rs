@@ -1,0 +1,1 @@
+{"Resources": {"IamRoleModule": "", "OtherResource": {"Type": "AWS::S3::Bucket", "DependsOn": ["IamRoleModule"]}}}

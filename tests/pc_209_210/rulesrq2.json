@@ -1,0 +1,12 @@
+{"Parameters": {"U": {"Type": "String"}},
+ "Rules": {"R": {"RuleCondition": {"Fn::Equals": "x"}, "Assertions": [
+   {"Assert": {"Fn::Equals": [[1], 1]}},
+   {"Assert": {"Fn::Equals": [null, true, 3]}},
+   {"Assert": {"Fn::Equals": {}}},
+   {"Assert": {"Fn::Not": [{"Fn::Equals": [{"Fn::Join": ["", "x"]}, ""]}]}},
+   {"Assert": {"Fn::Equals": [{"Fn::Join": ["", "x"]}, ""]}},
+   {"Assert": {"Fn::Or": [{"Fn::Not": [1, 2]}, {"Fn::Equals": [[], {}]}]}},
+   {"Assert": {"Fn::Not": null}},
+   {"Assert": {"Fn::And": [true, true, true, true, true, true, true, true, true, true, true]}}]},
+  "R2": {"RuleCondition": {"Fn::Or": [{"Fn::Equals": [{"a": 1}, "b"]}]}, "Assertions": [{"Assert": true}]}},
+ "Resources": {"B": {"Type": "AWS::SNS::Topic"}}}

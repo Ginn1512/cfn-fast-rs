@@ -1,0 +1,42 @@
+Resources:
+  SM:
+    Type: AWS::StepFunctions::StateMachine
+    Properties:
+      RoleArn: arn:aws:iam::123456789012:role/x
+      Definition: [1]
+  SM2:
+    Type: AWS::StepFunctions::StateMachine
+    Properties:
+      RoleArn: arn:aws:iam::123456789012:role/x
+      DefinitionString: 'null'
+  SM3:
+    Type: AWS::StepFunctions::StateMachine
+    Properties:
+      RoleArn: arn:aws:iam::123456789012:role/x
+      Definition:
+        StartAt: Q
+        States:
+          P:
+            Type: Parallel
+            End: true
+            Branches:
+              - StartAt: Z
+                States: {Y: {Type: Succeed}}
+              - x
+              - StartAt: Z
+                States: {Y: {Type: Succeed}}
+  SM4:
+    Type: AWS::StepFunctions::StateMachine
+    Properties:
+      RoleArn: arn:aws:iam::123456789012:role/x
+      Definition:
+        StartAt: A
+        States:
+          A: {Type: Pass, End: true, Result: {"Fn::If": [C, 1, 2]}}
+          ${Sub}: {Type: Pass, End: true}
+          1: {Type: Pass, End: true}
+        TimeoutSeconds: ${Sub}
+        Version: 2.0
+      DefinitionSubstitutions:
+        Sub: x
+        2: y

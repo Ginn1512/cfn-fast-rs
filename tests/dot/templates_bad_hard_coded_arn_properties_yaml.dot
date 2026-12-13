@@ -1,0 +1,13 @@
+digraph "template" {
+S3BadBucket [label="S3BadBucket\n<AWS::S3::Bucket>", color=black, shape=ellipse, type=Resource];
+SampleBadBucketPolicy [label="SampleBadBucketPolicy\n<AWS::S3::BucketPolicy>", color=black, shape=ellipse, type=Resource];
+SampleRole [label="SampleRole\n<AWS::IAM::Role>", color=black, shape=ellipse, type=Resource];
+SampleBadIAMPolicy1 [label="SampleBadIAMPolicy1\n<AWS::IAM::ManagedPolicy>", color=black, shape=ellipse, type=Resource];
+SampleBadIAMPolicy2 [label="SampleBadIAMPolicy2\n<AWS::IAM::ManagedPolicy>", color=black, shape=ellipse, type=Resource];
+SampleBadIAMPolicy3 [label="SampleBadIAMPolicy3\n<AWS::IAM::ManagedPolicy>", color=black, shape=ellipse, type=Resource];
+SampleBadBucketPolicy -> S3BadBucket [key=0, source_paths="[\"Properties\", \"Bucket\"]", label=Ref, color=black];
+SampleBadBucketPolicy -> S3BadBucket [key=1, source_paths="[\"Properties\", \"PolicyDocument\", \"Statement\", 0, \"Resource\"]", label=Ref, color=black];
+SampleBadIAMPolicy1 -> SampleRole [key=0, source_paths="[\"Properties\", \"Roles\", 0]", label=Ref, color=black];
+SampleBadIAMPolicy2 -> SampleRole [key=0, source_paths="[\"Properties\", \"Roles\", 0]", label=Ref, color=black];
+SampleBadIAMPolicy3 -> SampleRole [key=0, source_paths="[\"Properties\", \"Roles\", 0]", label=Ref, color=black];
+}

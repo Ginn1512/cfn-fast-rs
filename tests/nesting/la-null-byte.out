@@ -1,0 +1,1 @@
+la-null-byte.yaml:1:1:1:1:E0000:Template could not be parsed: unacceptable character #x0000: control characters are not allowed   in "<unicode string>", position 35

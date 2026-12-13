@@ -1,0 +1,97 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Parameters:
+  Vpc:
+    Type: AWS::EC2::VPC::Id
+Conditions:
+  IsProd: !Equals [!Ref "AWS::Region", us-east-1]
+Resources:
+  Cust:
+    Type: Custom::Thing
+    Properties:
+      ServiceToken: arn:aws:lambda:us-east-1:123456789012:function:x
+  SgVpc:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: a
+      VpcId: !Ref Vpc
+  SgNoVpc:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: a
+  SgIf:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: a
+      VpcId: !If [IsProd, !Ref Vpc, !Ref "AWS::NoValue"]
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: {}
+  Queue:
+    Type: AWS::SQS::Queue
+  I1:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      IpProtocol: tcp
+      GroupId: !GetAtt Cust.Foo
+  I2:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      IpProtocol: tcp
+      GroupId: !GetAtt SgVpc.GroupId
+  I3:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      IpProtocol: tcp
+      GroupId: !GetAtt [SgVpc, GroupName]
+  I4:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      IpProtocol: tcp
+      GroupId: !Ref SgVpc
+  I5:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      IpProtocol: tcp
+      GroupId: !Ref SgNoVpc
+  I6:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      IpProtocol: tcp
+      GroupId: !Ref SgIf
+  I7:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      IpProtocol: tcp
+      GroupId: !Ref Role
+  I8:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      IpProtocol: tcp
+      GroupId: !GetAtt [SgVpc, !Ref Vpc]
+  I9:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      IpProtocol: tcp
+      GroupId: !If [IsProd, !GetAtt Queue.Arn, !Ref Cust]
+  I10:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      IpProtocol: tcp
+      GroupId: {"Fn::GetAtt": "Role.Arn"}
+  I11:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      IpProtocol: tcp
+      SourceSecurityGroupId: !GetAtt SgVpc.Id
+      GroupId: !GetAtt SgVpc.VpcId
+  S1:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: a
+      VpcId: !GetAtt Queue.Arn
+  S2:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: a
+      VpcId: !Ref Queue

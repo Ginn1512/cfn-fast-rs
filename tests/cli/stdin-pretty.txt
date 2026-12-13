@@ -1,0 +1,10 @@
+args: -f pretty
+stdin: templates/bad/duplicate.yaml
+code: 2
+---
+-
+3:3:                E0000     Duplicate found 'mySnsTopic' (line 3)
+9:3:                E0000     Duplicate found 'mySnsTopic' (line 9)
+13:3:               E0000     Duplicate found 'mySnsTopic' (line 13)
+
+Cfn-lint scanned 1 templates against 0 rules and found 3 errors, 0 warnings, and 0 informational violations

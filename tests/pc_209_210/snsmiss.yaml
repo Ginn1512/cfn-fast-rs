@@ -1,0 +1,13 @@
+Transform: AWS::Serverless-2016-10-31
+Resources:
+  Fn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: index.handler
+      Runtime: nodejs22.x
+      CodeUri: s3://b/k.zip
+      Events:
+        T:
+          Type: SNS
+          Properties:
+            Topic: !GetAtt Missing.Arn

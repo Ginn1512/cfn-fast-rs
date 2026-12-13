@@ -1,0 +1,11 @@
+{"typeName":"My::Org::Thing","description":"x","additionalProperties":false,
+ "properties":{
+  "Pair":{"type":"array","prefixItems":5},
+  "Pair2":{"type":"array","prefixItems":[false]},
+  "Names":{"type":"object","propertyNames":5},
+  "Flag":{"condition":{"type":"boolean"}},
+  "Flag2":{"cfncondition":true},
+  "Ro":{"type":"string","cfnLint":["*"]},
+  "Rw":{"type":"string","cfnLint":["*"]},
+  "Id":{"type":"string"}},
+ "primaryIdentifier":["/properties/Id"],"readOnlyProperties":["/properties/Id","/properties/Ro"]}

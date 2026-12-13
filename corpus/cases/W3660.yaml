@@ -1,0 +1,9 @@
+Resources:
+  A:
+    Type: AWS::ApiGateway::RestApi
+    Properties:
+      Name: a
+      Body: {openapi: 3.0.0, info: {title: t, version: '1'}, paths: {}}
+  M:
+    Type: AWS::ApiGateway::Resource
+    Properties: {RestApiId: !Ref A, ParentId: !GetAtt A.RootResourceId, PathPart: p}

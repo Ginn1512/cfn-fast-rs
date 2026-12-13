@@ -1,0 +1,3 @@
+b.yaml=templates/bad/string.yaml
+i.json=templates/quickstart/iam.json
+g.yaml=templates/good/generic.yaml

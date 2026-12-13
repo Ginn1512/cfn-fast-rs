@@ -1,0 +1,6 @@
+Resources:
+  R:
+    Type: AWS::Batch::ComputeEnvironment
+    Properties:
+      Type: UNMANAGED
+      ServiceRole: 'bad role name!'

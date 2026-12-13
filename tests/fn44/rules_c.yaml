@@ -1,0 +1,21 @@
+Parameters:
+  P:
+    Type: String
+  N:
+    Type: Number
+  L:
+    Type: CommaDelimitedList
+Rules:
+  R1:
+    RuleCondition: !Equals [!Ref Missing, ""]
+    Assertions:
+      - Assert: !Equals [!Ref N, !Ref "AWS::AccountId"]
+        AssertDescription: x
+      - Assert: !Contains [!Ref L, !Ref Missing2]
+      - Assert: !Equals [!Ref L, x]
+      - Assert: !Not [!Equals [!Ref P, !Ref B]]
+      - Assert: !EachMemberEquals [!Ref L, !Ref P]
+      - Assert: !Equals [{Ref: [a]}, x]
+Resources:
+  B:
+    Type: AWS::SNS::Topic

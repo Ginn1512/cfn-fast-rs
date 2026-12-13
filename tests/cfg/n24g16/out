@@ -1,0 +1,11 @@
+d1.yaml
+4:3:                E2900     Additional properties are not allowed ('Z' was unexpected)
+5:3:                E2900     'q' is not one of ['x', 'y']
+
+t.yaml
+3:3:                W2001     Parameter S not used.
+4:3:                W2001     Parameter N not used.
+5:3:                W2001     Parameter L not used.
+6:3:                W2001     Parameter E not used.
+
+Cfn-lint scanned 1 templates against 308 rules and found 2 errors, 4 warnings, and 0 informational violations

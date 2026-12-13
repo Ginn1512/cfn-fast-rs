@@ -1,0 +1,3 @@
+v12.yaml:2:1:2:11:E2900:'P5' is a required property
+v12.yaml:2:1:2:11:E2900:Additional properties are not allowed ('P' was unexpected)
+v12.yaml:3:3:3:5:W2001:Parameter P5 not used.

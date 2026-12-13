@@ -1,0 +1,14 @@
+The JSON schemas under data/schemas/ are copied unchanged from cfn-lint
+(https://github.com/aws-cloudformation/cfn-lint, src/cfnlint/data/schemas, version 1.61.0).
+data/providers.bin packs cfn-lint 1.61.0's data/schemas/providers/*.json and data/schemas/resources/*.json (minified,
+every key and value kept, LZMA-compressed); scripts/pack_schemas.py rebuilds it from an installed cfn-lint, and
+data/providers.version records the version and schema date it was built from.
+Copyright Amazon.com, Inc. or its affiliates. Licensed MIT-0.
+data/lambda-runtimes.tsv is cfn-lint 1.61.0 data/AdditionalSpecs/LmbdRuntimeLifecycle.json as tab-separated text (runtime, deprecated, create-block, update-block, successor).
+The packed copy drops documentation strings (`description`, `documentationUrl`, `sourceUrl`, `$comment`) at keyword
+position only; cfn-lint 1.61.0 does not read them and every validation keyword, default, enum and example is kept.
+`scripts/pack_schemas.py --full` builds the pack without dropping anything.
+data/schema-rules.bin packs, for the cfn-lint 1.61.0 rules built only on CfnLintJsonSchema / CfnLintJsonSchemaRegional
+(src/cfnlint/rules/**), each rule's id, keywords, settings and schema (the schemas from src/cfnlint/data/schemas,
+minified, every key and value kept, LZMA-compressed); scripts/dump_schema_rules.py rebuilds it from an installed cfn-lint.
+Copyright Amazon.com, Inc. or its affiliates. Licensed MIT-0.

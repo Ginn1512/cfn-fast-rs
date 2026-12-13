@@ -1,0 +1,66 @@
+args: -f sarif -t mut/000905.json
+stdin:
+code: 2
+---
+{
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "cfn-lint",
+          "rules": [
+            {
+              "id": "E3036",
+              "fullDescription": {
+                "text": "Check that the UpdateReplacePolicy values are valid"
+              },
+              "helpUri": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-attribute-updatereplacepolicy.html",
+              "shortDescription": {
+                "text": "Check UpdateReplacePolicy values for Resources"
+              }
+            }
+          ],
+          "version": "1.61.0",
+          "informationUri": "https://github.com/aws-cloudformation/cfn-lint",
+          "shortDescription": {
+            "text": "Validates AWS CloudFormation templates against the resource specification and additional checks."
+          }
+        }
+      },
+      "results": [
+        {
+          "message": {
+            "text": "'vpc-zzz' is not one of ['Delete', 'Retain']"
+          },
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 161,
+                  "endLine": 1,
+                  "startColumn": 140,
+                  "startLine": 1
+                },
+                "artifactLocation": {
+                  "uri": "mut/000905.json",
+                  "uriBaseId": "EXECUTIONROOT"
+                }
+              }
+            }
+          ],
+          "ruleId": "E3036"
+        }
+      ],
+      "originalUriBaseIds": {
+        "EXECUTIONROOT": {
+          "description": {
+            "text": "The directory in which cfn-lint was run."
+          }
+        }
+      }
+    }
+  ],
+  "version": "2.1.0",
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/cos02/schemas/sarif-schema-2.1.0.json"
+}

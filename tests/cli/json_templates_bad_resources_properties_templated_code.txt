@@ -1,0 +1,122 @@
+args: -f json -t templates/bad/resources/properties/templated_code.yaml
+stdin:
+code: 6
+---
+[
+    {
+        "Filename": "templates/bad/resources/properties/templated_code.yaml",
+        "Id": "54ec0568-8182-6def-4fb2-73311903a4c2",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 11,
+                "LineNumber": 7
+            },
+            "Path": [
+                "Resources",
+                "SampleLambda",
+                "Properties",
+                "Role"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 7
+            }
+        },
+        "Message": "'role:arn' does not match '^arn:(aws[a-zA-Z-]*)?:iam::\\\\d{12}:role/?[a-zA-Z_0-9+=,.@\\\\-_/]+$'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Check if properties have a valid value in case of a pattern (Regular Expression)",
+            "Id": "E3031",
+            "ShortDescription": "Check if property values adhere to a specific pattern",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/cfn-schema-specification.md#pattern"
+        }
+    },
+    {
+        "Filename": "templates/bad/resources/properties/templated_code.yaml",
+        "Id": "60446ff7-ae53-ae59-de08-e320c42550bd",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 14,
+                "LineNumber": 8
+            },
+            "Path": [
+                "Resources",
+                "SampleLambda",
+                "Properties",
+                "Runtime"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 8
+            }
+        },
+        "Message": "Runtime 'python2.7' was deprecated on '2021-07-15'. Creation was disabled on '2021-07-15' and update on '2022-05-30'. Please consider updating to 'python3.14'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Check if an EOL Lambda Runtime is specified and you cannot update the function",
+            "Id": "E2533",
+            "ShortDescription": "Check if Lambda Function Runtimes are updatable",
+            "Source": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html"
+        }
+    },
+    {
+        "Filename": "templates/bad/resources/properties/templated_code.yaml",
+        "Id": "93081ce2-758f-d9ed-755e-fdca7e14b342",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 11,
+                "LineNumber": 10
+            },
+            "Path": [
+                "Resources",
+                "SampleLambda",
+                "Properties",
+                "Code"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 10
+            }
+        },
+        "Message": "This code may only work with 'package' cli command",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Some properties can be configured to only work with the CloudFormationpackage command. Warn when this is the case so user is aware.",
+            "Id": "W3002",
+            "ShortDescription": "Warn when properties are configured to only work with the package command",
+            "Source": "https://docs.aws.amazon.com/cli/latest/reference/cloudformation/package.html"
+        }
+    },
+    {
+        "Filename": "templates/bad/resources/properties/templated_code.yaml",
+        "Id": "10407e8c-6e22-7b03-38b8-c9bd1db7e6e4",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 23,
+                "LineNumber": 13
+            },
+            "Path": [
+                "Resources",
+                "SampleLambda",
+                "Properties",
+                "DeadLetterConfig"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 13
+            }
+        },
+        "Message": "'./test.zip' is not of type 'object'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Checks resource property values with Primitive Types for values that match those types.",
+            "Id": "E3012",
+            "ShortDescription": "Check resource properties values",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/cfn-schema-specification.md#type"
+        }
+    }
+]

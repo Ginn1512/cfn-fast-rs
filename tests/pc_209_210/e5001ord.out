@@ -1,0 +1,3 @@
+e5001ord.json:1:131:1:147:E3001:'arn:aws:iam::123456789012:role/x' is not of type 'object'
+e5001ord.json:1:84:1:90:E5001:Tags is not permitted within Modules
+e5001ord.json:1:131:1:147:E5001:CreationPolicy is not permitted within Modules

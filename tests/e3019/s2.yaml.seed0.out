@@ -1,0 +1,27 @@
+s2.yaml:18:7:18:17:E3019:Primary identifiers {'BucketName': 'b'} should have unique values across the resources {'A4', 'A1', 'A3', 'A5'}
+s2.yaml:23:7:23:17:E3019:Primary identifiers {'BucketName': 'b'} should have unique values across the resources {'A2', 'A3'}
+s2.yaml:27:7:27:17:E3019:Primary identifiers {'BucketName': 'b'} should have unique values across the resources {'A4', 'A1', 'A3', 'A5'}
+s2.yaml:27:7:27:17:E3019:Primary identifiers {'BucketName': 'b'} should have unique values across the resources {'A2', 'A3'}
+s2.yaml:27:7:27:17:E3019:Primary identifiers {'BucketName': 'b'} should have unique values across the resources {'A4', 'A3', 'A5'}
+s2.yaml:32:7:32:17:E3019:Primary identifiers {'BucketName': 'b'} should have unique values across the resources {'A4', 'A1', 'A3', 'A5'}
+s2.yaml:32:7:32:17:E3019:Primary identifiers {'BucketName': 'b'} should have unique values across the resources {'A4', 'A3', 'A5'}
+s2.yaml:36:7:36:17:E3019:Primary identifiers {'BucketName': 'b'} should have unique values across the resources {'A4', 'A1', 'A3', 'A5'}
+s2.yaml:36:7:36:17:E3019:Primary identifiers {'BucketName': 'b'} should have unique values across the resources {'A4', 'A3', 'A5'}
+s2.yaml:36:7:36:17:E3019:Primary identifiers {'BucketName': 'c'} should have unique values across the resources {'A6', 'A9', 'A8', 'A7', 'A5'}
+s2.yaml:40:7:40:17:E3019:Primary identifiers {'BucketName': 'c'} should have unique values across the resources {'A6', 'A9', 'A8', 'A7', 'A5'}
+s2.yaml:40:7:40:17:E3019:Primary identifiers {'BucketName': 'c'} should have unique values across the resources {'A9', 'A7', 'A6', 'A8'}
+s2.yaml:45:7:45:17:E3019:Primary identifiers {'BucketName': 'c'} should have unique values across the resources {'A6', 'A9', 'A8', 'A7', 'A5'}
+s2.yaml:45:7:45:17:E3019:Primary identifiers {'BucketName': 'c'} should have unique values across the resources {'A9', 'A7', 'A6', 'A8'}
+s2.yaml:45:7:45:17:E3019:Primary identifiers {'BucketName': 'c'} should have unique values across the resources {'A7', 'A9'}
+s2.yaml:50:7:50:17:E3019:Primary identifiers {'BucketName': 'c'} should have unique values across the resources {'A6', 'A9', 'A8', 'A7', 'A5'}
+s2.yaml:50:7:50:17:E3019:Primary identifiers {'BucketName': 'c'} should have unique values across the resources {'A9', 'A7', 'A6', 'A8'}
+s2.yaml:55:7:55:17:E3019:Primary identifiers {'BucketName': 'c'} should have unique values across the resources {'A6', 'A9', 'A8', 'A7', 'A5'}
+s2.yaml:55:7:55:17:E3019:Primary identifiers {'BucketName': 'c'} should have unique values across the resources {'A9', 'A7', 'A6', 'A8'}
+s2.yaml:55:7:55:17:E3019:Primary identifiers {'BucketName': 'c'} should have unique values across the resources {'A7', 'A9'}
+s2.yaml:58:5:58:15:E3019:Primary identifiers {'RoleName': 'r'} should have unique values across the resources {'B2', 'B4', 'B1'}
+s2.yaml:58:5:58:15:E3019:Primary identifiers {'RoleName': 's'} should have unique values across the resources {'B3', 'B1'}
+s2.yaml:66:7:66:15:E3019:Primary identifiers {'RoleName': 'r'} should have unique values across the resources {'B2', 'B4', 'B1'}
+s2.yaml:66:7:66:15:E3019:Primary identifiers {'RoleName': 'r'} should have unique values across the resources {'B2', 'B4'}
+s2.yaml:71:7:71:15:E3019:Primary identifiers {'RoleName': 's'} should have unique values across the resources {'B3', 'B1'}
+s2.yaml:76:7:76:15:E3019:Primary identifiers {'RoleName': 'r'} should have unique values across the resources {'B2', 'B4', 'B1'}
+s2.yaml:76:7:76:15:E3019:Primary identifiers {'RoleName': 'r'} should have unique values across the resources {'B2', 'B4'}

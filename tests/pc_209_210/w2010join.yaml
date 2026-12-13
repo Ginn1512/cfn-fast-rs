@@ -1,0 +1,11 @@
+Parameters:
+  Pw:
+    Type: String
+    NoEcho: true
+Resources:
+  A:
+    Type: AWS::SNS::Topic
+    Metadata:
+      Good: !Join ['', ['x', !Ref Pw]]
+      Bad: {'Fn::Join': [['x', !Ref Pw]]}
+      Delim: {'Fn::Join': [!Ref Pw, ['x']]}

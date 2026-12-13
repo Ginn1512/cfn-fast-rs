@@ -1,0 +1,4 @@
+Resources:
+  P:
+    Type: AWS::SSM::Parameter
+    Properties: {Name: /aws/my/param, Type: String, Value: v}

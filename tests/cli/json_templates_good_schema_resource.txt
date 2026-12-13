@@ -1,0 +1,34 @@
+args: -f json -t templates/good/schema_resource.yaml
+stdin:
+code: 2
+---
+[
+    {
+        "Filename": "templates/good/schema_resource.yaml",
+        "Id": "4b47f2d7-8aec-5f42-96e8-249e6f388eb3",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 9,
+                "LineNumber": 3
+            },
+            "Path": [
+                "Resources",
+                "MyReport",
+                "Type"
+            ],
+            "Start": {
+                "ColumnNumber": 5,
+                "LineNumber": 3
+            }
+        },
+        "Message": "Resource type 'Initech::TPS::Report' does not exist in 'us-east-1'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Resource types are validated against the spec accounting for regions",
+            "Id": "E3006",
+            "ShortDescription": "Validate the CloudFormation resource type",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    }
+]

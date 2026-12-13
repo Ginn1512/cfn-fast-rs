@@ -1,0 +1,9 @@
+t1_dict.yaml:7:9:7:16:E3601:Missing 'Next' target 'Nope' at /StartAt
+t1_dict.yaml:9:9:9:14:E3601:Additional properties are not allowed ('Extra' was unexpected)
+t1_dict.yaml:19:17:19:24:E3601:Missing 'Next' target 'Missing' at /States/P/Branches/1/StartAt
+t1_dict.yaml:24:21:24:26:E3601:Additional properties are not allowed ('Bogus' was unexpected)
+t1_dict.yaml:28:13:28:26:E3601:Only one of ['ItemProcessor', 'Iterator'] is a required property
+t1_dict.yaml:29:15:29:22:E3601:Missing 'Next' target 'Gone' at /States/M/ItemProcessor/StartAt
+t1_dict.yaml:33:13:33:21:E3601:Only one of ['ItemProcessor', 'Iterator'] is a required property
+t1_dict.yaml:41:13:41:20:E3601:'abc' is not of type 'number'
+t1_dict.yaml:48:17:48:28:E3601:'States.ALL' is not of type 'array'

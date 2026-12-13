@@ -1,0 +1,729 @@
+//! The values a function can take: cfn-lint's `Validator.resolve_value` and `jsonschema/_resolvers_cfn.py` (1.61.0),
+//! shared by the `*Resolved` rules (src/rules_fnval.rs).
+//!
+//! Ported: `ref` with `Context.ref_value` for a parameter (`Parameter.ref_value`: every `AllowedValues` item,
+//! else the `Default`, then `MinValue` and `MaxValue`, all through Python's `str`; list types split on `,` and
+//! stripped; SSM types resolve to nothing) and the pseudo parameters that do not depend on the region
+//! (`AWS::AccountId`, `AWS::StackName`; `AWS::NoValue` resolves to nothing), the regional ones; and, through [`value`]
+//! with one region, `get_azs`, `select`, `split`, `join`, the plain-key case of `find_in_map` and the functions that
+//! resolve to nothing. `Fn::Sub`, `Fn::If`, parameter sets of deployment files answer `None`: the caller stays silent
+//! rather than guess.
+use crate::load::{Kind, Node, Pos};
+
+/// Where a value comes from in the template (start, end); `Pos::default()` for pseudo parameters.
+pub type At = (Pos, Pos);
+use crate::schema::{Inst, Py, is_function, py};
+use std::cell::RefCell;
+use std::collections::{HashMap, HashSet};
+
+/// One resolved value: a string, or a list of strings (`List<...>`, `CommaDelimitedList`).
+#[derive(Clone, Debug, PartialEq)]
+pub enum Val {
+    Str(String),
+    List(Vec<String>),
+}
+
+/// What `ref_value` yields for a name, and `is_resolved_from_parameters` of the context it comes with.
+pub struct Resolved {
+    pub values: Vec<Val>,
+    pub from_parameters: bool,
+    /// Where each value comes from (`Parameters/<name>/Default`, `AllowedValues/<i>`...).
+    pub at: Vec<At>,
+}
+
+#[derive(Default)]
+struct Template {
+    /// Parameters as `Context.parameters` builds them; `None` when a value cannot be told (a Python type whose `str`
+    /// is not ported, `AllowedValues` that is not a list).
+    parameters: HashMap<String, Option<Vec<(Val, At)>>>,
+    /// Parameters whose `ref_value` raises: `for i, allowed_value in enumerate(self.allowed_values)` on a truthy
+    /// number or bool `AllowedValues` (a non-list type keeps it as written; pc-208 lo/008087 `AllowedValues: 99999999999`)
+    raising: HashMap<String, String>,
+    /// Parameters a condition reads: `Conditions.satisfiable` may drop their values inside `Fn::If`.
+    in_conditions: HashSet<String>,
+    /// Condition names of the template.
+    conditions: HashSet<String>,
+    /// `Rules` makes `satisfiable` solve them even without a condition; `AWS::LanguageExtensions` rewrites the
+    /// template first.
+    unsupported: bool,
+    /// The template has `Rules` (its `AWS::LanguageExtensions` alone leaves `Parameters` as written: [`parameter_ref`]).
+    rules: bool,
+    /// The regions the values are resolved in; `None` when not known here.
+    regions: Option<Vec<String>>,
+    /// `Mappings` (for `find_in_map`), `None` when it is not a map or holds `Fn::Transform`.
+    mappings: Option<Node>,
+    /// `Template.is_cdk_template`.
+    cdk: bool,
+}
+
+thread_local! {
+    static TEMPLATE: RefCell<Option<Template>> = const { RefCell::new(None) };
+}
+
+/// Python's `str()` of a scalar, `None` for what is not ported (dates, maps, lists).
+fn py_text(n: &Node) -> Option<String> {
+    Some(match py(n) {
+        Py::Str(s) => s.into_owned(),
+        Py::None => "None".into(),
+        // `str()` of a dict or a list is its `repr()` (mut2/lo/001024.json: a `Default` that is a function)
+        p @ (Py::Bool(_) | Py::Int(_) | Py::BigInt(_) | Py::Float(_) | Py::List(_) | Py::Dict(_)) => p.repr(),
+        _ => return None,
+    })
+}
+
+/// `_strip` then `str`: list items of a list-typed parameter.
+fn list_of(n: &Node) -> Option<Vec<String>> {
+    match py(n) {
+        Py::Str(s) => Some(s.split(',').map(|x| x.trim_matches(PY_SPACE).to_string()).collect()),
+        _ => Some(vec![py_text(n)?]),
+    }
+}
+
+/// Characters Python's `str.strip()` removes.
+const PY_SPACE: &[char] = &[' ', '\t', '\n', '\r', '\x0b', '\x0c', '\x1c', '\x1d', '\x1e', '\x1f', '\u{85}', '\u{a0}'];
+
+/// `Parameter.__post_init__` + `Parameter.ref_value`.
+fn parameter(p: &Node) -> Option<Option<Vec<(Val, At)>>> {
+    if !p.is_map() {
+        return None;
+    }
+    let t = p.get("Type")?.as_str()?.to_string();
+    if t.starts_with("AWS::SSM::Parameter::") {
+        return Some(Some(Vec::new()));
+    }
+    let list = t == "CommaDelimitedList" || t.starts_with("List<");
+    let one = |n: &Node| -> Option<Val> {
+        if list {
+            Some(Val::List(list_of(n)?))
+        } else if n.is_seq() {
+            Some(Val::List(n.items().iter().map(py_text).collect::<Option<_>>()?))
+        } else {
+            Some(Val::Str(py_text(n)?))
+        }
+    };
+    // the key of `Default`, `MinValue`, `MaxValue` (where a `path_override` error lands), with its value
+    let entry = |k: &str| p.entries().iter().find(|(key, v)| key.as_str() == Some(k) && !matches!(py(v), Py::None));
+    let values = (|| {
+        let mut out = Vec::new();
+        if let Some(allowed) = p.get("AllowedValues").filter(|a| !matches!(py(a), Py::None)) {
+            // a string (or mapping) is iterated as such: its characters (keys) are the values; `AllowedValues/<i>` has no
+            // mark of its own there, so the error falls back to the `AllowedValues` key (pc-207 lo/006261)
+            let key = entry("AllowedValues").map(|(k, _)| (k.start, k.end));
+            let items: Option<Vec<String>> = match py(allowed) {
+                Py::Str(s) if !s.is_empty() => Some(s.chars().map(String::from).collect()),
+                _ if allowed.is_map() && !allowed.entries().is_empty() => allowed.entries().iter().map(|(k, _)| k.as_str().map(String::from)).collect(),
+                _ => None,
+            };
+            if let (Some(items), Some(at)) = (items, key) {
+                let strip = |x: &str| x.trim_matches(PY_SPACE).to_string();
+                return Some(items.iter().map(|x| (if list { Val::List(vec![strip(x)]) } else { Val::Str(x.clone()) }, at)).collect());
+            }
+            if !allowed.is_seq() {
+                return None;
+            }
+            if !allowed.items().is_empty() {
+                // 13/12: a string item carries its own mark, so the error lands on it, quotes included (pc-3116 lo/002687:
+                // `InstanceTenancy` enum, JSON 1:79–1:92, YAML 4:30–4:43), so does a mapping or list item (str/dict/list_node,
+                // pc-210 lo/009743 `{"Fn::ToJsonString": 1}`); a number or bool item has no mark in cfn-lint's
+                // node tree and falls back to the `AllowedValues` key (pc-213 lo/024761: `[true, "dedicated"]` → 1:50–1:65)
+                let key = key.unwrap_or_default();
+                return allowed.items().iter()
+                    .map(|n| Some((one(n)?, if matches!(py(n), Py::Str(_)) || n.is_map() || n.is_seq() { (n.start, n.end) } else { key })))
+                    .collect();
+            }
+        }
+        if let Some((k, d)) = entry("Default") {
+            out.push((if list { Val::List(list_of(d)?) } else { one(d)? }, (k.start, k.end)));
+        }
+        for name in ["MinValue", "MaxValue"] {
+            if let Some((k, m)) = entry(name) {
+                out.push((Val::Str(py_text(m)?), (k.start, k.end)));
+            }
+        }
+        Some(out)
+    })();
+    Some(values)
+}
+
+fn collect_refs(n: &Node, out: &mut HashSet<String>) {
+    if n.is_map() {
+        for (k, v) in n.entries() {
+            if k.as_str() == Some("Ref")
+                && let Some(s) = v.as_str()
+            {
+                out.insert(s.to_string());
+            }
+            collect_refs(v, out);
+        }
+    } else if n.is_seq() {
+        n.items().iter().for_each(|i| collect_refs(i, out));
+    }
+}
+
+/// `helpers._partition_entry`: (`AWS::Partition`, `AWS::URLSuffix`) of a region, `^<prefix>\w+-\d+$`.
+fn partition(region: &str) -> (&'static str, &'static str) {
+    const PARTITIONS: [(&str, &str, &str); 7] = [
+        ("us-gov-", "aws-us-gov", "amazonaws.com"),
+        ("cn-", "aws-cn", "amazonaws.com.cn"),
+        ("us-iso-", "aws-iso", "c2s.ic.gov"),
+        ("us-isob-", "aws-iso-b", "sc2s.sgov.gov"),
+        ("eu-isoe-", "aws-iso-e", "cloud.adc-e.uk"),
+        ("us-isof-", "aws-iso-f", "csp.hci.ic.gov"),
+        ("eusc-de-", "aws-eusc", "amazonaws.eu"),
+    ];
+    for (prefix, p, s) in PARTITIONS {
+        if let Some(rest) = region.strip_prefix(prefix)
+            && let Some((word, digits)) = rest.split_once('-')
+            && !word.is_empty()
+            && word.chars().all(|c| c.is_alphanumeric() || c == '_')
+            && !digits.is_empty()
+            && digits.chars().all(|c| c.is_ascii_digit())
+        {
+            return (p, s);
+        }
+    }
+    ("aws", "amazonaws.com")
+}
+
+/// Read the template once, before the rules walk it (`fn_schema::prepare`).
+pub fn prepare(template: &Node) {
+    let mut t = Template::default();
+    if let Some(ps) = template.get("Parameters").filter(|p| p.is_map()) {
+        for (k, v) in ps.entries() {
+            if let (Some(name), Some(values)) = (k.as_str(), parameter(v)) {
+                t.parameters.insert(name.to_string(), values);
+            }
+            if let (Some(name), Some(m)) = (k.as_str(), allowed_raise(v)) {
+                t.raising.insert(name.to_string(), m);
+            }
+        }
+    }
+    if let Some(c) = template.get("Conditions") {
+        collect_refs(c, &mut t.in_conditions);
+        if c.is_map() {
+            t.conditions = c.entries().iter().filter_map(|(k, _)| k.as_str().map(str::to_string)).collect();
+        }
+    }
+    let lang = template.get("Transform").is_some_and(|x| {
+        let has = |n: &Node| n.as_str() == Some("AWS::LanguageExtensions");
+        if x.is_seq() { x.items().iter().any(has) } else { has(x) }
+    });
+    t.rules = template.get("Rules").is_some();
+    t.unsupported = t.rules || lang;
+    // the regions being checked: `-r` first, then the template's cfn-lint config, else us-east-1 (as rules_resources)
+    let cli = crate::providers::cli_regions();
+    t.regions = match template.get("Metadata").and_then(|m| m.get("cfn-lint")).and_then(|c| c.get("config")).and_then(|c| c.get("regions")) {
+        _ if !cli.is_empty() && !cli.iter().any(|r| r == "ALL_REGIONS") => Some(cli),
+        _ if !cli.is_empty() => None,
+        None => Some(vec!["us-east-1".to_string()]),
+        Some(r) if r.is_seq() && !r.items().is_empty() && r.items().iter().all(|x| x.as_str().is_some_and(|s| s.contains('-'))) => {
+            Some(r.items().iter().filter_map(|x| x.as_str().map(str::to_string)).collect())
+        }
+        Some(_) => None,
+    };
+    t.mappings = template.get("Mappings").filter(|m| m.is_map() && !has_key(m, "Fn::Transform")).cloned();
+    t.cdk = template.get("Resources").is_some_and(|r| {
+        r.entries().iter().any(|(k, v)| {
+            k.as_str() == Some("CDKMetadata")
+                || v.get("Type").and_then(Node::as_str) == Some("AWS::CDK::Metadata")
+                || v.get("Metadata").is_some_and(|m| m.get("aws:cdk:path").is_some())
+        })
+    });
+    TEMPLATE.with(|c| *c.borrow_mut() = Some(t));
+}
+
+fn has_key(n: &Node, key: &str) -> bool {
+    if n.is_map() {
+        n.entries().iter().any(|(k, v)| k.as_str() == Some(key) || has_key(v, key))
+    } else {
+        n.items().iter().any(|i| has_key(i, key))
+    }
+}
+
+/// The `Ref` names inside `n` (a resource `Condition` may drop their values: [`conditional`]).
+pub fn refs(n: &Node) -> HashSet<String> {
+    let mut out = HashSet::new();
+    collect_refs(n, &mut out);
+    out
+}
+
+/// `Template.is_cdk_template` (SubNotJoin stays quiet there).
+pub fn is_cdk() -> bool {
+    TEMPLATE.with(|c| c.borrow().as_ref().is_some_and(|t| t.cdk))
+}
+
+/// `helpers.AVAILABILITY_ZONES` (1.61.0): each region, then the letters of its zones.
+const AZS: &str = "af-south-1=abc;ap-east-1=abc;ap-east-2=abc;ap-northeast-1=abcd;ap-northeast-2=abcd;ap-northeast-3=abc;ap-south-1=abc;ap-south-2=abc;ap-southeast-1=abc;ap-southeast-2=abc;ap-southeast-3=abc;ap-southeast-4=abc;ap-southeast-5=abc;ap-southeast-6=abc;ap-southeast-7=abc;ca-west-1=abc;ca-central-1=abcd;cn-north-1=abc;cn-northwest-1=abc;eu-central-1=abc;eu-central-2=abc;eu-north-1=abc;eu-south-1=abc;eu-south-2=abc;eu-west-1=abc;eu-west-2=abc;eu-west-3=abc;il-central-1=abc;me-south-1=abc;me-central-1=abc;mx-central-1=abc;sa-east-1=abc;us-east-1=abcdef;us-east-2=abc;us-gov-east-1=abc;us-gov-west-1=abc;us-west-1=ac;us-west-2=abcd;us-iso-east-1=abc;us-iso-west-1=abc;us-isob-east-1=abc;us-isob-west-1=abc;us-isof-east-1=abc;us-isof-south-1=abc;eu-isoe-west-1=abc;eusc-de-east-1=abc";
+
+/// One value `Validator.resolve_value` yields, with `is_resolved_from_parameters` of its context.
+pub struct Value {
+    pub node: Node,
+    pub from_parameters: bool,
+    /// `value_path`: the parameter key the value comes from (`Default`...), where a `path_override` error lands.
+    pub at: Option<At>,
+}
+
+fn text(s: String) -> Node {
+    Node { kind: Kind::Scalar { value: s, plain: false }, start: Pos::default(), end: Pos::default() }
+}
+
+fn seq(items: Vec<Node>) -> Node {
+    Node { kind: Kind::Seq(items), start: Pos::default(), end: Pos::default() }
+}
+
+/// `Validator.resolve_value(instance)` with one region (each function value is yielded once, `_RESOLVE_MAX_YIELDS`
+/// not reached); `None` when part of it is not ported (or would make cfn-lint raise).
+pub fn value(n: &Node) -> Option<Vec<Value>> {
+    let regions = TEMPLATE.with(|c| c.borrow().as_ref().filter(|t| !t.unsupported).and_then(|t| t.regions.as_ref().map(Vec::len)));
+    // with several regions each value is yielded once per region; the same values when nothing reads the region
+    match regions {
+        Some(1) => resolve(n, 0).filter(|v| v.len() <= 512),
+        Some(r) if r > 1 && region_free(n) => resolve(n, 0).filter(|v| v.len() * r <= 512),
+        _ => None,
+    }
+}
+
+/// Whether `n` resolves the same in every region: only `Fn::Sub` and `Ref` to template parameters.
+fn region_free(n: &Node) -> bool {
+    match is_function(&Inst::of(n)) {
+        Some(("Ref", a)) => a.as_str().is_some_and(|s| !s.starts_with("AWS::")),
+        Some(("Fn::Sub", a)) => {
+            let s = if a.is_seq() { a.items().first() } else { Some(a) };
+            s.and_then(Node::as_str).and_then(sub_parameters).is_some_and(|ps| ps.iter().all(|p| !p.starts_with("AWS::")))
+                && (!a.is_seq() || a.items().iter().skip(1).all(|m| m.entries().iter().all(|(_, v)| region_free(v))))
+        }
+        Some(_) => false,
+        None => match &n.kind {
+            Kind::Map(m) => m.iter().all(|(_, v)| region_free(v)),
+            Kind::Seq(xs) => xs.iter().all(region_free),
+            _ => true,
+        },
+    }
+}
+
+fn zones(region: &str) -> Option<Node> {
+    let letters = AZS.split(';').find_map(|e| e.strip_prefix(region).and_then(|x| x.strip_prefix('=')))?;
+    Some(seq(letters.chars().map(|c| text(format!("{region}{c}"))).collect()))
+}
+
+/// Python's `int(x)` of a `Fn::Select` index: `Some(None)` for the `ValueError`/`TypeError` it skips, `None` when
+/// unsure.
+fn py_int(n: &Node) -> Option<Option<i128>> {
+    Some(match py(n) {
+        Py::Int(i) => Some(i),
+        Py::Bool(b) => Some(i128::from(b)),
+        Py::Float(f) if f.is_finite() && f.abs() < 1e30 => Some(f.trunc() as i128),
+        Py::Float(_) | Py::BigInt(_) => return None,
+        Py::Str(s) => {
+            let t = s.trim_matches(PY_SPACE);
+            let d = t.strip_prefix(['+', '-']).unwrap_or(t);
+            if !d.is_empty() && d.len() < 30 && d.bytes().all(|b| b.is_ascii_digit()) {
+                t.parse::<i128>().ok()
+            } else if d.chars().all(|c| c.is_ascii() && c != '_') {
+                None
+            } else {
+                return None;
+            }
+        }
+        _ => None,
+    })
+}
+
+fn resolve(n: &Node, depth: usize) -> Option<Vec<Value>> {
+    let Some((name, arg)) = is_function(&Inst::of(n)) else { return Some(vec![Value { node: n.clone(), from_parameters: false, at: None }]) };
+    if depth > 16 {
+        return None;
+    }
+    let mut out = Vec::new();
+    let two = arg.is_seq() && arg.items().len() == 2;
+    match name {
+        "Ref" => {
+            let r = ref_value(arg.as_str().filter(|_| matches!(py(arg), Py::Str(_)))?)?;
+            for (i, v) in r.values.into_iter().enumerate() {
+                let at = r.at.get(i).copied().filter(|a| a.0 != Pos::default());
+                let node = match v {
+                    Val::Str(s) => text(s),
+                    Val::List(xs) => seq(xs.into_iter().map(text).collect()),
+                };
+                out.push(Value { node, from_parameters: r.from_parameters, at });
+            }
+        }
+        "Fn::Base64" | "Fn::Cidr" | "Fn::ForEach" | "Fn::GetAtt" | "Fn::GetStackOutput" | "Fn::ImportValue" => {}
+        "Fn::GetAZs" => {
+            if !arg.is_map() && !matches!(py(arg), Py::Str(_)) {
+                return Some(out);
+            }
+            for v in resolve(arg, depth + 1)? {
+                let Py::Str(s) = py(&v.node) else { continue };
+                let node = if s.is_empty() {
+                    let region = TEMPLATE.with(|c| c.borrow().as_ref()?.regions.as_ref()?.first().cloned())?;
+                    zones(&region)?
+                } else if let Some(z) = zones(&s) {
+                    z
+                } else {
+                    continue;
+                };
+                out.push(Value { node, from_parameters: v.from_parameters, at: None });
+            }
+        }
+        // `_resolve_fn` resolves the argument first: a function there is not ported
+        "Fn::Select" | "Fn::Split" | "Fn::Join" if arg.is_map() => return None,
+        "Fn::Select" | "Fn::Split" | "Fn::Join" if !two => {}
+        "Fn::Select" => {
+            for i in resolve(&arg.items()[0], depth + 1)? {
+                let Some(index) = py_int(&i.node)? else { continue };
+                if index < 0 {
+                    continue;
+                }
+                for list in resolve(&arg.items()[1], depth + 1)? {
+                    if !list.node.is_seq() || list.node.items().len() as i128 <= index {
+                        continue;
+                    }
+                    for x in resolve(&list.node.items()[index as usize], depth + 1)? {
+                        out.push(Value { node: x.node, from_parameters: x.from_parameters || list.from_parameters || i.from_parameters, at: x.at.or(list.at) });
+                    }
+                }
+            }
+        }
+        "Fn::Split" => {
+            for d in resolve(&arg.items()[0], depth + 1)? {
+                for src in resolve(&arg.items()[1], depth + 1)? {
+                    let (Py::Str(d), Py::Str(s)) = (py(&d.node), py(&src.node)) else { return None };
+                    if d.is_empty() {
+                        return None;
+                    }
+                    out.push(Value { node: seq(s.split(d.as_ref()).map(|x| text(x.to_string())).collect()), from_parameters: src.from_parameters, at: src.at });
+                }
+            }
+        }
+        "Fn::Join" => {
+            for d in resolve(&arg.items()[0], depth + 1)? {
+                let Py::Str(delimiter) = py(&d.node) else { return None };
+                for list in resolve(&arg.items()[1], depth + 1)? {
+                    if !list.node.is_seq() || list.node.items().is_empty() {
+                        continue;
+                    }
+                    // `_join_expansion`: every combination of the items' values, in order
+                    let mut combos: Vec<(Vec<String>, bool)> = vec![(Vec::new(), list.from_parameters || d.from_parameters)];
+                    for item in list.node.items() {
+                        let mut next = Vec::new();
+                        for v in resolve(item, depth + 1)? {
+                            let s = match py(&v.node) {
+                                Py::Str(s) => s.into_owned(),
+                                p @ (Py::Int(_) | Py::Bool(_) | Py::Float(_)) => p.str(),
+                                _ => return None,
+                            };
+                            for (c, f) in &combos {
+                                let mut c = c.clone();
+                                c.push(s.clone());
+                                next.push((c, *f || v.from_parameters));
+                            }
+                        }
+                        if next.len() > 512 {
+                            return None;
+                        }
+                        combos = next;
+                    }
+                    out.extend(combos.into_iter().map(|(c, f)| Value { node: text(c.join(delimiter.as_ref())), from_parameters: f, at: None }));
+                }
+            }
+        }
+        "Fn::FindInMap" => {
+            // only three plain keys that are all there; a default value, a function or a missing key: not ported
+            let items = arg.items();
+            if !arg.is_seq() || items.len() != 3 || items.iter().any(|i| !matches!(py(i), Py::Str(_))) {
+                return None;
+            }
+            let found = TEMPLATE.with(|c| -> Option<Node> {
+                let c = c.borrow();
+                let mut at = c.as_ref()?.mappings.as_ref()?;
+                for key in items {
+                    at = at.entries().iter().find(|(k, _)| matches!(py(k), Py::Str(_)) && k.as_str() == key.as_str()).map(|(_, v)| v)?;
+                }
+                Some(at.clone())
+            })?;
+            if found.is_map() {
+                return None;
+            }
+            out.push(Value { node: found, from_parameters: false, at: None });
+        }
+        "Fn::Sub" => return sub(arg, depth),
+        _ => return None,
+    }
+    Some(out)
+}
+
+/// Python's `str.isspace` for the characters `re`'s `\s` and `str.strip` agree on; other Unicode spaces are not ported.
+fn py_ws(c: char) -> bool {
+    PY_SPACE.contains(&c)
+}
+
+/// `REGEX_SUB_PARAMETERS.findall` (`\${\s*([^!\s].*?)\s*}`); `None` for Unicode spaces not ported.
+pub fn sub_parameters(s: &str) -> Option<Vec<String>> {
+    if s.chars().any(|c| c.is_whitespace() && !py_ws(c)) {
+        return None;
+    }
+    let mut out: Vec<String> = Vec::new();
+    let mut i = 0;
+    while let Some(k) = s[i..].find("${") {
+        let start = i + k + 2;
+        let after = s[start..].trim_start_matches(py_ws);
+        let c0 = after.chars().next();
+        let mut matched = None;
+        if let Some(c) = c0.filter(|c| *c != '!') {
+            let body = &after[c.len_utf8()..];
+            // `.*?` grows one character at a time (not past a line break) until `\s*}` follows
+            let mut p = 0;
+            loop {
+                if body[p..].trim_start_matches(py_ws).starts_with('}') {
+                    let end = body.len() - body[p..].trim_start_matches(py_ws).len() + 1;
+                    matched = Some((after[..c.len_utf8() + p].to_string(), s.len() - body.len() + end));
+                    break;
+                }
+                match body[p..].chars().next() {
+                    Some(ch) if ch != '\n' => p += ch.len_utf8(),
+                    _ => break,
+                }
+            }
+        }
+        match matched {
+            Some((name, end)) => {
+                out.push(name);
+                i = end;
+            }
+            None => i = i + k + 1,
+        }
+    }
+    Some(out)
+}
+
+/// `_sub_string`: `re.sub(r"(\${([^!].*?)})", ...)` with each variable's value (`str` of a scalar); `Ok(None)` when
+/// `_replace` raises (nothing is yielded), `Err` when not ported.
+fn sub_string(s: &str, values: &HashMap<&str, Option<String>>) -> Result<Option<String>, ()> {
+    let mut out = String::new();
+    let mut i = 0;
+    while let Some(k) = s[i..].find("${") {
+        let at = i + k;
+        let rest = &s[at + 2..];
+        let found = rest.chars().next().filter(|c| *c != '!').and_then(|c| {
+            let tail = &rest[c.len_utf8()..];
+            let line = tail.split('\n').next().unwrap_or("");
+            line.find('}').map(|j| (&rest[..c.len_utf8() + j], at + 2 + c.len_utf8() + j + 1))
+        });
+        let Some((group, end)) = found else {
+            out.push_str(&s[i..at + 1]);
+            i = at + 1;
+            continue;
+        };
+        out.push_str(&s[i..at]);
+        match values.get(group.trim_matches(py_ws)) {
+            Some(Some(v)) => out.push_str(v),
+            Some(None) => return Ok(None),
+            None => return Err(()),
+        }
+        i = end;
+    }
+    out.push_str(&s[i..]);
+    Ok(Some(out))
+}
+
+/// `_resolvers_cfn.sub`: every combination of the variables' values (`_sub_parameter_expansion`, the first variable
+/// outermost), each substituted into the string. The context it yields keeps `is_resolved_from_parameters` False.
+fn sub(arg: &Node, depth: usize) -> Option<Vec<Value>> {
+    if arg.is_map() {
+        return if is_function(&Inst::of(arg)).is_some() { None } else { Some(Vec::new()) };
+    }
+    let (string, map) = match &arg.kind {
+        Kind::Seq(items) if items.len() == 2 => (&items[0], Some(&items[1])),
+        Kind::Seq(_) => return Some(Vec::new()),
+        _ => (arg, None),
+    };
+    let Py::Str(string) = py(string) else { return if arg.is_seq() { Some(Vec::new()) } else { None } };
+    let mut vars: Vec<(String, Option<&Node>)> = Vec::new();
+    if let Some(m) = map {
+        if !m.is_map() {
+            return Some(Vec::new());
+        }
+        for (k, v) in m.entries() {
+            let Py::Str(k) = py(k) else { return None };
+            if vars.iter().any(|(n, _)| *n == k) {
+                return None;
+            }
+            vars.push((k.into_owned(), Some(v)));
+        }
+    }
+    for p in sub_parameters(&string)? {
+        if !vars.iter().any(|(n, _)| *n == p) {
+            vars.push((p, None));
+        }
+    }
+    // each variable's values: a scalar's `str`, `None` for what `_replace` rejects (a list, a map, null)
+    let mut options: Vec<Vec<Option<String>>> = Vec::new();
+    for (name, node) in &vars {
+        let values = match node {
+            Some(n) => resolve(n, depth + 1)?,
+            None if name.contains('.') => Vec::new(),
+            None => {
+                let r = ref_value(name)?;
+                r.values.into_iter().map(|v| Value { node: match v { Val::Str(s) => text(s), Val::List(xs) => seq(xs.into_iter().map(text).collect()) }, from_parameters: false, at: None }).collect()
+            }
+        };
+        options.push(values.iter().map(|v| match py(&v.node) {
+            Py::Str(s) => Some(s.into_owned()),
+            p @ (Py::Int(_) | Py::Bool(_) | Py::Float(_)) => Some(p.str()),
+            _ => None,
+        }).collect());
+    }
+    options.iter().map(Vec::len).try_fold(1usize, |a, n| a.checked_mul(n).filter(|x| *x <= 512))?;
+    let mut combos: Vec<Vec<&Option<String>>> = vec![Vec::new()];
+    for o in &options {
+        combos = combos.into_iter().flat_map(|c| o.iter().map(move |x| { let mut c = c.clone(); c.push(x); c })).collect();
+    }
+    let mut out = Vec::new();
+    for c in combos {
+        let values: HashMap<&str, Option<String>> = vars.iter().zip(c).map(|((n, _), v)| (n.as_str(), v.clone())).collect();
+        if let Some(s) = sub_string(&string, &values).ok()? {
+            out.push(Value { node: text(s), from_parameters: false, at: None });
+        }
+    }
+    Some(out)
+}
+
+/// `Context.ref_value(name)` as `ref` resolves it; `None` when it is not ported here.
+pub fn ref_value(name: &str) -> Option<Resolved> {
+    if name.starts_with("AWS::") {
+        let supported = TEMPLATE.with(|c| c.borrow().as_ref().is_some_and(|t| !t.unsupported));
+        return supported.then(|| pseudo_value(name)).flatten();
+    }
+    TEMPLATE.with(|c| {
+        let c = c.borrow();
+        let t = c.as_ref()?;
+        if t.unsupported {
+            return None;
+        }
+        param_of(t, name)
+    })
+}
+
+/// `Context.ref_value` of a pseudo parameter: `_get_pseudo_value`, else `_get_pseudo_value_by_region` once per region
+/// being checked (the region is fixed from then on). Needs only the regions, so it also answers under
+/// `AWS::LanguageExtensions` (`_resolve_getatt`).
+pub fn pseudo_value(name: &str) -> Option<Resolved> {
+    let one = |v: &str| Some(Resolved { values: vec![Val::Str(v.into())], from_parameters: false, at: Vec::new() });
+    match name {
+        "AWS::AccountId" => one("123456789012"),
+        "AWS::StackName" => one("teststack"),
+        "AWS::NoValue" => Some(Resolved { values: Vec::new(), from_parameters: false, at: Vec::new() }),
+        "AWS::Region" | "AWS::Partition" | "AWS::URLSuffix" | "AWS::StackId" | "AWS::NotificationARNs" => TEMPLATE.with(|c| {
+            let c = c.borrow();
+            let values = c.as_ref()?.regions.as_ref()?.iter().take(512).map(|r| {
+                let (p, suffix) = partition(r);
+                match name {
+                    "AWS::Region" => Val::Str(r.clone()),
+                    "AWS::Partition" => Val::Str(p.into()),
+                    "AWS::URLSuffix" => Val::Str(suffix.into()),
+                    "AWS::StackId" => Val::Str(format!("arn:{p}:cloudformation:{r}:123456789012:stack/teststack/51af3dc0-da77-11e4-872e-1234567db123")),
+                    _ => Val::List(vec![format!("arn:{p}:sns:{r}:123456789012:notification")]),
+                }
+            });
+            Some(Resolved { values: values.collect(), from_parameters: false, at: Vec::new() })
+        }),
+        _ => None,
+    }
+}
+
+fn param_of(t: &Template, name: &str) -> Option<Resolved> {
+    let mut values = t.parameters.get(name)?.clone()?;
+    // `resolve_value` yields each value once per region and stops after `_RESOLVE_MAX_YIELDS` (512):
+    // value `i` is reached when `i * regions < 512`
+    values.truncate(511 / t.regions.as_ref()?.len().max(1) + 1);
+    let (values, at) = values.into_iter().unzip();
+    Some(Resolved { values, from_parameters: true, at })
+}
+
+/// The `TypeError` of `Parameter.ref_value` for a parameter of a non-list type whose `AllowedValues` is a truthy
+/// number or bool (a falsy one falls back to `Default`).
+fn allowed_raise(p: &Node) -> Option<String> {
+    let t = p.get("Type")?.as_str()?;
+    if t.starts_with("AWS::SSM::Parameter::") || t == "CommaDelimitedList" || t.starts_with("List<") {
+        return None;
+    }
+    let ty = match py(p.get("AllowedValues")?) {
+        Py::Bool(true) => "bool",
+        Py::Int(i) if i != 0 => "int",
+        Py::BigInt(_) => "int",
+        Py::Float(f) if f != 0.0 => "float",
+        _ => return None,
+    };
+    Some(format!("'{ty}' object is not iterable"))
+}
+
+/// The exception resolving `Ref <name>` raises (see [`allowed_raise`]).
+pub fn ref_raise(name: &str) -> Option<String> {
+    TEMPLATE.with(|c| c.borrow().as_ref().filter(|t| !t.unsupported).and_then(|t| t.raising.get(name).cloned()))
+}
+
+/// `ref_value` of a template parameter, also in an `AWS::LanguageExtensions` template (not with `Rules`).
+pub fn parameter_ref(name: &str) -> Option<Resolved> {
+    TEMPLATE.with(|c| c.borrow().as_ref().filter(|t| !t.rules && !name.starts_with("AWS::")).and_then(|t| param_of(t, name)))
+}
+
+/// Whether `Conditions.satisfiable` could drop values of `name` under the condition `condition` (an unknown
+/// condition name raises `UnknownSatisfisfaction` there and nothing is yielded).
+pub fn conditional(name: &str, condition: Option<&str>) -> bool {
+    TEMPLATE.with(|c| {
+        let c = c.borrow();
+        let Some(t) = c.as_ref() else { return true };
+        t.in_conditions.contains(name) || !condition.is_some_and(|k| t.conditions.contains(k))
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parameter_values() {
+        let t = crate::load::load(
+            "Parameters:\n  A: {Type: String, AllowedValues: [x, 1, true]}\n  B: {Type: CommaDelimitedList, Default: ' a, b '}\n  C: {Type: Number, Default: 5, MinValue: 1.5}\n  D: {Type: 'AWS::SSM::Parameter::Value<String>', Default: /x}\n  E: {Type: String, AllowedValues: x}\n",
+        )
+        .ok()
+        .flatten()
+        .unwrap();
+        prepare(&t);
+        let v = |n| ref_value(n).map(|r| r.values);
+        assert_eq!(v("A"), Some(vec![Val::Str("x".into()), Val::Str("1".into()), Val::Str("True".into())]));
+        assert_eq!(v("B"), Some(vec![Val::List(vec!["a".into(), "b".into()])]));
+        assert_eq!(v("C"), Some(vec![Val::Str("5".into()), Val::Str("1.5".into())]));
+        assert_eq!(v("D"), Some(vec![]));
+        assert_eq!(v("E"), Some(vec![Val::Str("x".into())]));
+        assert_eq!(v("AWS::Region"), Some(vec![Val::Str("us-east-1".into())]));
+        assert_eq!(partition("cn-north-1"), ("aws-cn", "amazonaws.com.cn"));
+        assert_eq!(partition("us-isob-east-1"), ("aws-iso-b", "sc2s.sgov.gov"));
+        assert_eq!(v("AWS::AccountId"), Some(vec![Val::Str("123456789012".into())]));
+        // 14 regions: only values 0..=36 are reached before `_RESOLVE_MAX_YIELDS` (mut2/lo/001528.json)
+        let many: String = (0..60).map(|i| format!("v{i}, ")).collect();
+        let regions: String = (0..14).map(|i| format!("r-{i}, ")).collect();
+        let t = crate::load::load(&format!("Metadata: {{cfn-lint: {{config: {{regions: [{regions}]}}}}}}\nParameters:\n  A: {{Type: String, AllowedValues: [{many}]}}\n")).ok().flatten().unwrap();
+        prepare(&t);
+        assert_eq!(v("A").map(|x| x.len()), Some(37));
+        // `resolve_value` of the other functions, one region
+        let t = crate::load::load("Parameters:\n  P: {Type: String, Default: 'a|b'}\nMappings:\n  M: {k: {x: [1, 2]}}\n").ok().flatten().unwrap();
+        prepare(&t);
+        let r = |y: &str| value(&crate::load::load(y).ok().flatten().unwrap()).map(|v| v.iter().map(|x| py(&x.node).repr()).collect::<Vec<_>>());
+        assert_eq!(r("{Fn::Select: ['1', [a, {Ref: AWS::Region}]]}"), Some(vec!["'us-east-1'".to_string()]));
+        assert_eq!(r("{Fn::Select: [x, [a]]}"), Some(vec![]));
+        assert_eq!(r("{Fn::Split: ['|', {Ref: P}]}"), Some(vec!["['a', 'b']".to_string()]));
+        assert_eq!(r("{Fn::Join: ['-', [1, true, {Ref: AWS::AccountId}]]}"), Some(vec!["'1-True-123456789012'".to_string()]));
+        assert_eq!(r("{Fn::Join: ['', [a, {Fn::GetAtt: [X, Y]}]]}"), Some(vec![]));
+        assert_eq!(r("{Fn::FindInMap: [M, k, x]}"), Some(vec!["[1, 2]".to_string()]));
+        assert_eq!(r("{Fn::FindInMap: [M, k, missing]}"), None);
+        assert_eq!(r("{Fn::GetAZs: ''}").map(|v| v[0].starts_with("['us-east-1a'")), Some(true));
+        assert_eq!(r("{Fn::Sub: x}"), Some(vec!["'x'".to_string()]));
+        assert_eq!(r("{Fn::Sub: '${AWS::Region}-${P}-${!Lit}'}"), Some(vec!["'us-east-1-a|b-${!Lit}'".to_string()]));
+        assert_eq!(r("{Fn::Sub: ['${A}${ B }', {A: 1, B: true}]}"), Some(vec!["'1True'".to_string()]));
+        assert_eq!(r("{Fn::Sub: ['${A}', {A: [1]}]}"), Some(vec![]));
+        assert_eq!(r("{Fn::Sub: '${R.Arn}'}"), Some(vec![]));
+        assert_eq!(sub_parameters("${ a b }x${!c}${d\n}${}}"), Some(vec!["a b".to_string(), "d".to_string(), "}".to_string()]));
+    }
+}

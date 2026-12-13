@@ -1,0 +1,31 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Parameters:
+  Good:
+    Type: String
+  Bad:
+    Type: us-east-1a
+  Empty:
+    Type: ""
+  Many:
+    Type: CommaDelimitedList
+Resources:
+  A:
+    Type: AWS::RDS::DBInstance
+    Properties: {AllocatedStorage: "5", DBInstanceClass: db.m1.small, Engine: MySQL, MasterUsername: n, MasterUserPassword: !Ref Good}
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+  B:
+    Type: AWS::RDS::DBInstance
+    Properties: {AllocatedStorage: "5", DBInstanceClass: db.m1.small, Engine: MySQL, MasterUsername: n, MasterUserPassword: !Ref Bad}
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+  C:
+    Type: AWS::RDS::DBInstance
+    Properties: {AllocatedStorage: "5", DBInstanceClass: db.m1.small, Engine: MySQL, MasterUsername: n, MasterUserPassword: !Ref Empty}
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+  D:
+    Type: AWS::RDS::DBInstance
+    Properties: {AllocatedStorage: "5", DBInstanceClass: db.m1.small, Engine: MySQL, MasterUsername: n, MasterUserPassword: !Ref Many}
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot

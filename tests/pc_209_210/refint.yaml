@@ -1,0 +1,13 @@
+Transform: AWS::Serverless-2016-10-31
+Resources:
+  F:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: i.h
+      Runtime: python3.12
+      CodeUri: s3://b/k
+      AutoPublishAlias: {"Ref": 0}
+  T:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: {"Ref": 0}

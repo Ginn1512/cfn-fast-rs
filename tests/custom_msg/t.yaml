@@ -1,0 +1,20 @@
+Resources:
+  B:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: My_Bad_Bucket
+  D:
+    Type: AWS::RDS::DBInstance
+    Properties:
+      Engine: mysql
+      DBInstanceClass: db.m5.large
+  G:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: x
+  F:
+    Type: AWS::Lambda::Function
+    Properties:
+      Timeout: 3
+      Role: r
+      Code: {ZipFile: x}

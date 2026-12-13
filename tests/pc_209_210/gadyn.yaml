@@ -1,0 +1,13 @@
+Resources:
+  R:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: {}
+  T:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      TaskRoleArn: !GetAtt [R, null]
+      ExecutionRoleArn: !GetAtt ["{{resolve:ssm:x}}", Arn]
+Outputs:
+  O:
+    Value: !GetAtt ["{{resolve:secretsmanager:a:SecretString:b}}", Outputs.X]

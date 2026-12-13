@@ -1,0 +1,1 @@
+{"Resources": {"MyReport": {"Type": "Initech::TPS::Report", "Properties": {"TestCode": "NOT_STARTED", "Title": "My report has to be longer"}}}, "Outputs": {"TpsCode": {"Fn::ImportValue": {"Fn::GetAtt": ["A", "B"]}}}}

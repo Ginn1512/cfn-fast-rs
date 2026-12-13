@@ -1,0 +1,6 @@
+6:50:6:76:E3530:'Statement' is a required property
+7:3:7:6:E3003:'ServiceToken' is a required property
+9:19:9:31:E1010:'Nope' is not one of ['Arn', 'DomainName', 'DualStackDomainName', 'RegionalDomainName', 'MetadataTableConfiguration.S3TablesDestination.TableNamespace', 'MetadataTableConfiguration.S3TablesDestination.TableArn', 'MetadataConfiguration.Destination', 'MetadataConfiguration.JournalTableConfiguration.TableName', 'MetadataConfiguration.JournalTableConfiguration.TableArn', 'MetadataConfiguration.InventoryTableConfiguration.TableName', 'MetadataConfiguration.InventoryTableConfiguration.TableArn', 'MetadataConfiguration.AnnotationTableConfiguration.TableName', 'MetadataConfiguration.AnnotationTableConfiguration.TableArn', 'WebsiteURL'] in ['us-east-1']
+10:41:10:46:E1010:'arn' is not one of ['Arn', 'ContentBasedDeduplication', 'DeduplicationScope', 'DelaySeconds', 'FifoQueue', 'FifoThroughputLimit', 'KmsDataKeyReusePeriodSeconds', 'KmsMasterKeyId', 'MaximumMessageSize', 'MessageRetentionPeriod', 'QueueName', 'QueueUrl', 'ReceiveMessageWaitTimeSeconds', 'RedrivePolicy.deadLetterTargetArn', 'RedrivePolicy.maxReceiveCount', 'SqsManagedSseEnabled', 'Tags', 'VisibilityTimeout'] in ['us-east-1']
+11:63:11:69:E1022:'Arnx' is not one of ['Arn', 'RoleId'] in ['us-east-1']
+12:26:12:35:E1019:'Nope.X' is not one of ['Arn', 'RoleId'] in ['us-east-1']

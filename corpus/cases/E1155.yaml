@@ -1,0 +1,8 @@
+Resources:
+  F:
+    Type: AWS::EC2::FlowLog
+    Properties:
+      ResourceId: vpc-12345678
+      ResourceType: VPC
+      TrafficType: ALL
+      LogGroupName: 'bad name!'

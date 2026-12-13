@@ -1,0 +1,1 @@
+-f parseable -o o.json -t t.yaml

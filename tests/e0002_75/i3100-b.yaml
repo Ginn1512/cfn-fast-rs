@@ -1,0 +1,13 @@
+Resources:
+  A:
+    Type: AWS::EC2::Instance
+    Properties:
+      InstanceType: m1.small
+  E:
+    Type: AWS::EC2::LaunchTemplate
+    Properties:
+      LaunchTemplateData: x
+  B:
+    Type: AWS::OpenSearchService::Domain
+    Properties:
+      ClusterConfig: true

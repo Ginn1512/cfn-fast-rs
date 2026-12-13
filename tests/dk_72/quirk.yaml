@@ -1,0 +1,20 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Parameters:
+  A: {Type: String, AllowedValues: [x, y]}
+  B: {Type: String}
+Conditions:
+  Same: !Equals [!Ref B, !Ref B]
+  BIsX: !Equals [!Ref B, x]
+  AX: !Equals [!Ref A, x]
+  AY: !Equals [y, !Ref A]
+  AZ: !Equals [!Ref A, z]
+  NotAX: !Not [!Condition AX]
+  Cyc1: !Not [!Condition Cyc2]
+  Cyc2: !Not [!Condition Cyc1]
+  Bad: !Not [{Condition: [x]}]
+Resources:
+  R1: {Type: AWS::SNS::Topic, Condition: AX}
+  R2: {Type: AWS::SNS::Topic, Condition: NotAX, DependsOn: R1, Properties: {TopicName: !If [AY, !Ref R1, !GetAtt R1.TopicName], DisplayName: !If [AZ, a, b]}}
+  R3: {Type: AWS::SNS::Topic, Condition: BIsX, Properties: {TopicName: !If [Same, x, y]}}
+  R4: {Type: AWS::SNS::Topic, Condition: Cyc1, DependsOn: R3, Properties: {TopicName: !Ref R3}}
+  R5: {Type: AWS::SNS::Topic, Condition: Bad, DependsOn: [R1, R4], Properties: {TopicName: !If [Cyc2, !Ref R4, !Ref R1]}}

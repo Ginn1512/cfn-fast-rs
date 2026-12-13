@@ -1,0 +1,1 @@
+{"AWSTemplateFormatVersion": "2010-09-09", "Resources": {"NestedStack": {"Type": "AWS::CloudFormation::Stack", "DeletionPolicy": "arn:aws:iam::123456789012:role/x", "UpdateReplacePolicy": "Delete", "Properties": {"TemplateURL": "{{resolve:ssm:/sdlf/pipeline/main:1}}"}}}}

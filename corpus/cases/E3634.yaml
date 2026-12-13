@@ -1,0 +1,7 @@
+Resources:
+  M:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      FunctionName: f
+      EventSourceArn: arn:aws:sqs:us-east-1:123456789012:q
+      StartingPosition: LATEST

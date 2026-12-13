@@ -1,0 +1,9 @@
+Resources:
+  R:
+    Type: AWS::SageMaker::ModelPackage
+    Properties:
+      ValidationSpecification:
+        ValidationProfiles:
+        - TransformJobDefinition:
+            TransformResources:
+              InstanceType: not.a.type

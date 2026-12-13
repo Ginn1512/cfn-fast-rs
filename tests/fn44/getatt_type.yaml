@@ -1,0 +1,41 @@
+Resources:
+  R:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: {}
+  F1:
+    Type: AWS::Lambda::Function
+    Properties:
+      Code: {ZipFile: x}
+      Environment:
+        Variables: !GetAtt R.Arn
+      Handler: index.handler
+      Role: !GetAtt R.Arn
+      Runtime: nodejs18.x
+  F2:
+    Type: AWS::Lambda::Function
+    Properties:
+      Code: {ZipFile: x}
+      Environment:
+        Variables: {"Fn::GetAtt": [R, Arn]}
+      Handler: index.handler
+      Role: !GetAtt R.Arn
+      Runtime: nodejs18.x
+  F3:
+    Type: AWS::Lambda::Function
+    Properties:
+      Code: {ZipFile: x}
+      Environment:
+        Variables: {"Fn::GetAtt": [R, RoleId]}
+      Handler: index.handler
+      Role: !GetAtt R.Arn
+      Runtime: nodejs18.x
+  F4:
+    Type: AWS::Lambda::Function
+    Properties:
+      Code: {ZipFile: x}
+      Environment:
+        Variables: !GetAtt R.RoleId
+      Handler: index.handler
+      Role: !GetAtt R.Arn
+      Runtime: nodejs18.x

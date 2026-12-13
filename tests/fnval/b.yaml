@@ -1,0 +1,71 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Parameters:
+  Arch:
+    Type: String
+    Default: 'x86_64,badarch'
+  Env:
+    Type: String
+    AllowedValues: [dev, prod]
+Conditions:
+  IsProd: !Equals [!Ref Env, prod]
+Mappings:
+  Nets:
+    eu-west-1a:
+      Cidr: not-a-cidr
+      Good: 10.0.0.0/16
+Resources:
+  Bucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Select [1, [good, BAD_NAME]]
+  Bucket2:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Select [0, [good, BAD_NAME]]
+  Bucket3:
+    Type: AWS::S3::Bucket
+    Condition: IsProd
+    Properties:
+      BucketName: !Select [1, [good, BAD_NAME]]
+  Bucket4:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Join ['', [Bad_, !Ref 'AWS::Region']]
+  Bucket5:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Join ['', [!Ref 'AWS::StackName', !GetAtt Bucket.Arn]]
+  Fn:
+    Type: AWS::Lambda::Function
+    Properties:
+      Role: arn:aws:iam::123456789012:role/x
+      Code:
+        ZipFile: x
+      Runtime: python3.12
+      Handler: index.handler
+      Architectures: !Split [',', !Ref Arch]
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: !FindInMap [Nets, eu-west-1a, Cidr]
+  Vpc2:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: !FindInMap [Nets, eu-west-1a, Good]
+  Subnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.0.0.0/24
+      AvailabilityZone: !Select [0, !GetAZs '']
+  Sg:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: '{{ resolve:ssm:/a/b }}'
+      SecurityGroupIngress: !GetAZs ''
+      VpcId: AWS::Region
+Outputs:
+  Out:
+    Value: !Join ['', [a, !Ref Vpc, !Sub 'x${Vpc}', !GetAtt Vpc.CidrBlock]]
+  Out2:
+    Value: !Join ['', [a, !Base64 x]]

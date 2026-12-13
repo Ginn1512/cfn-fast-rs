@@ -1,0 +1,109 @@
+args: -f sarif -t templates/bad/resources/cloudformation/sam_app_nested.yaml
+stdin:
+code: 4
+---
+{
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "cfn-lint",
+          "rules": [
+            {
+              "id": "W2001",
+              "fullDescription": {
+                "text": "Making sure the parameters defined are used"
+              },
+              "helpUri": "https://github.com/aws-cloudformation/cfn-lint",
+              "shortDescription": {
+                "text": "Check if Parameters are Used"
+              }
+            }
+          ],
+          "version": "1.61.0",
+          "informationUri": "https://github.com/aws-cloudformation/cfn-lint",
+          "shortDescription": {
+            "text": "Validates AWS CloudFormation templates against the resource specification and additional checks."
+          }
+        }
+      },
+      "results": [
+        {
+          "message": {
+            "text": "Parameter AppName not used."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 10,
+                  "endLine": 3,
+                  "startColumn": 3,
+                  "startLine": 3
+                },
+                "artifactLocation": {
+                  "uri": "templates/bad/resources/cloudformation/sam_app_nested.yaml",
+                  "uriBaseId": "EXECUTIONROOT"
+                }
+              }
+            }
+          ],
+          "ruleId": "W2001"
+        },
+        {
+          "message": {
+            "text": "Parameter Environment not used."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 14,
+                  "endLine": 5,
+                  "startColumn": 3,
+                  "startLine": 5
+                },
+                "artifactLocation": {
+                  "uri": "templates/bad/resources/cloudformation/sam_app_nested.yaml",
+                  "uriBaseId": "EXECUTIONROOT"
+                }
+              }
+            }
+          ],
+          "ruleId": "W2001"
+        },
+        {
+          "message": {
+            "text": "Parameter Optional not used."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 11,
+                  "endLine": 7,
+                  "startColumn": 3,
+                  "startLine": 7
+                },
+                "artifactLocation": {
+                  "uri": "templates/bad/resources/cloudformation/sam_app_nested.yaml",
+                  "uriBaseId": "EXECUTIONROOT"
+                }
+              }
+            }
+          ],
+          "ruleId": "W2001"
+        }
+      ],
+      "originalUriBaseIds": {
+        "EXECUTIONROOT": {
+          "description": {
+            "text": "The directory in which cfn-lint was run."
+          }
+        }
+      }
+    }
+  ],
+  "version": "2.1.0",
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/cos02/schemas/sarif-schema-2.1.0.json"
+}

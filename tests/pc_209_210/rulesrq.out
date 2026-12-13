@@ -1,0 +1,15 @@
+rulesrq.json:2:39:2:63:E8003:{'Ref': 'U', 'Other': 1} is not of type 'string'
+rulesrq.json:2:170:2:179:E8004:expected minimum item count: 2, found: 1
+rulesrq.json:2:106:2:130:E8005:{'Ref': 'U', 'Other': 1} is not of type 'string'
+rulesrq.json:2:147:2:156:E8005:expected minimum item count: 1, found: 0
+rulesrq.json:2:71:2:75:W8001:Condition C2 not used
+rulesrq.json:2:140:2:144:W8001:Condition C3 not used
+rulesrq.json:2:163:2:167:W8001:Condition C4 not used
+rulesrq.json:4:31:4:55:E8003:{'Ref': 'U', 'Other': 1} is not of type 'string'
+rulesrq.json:5:44:5:68:E8005:{'Ref': 'U', 'Other': 1} is not of type 'string'
+rulesrq.json:6:16:6:25:E8005:expected minimum item count: 1, found: 0
+rulesrq.json:7:16:7:25:E8005:expected maximum item count: 1, found: 2
+rulesrq.json:8:16:8:25:E8005:'x' is not of type 'array'
+rulesrq.json:9:16:9:25:E8004:expected minimum item count: 2, found: 1
+rulesrq.json:10:16:10:24:E8006:{'a': 1} is not of type 'array'
+rulesrq.json:11:29:11:41:E8004:expected minimum item count: 2, found: 1

@@ -1,0 +1,6 @@
+Resources:
+  A:
+    Type: AWS::KMS::Alias
+    Properties:
+      AliasName: 'bad alias!'
+      TargetKeyId: 12345678-1234-1234-1234-123456789012

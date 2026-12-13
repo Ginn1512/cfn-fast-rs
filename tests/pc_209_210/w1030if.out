@@ -1,0 +1,2 @@
+w1030if.json:1:798:1:812:E1020:{'Ref': 'AWS::Region'} is not of type 'object'
+w1030if.json:1:1198:1:1212:E1020:{'Ref': 'P'} is not of type 'object'

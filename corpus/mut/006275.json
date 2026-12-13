@@ -1,0 +1,1 @@
+{"Parameters": {"VPN": {"Type": "String", "AllowedPattern": "^\\/"}}, "Resources": {"Bucket": {"Type": "arn:aws:iam::123456789012:role/x"}}}

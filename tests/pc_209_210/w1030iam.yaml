@@ -1,0 +1,17 @@
+Resources:
+  DB:
+    Type: AWS::DocDB::DBCluster
+    Properties:
+      BackupRetentionPeriod: !Ref AWS::Region
+  P:
+    Type: AWS::IAM::Policy
+    Properties:
+      PolicyName: x
+      Roles: [r]
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action: s3:*
+            Resource: "*"
+            Condition: !Ref AWS::Region

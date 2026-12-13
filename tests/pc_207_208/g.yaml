@@ -1,0 +1,19 @@
+Resources:
+  RestApi:
+    Type: AWS::ApiGateway::RestApi
+    Properties: {Name: a}
+  Deployment:
+    Type: AWS::ApiGateway::Deployment
+    Properties: {RestApiId: !Ref RestApi}
+  StageNull:
+    Type: AWS::ApiGateway::Stage
+    Properties:
+      RestApiId: null
+      DeploymentId: !Ref Deployment
+      StageName: prod
+  StageOther:
+    Type: AWS::ApiGateway::Stage
+    Properties:
+      RestApiId: other
+      DeploymentId: !Ref Deployment
+      StageName: prod2

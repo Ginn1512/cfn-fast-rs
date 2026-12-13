@@ -1,0 +1,45 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::LanguageExtensions
+Parameters:
+  P:
+    Type: String
+    Default: Nope
+  P2:
+    Type: String
+    Default: B
+  P3:
+    Type: String
+    AllowedValues: [x1, B]
+    Default: x1
+  P4:
+    Type: Number
+    Default: 5
+  P5:
+    Type: String
+Conditions:
+  C: !Equals [!Ref "AWS::Region", us-east-1]
+Resources:
+  B:
+    Type: AWS::SQS::Queue
+  Q1:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !GetAtt [!Ref P, Arn]
+  Q2:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !GetAtt [!Ref P, QueueName]
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt [!Ref P2, Arn]
+  Q3:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !If [C, x, y]
+      KmsMasterKeyId: !GetAtt [!Ref P4, Arn]
+      KmsDataKeyReusePeriodSeconds: !GetAtt [!Ref P5, Arn]
+  T:
+    Type: AWS::SNS::Topic
+    Properties:
+      Tags:
+        - Key: k
+          Value: !GetAtt [!Ref "AWS::Region", Arn]

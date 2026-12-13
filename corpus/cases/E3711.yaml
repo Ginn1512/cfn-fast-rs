@@ -1,0 +1,11 @@
+Resources:
+  G:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties: {Protocol: GENEVE, Port: 6081, VpcId: vpc-12345678}
+  R:
+    Type: AWS::ElasticLoadBalancingV2::ListenerRule
+    Properties:
+      ListenerArn: arn:aws:elasticloadbalancing:us-east-1:123456789012:listener/app/x/1234567890123456/1234567890123456
+      Priority: 1
+      Conditions: [{Field: path-pattern, Values: [/a]}]
+      Actions: [{Type: forward, TargetGroupArn: !Ref G}]

@@ -1,0 +1,14 @@
+5:7:5:16:E1022:{'Fn::Split': ['a']} is not of type 'array'
+5:7:5:16:E1022:Exception '0' raised while validating 'fn_join'
+6:7:6:19:E1022:'0' is not of type 'array'
+7:7:7:21:E1022:expected minimum item count: 2, found: 1
+7:7:7:21:E1022:Exception 'list index out of range' raised while validating 'fn_join'
+8:7:8:25:E1022:expected minimum item count: 2, found: 0
+8:7:8:25:E1022:Exception 'list index out of range' raised while validating 'fn_join'
+9:7:9:24:E1022:'' is not of type 'array'
+9:7:9:24:E1022:Exception 'string index out of range' raised while validating 'fn_join'
+12:11:12:16:E1022:expected minimum item count: 2, found: 1
+12:11:12:16:E1022:Exception 'list index out of range' raised while validating 'fn_join'
+12:11:12:16:E3024:expected minimum item count: 2, found: 1
+12:11:12:16:E3024:Exception 'list index out of range' raised while validating 'fn_join'
+17:7:17:21:E1022:'null' is not of type 'array'

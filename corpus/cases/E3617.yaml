@@ -1,0 +1,6 @@
+Resources:
+  R:
+    Type: AWS::ManagedBlockchain::Node
+    Properties:
+      NodeConfiguration:
+        InstanceType: not.a.type

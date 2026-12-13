@@ -1,0 +1,4 @@
+args: -bX templates/bad/string.yaml
+stdin: 
+code: 1
+---

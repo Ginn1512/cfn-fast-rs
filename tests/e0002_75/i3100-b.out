@@ -1,0 +1,4 @@
+1:1:1:2:E0002:Unknown exception while processing rule I3100: "'str_node' object has no attribute 'get'"
+4:5:4:15:E3673:'ImageId' is a required property
+9:7:9:25:E3012:'x' is not of type 'object'
+13:7:13:20:E3012:True is not of type 'object'

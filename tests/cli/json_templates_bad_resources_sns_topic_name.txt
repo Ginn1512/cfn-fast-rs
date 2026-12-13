@@ -1,0 +1,35 @@
+args: -f json -t templates/bad/resources/sns/topic_name.yaml
+stdin:
+code: 2
+---
+[
+    {
+        "Filename": "templates/bad/resources/sns/topic_name.yaml",
+        "Id": "9c4a0645-bb82-2afa-f1e8-62c7f132b855",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 16,
+                "LineNumber": 7
+            },
+            "Path": [
+                "Resources",
+                "MyTopic",
+                "Properties",
+                "TopicName"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 7
+            }
+        },
+        "Message": "'DXPPuqwhVLODAIIVeagGODxciscAVDptCqTYUlDZCNoFchzHdsWBvtQVHjLldJSLrjgbheDXPPuqwhVLODAIIVeagGODxciscAVDptCqTYUlDZCNoFchzHdsWBvtQVHjLldJSLrjgbheDXPPuqwhVLODAIIVeagGODxciscAVDptCqTYUlDZCNoFchzHdsWBvtQVHjLldJSLrjgbheDXPPuqwhVLODAIIVeagGODxciscAVDptCqTYUlDZCNoFchzHdsWBvtQVHjLldJSLrjgbheDXPPuqwhVLODAIIVeagGODxciscAVDptCqTYUlDZCNoFchzHdsWBvtQVHjLldJSLrjgbheSNSTopicName' is longer than 256",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Check strings for its length between the minimum and maximum",
+            "Id": "E3033",
+            "ShortDescription": "Check if a string has between min and max number of values specified",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/cfn-schema-specification.md#length"
+        }
+    }
+]

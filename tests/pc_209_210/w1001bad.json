@@ -1,0 +1,1 @@
+{"Conditions":{"C":{"Fn::Equals":[{"Ref":"AWS::Region"},"x"]}},"Resources":{"A":1,"T":{"Type":"AWS::SNS::Topic","Condition":"C"},"B":{"Type":"AWS::SNS::Topic","Properties":{"TopicName":{"Ref":"T"}}}}}

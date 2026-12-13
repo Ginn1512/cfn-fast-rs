@@ -1,0 +1,8 @@
+w1001nones.json:1:778:1:784:E3001:True is not of type 'string'
+w1001nones.json:1:727:1:757:W1001:Ref to resource 'LambdaExecutionRole' that may not be available when condition 'isPrimary' is False at Resources/InstanceProfile/Properties/Roles/0
+w1001nones.json:1:1121:1:1128:W1001:Ref to resource 'LambdaExecutionRole' that may not be available when condition 'isPrimary' is False at Resources/SubCondRefParam/Properties/Value
+w1001nones.json:1:1258:1:1265:W1001:GetAtt to resource 'LambdaExecutionRole' that may not be available when condition 'isPrimary' is False at Resources/SubCondGetAttParam/Properties/Value
+w1001nones.json:1:1339:1:1346:W1001:GetAtt to resource 'LambdaExecutionRole' that may not be available when condition 'isPrimary' is False at Outputs/lambdaArn/Value
+w1001nones.json:1:1:1:2:W1001:GetAtt to resource 'LambdaExecutionRole' that may not be available when condition 'isPrimary' is False at Nones/AMIIDLookup/Properties/Role
+w1001nones.json:1:112:1:126:W8001:Condition isProduction not used
+w1001nones.json:1:180:1:195:W8001:Condition isDevelopment not used

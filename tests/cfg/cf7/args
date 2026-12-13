@@ -1,0 +1,1 @@
+-f parseable -i E1155 --configure-rule E3012:strict=true E3031:exceptions=^Zzz -t t.yaml

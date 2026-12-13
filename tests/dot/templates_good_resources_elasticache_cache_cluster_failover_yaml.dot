@@ -1,0 +1,24 @@
+digraph "template" {
+MyParameterGroup [label="MyParameterGroup\n<AWS::ElastiCache::ParameterGroup>", color=black, shape=ellipse, type=Resource];
+MyClusterParameterGroup [label="MyClusterParameterGroup\n<AWS::ElastiCache::ParameterGroup>", color=black, shape=ellipse, type=Resource];
+MyNonClusterParameterGroup [label="MyNonClusterParameterGroup\n<AWS::ElastiCache::ParameterGroup>", color=black, shape=ellipse, type=Resource];
+MyOptionalClusterParameterGroup [label="MyOptionalClusterParameterGroup\n<AWS::ElastiCache::ParameterGroup>", color=black, shape=ellipse, type=Resource];
+BasicReplicationGroup [label="BasicReplicationGroup\n<AWS::ElastiCache::ReplicationGroup>", color=black, shape=ellipse, type=Resource];
+SecondReplicationGroup [label="SecondReplicationGroup\n<AWS::ElastiCache::ReplicationGroup>", color=black, shape=ellipse, type=Resource];
+ThirdReplicationGroup [label="ThirdReplicationGroup\n<AWS::ElastiCache::ReplicationGroup>", color=black, shape=ellipse, type=Resource];
+FourthReplicationGroup [label="FourthReplicationGroup\n<AWS::ElastiCache::ReplicationGroup>", color=black, shape=ellipse, type=Resource];
+FifthReplicationGroup [label="FifthReplicationGroup\n<AWS::ElastiCache::ReplicationGroup>", color=black, shape=ellipse, type=Resource];
+SixthReplicationGroup [label="SixthReplicationGroup\n<AWS::ElastiCache::ReplicationGroup>", color=black, shape=ellipse, type=Resource];
+SeventhReplicationGroup [label="SeventhReplicationGroup\n<AWS::ElastiCache::ReplicationGroup>", color=black, shape=ellipse, type=Resource];
+EighthReplicationGroup [label="EighthReplicationGroup\n<AWS::ElastiCache::ReplicationGroup>", color=black, shape=ellipse, type=Resource];
+BasicReplicationGroup -> MyClusterParameterGroup [key=0, source_paths="[\"Properties\", \"CacheParameterGroupName\", \"Fn::If\", 1]", label=Ref, color=black];
+BasicReplicationGroup -> MyParameterGroup [key=0, source_paths="[\"Properties\", \"CacheParameterGroupName\", \"Fn::If\", 2]", label=Ref, color=black];
+SecondReplicationGroup -> MyClusterParameterGroup [key=0, source_paths="[\"Properties\", \"CacheParameterGroupName\", \"Fn::If\", 1]", label=Ref, color=black];
+SecondReplicationGroup -> MyParameterGroup [key=0, source_paths="[\"Properties\", \"CacheParameterGroupName\", \"Fn::If\", 2]", label=Ref, color=black];
+ThirdReplicationGroup -> MyClusterParameterGroup [key=0, source_paths="[\"Properties\", \"CacheParameterGroupName\"]", label=Ref, color=black];
+FourthReplicationGroup -> MyClusterParameterGroup [key=0, source_paths="[\"Properties\", \"CacheParameterGroupName\"]", label=Ref, color=black];
+FifthReplicationGroup -> MyOptionalClusterParameterGroup [key=0, source_paths="[\"Properties\", \"CacheParameterGroupName\"]", label=Ref, color=black];
+SixthReplicationGroup -> MyNonClusterParameterGroup [key=0, source_paths="[\"Properties\", \"CacheParameterGroupName\"]", label=Ref, color=black];
+SeventhReplicationGroup -> MyClusterParameterGroup [key=0, source_paths="[\"Properties\", \"CacheParameterGroupName\"]", label=Ref, color=black];
+EighthReplicationGroup -> MyClusterParameterGroup [key=0, source_paths="[\"Properties\", \"CacheParameterGroupName\"]", label=Ref, color=black];
+}

@@ -1,0 +1,1 @@
+{"Transform": "AWS::Serverless-2016-10-31", "Resources": {"StateMachine": {"Type": "AWS::Serverless::StateMachine", "Properties": {"Fn::GetAtt": ["KhongCo", "Arn"]}}}}

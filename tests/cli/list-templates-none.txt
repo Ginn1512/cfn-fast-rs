@@ -1,0 +1,5 @@
+args: -L
+stdin: 
+code: 0
+---
+None

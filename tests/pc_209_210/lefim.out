@@ -1,0 +1,12 @@
+lefim.yaml:6:26:6:27:E7001:{'e': 'f'} is not of type 'string', 'boolean', 'integer', 'number', 'array'
+lefim.yaml:10:3:10:8:E7001:expected minimum property count: 1, found: 0
+lefim.yaml:13:44:13:53:E3012:['x', 'y'] is not of type 'string'
+lefim.yaml:14:74:14:75:E1011:'d' is not one of ['b', 'l'] for mapping 'M1' and key 'a'
+lefim.yaml:15:74:15:75:E1011:'n' is not one of ['b', 'l'] for mapping 'M1' and key 'a'
+lefim.yaml:18:67:18:71:E1011:'Nope' is not one of ['M1', 'M2', 'Empty']
+lefim.yaml:19:74:19:75:E1011:'a' is not one of [] for mapping 'Empty'
+lefim.yaml:21:90:21:92:E1011:'qq' is not a second level key when {'Ref': 'AWS::Region'} is resolved for mapping 'M1'
+lefim.yaml:23:75:23:76:E1011:'b' is not one of ['z'] for mapping 'M2' and key 'k'
+lefim.yaml:24:72:24:74:E1011:'zz' is not one of ['a', 'us-east-1'] for mapping 'M1'
+lefim.yaml:25:45:25:54:E3012:['x', 'y'] is not of type 'string'
+lefim.yaml:28:45:28:54:E1011:'1' is not one of ['a', 'us-east-1'] for mapping 'M1'

@@ -1,0 +1,4 @@
+args: --non-zero-exit-code warning -f quiet templates/good/generic.yaml
+stdin: 
+code: 0
+---

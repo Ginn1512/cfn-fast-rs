@@ -1,0 +1,15 @@
+Transform: AWS::LanguageExtensions
+Parameters:
+  P: {Type: CommaDelimitedList}
+Conditions:
+  C: !Equals [!Fn::Length x, 1]
+Resources:
+  W: {"Fn::Length": "{{resolve:ssm:x}}"}
+  B:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: {"Fn::Length": x}
+      MaximumMessageSize: {"Fn::Length": [1, 2]}
+      MessageRetentionPeriod: {"Fn::Length": {"a": 1}}
+Outputs:
+  O: {Value: {"Fn::Length": x}}

@@ -1,0 +1,2 @@
+e3064brk.json:1:1025:1:1037:E3064:Only one Interface VPC Endpoint per service can have 'PrivateDnsEnabled' set to true in a VPC. A second endpoint will fail to create due to a conflicting private DNS domain.
+e3064brk.json:1:251:1:263:E8003:{'Fn::Length': 'x'} is not of type 'array'

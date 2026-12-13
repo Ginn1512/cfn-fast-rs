@@ -1,0 +1,10 @@
+primary_identifiers.yaml:18:7:18:15:E3019:Primary identifiers {'RoleName': 'root'} should have unique values across the resources {'RootRole2', 'RootRole'}
+primary_identifiers.yaml:40:7:40:15:E3019:Primary identifiers {'RoleName': 'root'} should have unique values across the resources {'RootRole2', 'RootRole'}
+primary_identifiers.yaml:63:7:63:15:E3019:Primary identifiers {'RoleName': 'useast1'} should have unique values across the resources {'RootRole3', 'RootRole5'}
+primary_identifiers.yaml:86:7:86:15:E3019:Primary identifiers {'RoleName': 'useast1'} should have unique values across the resources {'RootRole6', 'RootRole4'}
+primary_identifiers.yaml:109:7:109:15:E3019:Primary identifiers {'RoleName': 'useast1'} should have unique values across the resources {'RootRole3', 'RootRole5'}
+primary_identifiers.yaml:131:7:131:15:E3019:Primary identifiers {'RoleName': 'useast1'} should have unique values across the resources {'RootRole6', 'RootRole4'}
+primary_identifiers.yaml:142:5:142:15:E3019:Primary identifiers {'BucketName': 'us-east-1'} should have unique values across the resources {'Bucket1', 'Bucket2'}
+primary_identifiers.yaml:150:7:150:17:E3019:Primary identifiers {'BucketName': 'us-east-1'} should have unique values across the resources {'Bucket1', 'Bucket2'}
+primary_identifiers.yaml:168:7:168:11:E3019:Primary identifiers {'Name': 'myProjectName'} should have unique values across the resources {'Project2', 'Project1'}
+primary_identifiers.yaml:188:7:188:11:E3019:Primary identifiers {'Name': 'myProjectName'} should have unique values across the resources {'Project2', 'Project1'}

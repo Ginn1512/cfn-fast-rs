@@ -1,0 +1,4 @@
+1:1:1:2:E0002:Unknown exception while processing rule E1029: "'str_node' object has no attribute 'get'"
+3:3:3:8:W2001:Parameter AMIId not used.
+14:7:14:23:E3601:'States' is a required property
+15:7:15:30:E3012:'ami-123' is not of type 'object'

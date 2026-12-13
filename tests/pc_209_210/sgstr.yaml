@@ -1,0 +1,12 @@
+Resources:
+  SG:
+    Type: AWS::EC2::SecurityGroup
+    Properties: "ami-123"
+  SG2:
+    Type: AWS::EC2::SecurityGroup
+    Properties: null
+  LB:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      SecurityGroups: [!Ref SG, !Ref SG2]
+      Subnets: [a, b]

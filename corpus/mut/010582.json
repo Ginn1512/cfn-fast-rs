@@ -1,0 +1,1 @@
+{"Parameters": {"One": {"Type": {"Fn::Join": ["", "x"]}}, "Two": {"Type": "String"}}, "Resources": {}}

@@ -1,0 +1,28 @@
+Conditions:
+  isCluster: !Equals ["a", "yes"]
+  isC2: !Equals ["{{resolve:ssm:x}}", "yes"]
+Resources:
+  G1:
+    Type: AWS::ElastiCache::ReplicationGroup
+    Properties:
+      AutomaticFailoverEnabled: !If [isCluster, false, true]
+      CacheParameterGroupName: !If [isCluster, !Ref P1, !Ref P2]
+      CacheNodeType: cache.r3.large
+      Engine: redis
+      NumNodeGroups: 2
+      ReplicationGroupDescription: x
+  G2:
+    Type: AWS::ElastiCache::ReplicationGroup
+    Properties:
+      AutomaticFailoverEnabled: !If [isC2, false, true]
+      CacheParameterGroupName: !If [isC2, !Ref P1, !Ref P2]
+      CacheNodeType: cache.r3.large
+      Engine: redis
+      NumNodeGroups: 2
+      ReplicationGroupDescription: x
+  P1:
+    Type: AWS::ElastiCache::ParameterGroup
+    Properties: {CacheParameterGroupFamily: redis3.2, Description: x, Properties: {cluster-enabled: "yes"}}
+  P2:
+    Type: AWS::ElastiCache::ParameterGroup
+    Properties: {CacheParameterGroupFamily: redis3.2, Description: x, Properties: {cluster-enabled: "no"}}

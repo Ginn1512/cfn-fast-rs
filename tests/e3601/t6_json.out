@@ -1,0 +1,6 @@
+t6_json.json:7:9:7:27:E3601:Additional properties are not allowed ('X' was unexpected) at 'States/A/X'
+t6_json.json:7:9:7:27:E3601:Additional properties are not allowed ('Next' was unexpected) at 'States/B/Next'
+t6_json.json:9:11:9:20:E3601:Missing 'Next' target 'Q' at /StartAt
+t6_json.json:10:57:10:60:E3601:Additional properties are not allowed ('Y' was unexpected)
+t6_json.json:16:7:16:19:E1101:Exception "'list' object has no attribute 'get'" raised while validating 'cfnLint'
+t6_json.json:18:9:18:27:E3601:[1, 2] is not of type 'object'

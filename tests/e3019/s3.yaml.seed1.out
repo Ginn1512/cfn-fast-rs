@@ -1,0 +1,10 @@
+s3.yaml:38:7:38:17:E3019:Primary identifiers {'BucketName': 'q'} should have unique values across the resources {'Q6', 'Q7'}
+s3.yaml:43:7:43:17:E3019:Primary identifiers {'BucketName': 'q'} should have unique values across the resources {'Q6', 'Q7'}
+s3.yaml:51:7:51:17:E3019:Primary identifiers {'BucketName': [1, 2]} should have unique values across the resources {'Q10', 'Q9'}
+s3.yaml:55:7:55:17:E3019:Primary identifiers {'BucketName': [1, 2]} should have unique values across the resources {'Q10', 'Q9'}
+s3.yaml:59:7:59:17:E3019:Primary identifiers {'BucketName': {'Ref': 'Free'}} should have unique values across the resources {'Q12', 'Q11'}
+s3.yaml:63:7:63:17:E3019:Primary identifiers {'BucketName': {'Ref': 'Free'}} should have unique values across the resources {'Q12', 'Q11'}
+s3.yaml:67:7:67:17:E3019:Primary identifiers {'BucketName': True} should have unique values across the resources {'Q13', 'Q14'}
+s3.yaml:71:7:71:17:E3019:Primary identifiers {'BucketName': True} should have unique values across the resources {'Q13', 'Q14'}
+s3.yaml:75:7:75:17:E3019:Primary identifiers {'BucketName': 1} should have unique values across the resources {'Q16', 'Q15'}
+s3.yaml:79:7:79:17:E3019:Primary identifiers {'BucketName': 1} should have unique values across the resources {'Q16', 'Q15'}

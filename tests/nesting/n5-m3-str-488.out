@@ -1,0 +1,2 @@
+n5-m3-str-488.yaml:4:968:4:969:E3028:Exception 'maximum recursion depth exceeded' raised while validating 'type'
+n5-m3-str-488.yaml:4:968:4:969:E3028:Exception 'maximum recursion depth exceeded' raised while validating 'patternProperties'

@@ -1,0 +1,10 @@
+5:19:5:31:E1010:'Nope' is not one of ['B1', 'T']
+6:36:6:43:E1010:'Nope2' is not one of ['B1', 'T']
+7:58:7:65:E1022:'Nope3' is not one of ['B1', 'T']
+8:26:8:35:E1019:'Nope4' is not one of ['B1', 'T']
+8:26:8:35:E1019:'Nope' is not one of ['Arn', 'DomainName', 'DualStackDomainName', 'RegionalDomainName', 'MetadataTableConfiguration.S3TablesDestination.TableNamespace', 'MetadataTableConfiguration.S3TablesDestination.TableArn', 'MetadataConfiguration.Destination', 'MetadataConfiguration.JournalTableConfiguration.TableName', 'MetadataConfiguration.JournalTableConfiguration.TableArn', 'MetadataConfiguration.InventoryTableConfiguration.TableName', 'MetadataConfiguration.InventoryTableConfiguration.TableArn', 'MetadataConfiguration.AnnotationTableConfiguration.TableName', 'MetadataConfiguration.AnnotationTableConfiguration.TableArn', 'WebsiteURL'] in ['us-east-1']
+8:26:8:35:E1019:'My-B.Arn' does not match '^[a-zA-Z0-9]+\\..+$'
+9:23:9:35:E1010:{'Fn::GetAtt': 'B1'} is not a valid GetAtt. It must specify a resource and an attribute name
+10:35:10:47:E1010:{'Fn::GetAtt': ['B1']} is not a valid GetAtt. It must specify a resource and an attribute name
+11:19:11:31:E1010:expected maximum item count: 2, found: 3
+12:44:12:50:E1010:'Nope' is not one of ['Arn', 'DomainName', 'DualStackDomainName', 'RegionalDomainName', 'MetadataTableConfiguration.S3TablesDestination.TableNamespace', 'MetadataTableConfiguration.S3TablesDestination.TableArn', 'MetadataConfiguration.Destination', 'MetadataConfiguration.JournalTableConfiguration.TableName', 'MetadataConfiguration.JournalTableConfiguration.TableArn', 'MetadataConfiguration.InventoryTableConfiguration.TableName', 'MetadataConfiguration.InventoryTableConfiguration.TableArn', 'MetadataConfiguration.AnnotationTableConfiguration.TableName', 'MetadataConfiguration.AnnotationTableConfiguration.TableArn', 'WebsiteURL'] in ['us-east-1']

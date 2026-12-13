@@ -1,0 +1,65 @@
+args: -f json -t templates/integration/aws-dynamodb-table.yaml
+stdin:
+code: 2
+---
+[
+    {
+        "Filename": "templates/integration/aws-dynamodb-table.yaml",
+        "Id": "c756c26a-3f70-c51e-7e87-7be482d2da1d",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 23,
+                "LineNumber": 22
+            },
+            "Path": [
+                "Resources",
+                "Table1",
+                "Properties",
+                "SSESpecification"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 22
+            }
+        },
+        "Message": "'SSEType' is a dependency of 'KMSMasterKeyId'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "When certain properties are specified it results in other properties to be required",
+            "Id": "E3021",
+            "ShortDescription": "Validate that when a property is specified that other properties should be included",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/cfn-schema-specification.md#dependentrequired"
+        }
+    },
+    {
+        "Filename": "templates/integration/aws-dynamodb-table.yaml",
+        "Id": "b6b0c223-ffab-3aa8-5c02-f536c40f5f4e",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 16,
+                "LineNumber": 44
+            },
+            "Path": [
+                "Resources",
+                "Table2",
+                "Properties",
+                "SSESpecification",
+                "SSEType"
+            ],
+            "Start": {
+                "ColumnNumber": 9,
+                "LineNumber": 44
+            }
+        },
+        "Message": "'AES256' is not one of ['KMS']",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Check if properties have a valid value in case of an enumator",
+            "Id": "E3030",
+            "ShortDescription": "Check if properties have a valid value",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/cfn-schema-specification.md#enum"
+        }
+    }
+]

@@ -1,0 +1,9 @@
+Resources:
+  M:
+    Type: My::Org::Thing::MODULE
+    CreationPolicy: {A: 1}
+    Properties: x
+  N:
+    Type: My::Org::Other::MODULE
+    Properties:
+      Tags: [1]

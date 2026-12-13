@@ -1,0 +1,4 @@
+E3008.yaml:5:7:5:11:E3002:Exception "object of type 'int' has no len()" raised while validating 'items'
+E3008.yaml:5:7:5:11:E3008:Exception "'int' object is not iterable" raised while validating 'prefixItems'
+E3008.yaml:6:7:6:12:E3002:False schema does not allow 1
+E3008.yaml:7:7:7:12:E3002:Exception "'int' object has no attribute 'get'" raised while validating 'propertyNames'

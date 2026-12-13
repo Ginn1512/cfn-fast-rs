@@ -1,0 +1,1 @@
+AWS::SQS::Queue DelaySeconds FOO 10

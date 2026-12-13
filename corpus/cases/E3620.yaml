@@ -1,0 +1,5 @@
+Resources:
+  R:
+    Type: AWS::DocDB::DBInstance
+    Properties:
+      DBInstanceClass: not.a.type

@@ -1,0 +1,65 @@
+Conditions:
+  A: !Equals [!Ref AWS::Region, us-east-1]
+  B: !Equals [!Ref AWS::Region, us-west-2]
+  C: !Equals [!Ref AWS::Partition, aws]
+  D: !Equals [!Ref AWS::URLSuffix, amazonaws.com]
+  E: !Equals [us-east-1, !Ref AWS::Region]
+  G: !Not [!Equals [!Ref AWS::Region, us-east-1]]
+  H: !Equals [!Ref AWS::Partition, aws-cn]
+Resources:
+  FA:
+    Type: AWS::Lambda::Function
+    Properties:
+      Handler: index.handler
+      Role: !If [A, arn:aws:iam::123456789012:role/x, !Ref AWS::NoValue]
+      Code: {ZipFile: x}
+      Runtime: python3.12
+  FB:
+    Type: AWS::Lambda::Function
+    Properties:
+      Handler: index.handler
+      Role: !If [B, arn:aws:iam::123456789012:role/x, !Ref AWS::NoValue]
+      Code: {ZipFile: x}
+      Runtime: python3.12
+  FC:
+    Type: AWS::Lambda::Function
+    Properties:
+      Handler: index.handler
+      Role: !If [C, arn:aws:iam::123456789012:role/x, !Ref AWS::NoValue]
+      Code: {ZipFile: x}
+      Runtime: python3.12
+  FD:
+    Type: AWS::Lambda::Function
+    Properties:
+      Handler: index.handler
+      Role: !If [D, arn:aws:iam::123456789012:role/x, !Ref AWS::NoValue]
+      Code: {ZipFile: x}
+      Runtime: python3.12
+  FE:
+    Type: AWS::Lambda::Function
+    Properties:
+      Handler: index.handler
+      Role: !If [E, arn:aws:iam::123456789012:role/x, !Ref AWS::NoValue]
+      Code: {ZipFile: x}
+      Runtime: python3.12
+  FG:
+    Type: AWS::Lambda::Function
+    Properties:
+      Handler: index.handler
+      Role: !If [G, arn:aws:iam::123456789012:role/x, !Ref AWS::NoValue]
+      Code: {ZipFile: x}
+      Runtime: python3.12
+  FH:
+    Type: AWS::Lambda::Function
+    Properties:
+      Handler: index.handler
+      Role: !If [H, arn:aws:iam::123456789012:role/x, !Ref AWS::NoValue]
+      Code: {ZipFile: x}
+      Runtime: python3.12
+  FAB:
+    Type: AWS::Lambda::Function
+    Properties:
+      Handler: !If [B, index.handler, !Ref AWS::NoValue]
+      Role: !If [A, arn:aws:iam::123456789012:role/x, !Ref AWS::NoValue]
+      Code: {ZipFile: x}
+      Runtime: python3.12

@@ -1,0 +1,72 @@
+Configuration error: Cannot specify both --parameters and --parameter-files
+usage: 
+Basic: cfn-lint test.yaml
+Ignore a rule: cfn-lint -i E3012 -- test.yaml
+Configure a rule: cfn-lint -x E3012:strict=true -t test.yaml
+Lint all yaml files in a folder: cfn-lint dir/**/*.yaml
+
+CloudFormation Linter
+
+options:
+  -h, --help            show this help message and exit
+
+Standard:
+  TEMPLATE              The CloudFormation template to be linted
+  -t, --template TEMPLATE [TEMPLATE ...]
+                        The CloudFormation template to be linted
+  -b, --ignore-bad-template
+                        Ignore failures with Bad template
+  --ignore-templates IGNORE_TEMPLATES [IGNORE_TEMPLATES ...]
+                        Ignore templates
+  --deployment-files DEPLOYMENT_FILES [DEPLOYMENT_FILES ...]
+                        Deployment files
+  --parameters PARAMETERS [PARAMETERS ...]
+                        A list of parameters
+  --parameter-files PARAMETER_FILES [PARAMETER_FILES ...]
+                        A list of parameter files
+  -f, --format {quiet,parseable,json,junit,pretty,sarif}
+                        Output Format
+  -l, --list-rules      list all the rules
+  -r, --regions REGIONS [REGIONS ...]
+                        list the regions to validate against.
+  -i, --ignore-checks IGNORE_CHECKS [IGNORE_CHECKS ...]
+                        only check rules whose id do not match these values
+  -c, --include-checks INCLUDE_CHECKS [INCLUDE_CHECKS ...]
+                        include rules whose id match these values
+  -m, --mandatory-checks MANDATORY_CHECKS [MANDATORY_CHECKS ...]
+                        always check rules whose id match these values,
+                        regardless of template exclusions
+  -e, --include-experimental
+                        Include experimental rules
+  -x, --configure-rule CONFIGURE_RULES [CONFIGURE_RULES ...]
+                        Provide configuration for a rule. Format
+                        RuleId:key=value. Example: E3012:strict=true
+  --config-file CONFIG_FILE
+                        Specify the cfnlintrc file to use
+  -z, --custom-rules CUSTOM_RULES
+                        Allows specification of a custom rule file.
+  -v, --version         Version of cfn-lint
+  --output-file OUTPUT_FILE
+                        Writes the output to the specified file, ideal for
+                        producing reports
+  --merge-configs       Merges lists between configuration layers
+  --non-zero-exit-code {informational,warning,error,none}
+                        Exit code will be non zero from the specified rule
+                        class and higher
+
+Advanced / Debugging:
+  -D, --debug           Enable debug logging
+  -I, --info            Enable information logging
+  -L, --list-templates  List all the templates would have linted
+  -a, --append-rules APPEND_RULES [APPEND_RULES ...]
+                        specify one or more rules directories using one or
+                        more --append-rules arguments.
+  -o, --override-spec OVERRIDE_SPEC
+                        A CloudFormation Spec override file that allows
+                        customization
+  -g, --build-graph     Creates a file in the same directory as the template
+                        that models the template's resources in DOT format
+  -s, --registry-schemas REGISTRY_SCHEMAS [REGISTRY_SCHEMAS ...]
+                        one or more directories of CloudFormation Registry
+                        Schemas
+  -u, --update-specs    Update the CloudFormation Specs

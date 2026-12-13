@@ -1,0 +1,5 @@
+args: -f quiet
+stdin: empty
+code: 2
+---
+E1001: Basic CloudFormation Template Configuration None:1

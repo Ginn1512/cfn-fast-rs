@@ -1,0 +1,5 @@
+w2.json:1:1:1:2:E0002:Unknown exception while processing rule W2001: "'str_node' object has no attribute 'keys'"
+w2.json:1:1:1:2:E0002:Unknown exception while processing rule W2501: "'str_node' object has no attribute 'keys'"
+w2.json:1:1:1:2:E0002:Unknown exception while processing rule E1029: "'str_node' object has no attribute 'items'"
+w2.json:1:30:1:41:E1001:expected minimum property count: 1, found: 0
+w2.json:1:2:1:14:E2001:'us-east-1a' is not of type 'object'

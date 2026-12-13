@@ -1,0 +1,5 @@
+e3026nil.json:1:1:1:2:E0002:Unknown exception while processing rule E3026: "'NoneType' object has no attribute 'get'"
+e3026nil.json:1:4005:1:4014:E1150:'sg-test' is not a 'AWS::EC2::SecurityGroup.Id' with pattern '^sg-([a-fA-F0-9]{8}|[a-fA-F0-9]{17})$'
+e3026nil.json:1:4558:1:4567:E1150:'sg-test' is not a 'AWS::EC2::SecurityGroup.Id' with pattern '^sg-([a-fA-F0-9]{8}|[a-fA-F0-9]{17})$'
+e3026nil.json:1:5106:1:5115:E1150:'sg-test' is not a 'AWS::EC2::SecurityGroup.Id' with pattern '^sg-([a-fA-F0-9]{8}|[a-fA-F0-9]{17})$'
+e3026nil.json:1:197:1:209:E8003:expected maximum item count: 2, found: 4

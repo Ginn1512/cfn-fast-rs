@@ -1,0 +1,17 @@
+1:1:1:2:E0002:Unknown exception while processing rule E3039: "'int' object has no attribute 'get'"
+4:5:4:15:E3639:'ProvisionedThroughput' is a required property
+5:7:5:27:E3012:3 is not of type 'object'
+6:11:7:9:E3003:'AttributeType' is a required property
+8:19:8:20:E3012:'x' is not of type 'object'
+8:7:8:16:E3012:['x'] is not of type 'object', 'string'
+8:7:8:16:E3018:['x'] is not valid under any of the given schemas
+11:5:11:15:E3639:'ProvisionedThroughput' is a required property
+13:11:14:7:E3003:'AttributeType' is a required property
+14:7:14:16:E3012:5 is not of type 'object'
+14:7:14:16:E3012:[5] is not of type 'object', 'string'
+14:7:14:16:E3018:[5] is not valid under any of the given schemas
+17:5:17:15:E3639:'ProvisionedThroughput' is a required property
+19:11:20:7:E3003:'AttributeType' is a required property
+20:7:20:16:E3012:6 is not of type 'object'
+20:7:20:16:E3012:[6] is not of type 'object', 'string'
+20:7:20:16:E3018:[6] is not valid under any of the given schemas

@@ -1,0 +1,2 @@
+mandatory_checks: [W2001]
+ignore_checks: [W]

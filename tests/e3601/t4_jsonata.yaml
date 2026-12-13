@@ -1,0 +1,61 @@
+Resources:
+  SM:
+    Type: AWS::StepFunctions::StateMachine
+    Properties:
+      RoleArn: arn:aws:iam::123456789012:role/x
+      Definition:
+        QueryLanguage: JSONata
+        StartAt: A
+        States:
+          A:
+            Type: Task
+            Resource: arn:aws:states:::lambda:invoke
+            Arguments: "{% $states.input %}"
+            InputPath: $.x
+            TimeoutSeconds: "{% 5 %}"
+            Next: B
+          B:
+            Type: Choice
+            Choices:
+              - Condition: "{% true %}"
+                Next: A
+                Variable: $.x
+            Default: C
+          C:
+            Type: Wait
+            Seconds: "{% 3 %}"
+            SecondsPath: $.s
+            End: true
+  SM2:
+    Type: AWS::StepFunctions::StateMachine
+    Properties:
+      RoleArn: arn:aws:iam::123456789012:role/x
+      Definition:
+        StartAt: A
+        States:
+          A:
+            Type: Pass
+            QueryLanguage: JSONata
+            Parameters: {}
+            Output: "{% 1 %}"
+            Next: B
+          B:
+            Type: Pass
+            QueryLanguage: JSONPath
+            Arguments: {}
+            End: true
+  SM3:
+    Type: AWS::StepFunctions::StateMachine
+    Properties:
+      RoleArn: arn:aws:iam::123456789012:role/x
+      DefinitionString: '{"QueryLanguage": "JSONata", "StartAt": "A", "States": {"A": {"Type": "Pass", "InputPath": "$", "Output": 1, "End": true}, "B": {"Type": "Map", "ItemsPath": "$", "End": true, "ItemProcessor": {"StartAt": "C", "States": {"C": {"Type": "Pass", "Parameters": {}, "End": true}}}}}}'
+  SM4:
+    Type: AWS::StepFunctions::StateMachine
+    Properties:
+      RoleArn: arn:aws:iam::123456789012:role/x
+      Definition:
+        QueryLanguage: Other
+        StartAt: Nope
+        States:
+          A:
+            Type: Nope

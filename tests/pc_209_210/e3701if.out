@@ -1,0 +1,8 @@
+e3701if.json:7:38:7:48:E3700:'Source' is not one of ['Build', 'Approval', 'Deploy', 'Test', 'Invoke', 'Compute']
+e3701if.json:8:38:8:48:E3700:'Source' is not one of ['Build', 'Approval', 'Deploy', 'Test', 'Invoke', 'Compute']
+e3701if.json:8:167:8:173:E3701:'Z' is not previously defined as an 'OutputArtifact'
+e3701if.json:8:147:8:163:E3702:expected maximum item count: 0, found: 1 when using {'Owner': 'AWS', 'Category': 'Source', 'Provider': 'S3'}
+e3701if.json:9:63:9:73:E3700:'Source' is not one of ['Build', 'Approval', 'Deploy', 'Test', 'Invoke', 'Compute']
+e3701if.json:9:157:9:163:E3701:'A' is already a defined 'OutputArtifact' Name
+e3701if.json:9:172:9:178:E3701:'D' is already a defined 'OutputArtifact' Name
+e3701if.json:9:136:9:153:E3702:expected maximum item count: 1, found: 2 when using {'Owner': 'AWS', 'Category': 'Source', 'Provider': 'S3'}

@@ -1,0 +1,66 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Parameters:
+  Vpc:
+    Type: String
+    Default: abc
+  Ami:
+    Type: String
+    AllowedValues: [ami-12345678, bad1, bad2]
+  Key:
+    Type: String
+    Default: ""
+  Num:
+    Type: Number
+    Default: 5
+    MinValue: 1
+    MaxValue: 100000
+  Subs:
+    Type: CommaDelimitedList
+    Default: "subnet-12345678, x"
+  Ssm:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /my/ami
+  Good:
+    Type: String
+    Default: vpc-12345678
+  Cidr:
+    Type: String
+    Default: 10.0.0.0/33
+  CondP:
+    Type: String
+    Default: nope
+Conditions:
+  IsX: !Equals [!Ref CondP, x]
+Resources:
+  Sg:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: test
+      VpcId: !Ref Vpc
+  Sg2:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: test
+      VpcId: !Ref Good
+  Inst:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref Ami
+      KeyName: !Ref Key
+      SubnetId: !If [IsX, !Ref CondP, !Ref Vpc]
+  Inst2:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref Ssm
+      SecurityGroupIds: !Ref Subs
+  Sub1:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref AWS::AccountId
+      CidrBlock: !Ref Cidr
+  Vol:
+    Type: AWS::EC2::Volume
+    Properties:
+      AvailabilityZone: !Ref AWS::StackName
+      Iops: !Ref Num
+      Size: !Ref Key

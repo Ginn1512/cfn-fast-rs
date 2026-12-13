@@ -1,0 +1,17 @@
+{
+ "Parameters": {"P": {"Type": "String", "Default": "Arn"}},
+ "Resources": {
+  "B1": {"Type": "AWS::S3::Bucket"},
+  "Q": {"Type": "AWS::SQS::Queue"},
+  "R": {"Type": "AWS::IAM::Role", "Properties": {"AssumeRolePolicyDocument": {}}},
+  "C": {"Type": "Custom::Foo"},
+  "T": {"Type": "AWS::SNS::Topic", "Properties": {
+    "TopicName": {"Fn::GetAtt": "B1.Nope"},
+    "DisplayName": {"Fn::GetAtt": ["Q", "arn"]},
+    "KmsMasterKeyId": {"Fn::Join": ["", [{"Fn::GetAtt": ["R", "Arnx"]}, {"Fn::GetAtt": ["C", "Anything"]}]]},
+    "SignatureVersion": {"Fn::Sub": "${Q.QueueUrl}-${R.RoleId}-${R.Nope.X}-${C.X}"},
+    "TracingConfig": {"Fn::GetAtt": ["Q", {"Ref": "P"}]},
+    "FifoTopic": {"Fn::GetAtt": ["B1", "WebsiteURL"]}
+  }}
+ }
+}

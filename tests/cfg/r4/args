@@ -1,0 +1,1 @@
+-r ALL_REGIONS -f quiet g.yaml

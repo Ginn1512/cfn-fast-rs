@@ -1,0 +1,2 @@
+e3050prop.json:1:1:1:2:E0002:Unknown exception while processing rule E3050: "'bool' object has no attribute 'get'"
+e3050prop.json:1:866:1:878:E3012:True is not of type object

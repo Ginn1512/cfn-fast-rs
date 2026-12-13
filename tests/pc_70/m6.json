@@ -1,0 +1,1 @@
+{"Resources": {"Module": {"Type": "AWS::SNS::Topic", "Properties": {"Fn::Length": "x"}}}}

@@ -1,0 +1,3 @@
+cfgrules.json:1:253:1:262:E3001:'Type' is a required property
+cfgrules.json:1:265:1:281:E3001:Exception "'myTable'" raised while validating 'cfnLint'
+cfgrules.json:1:293:1:314:E3001:Exception "'myTable'" raised while validating 'cfnLint'

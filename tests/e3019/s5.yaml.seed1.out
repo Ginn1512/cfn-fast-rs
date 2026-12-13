@@ -1,0 +1,5 @@
+s5.yaml:4:5:4:15:E3019:Primary identifiers {'PolicyName': 'p', 'RoleName': 'r'} should have unique values across the resources {'P1', 'P2'}
+s5.yaml:10:5:10:15:E3019:Primary identifiers {'PolicyName': 'p', 'RoleName': 'r'} should have unique values across the resources {'P1', 'P2'}
+s5.yaml:31:7:31:19:E3019:Primary identifiers {'LogGroupName': 'g'} should have unique values across the resources {'L2', 'L3', 'L1'}
+s5.yaml:35:7:35:19:E3019:Primary identifiers {'LogGroupName': 'g'} should have unique values across the resources {'L2', 'L3', 'L1'}
+s5.yaml:39:7:39:19:E3019:Primary identifiers {'LogGroupName': 'g'} should have unique values across the resources {'L2', 'L3', 'L1'}

@@ -1,0 +1,14 @@
+{"typeName":"My::Org::Thing","description":"x","additionalProperties":false,
+ "definitions":{"D":{"type":"string","cfnLint":["*"]}},
+ "properties":{
+  "Ro":{"type":"string","cfnLint":["*"]},
+  "Rw":{"type":"string","cfnLint":["*"]},
+  "Rs":{"type":"string","cfnLint":"*"},
+  "Rr":{"$ref":"#/definitions/D"},
+  "Obj":{"type":"object","properties":{"In":{"type":"string","cfnLint":["*"]}}},
+  "Lst":{"type":"array","items":{"type":"object","properties":{"N":{"type":"string","cfnLint":["*"]}}}},
+  "Arr":{"type":"array","cfnLint":["*"],"items":{"type":"string","cfnLint":["*"]}},
+  "Num":{"type":"integer","cfnLint":["*","*"]},
+  "Id":{"type":"string"}},
+ "primaryIdentifier":["/properties/Id"],
+ "readOnlyProperties":["/properties/Id","/properties/Ro","/properties/Rs","/properties/Rr","/properties/Obj/In","/properties/Lst/*/N","/properties/Arr","/properties/Arr/*","/properties/Num"]}

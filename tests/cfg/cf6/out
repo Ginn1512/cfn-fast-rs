@@ -1,0 +1,2 @@
+t.yaml:9:7:9:19:E3012:'10' is not of type 'integer'
+t.yaml:10:7:10:16:E3012:'true' is not of type 'boolean'

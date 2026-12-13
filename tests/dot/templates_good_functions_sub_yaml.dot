@@ -1,0 +1,12 @@
+digraph "template" {
+myInstance [label="myInstance\n<AWS::EC2::Instance>", color=black, shape=ellipse, type=Resource];
+mySubStack [label="mySubStack\n<AWS::CloudFormation::Stack>", color=black, shape=ellipse, type=Resource];
+myCustomResource [label="myCustomResource\n<Custom::Test>", color=black, shape=ellipse, type=Resource];
+myAlb [label="myAlb\n<AWS::ElasticLoadBalancingV2::LoadBalancer>", color=black, shape=ellipse, type=Resource];
+LaunchConfiguration [label="LaunchConfiguration\n<AWS::AutoScaling::LaunchConfiguration>", color=black, shape=ellipse, type=Resource];
+MyStack [label="MyStack\n<AWS::CloudFormation::Stack>", color=black, shape=ellipse, type=Resource];
+myVPc2 [label="myVPc2\n<AWS::EC2::VPC>", color=black, shape=ellipse, type=Resource];
+myInstance -> mySubStack [key=0, source_paths="[\"Metadata\", \"AWS::CloudFormation::Init\", \"config\", \"files\", \"/etc/aws-signing-proxy.yml\", \"content\"]", label=GetAtt, color=black];
+myInstance -> myAlb [key=0, source_paths="[\"Metadata\", \"AWS::CloudFormation::Init\", \"config\", \"files\", \"/etc/aws-signing-proxy.yml\", \"content\"]", label=GetAtt, color=black];
+myInstance -> myCustomResource [key=0, source_paths="[\"Properties\", \"UserData\", \"Fn::Base64\"]", label=GetAtt, color=black];
+}

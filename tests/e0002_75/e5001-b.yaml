@@ -1,0 +1,9 @@
+Resources:
+  N:
+    Type: My::Org::Other::MODULE
+    Properties:
+      Tags: [1]
+  M:
+    Type: AWS::SNS::Topic
+    Description: a::MODULE
+    Properties:

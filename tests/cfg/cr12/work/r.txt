@@ -1,0 +1,5 @@
+# comment
+
+AWS::SQS::Queue DelaySeconds >= 20 WARN "a"
+AWS::SQS::Queue QueueName EQUALS ghijk
+AWS::S3::Bucket BucketName NOT_EQUALS my-bucket-x

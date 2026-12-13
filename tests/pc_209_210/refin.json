@@ -1,0 +1,8 @@
+{"Resources": {"Vpc": {"Type": "AWS::EC2::VPC", "Properties": {"CidrBlock": "10.0.0.0/16"}},
+ "S1": {"Type": "AWS::EC2::Subnet", "Properties": {"AvailabilityZone": {"Ref": {"Fn::GetAtt": ["Missing", "Arn"]}}, "CidrBlock": "10.0.0.0/24", "VpcId": "vpc-12345678"}},
+ "S2": {"Type": "AWS::EC2::Subnet", "Properties": {"AvailabilityZone": {"Ref": {"Fn::GetAtt": ["Vpc", "CidrBlock"]}}, "CidrBlock": "10.0.0.0/24", "VpcId": "vpc-12345678"}},
+ "S3": {"Type": "AWS::EC2::Subnet", "Properties": {"AvailabilityZone": {"Ref": {"Fn::GetAtt": "Missing.Arn"}}, "CidrBlock": "10.0.0.0/24", "VpcId": "vpc-12345678"}},
+ "S4": {"Type": "AWS::EC2::Subnet", "Properties": {"AvailabilityZone": {"Ref": {"Fn::Sub": "x"}}, "CidrBlock": "10.0.0.0/24", "VpcId": "vpc-12345678"}},
+ "S5": {"Type": "AWS::EC2::Subnet", "Properties": {"AvailabilityZone": {"Ref": {"Fn::Join": ["", ["a"]]}}, "CidrBlock": "10.0.0.0/24", "VpcId": "vpc-12345678"}},
+ "S6": {"Type": "AWS::EC2::Subnet", "Properties": {"AvailabilityZone": {"Ref": {"Fn::Sub": ["y", {}]}}, "CidrBlock": "10.0.0.0/24", "VpcId": "vpc-12345678"}},
+ "S7": {"Type": "AWS::EC2::Subnet", "Properties": {"AvailabilityZone": {"Fn::Join": ["", [{"Ref": {"Fn::Sub": "z"}}]]}, "CidrBlock": "10.0.0.0/24", "VpcId": "vpc-12345678"}}}}

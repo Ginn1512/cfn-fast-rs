@@ -1,0 +1,1 @@
+AWS::SQS::Queue QueueName IN [abcdef,zzz]

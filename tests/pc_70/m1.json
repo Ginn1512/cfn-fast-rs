@@ -1,0 +1,1 @@
+{"Resources": {"Module": {"Type": "My::S3::Bucket::MODULE", "Properties": {"Fn::ToJsonString": 1}}}, "Outputs": {"O": {"Value": {"Ref": "ModuleResource"}}}}

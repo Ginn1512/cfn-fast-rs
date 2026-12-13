@@ -1,0 +1,1 @@
+-x E3012:strict=true -f quiet g.yaml

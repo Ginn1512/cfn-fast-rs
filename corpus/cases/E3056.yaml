@@ -1,0 +1,9 @@
+Resources:
+  A:
+    Type: AWS::AutoScaling::AutoScalingGroup
+    Properties:
+      MinSize: '1'
+      MaxSize: '2'
+      HealthCheckType: 'EC2,ELB'
+      LaunchTemplate: {LaunchTemplateId: lt-12345678, Version: '1'}
+      AvailabilityZones: [us-east-1a]

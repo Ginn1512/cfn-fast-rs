@@ -1,0 +1,1 @@
+-i W3005 -f quiet i.json p.yaml --merge-configs

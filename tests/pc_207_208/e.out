@@ -1,0 +1,2 @@
+e.yaml:2:3:2:12:W8003:['a', 'yes'] will always return False
+e.yaml:3:3:3:7:W8003:['yes', '{{resolve:ssm:x}}'] will always return False

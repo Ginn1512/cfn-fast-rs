@@ -1,0 +1,1 @@
+{"typeName":"My::Org::C","description":"x","additionalProperties":false,"properties":{"Ro":{"type":"string","cfnLint":["*"]},"Ro2":{"type":"string","cfnLint":["*"]},"Id":{"type":"string"}},"primaryIdentifier":["/properties/Id"]}

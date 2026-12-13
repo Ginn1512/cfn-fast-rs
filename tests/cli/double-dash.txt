@@ -1,0 +1,7 @@
+args: -- templates/bad/string.yaml -f
+stdin: 
+code: 2
+---
+E0003 -f could not be processed by glob.glob
+None:1:1
+

@@ -1,0 +1,1 @@
+AWS::SQS::Queue DelaySeconds IS NOT_DEFINED ERROR "no delay"

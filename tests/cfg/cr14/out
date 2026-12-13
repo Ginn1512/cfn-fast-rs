@@ -1,0 +1,3 @@
+t.yaml:15:5:15:15:E9002:['Resources', 'Q2', 'Properties', 'Tags'] must be defined
+t.yaml:16:7:16:16:E9001:Must equal check failed
+t.yaml:27:5:27:15:E9002:['Resources', 'Q3', 'Properties', 'Tags'] must be defined

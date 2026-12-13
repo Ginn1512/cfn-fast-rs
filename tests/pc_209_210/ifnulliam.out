@@ -1,0 +1,2 @@
+ifnulliam.json:1:539:1:555:E1028:Exception "'NoneType' object is not subscriptable" raised while validating 'fn_if'
+ifnulliam.json:1:182:1:197:W8001:Condition SomeCondition not used

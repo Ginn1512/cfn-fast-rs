@@ -1,0 +1,6 @@
+1:563:1:580:E1021:{'Fn::Base64': ['a']} is not of type 'array'
+1:583:1:595:E1021:['a'] is not of type 'string'
+1:984:1:990:E3701:'MyApp' is not previously defined as an 'OutputArtifact'
+1:1307:1:1313:E3701:'MyApp' is not previously defined as an 'OutputArtifact'
+1:1545:1:1551:E3701:'MyApp' is not previously defined as an 'OutputArtifact'
+1:583:1:595:E3702:['a'] is not of type 'string' when using {'Owner': 'ThirdParty', 'Category': 'Source', 'Provider': 'GitHub'}

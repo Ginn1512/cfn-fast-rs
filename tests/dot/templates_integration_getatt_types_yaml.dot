@@ -1,0 +1,14 @@
+digraph "template" {
+CapacityReservation [label="CapacityReservation\n<AWS::EC2::CapacityReservation>", color=black, shape=ellipse, type=Resource];
+SsmParameter [label="SsmParameter\n<AWS::SSM::Parameter>", color=black, shape=ellipse, type=Resource];
+DocDBCluster [label="DocDBCluster\n<AWS::DocDB::DBCluster>", color=black, shape=ellipse, type=Resource];
+TestCluster [label="TestCluster\n<AWS::ECS::Cluster>", color=black, shape=ellipse, type=Resource];
+TestFargateExecutionRole [label="TestFargateExecutionRole\n<AWS::IAM::Role>", color=black, shape=ellipse, type=Resource];
+TestFargateTaskRole [label="TestFargateTaskRole\n<AWS::IAM::Role>", color=black, shape=ellipse, type=Resource];
+TestLogGroup [label="TestLogGroup\n<AWS::Logs::LogGroup>", color=black, shape=ellipse, type=Resource];
+TestTaskDefinitionWithGetAtt [label="TestTaskDefinitionWithGetAtt\n<AWS::ECS::TaskDefinition>", color=black, shape=ellipse, type=Resource];
+SsmParameter -> CapacityReservation [key=0, source_paths="[\"Properties\", \"Value\"]", label=GetAtt, color=black];
+TestTaskDefinitionWithGetAtt -> TestLogGroup [key=0, source_paths="[\"Properties\", \"ContainerDefinitions\", 0, \"LogConfiguration\", \"Options\", \"awslogs-group\"]", label=GetAtt, color=black];
+TestTaskDefinitionWithGetAtt -> TestFargateExecutionRole [key=0, source_paths="[\"Properties\", \"ExecutionRoleArn\"]", label=GetAtt, color=black];
+TestTaskDefinitionWithGetAtt -> TestFargateTaskRole [key=0, source_paths="[\"Properties\", \"TaskRoleArn\"]", label=GetAtt, color=black];
+}

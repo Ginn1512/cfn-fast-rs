@@ -1,0 +1,161 @@
+Resources:
+  Topic0:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: g
+  Topic1:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: t
+  Topic2:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: g
+  Topic3:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: t
+  Topic4:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: g
+  Topic5:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: t
+  Topic6:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: g
+  Topic7:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: t
+  Topic8:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: g
+  Topic9:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: t
+  Topic10:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: g
+  Topic11:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: t
+  Topic12:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: g
+  Topic13:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: t
+  Topic14:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: g
+  Topic15:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: t
+  Topic16:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: g
+  Topic17:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: t
+  Topic18:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: g
+  Topic19:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: t
+  Topic20:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: g
+  Topic21:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: t
+  Topic22:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: g
+  Topic23:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: t
+  Topic24:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: g
+  Topic25:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: t
+  Topic26:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: g
+  Topic27:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: t
+  Topic28:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: g
+  Topic29:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: t
+  Topic30:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: g
+  Topic31:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: t
+  Topic32:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: g
+  Topic33:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: t
+  Topic34:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: g
+  Topic35:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: t
+  Topic36:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: g
+  Topic37:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: t
+  Topic38:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: g
+  Topic39:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: t

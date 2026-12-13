@@ -1,0 +1,63 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Parameters:
+  DT:
+    Type: String
+Conditions:
+  IsProd: !Equals [!Ref "AWS::Region", us-east-1]
+Resources:
+  D1:
+    Type: AWS::SSM::Document
+    Properties:
+      Content:
+        description: 1
+        mainSteps: []
+  D2:
+    Type: AWS::SSM::Document
+    Properties:
+      Content: |
+        {"schemaVersion": "9.9", "description": 3}
+  D3:
+    Type: AWS::SSM::Document
+    Properties:
+      Content: "schemaVersion: '2.2'\nassumeRole: [1]\n"
+  D4:
+    Type: AWS::SSM::Document
+    Properties:
+      DocumentType: ApplicationConfiguration
+      Content:
+        foo: bar
+  D5:
+    Type: AWS::SSM::Document
+    Properties:
+      DocumentType: !If [IsProd, ApplicationConfiguration, Command]
+      Content:
+        foo: bar
+  D6:
+    Type: AWS::SSM::Document
+    Properties:
+      DocumentType: !Ref DT
+      Content:
+        schemaVersion: !Ref DT
+        description: !Sub "${DT}"
+  D7:
+    Type: AWS::SSM::Document
+    Properties:
+      Content: "{bad json"
+  D8:
+    Type: AWS::SSM::Document
+    Properties:
+      Content: 5
+  D9:
+    Type: AWS::SSM::Document
+    Properties:
+      Content: !Sub '{"schemaVersion": "2.2"}'
+  D10:
+    Type: AWS::SSM::Document
+    Properties:
+      Content: "just a string"
+  D11:
+    Type: AWS::SSM::Document
+    Properties:
+      Content:
+        schemaVersion: 2.2
+        assumeRole: !If [IsProd, 1, x]

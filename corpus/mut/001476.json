@@ -1,0 +1,1 @@
+{"Resources": {"Bucket1": {"Type": "AWS::S3::Bucket", "Properties": {}}, "Bucket2": {"Type": "AWS::S3::Bucket", "Properties": {"BucketName": "test"}}, "BucketPolicy": {"Type": "AWS::S3::BucketPolicy", "Properties": {"Fn::FindInMap": ["M", "a"]}}}}

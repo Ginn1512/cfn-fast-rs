@@ -1,0 +1,1 @@
+{"Parameters": ["x"], "Resources": {"T": {"Type": "AWS::SNS::Topic", "Properties": {"TopicName": {"Fn::Sub": []}}}}}

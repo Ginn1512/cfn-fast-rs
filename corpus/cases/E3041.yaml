@@ -1,0 +1,9 @@
+Resources:
+  R:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneName: example.com.
+      Name: other.org.
+      Type: A
+      ResourceRecords: [1.2.3.4]
+      TTL: '60'

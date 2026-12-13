@@ -1,0 +1,7 @@
+configure_rules:
+  E3012:
+    strict: true
+  E3031:
+    exceptions:
+      - ^bad
+      - ^Zzz

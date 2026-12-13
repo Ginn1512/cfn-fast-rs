@@ -1,0 +1,41 @@
+Parameters:
+  P:
+    Type: String
+Resources:
+  SM:
+    Type: AWS::StepFunctions::StateMachine
+    Properties:
+      RoleArn: arn:aws:iam::123456789012:role/x
+      DefinitionString: !Sub |
+        {"StartAt": "Bad", "States": {"A": {"Type": "Nope"}}}
+  SM2:
+    Type: AWS::StepFunctions::StateMachine
+    Properties:
+      RoleArn: arn:aws:iam::123456789012:role/x
+      DefinitionString:
+        Fn::Join: ["", ["{", "}"]]
+        Khac: 1
+  SM3:
+    Type: AWS::StepFunctions::StateMachine
+    Properties:
+      RoleArn: arn:aws:iam::123456789012:role/x
+      Definition:
+        StartAt: !Ref P
+        States:
+          A:
+            Type: Task
+            Resource: !Sub arn:aws:lambda:${AWS::Region}:1:function:f
+            TimeoutSeconds: !Ref P
+            Comment: !Join ["", [a, b]]
+            End: true
+          B:
+            Type: !Ref P
+            End: true
+  SM4:
+    Type: AWS::StepFunctions::StateMachine
+    Properties:
+      RoleArn: arn:aws:iam::123456789012:role/x
+      DefinitionString:
+        Fn::Join:
+          - ""
+          - - '{"StartAt": "A", "States": {"A": {"Type": "Pass", "End": true}}}'

@@ -1,0 +1,2 @@
+AWS::SQS::Queue QueueName == abcdef
+AWS::SQS::Queue Tags.Value IS DEFINED

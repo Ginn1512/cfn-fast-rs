@@ -1,0 +1,2 @@
+n7-r009.yaml:2:3:2:4:W2001:Parameter P not used.
+n7-r009.yaml:7:834:7:835:E3028:Exception 'maximum recursion depth exceeded' raised while validating 'patternProperties'

@@ -1,0 +1,22 @@
+Metadata:
+  cfn-lint:
+    config:
+      regions: [us-east-1, eu-west-1, ap-southeast-4, cn-north-1]
+Resources:
+  R:
+    Type: AWS::SageMaker::DataQualityJobDefinition
+    Properties:
+      JobResources:
+        ClusterConfig:
+          InstanceType: ml.m5.large
+  Q:
+    Type: AWS::SageMaker::DataQualityJobDefinition
+    Properties:
+      JobResources:
+        ClusterConfig:
+          InstanceType: not.a.type
+  N:
+    Type: AWS::SageMaker::NotebookInstance
+    Properties:
+      InstanceType: !Ref AWS::NoValue
+      RoleArn: r

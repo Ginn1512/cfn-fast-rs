@@ -1,0 +1,7 @@
+Transform: {Fn::Transform: {Name: x}}
+Resources:
+  T: {Type: AWS::SNS::Topic}
+Fn::Transform: {Name: y}
+Description: "{{resolve:ssm:a}}"
+Metadata: ~
+Outputs: ~

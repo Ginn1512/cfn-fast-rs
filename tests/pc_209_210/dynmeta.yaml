@@ -1,0 +1,13 @@
+Resources:
+  K:
+    Type: AWS::SNS::Topic
+    Metadata:
+      X: "{{resolve:secretsmanager:a:SecretString:b}}"
+      L: ["{{resolve:secretsmanager:a:SecretString:b}}"]
+      N: {D: "{{resolve:ssm:x}}"}
+      cfn-lint: {config: {ignore_checks: ["{{resolve:secretsmanager:a:SecretString:b}}"]}}
+  F:
+    Type: AWS::SNS::Topic
+    Metadata: {DockerTag: "{{resolve:secretsmanager:a:SecretString:b}}"}
+Outputs:
+  O: {Value: "{{resolve:secretsmanager:a:SecretString:b}}"}

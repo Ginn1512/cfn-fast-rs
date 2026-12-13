@@ -1,0 +1,6 @@
+Resources:
+  D:
+    Type: AWS::ApiGateway::DomainName
+    Properties:
+      DomainName: example.com
+      CertificateArn: 'arn:aws:acm:us-east-1:123456789012:foo/bar'

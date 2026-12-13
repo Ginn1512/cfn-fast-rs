@@ -1,0 +1,13 @@
+Resources:
+  R:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      HostedZoneName: example.com.
+      Name: x.example.com
+      Type: MX
+      TTL: "300"
+      ResourceRecords:
+        - "10 a.com"
+        -
+        - "65536 mx2.example.com"
+        - ~

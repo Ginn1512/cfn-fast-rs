@@ -1,0 +1,11 @@
+Parameters:
+  A:
+    Type: AWS::EC2::AvailabilityZone::Name
+    MaxValue: x
+Resources:
+  G:
+    Type: AWS::AutoScaling::AutoScalingGroup
+    Properties:
+      MinSize: "1"
+      MaxSize: "1"
+      AvailabilityZones: [!Ref A]

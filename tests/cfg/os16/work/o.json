@@ -1,0 +1,1 @@
+{"ExcludeResourceTypes":["AWS::S3::Bucket"],"Patches":{"AWS::SNS::Topic":[{"op":"add","path":"/properties/TopicName/maxLength","value":1}]}}

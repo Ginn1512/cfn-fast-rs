@@ -1,0 +1,22 @@
+Globals:
+  Function:
+    Timeout: 3
+Rules:
+  R:
+    RuleCondition: abc
+    Assertions:
+      - Assert: [1]
+        AssertDescription: x
+Resources:
+  B:
+    Type: AWS::GuardDuty::Detector
+    Properties:
+      Enable: true
+      DataSources: {}
+      Features: []
+    UpdatePolicy: !Select [0, [a]]
+Outputs:
+  O:
+    Value: a
+    Export:
+      Name: [1]

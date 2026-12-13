@@ -1,0 +1,1 @@
+{"IncludeResourceTypes":["AWS::S3::*","AWS::SNS::*"],"ExcludeResourceTypes":["AWS::SNS::Topic"]}

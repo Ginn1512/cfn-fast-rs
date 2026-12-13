@@ -1,0 +1,12 @@
+e3004.json:1:306:1:311:E1020:'Resource4' is not one of ['Resource', 'Resource2', 'Resource3', 'Resource5', 'Resource6', 'Resource7', 'Resource8', 'Resource9', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+e3004.json:1:329:1:340:E3001:'Type' is a required property
+e3004.json:1:403:1:410:E3001:Additional properties are not allowed ('Typex' was unexpected. Did you mean 'Type'?)
+e3004.json:1:16:1:26:E3004:Circular Dependencies for resource Resource. Circular dependency with [Resource2]
+e3004.json:1:117:1:128:E3004:Circular Dependencies for resource Resource2. Circular dependency with [Resource3]
+e3004.json:1:234:1:245:E3004:Circular Dependencies for resource Resource3. Circular dependency with [Resource4]
+e3004.json:1:329:1:340:E3004:Circular Dependencies for resource Resource4. Circular dependency with [Resource5]
+e3004.json:1:432:1:443:E3004:Circular Dependencies for resource Resource5. Circular dependency with [Resource6]
+e3004.json:1:544:1:555:E3004:Circular Dependencies for resource Resource6. Circular dependency with [Resource7]
+e3004.json:1:639:1:650:E3004:Circular Dependencies for resource Resource7. Circular dependency with [Resource8]
+e3004.json:1:751:1:762:E3004:Circular Dependencies for resource Resource8. Circular dependency with [Resource9]
+e3004.json:1:863:1:874:E3004:Circular Dependencies for resource Resource9. Circular dependency with [Resource]

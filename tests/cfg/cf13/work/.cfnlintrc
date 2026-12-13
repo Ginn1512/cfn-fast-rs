@@ -1,0 +1,3 @@
+configure_rules:
+  E1001:
+    sections: Foo

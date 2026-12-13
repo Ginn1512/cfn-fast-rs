@@ -1,0 +1,9 @@
+Resources:
+  Q:
+    Type: AWS::SQS::Queue
+  L:
+    Type: AWS::SNS::Subscription
+    Properties:
+      TopicArn: 'arn:aws:sns:us-east-1:123456789012:t'
+      Protocol: lambda
+      Endpoint: !GetAtt Q.Arn

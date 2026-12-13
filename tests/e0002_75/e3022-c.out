@@ -1,0 +1,4 @@
+1:1:1:2:E0002:Unknown exception while processing rule E3022: "unhashable type: 'list_node'"
+3:5:3:14:E3001:['c'] is not of type 'string'
+7:7:7:15:E1154:'s' is not a 'AWS::EC2::Subnet.Id' with pattern '^subnet-(([0-9A-Fa-f]{8})|([0-9A-Fa-f]{17}))$'
+12:18:12:28:E1010:{'a': 1} is not of type 'string', 'array'

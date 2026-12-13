@@ -1,0 +1,6 @@
+{
+  "Resources": {"T": {"Type": "AWS::SNS::Topic"}},
+  "Conditions": {"A": {"Fn::Equals": [null, {"Ref": null}]}, "B": [1.5, true, null]},
+  "Mappings": {"M": {"1": {"a": 1}, "k": {"2": null, "b": [null]}}},
+  "Parameter": {}
+}

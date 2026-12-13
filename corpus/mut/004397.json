@@ -1,0 +1,1 @@
+{"Resources": {"CdkMetadata": {"Type": "AWS::CDK::Metadata"}, "Instance": {"Type": "AWS::EC2::Subnet"}}}

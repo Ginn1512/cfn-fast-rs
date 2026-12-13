@@ -1,0 +1,3 @@
+1:269:1:278:E1019:'Missing' is not one of ['Env', 'PolicyList', 'Q', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+1:224:1:233:E1019:'Missing' is not one of ['Env', 'PolicyList', 'Q', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+1:296:1:299:W3011:Both 'UpdateReplacePolicy' and 'DeletionPolicy' are needed to protect resource from deletion

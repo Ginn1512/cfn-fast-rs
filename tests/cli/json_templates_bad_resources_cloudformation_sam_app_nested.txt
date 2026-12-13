@@ -1,0 +1,87 @@
+args: -f json -t templates/bad/resources/cloudformation/sam_app_nested.yaml
+stdin:
+code: 4
+---
+[
+    {
+        "Filename": "templates/bad/resources/cloudformation/sam_app_nested.yaml",
+        "Id": "e807bec7-7017-a97b-e4b3-c4e96b098658",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 10,
+                "LineNumber": 3
+            },
+            "Path": [
+                "Parameters",
+                "AppName"
+            ],
+            "Start": {
+                "ColumnNumber": 3,
+                "LineNumber": 3
+            }
+        },
+        "Message": "Parameter AppName not used.",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the parameters defined are used",
+            "Id": "W2001",
+            "ShortDescription": "Check if Parameters are Used",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    },
+    {
+        "Filename": "templates/bad/resources/cloudformation/sam_app_nested.yaml",
+        "Id": "dd812087-a6c4-0a0e-88e4-58a5419e010b",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 14,
+                "LineNumber": 5
+            },
+            "Path": [
+                "Parameters",
+                "Environment"
+            ],
+            "Start": {
+                "ColumnNumber": 3,
+                "LineNumber": 5
+            }
+        },
+        "Message": "Parameter Environment not used.",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the parameters defined are used",
+            "Id": "W2001",
+            "ShortDescription": "Check if Parameters are Used",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    },
+    {
+        "Filename": "templates/bad/resources/cloudformation/sam_app_nested.yaml",
+        "Id": "6544259c-bc6b-31c9-9adf-87eed075c299",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 11,
+                "LineNumber": 7
+            },
+            "Path": [
+                "Parameters",
+                "Optional"
+            ],
+            "Start": {
+                "ColumnNumber": 3,
+                "LineNumber": 7
+            }
+        },
+        "Message": "Parameter Optional not used.",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the parameters defined are used",
+            "Id": "W2001",
+            "ShortDescription": "Check if Parameters are Used",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    }
+]

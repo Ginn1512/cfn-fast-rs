@@ -1,0 +1,17 @@
+Resources:
+  A:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Join {Fn::Split: [a]}
+      DelaySeconds: !Join 0
+      KmsMasterKeyId: !Join [""]
+      RedriveAllowPolicy: !Join []
+      VisibilityTimeout: !Join ""
+      Tags:
+        - Key: k
+          Value: !Join [""]
+  B:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Join [",", [a]]
+      KmsMasterKeyId: !Join null

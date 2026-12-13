@@ -1,0 +1,79 @@
+Parameters:
+  Env:
+    Type: String
+    AllowedValues: [prod, dev, test]
+  Free:
+    Type: String
+Conditions:
+  Scenario: !Equals [!Ref Env, prod]
+  Object: !Equals [!Ref Env, dev]
+Resources:
+  Q1:
+    Type: AWS::S3::Bucket
+    Condition: Scenario
+    Properties:
+      BucketName: q
+  Q2:
+    Type: AWS::S3::Bucket
+    Condition: Scenario
+    Properties:
+      BucketName: q
+  Q3:
+    Type: AWS::S3::Bucket
+    Condition: Missing
+    Properties:
+      BucketName: q
+  Q4:
+    Type: AWS::S3::Bucket
+    Condition: Missing
+    Properties:
+      BucketName: q
+  Q5:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !If [Nope, q, z]
+  Q6:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: q
+  Q7:
+    Type: AWS::S3::Bucket
+    Condition: Object
+    Properties:
+      BucketName: q
+  Q8:
+    Type: AWS::S3::Bucket
+    Properties:
+      Ref: AWS::NoValue
+  Q9:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: [1, 2]
+  Q10:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: [1, 2]
+  Q11:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: {Ref: Free}
+  Q12:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: {Ref: Free}
+  Q13:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: true
+  Q14:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: "True"
+  Q15:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: 1
+  Q16:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: 1.0

@@ -1,0 +1,9 @@
+Resources:
+  T:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      RequiresCompatibilities: [FARGATE]
+      Cpu: '256'
+      Memory: '4096'
+      ContainerDefinitions:
+        - {Name: c, Image: nginx}

@@ -1,0 +1,15 @@
+Transform: AWS::LanguageExtensions
+Parameters:
+  ParamA:
+    Type: String
+  ParamC:
+    Description: x
+Conditions:
+  Fn::ForEach::Chk:
+    - Id
+    - [A, C]
+    - IsParam${Id}:
+        Fn::Equals: [!Ref {"Fn::Sub": "Param${Id}"}, "true"]
+Resources:
+  W:
+    Type: AWS::CloudFormation::WaitConditionHandle

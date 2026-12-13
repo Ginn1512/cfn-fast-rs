@@ -1,0 +1,863 @@
+{
+ "Parameters": {
+  "P0": {
+   "Type": "String",
+   "AllowedValues": [
+    "b",
+    "d"
+   ]
+  },
+  "P1": {
+   "Type": "String"
+  },
+  "P2": {
+   "Type": "String",
+   "AllowedValues": [
+    "a"
+   ]
+  }
+ },
+ "Conditions": {
+  "C0": {
+   "Fn::Equals": [
+    {
+     "Ref": "P2"
+    },
+    "d"
+   ]
+  },
+  "C1": {
+   "Fn::Equals": [
+    {
+     "Ref": "AWS::Region"
+    },
+    "us-east-1"
+   ]
+  },
+  "C2": {
+   "Fn::And": [
+    {
+     "Fn::Equals": [
+      {
+       "Ref": "P2"
+      },
+      "b"
+     ]
+    },
+    {
+     "Condition": "C0"
+    },
+    {
+     "Condition": "C0"
+    },
+    {
+     "Fn::Equals": [
+      {
+       "Ref": "P0"
+      },
+      {
+       "Ref": "P1"
+      }
+     ]
+    }
+   ]
+  },
+  "C3": {
+   "Fn::Equals": [
+    {
+     "Ref": "AWS::Region"
+    },
+    "us-east-1"
+   ]
+  },
+  "C4": {
+   "Fn::Equals": [
+    {
+     "Ref": "P2"
+    },
+    {
+     "Ref": "P0"
+    }
+   ]
+  },
+  "C5": {
+   "Fn::Not": [
+    {
+     "Condition": "C1"
+    }
+   ]
+  },
+  "C6": {
+   "Fn::Equals": [
+    {
+     "Ref": "P2"
+    },
+    "b"
+   ]
+  },
+  "C7": {
+   "Fn::Equals": [
+    {
+     "Ref": "P1"
+    },
+    {
+     "Ref": "P1"
+    }
+   ]
+  },
+  "C8": {
+   "Fn::Not": [
+    {
+     "Condition": "C7"
+    }
+   ]
+  },
+  "C9": {
+   "Fn::Or": [
+    {
+     "Condition": "C6"
+    },
+    {
+     "Condition": "C3"
+    }
+   ]
+  },
+  "C10": {
+   "Fn::Not": [
+    {
+     "Condition": "C7"
+    }
+   ]
+  },
+  "C11": {
+   "Fn::Equals": [
+    {
+     "Ref": "P0"
+    },
+    {
+     "Ref": "P0"
+    }
+   ]
+  },
+  "C12": {
+   "Fn::Equals": [
+    {
+     "Ref": "P0"
+    },
+    "c"
+   ]
+  },
+  "C13": {
+   "Fn::Equals": [
+    {
+     "Ref": "P1"
+    },
+    "e"
+   ]
+  },
+  "C14": {
+   "Fn::Or": [
+    {
+     "Condition": "C1"
+    },
+    {
+     "Fn::Equals": [
+      {
+       "Ref": "P1"
+      },
+      "e"
+     ]
+    },
+    {
+     "Condition": "C3"
+    }
+   ]
+  },
+  "C15": {
+   "Fn::Not": [
+    {
+     "Condition": "C6"
+    }
+   ]
+  },
+  "C16": {
+   "Fn::Equals": [
+    {
+     "Ref": "AWS::Region"
+    },
+    "eu-west-1"
+   ]
+  },
+  "C17": {
+   "Fn::Or": [
+    {
+     "Fn::Equals": [
+      {
+       "Ref": "P1"
+      },
+      "e"
+     ]
+    },
+    {
+     "Fn::Equals": [
+      {
+       "Ref": "P1"
+      },
+      "d"
+     ]
+    }
+   ]
+  },
+  "C18": {
+   "Fn::Or": [
+    {
+     "Condition": "C11"
+    },
+    {
+     "Condition": "C12"
+    }
+   ]
+  }
+ },
+ "Resources": {
+  "T0": {
+   "Type": "AWS::SNS::Topic",
+   "Properties": {
+    "TopicName": {
+     "Fn::If": [
+      "C18",
+      {
+       "Fn::If": [
+        "C15",
+        {
+         "Ref": "AWS::NoValue"
+        },
+        {
+         "Fn::If": [
+          "C14",
+          "z",
+          "z"
+         ]
+        }
+       ]
+      },
+      "z"
+     ]
+    },
+    "DisplayName": "z"
+   },
+   "Condition": "C16"
+  },
+  "T1": {
+   "Type": "AWS::SNS::Topic",
+   "Properties": {
+    "TopicName": {
+     "Fn::If": [
+      "C3",
+      {
+       "Ref": "T0"
+      },
+      {
+       "Ref": "AWS::NoValue"
+      }
+     ]
+    },
+    "DisplayName": {
+     "Fn::If": [
+      "C12",
+      {
+       "Fn::If": [
+        "C18",
+        {
+         "Fn::If": [
+          "C0",
+          {
+           "Ref": "AWS::NoValue"
+          },
+          {
+           "Ref": "AWS::NoValue"
+          }
+         ]
+        },
+        {
+         "Fn::If": [
+          "C7",
+          {
+           "Ref": "AWS::NoValue"
+          },
+          {
+           "Ref": "T0"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "Fn::If": [
+        "C11",
+        {
+         "Fn::GetAtt": [
+          "T0",
+          "TopicName"
+         ]
+        },
+        {
+         "Fn::If": [
+          "C9",
+          {
+           "Ref": "AWS::NoValue"
+          },
+          {
+           "Ref": "AWS::NoValue"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "DependsOn": "T0"
+  },
+  "T2": {
+   "Type": "AWS::SNS::Topic",
+   "Properties": {
+    "TopicName": {
+     "Fn::If": [
+      "C14",
+      {
+       "Fn::GetAtt": [
+        "T0",
+        "TopicName"
+       ]
+      },
+      "x"
+     ]
+    },
+    "DisplayName": {
+     "Fn::If": [
+      "C11",
+      "x",
+      {
+       "Ref": "T1"
+      }
+     ]
+    }
+   },
+   "Condition": "C12",
+   "DependsOn": "T0"
+  },
+  "T3": {
+   "Type": "AWS::SNS::Topic",
+   "Properties": {
+    "TopicName": {
+     "Fn::If": [
+      "C3",
+      {
+       "Fn::If": [
+        "C7",
+        {
+         "Ref": "T0"
+        },
+        {
+         "Fn::If": [
+          "C5",
+          {
+           "Ref": "AWS::NoValue"
+          },
+          {
+           "Fn::GetAtt": [
+            "T0",
+            "TopicName"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "Fn::If": [
+        "C1",
+        {
+         "Ref": "AWS::NoValue"
+        },
+        {
+         "Ref": "T0"
+        }
+       ]
+      }
+     ]
+    },
+    "DisplayName": {
+     "Ref": "AWS::NoValue"
+    }
+   },
+   "Condition": "C15"
+  },
+  "T4": {
+   "Type": "AWS::SNS::Topic",
+   "Properties": {
+    "TopicName": {
+     "Fn::If": [
+      "C13",
+      {
+       "Ref": "T2"
+      },
+      "x"
+     ]
+    },
+    "DisplayName": {
+     "Fn::GetAtt": [
+      "T2",
+      "TopicName"
+     ]
+    }
+   }
+  },
+  "T5": {
+   "Type": "AWS::SNS::Topic",
+   "Properties": {
+    "TopicName": {
+     "Ref": "AWS::NoValue"
+    },
+    "DisplayName": {
+     "Ref": "T1"
+    }
+   },
+   "DependsOn": "T2"
+  },
+  "T6": {
+   "Type": "AWS::SNS::Topic",
+   "Properties": {
+    "TopicName": {
+     "Fn::If": [
+      "C11",
+      {
+       "Ref": "T0"
+      },
+      {
+       "Fn::If": [
+        "C12",
+        "z",
+        {
+         "Fn::GetAtt": [
+          "T2",
+          "TopicName"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "DisplayName": {
+     "Ref": "AWS::NoValue"
+    }
+   },
+   "Condition": "C13",
+   "DependsOn": "T2"
+  },
+  "T7": {
+   "Type": "AWS::SNS::Topic",
+   "Properties": {
+    "TopicName": {
+     "Ref": "T5"
+    },
+    "DisplayName": {
+     "Ref": "T6"
+    }
+   },
+   "DependsOn": "T0"
+  },
+  "T8": {
+   "Type": "AWS::SNS::Topic",
+   "Properties": {
+    "TopicName": {
+     "Ref": "T3"
+    },
+    "DisplayName": {
+     "Fn::If": [
+      "C16",
+      {
+       "Fn::GetAtt": [
+        "T2",
+        "TopicName"
+       ]
+      },
+      {
+       "Ref": "AWS::NoValue"
+      }
+     ]
+    }
+   },
+   "Condition": "C17",
+   "DependsOn": "T2"
+  },
+  "T9": {
+   "Type": "AWS::SNS::Topic",
+   "Properties": {
+    "TopicName": "z",
+    "DisplayName": {
+     "Fn::If": [
+      "C8",
+      {
+       "Fn::If": [
+        "C1",
+        {
+         "Fn::If": [
+          "C11",
+          {
+           "Ref": "AWS::NoValue"
+          },
+          {
+           "Ref": "AWS::NoValue"
+          }
+         ]
+        },
+        {
+         "Fn::If": [
+          "C4",
+          {
+           "Ref": "T7"
+          },
+          {
+           "Ref": "T3"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "Ref": "T0"
+      }
+     ]
+    }
+   },
+   "Condition": "C14",
+   "DependsOn": "T5"
+  },
+  "T10": {
+   "Type": "AWS::SNS::Topic",
+   "Properties": {
+    "TopicName": {
+     "Ref": "T2"
+    },
+    "DisplayName": "x"
+   },
+   "Condition": "C7",
+   "DependsOn": "T1"
+  },
+  "T11": {
+   "Type": "AWS::SNS::Topic",
+   "Properties": {
+    "TopicName": {
+     "Ref": "AWS::NoValue"
+    },
+    "DisplayName": {
+     "Fn::GetAtt": [
+      "T2",
+      "TopicName"
+     ]
+    }
+   },
+   "DependsOn": "T7"
+  },
+  "T12": {
+   "Type": "AWS::SNS::Topic",
+   "Properties": {
+    "TopicName": {
+     "Fn::GetAtt": [
+      "T6",
+      "TopicName"
+     ]
+    },
+    "DisplayName": {
+     "Fn::GetAtt": [
+      "T1",
+      "TopicName"
+     ]
+    }
+   },
+   "DependsOn": "T7"
+  },
+  "T13": {
+   "Type": "AWS::SNS::Topic",
+   "Properties": {
+    "TopicName": {
+     "Fn::If": [
+      "C1",
+      "y",
+      {
+       "Fn::If": [
+        "C9",
+        {
+         "Fn::If": [
+          "C3",
+          {
+           "Ref": "AWS::NoValue"
+          },
+          {
+           "Ref": "AWS::NoValue"
+          }
+         ]
+        },
+        {
+         "Ref": "AWS::NoValue"
+        }
+       ]
+      }
+     ]
+    },
+    "DisplayName": {
+     "Fn::If": [
+      "C17",
+      {
+       "Fn::If": [
+        "C0",
+        {
+         "Ref": "AWS::NoValue"
+        },
+        "y"
+       ]
+      },
+      {
+       "Fn::If": [
+        "C10",
+        "z",
+        {
+         "Fn::If": [
+          "C15",
+          "y",
+          {
+           "Ref": "AWS::NoValue"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "Condition": "C0",
+   "DependsOn": "T1"
+  },
+  "T14": {
+   "Type": "AWS::SNS::Topic",
+   "Properties": {
+    "TopicName": {
+     "Ref": "T10"
+    },
+    "DisplayName": {
+     "Ref": "T11"
+    }
+   },
+   "DependsOn": "T3"
+  },
+  "T15": {
+   "Type": "AWS::SNS::Topic",
+   "Properties": {
+    "TopicName": {
+     "Fn::If": [
+      "C0",
+      {
+       "Fn::If": [
+        "C12",
+        {
+         "Fn::GetAtt": [
+          "T4",
+          "TopicName"
+         ]
+        },
+        {
+         "Fn::If": [
+          "C16",
+          {
+           "Fn::GetAtt": [
+            "T14",
+            "TopicName"
+           ]
+          },
+          {
+           "Ref": "T1"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "Fn::GetAtt": [
+        "T13",
+        "TopicName"
+       ]
+      }
+     ]
+    },
+    "DisplayName": {
+     "Fn::If": [
+      "C10",
+      {
+       "Fn::If": [
+        "C11",
+        {
+         "Fn::If": [
+          "C11",
+          {
+           "Ref": "AWS::NoValue"
+          },
+          "y"
+         ]
+        },
+        {
+         "Fn::If": [
+          "C1",
+          {
+           "Ref": "AWS::NoValue"
+          },
+          {
+           "Fn::GetAtt": [
+            "T14",
+            "TopicName"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "Fn::GetAtt": [
+        "T11",
+        "TopicName"
+       ]
+      }
+     ]
+    }
+   },
+   "Condition": "C1"
+  },
+  "T16": {
+   "Type": "AWS::SNS::Topic",
+   "Properties": {
+    "TopicName": {
+     "Ref": "AWS::NoValue"
+    },
+    "DisplayName": {
+     "Ref": "AWS::NoValue"
+    }
+   },
+   "Condition": "C9"
+  },
+  "T17": {
+   "Type": "AWS::SNS::Topic",
+   "Properties": {
+    "TopicName": {
+     "Ref": "T4"
+    },
+    "DisplayName": {
+     "Ref": "T5"
+    }
+   },
+   "Condition": "C12",
+   "DependsOn": "T1"
+  },
+  "T18": {
+   "Type": "AWS::SNS::Topic",
+   "Properties": {
+    "TopicName": "y",
+    "DisplayName": {
+     "Fn::If": [
+      "C11",
+      {
+       "Fn::If": [
+        "C16",
+        {
+         "Fn::If": [
+          "C9",
+          {
+           "Ref": "AWS::NoValue"
+          },
+          {
+           "Ref": "AWS::NoValue"
+          }
+         ]
+        },
+        {
+         "Ref": "T10"
+        }
+       ]
+      },
+      {
+       "Fn::If": [
+        "C0",
+        {
+         "Ref": "T5"
+        },
+        "x"
+       ]
+      }
+     ]
+    }
+   },
+   "Condition": "C0",
+   "DependsOn": "T11"
+  },
+  "T19": {
+   "Type": "AWS::SNS::Topic",
+   "Properties": {
+    "TopicName": {
+     "Ref": "AWS::NoValue"
+    },
+    "DisplayName": {
+     "Ref": "AWS::NoValue"
+    }
+   },
+   "Condition": "C16",
+   "DependsOn": "T17"
+  }
+ },
+ "Outputs": {
+  "O0": {
+   "Value": "z"
+  },
+  "O1": {
+   "Value": {
+    "Fn::GetAtt": [
+     "T1",
+     "TopicName"
+    ]
+   }
+  },
+  "O2": {
+   "Value": {
+    "Fn::If": [
+     "C9",
+     {
+      "Ref": "AWS::NoValue"
+     },
+     {
+      "Fn::If": [
+       "C11",
+       {
+        "Ref": "AWS::NoValue"
+       },
+       {
+        "Ref": "T9"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "O3": {
+   "Value": {
+    "Ref": "AWS::NoValue"
+   }
+  },
+  "O4": {
+   "Value": {
+    "Fn::GetAtt": [
+     "T7",
+     "TopicName"
+    ]
+   }
+  }
+ }
+}

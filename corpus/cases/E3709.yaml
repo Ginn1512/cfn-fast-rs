@@ -1,0 +1,11 @@
+Resources:
+  C:
+    Type: AWS::RDS::DBCluster
+    Properties: {Engine: aurora-mysql, StorageEncrypted: true}
+  D:
+    Type: AWS::RDS::DBInstance
+    Properties:
+      DBInstanceClass: db.r5.large
+      Engine: aurora-mysql
+      DBClusterIdentifier: !Ref C
+      StorageEncrypted: false

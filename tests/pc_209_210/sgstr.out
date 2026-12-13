@@ -1,0 +1,6 @@
+sgstr.yaml:4:5:4:15:E3012:'ami-123' is not of type object
+sgstr.yaml:7:5:7:15:E3012:None is not of type object
+sgstr.yaml:11:24:11:31:E1041:{'Ref': 'SG'} with formats ['AWS::EC2::SecurityGroup.Name'] does not match destination format of 'AWS::EC2::SecurityGroup.Id'
+sgstr.yaml:11:33:11:41:E1041:{'Ref': 'SG2'} with formats ['AWS::EC2::SecurityGroup.Name'] does not match destination format of 'AWS::EC2::SecurityGroup.Id'
+sgstr.yaml:12:17:12:18:E1154:'a' is not a 'AWS::EC2::Subnet.Id' with pattern '^subnet-(([0-9A-Fa-f]{8})|([0-9A-Fa-f]{17}))$'
+sgstr.yaml:12:20:12:21:E1154:'b' is not a 'AWS::EC2::Subnet.Id' with pattern '^subnet-(([0-9A-Fa-f]{8})|([0-9A-Fa-f]{17}))$'

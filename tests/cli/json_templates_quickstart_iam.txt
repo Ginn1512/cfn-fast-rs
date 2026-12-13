@@ -1,0 +1,118 @@
+args: -f json -t templates/quickstart/iam.json
+stdin:
+code: 4
+---
+[
+    {
+        "Filename": "templates/quickstart/iam.json",
+        "Id": "2564aa6b-14d9-f5c9-51ca-d3581833ad44",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 15,
+                "LineNumber": 45
+            },
+            "Path": [
+                "Resources",
+                "rSysAdminProfile",
+                "DependsOn"
+            ],
+            "Start": {
+                "ColumnNumber": 4,
+                "LineNumber": 45
+            }
+        },
+        "Message": "'rSysAdminRole' dependency already enforced by a 'Ref' at 'Resources/rSysAdminProfile/Properties/Roles/0'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Check if DependsOn is specified if not needed. A Ref or a Fn::GetAtt already is an implicit dependency.",
+            "Id": "W3005",
+            "ShortDescription": "Check obsolete DependsOn configuration for Resources",
+            "Source": "https://aws.amazon.com/blogs/devops/optimize-aws-cloudformation-templates/"
+        }
+    },
+    {
+        "Filename": "templates/quickstart/iam.json",
+        "Id": "a3ace776-9329-5885-85ff-e04352712f02",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 15,
+                "LineNumber": 139
+            },
+            "Path": [
+                "Resources",
+                "rIAMAdminProfile",
+                "DependsOn"
+            ],
+            "Start": {
+                "ColumnNumber": 4,
+                "LineNumber": 139
+            }
+        },
+        "Message": "'rIAMAdminRole' dependency already enforced by a 'Ref' at 'Resources/rIAMAdminProfile/Properties/Roles/0'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Check if DependsOn is specified if not needed. A Ref or a Fn::GetAtt already is an implicit dependency.",
+            "Id": "W3005",
+            "ShortDescription": "Check obsolete DependsOn configuration for Resources",
+            "Source": "https://aws.amazon.com/blogs/devops/optimize-aws-cloudformation-templates/"
+        }
+    },
+    {
+        "Filename": "templates/quickstart/iam.json",
+        "Id": "a5f013a2-f500-e677-2a1e-84e8a8e34d5b",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 15,
+                "LineNumber": 211
+            },
+            "Path": [
+                "Resources",
+                "rInstanceOpsProfile",
+                "DependsOn"
+            ],
+            "Start": {
+                "ColumnNumber": 4,
+                "LineNumber": 211
+            }
+        },
+        "Message": "'rInstanceOpsRole' dependency already enforced by a 'Ref' at 'Resources/rInstanceOpsProfile/Properties/Roles/0'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Check if DependsOn is specified if not needed. A Ref or a Fn::GetAtt already is an implicit dependency.",
+            "Id": "W3005",
+            "ShortDescription": "Check obsolete DependsOn configuration for Resources",
+            "Source": "https://aws.amazon.com/blogs/devops/optimize-aws-cloudformation-templates/"
+        }
+    },
+    {
+        "Filename": "templates/quickstart/iam.json",
+        "Id": "c0bc45a0-3df2-1ba7-1336-124af500c6f1",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 15,
+                "LineNumber": 324
+            },
+            "Path": [
+                "Resources",
+                "rReadOnlyAdminProfile",
+                "DependsOn"
+            ],
+            "Start": {
+                "ColumnNumber": 4,
+                "LineNumber": 324
+            }
+        },
+        "Message": "'rReadOnlyAdminRole' dependency already enforced by a 'Ref' at 'Resources/rReadOnlyAdminProfile/Properties/Roles/0'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Check if DependsOn is specified if not needed. A Ref or a Fn::GetAtt already is an implicit dependency.",
+            "Id": "W3005",
+            "ShortDescription": "Check obsolete DependsOn configuration for Resources",
+            "Source": "https://aws.amazon.com/blogs/devops/optimize-aws-cloudformation-templates/"
+        }
+    }
+]

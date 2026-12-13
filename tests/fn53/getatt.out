@@ -1,0 +1,8 @@
+getatt.yaml:15:7:15:12:E1010:{'Fn::GetAtt': ['Cap', 'InstanceCount']} is not of type 'string'
+getatt.yaml:20:15:20:27:E1010:-1 is not one of ['Cap', 'Q', 'P1', 'P2', 'P3', 'P4', 'P5']
+getatt.yaml:25:7:25:12:E1010:Exception "a bytes-like object is required, not 'int'" raised while validating 'fn_getatt'
+getatt.yaml:30:35:30:57:E1010:'us-east-1' is not one of ['Arn', 'ContentBasedDeduplication', 'DeduplicationScope', 'DelaySeconds', 'FifoQueue', 'FifoThroughputLimit', 'KmsDataKeyReusePeriodSeconds', 'KmsMasterKeyId', 'MaximumMessageSize', 'MessageRetentionPeriod', 'QueueName', 'QueueUrl', 'ReceiveMessageWaitTimeSeconds', 'RedrivePolicy.deadLetterTargetArn', 'RedrivePolicy.maxReceiveCount', 'SqsManagedSseEnabled', 'Tags', 'VisibilityTimeout'] in ['us-east-1'] when {'Ref': 'AWS::Region'} is resolved
+getatt.yaml:35:7:35:12:E1010:'Nope' is not one of ['Arn', 'ContentBasedDeduplication', 'DeduplicationScope', 'DelaySeconds', 'FifoQueue', 'FifoThroughputLimit', 'KmsDataKeyReusePeriodSeconds', 'KmsMasterKeyId', 'MaximumMessageSize', 'MessageRetentionPeriod', 'QueueName', 'QueueUrl', 'ReceiveMessageWaitTimeSeconds', 'RedrivePolicy.deadLetterTargetArn', 'RedrivePolicy.maxReceiveCount', 'SqsManagedSseEnabled', 'Tags', 'VisibilityTimeout'] in ['us-east-1']
+getatt.yaml:38:5:38:10:E6101:'Cap.InstanceCount' is not of type 'string'
+getatt.yaml:40:5:40:10:E6101:{'Fn::GetAtt': ['Cap', 'EphemeralStorage']} is not of type 'string'
+getatt.yaml:42:13:42:25:E6101:True is not one of ['Cap', 'Q', 'P1', 'P2', 'P3', 'P4', 'P5']

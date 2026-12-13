@@ -1,0 +1,93 @@
+args: -f json -t templates/good/transform/applications_location.yaml
+stdin:
+code: 2
+---
+[
+    {
+        "Filename": "templates/good/transform/applications_location.yaml",
+        "Id": "1f9f4f6f-e3ca-b3b5-8df0-f775529f01cf",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 15,
+                "LineNumber": 10
+            },
+            "Path": [
+                "Resources",
+                "App2",
+                "Properties",
+                "Location"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 10
+            }
+        },
+        "Message": "'SemanticVersion' is a required property",
+        "ParentId": "fc6c75ca-5dc3-f29f-a140-cef93db44fb0",
+        "Rule": {
+            "Description": "Make sure that Resources properties that are required exist",
+            "Id": "E3003",
+            "ShortDescription": "Required Resource properties are missing",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/cfn-schema-specification.md#required"
+        }
+    },
+    {
+        "Filename": "templates/good/transform/applications_location.yaml",
+        "Id": "a863279f-89d6-ea41-4129-75f1802a7e57",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 15,
+                "LineNumber": 10
+            },
+            "Path": [
+                "Resources",
+                "App2",
+                "Properties",
+                "Location"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 10
+            }
+        },
+        "Message": "{'ApplicationId': '1'} is not of type 'string'",
+        "ParentId": "fc6c75ca-5dc3-f29f-a140-cef93db44fb0",
+        "Rule": {
+            "Description": "Checks resource property values with Primitive Types for values that match those types.",
+            "Id": "E3012",
+            "ShortDescription": "Check resource properties values",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint/blob/main/docs/cfn-schema-specification.md#type"
+        }
+    },
+    {
+        "Filename": "templates/good/transform/applications_location.yaml",
+        "Id": "fc6c75ca-5dc3-f29f-a140-cef93db44fb0",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 15,
+                "LineNumber": 10
+            },
+            "Path": [
+                "Resources",
+                "App2",
+                "Properties",
+                "Location"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 10
+            }
+        },
+        "Message": "{'ApplicationId': '1'} is not valid under any of the given schemas",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure CloudFormation properties that require at least one property from a list. More than one can be included.",
+            "Id": "E3017",
+            "ShortDescription": "Check Properties that need at least one of a list of properties",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    }
+]

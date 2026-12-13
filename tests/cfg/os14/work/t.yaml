@@ -1,0 +1,17 @@
+Metadata:
+  cfn-lint:
+    config:
+      regions:
+        - eu-west-1
+Resources:
+  Bucket:
+    Type: AWS::S3::Bucket
+  Queue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: abcdef
+      DelaySeconds: 10
+  Topic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: tt

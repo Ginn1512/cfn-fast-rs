@@ -1,0 +1,9 @@
+Transform:
+  - Name: AWS::Include
+    Parameters: {Location: ~, X: [1]}
+  - {Fn::Transform: x}
+  - 3
+  - ~
+  - Name: ~
+Resources:
+  T: {Type: AWS::SNS::Topic}

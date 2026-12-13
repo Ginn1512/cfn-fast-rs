@@ -1,0 +1,7 @@
+lenlang.yaml:5:15:5:28:E8003:{'Fn::Fn::Length': 'x'} is not of type 'string'
+lenlang.yaml:5:3:5:4:W8001:Condition C not used
+lenlang.yaml:7:3:7:4:E3001:'Type' is a required property
+lenlang.yaml:7:7:7:19:E3001:Additional properties are not allowed ('Fn::Length' was unexpected)
+lenlang.yaml:11:22:11:34:E1030:'x' is not of type 'array'
+lenlang.yaml:13:32:13:44:E1030:{'a': 1} is not of type 'array'
+lenlang.yaml:15:15:15:27:E1030:'x' is not of type 'array'

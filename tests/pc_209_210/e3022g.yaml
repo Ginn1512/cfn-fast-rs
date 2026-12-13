@@ -1,0 +1,11 @@
+Parameters:
+  S: {Type: String}
+Resources:
+  A1: {Type: AWS::EC2::SubnetRouteTableAssociation, Properties: {RouteTableId: r, SubnetId: !Ref S}}
+  A2: {Type: AWS::EC2::SubnetRouteTableAssociation, Properties: {RouteTableId: r, SubnetId: !Ref S}}
+  A3: {Type: AWS::EC2::SubnetRouteTableAssociation, Properties: {RouteTableId: r, SubnetId: {"Fn::GetAtt": [X, 1]}}}
+  A4: {Type: AWS::EC2::SubnetRouteTableAssociation, Properties: {RouteTableId: r, SubnetId: {"Fn::GetAtt": [X, [a]]}}}
+  A5: {Type: AWS::EC2::SubnetRouteTableAssociation, Properties: {RouteTableId: r, SubnetId: {"Fn::GetAtt": [X, null]}}}
+  A7: {Type: AWS::EC2::SubnetRouteTableAssociation, Properties: {RouteTableId: r, SubnetId: {"Fn::GetAtt": [X, Id]}}}
+  A8: {Type: AWS::EC2::SubnetRouteTableAssociation, Properties: {RouteTableId: r, SubnetId: {"Fn::GetAtt": [X, Id]}}}
+  X: {Type: AWS::EC2::Subnet, Properties: {VpcId: v, CidrBlock: 10.0.0.0/24}}

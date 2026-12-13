@@ -1,0 +1,2 @@
+1:50:1:62:E1031:Fn::ToJsonString is not supported without 'AWS::LanguageExtensions' transform
+1:50:1:62:E3003:'ServiceToken' is a required property

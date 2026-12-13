@@ -1,0 +1,29 @@
+Parameters:
+  P:
+    Type: String
+Resources:
+  Q1:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: abcdef
+      DelaySeconds: 10
+      Tags:
+        - Key: a
+          Value: b
+  Q2:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: ghijk
+      DelaySeconds: 20
+      MessageRetentionPeriod: 70
+  Bucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: my-bucket-x
+      VersioningConfiguration:
+        Status: Enabled
+  Q3:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Ref P
+      DelaySeconds: !Ref P

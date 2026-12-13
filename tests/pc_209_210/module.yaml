@@ -1,0 +1,14 @@
+Resources:
+  Mod:
+    Type: My::Org::Thing::MODULE
+    Properties: {}
+  Q:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Ref Missing
+      DisplayName: !Ref ModBucket
+Conditions:
+  C: !Equals [!Ref Missing, x]
+Outputs:
+  O:
+    Value: !Ref Mod

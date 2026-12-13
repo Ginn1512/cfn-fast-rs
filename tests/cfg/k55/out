@@ -1,0 +1,114 @@
+[
+    {
+        "Filename": "i.json",
+        "Id": "701f766c-3a36-cdc6-f5ae-87763a9bb94d",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 15,
+                "LineNumber": 45
+            },
+            "Path": [
+                "Resources",
+                "rSysAdminProfile",
+                "DependsOn"
+            ],
+            "Start": {
+                "ColumnNumber": 4,
+                "LineNumber": 45
+            }
+        },
+        "Message": "'rSysAdminRole' dependency already enforced by a 'Ref' at 'Resources/rSysAdminProfile/Properties/Roles/0'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Check if DependsOn is specified if not needed. A Ref or a Fn::GetAtt already is an implicit dependency.",
+            "Id": "W3005",
+            "ShortDescription": "Check obsolete DependsOn configuration for Resources",
+            "Source": "https://aws.amazon.com/blogs/devops/optimize-aws-cloudformation-templates/"
+        }
+    },
+    {
+        "Filename": "i.json",
+        "Id": "b2e8b7dd-fa7d-1390-763b-c895dd27b1f8",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 15,
+                "LineNumber": 139
+            },
+            "Path": [
+                "Resources",
+                "rIAMAdminProfile",
+                "DependsOn"
+            ],
+            "Start": {
+                "ColumnNumber": 4,
+                "LineNumber": 139
+            }
+        },
+        "Message": "'rIAMAdminRole' dependency already enforced by a 'Ref' at 'Resources/rIAMAdminProfile/Properties/Roles/0'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Check if DependsOn is specified if not needed. A Ref or a Fn::GetAtt already is an implicit dependency.",
+            "Id": "W3005",
+            "ShortDescription": "Check obsolete DependsOn configuration for Resources",
+            "Source": "https://aws.amazon.com/blogs/devops/optimize-aws-cloudformation-templates/"
+        }
+    },
+    {
+        "Filename": "i.json",
+        "Id": "48f3fe5a-f09d-b29b-17ce-23860b003c1b",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 15,
+                "LineNumber": 211
+            },
+            "Path": [
+                "Resources",
+                "rInstanceOpsProfile",
+                "DependsOn"
+            ],
+            "Start": {
+                "ColumnNumber": 4,
+                "LineNumber": 211
+            }
+        },
+        "Message": "'rInstanceOpsRole' dependency already enforced by a 'Ref' at 'Resources/rInstanceOpsProfile/Properties/Roles/0'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Check if DependsOn is specified if not needed. A Ref or a Fn::GetAtt already is an implicit dependency.",
+            "Id": "W3005",
+            "ShortDescription": "Check obsolete DependsOn configuration for Resources",
+            "Source": "https://aws.amazon.com/blogs/devops/optimize-aws-cloudformation-templates/"
+        }
+    },
+    {
+        "Filename": "i.json",
+        "Id": "5457b385-b97c-79c4-154c-e0dba6fcdc41",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 15,
+                "LineNumber": 324
+            },
+            "Path": [
+                "Resources",
+                "rReadOnlyAdminProfile",
+                "DependsOn"
+            ],
+            "Start": {
+                "ColumnNumber": 4,
+                "LineNumber": 324
+            }
+        },
+        "Message": "'rReadOnlyAdminRole' dependency already enforced by a 'Ref' at 'Resources/rReadOnlyAdminProfile/Properties/Roles/0'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Check if DependsOn is specified if not needed. A Ref or a Fn::GetAtt already is an implicit dependency.",
+            "Id": "W3005",
+            "ShortDescription": "Check obsolete DependsOn configuration for Resources",
+            "Source": "https://aws.amazon.com/blogs/devops/optimize-aws-cloudformation-templates/"
+        }
+    }
+]

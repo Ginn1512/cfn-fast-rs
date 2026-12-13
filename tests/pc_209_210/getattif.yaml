@@ -1,0 +1,25 @@
+Conditions:
+  C: !Equals ["True", !FindInMap [location, !Ref AWS::Region, primary]]
+Mappings:
+  location:
+    us-east-1: {primary: "True"}
+Resources:
+  R:
+    Type: AWS::IAM::Role
+    Condition: C
+    Properties:
+      AssumeRolePolicyDocument: {}
+  L:
+    Type: AWS::Lambda::Function
+    Properties:
+      Handler: index.handler
+      Runtime: python3.12
+      Code: {ZipFile: x}
+      Role: !If [C, !GetAtt [R, !Ref AWS::Region], !Ref AWS::NoValue]
+  L2:
+    Type: AWS::Lambda::Function
+    Properties:
+      Handler: index.handler
+      Runtime: python3.12
+      Code: {ZipFile: x}
+      Role: !GetAtt [R, !Ref AWS::Region]

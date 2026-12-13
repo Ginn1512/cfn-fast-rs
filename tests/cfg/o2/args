@@ -1,0 +1,1 @@
+-o spec.json -f quiet g.yaml

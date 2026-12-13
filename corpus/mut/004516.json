@@ -1,0 +1,1 @@
+{"AWSTemplateFormatVersion": 99999999999, "Resources": {"myInstance": {"Type": "AWS::EC2::Instance", "Properties": {"ImageId": "ami-123456"}}}}

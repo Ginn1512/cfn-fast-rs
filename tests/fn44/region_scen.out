@@ -1,0 +1,9 @@
+12:5:12:15:E3003:'Role' is a required property
+19:5:19:15:E3003:'Role' is a required property
+26:5:26:15:E3003:'Role' is a required property
+33:5:33:15:E3003:'Role' is a required property
+40:5:40:15:E3003:'Role' is a required property
+47:5:47:15:E3003:'Role' is a required property
+54:5:54:15:E3003:'Role' is a required property
+61:5:61:15:E3003:'Role' is a required property
+64:7:64:11:W2533:Properties ['Handler'] missing for zip file deployment at Resources/FAB/Properties

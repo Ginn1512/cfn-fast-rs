@@ -1,0 +1,2 @@
+s4.yaml:14:7:14:17:E3019:Primary identifiers {'BucketName': 'one'} should have unique values across the resources {'S1', 'S2'}
+s4.yaml:19:7:19:17:E3019:Primary identifiers {'BucketName': 'one'} should have unique values across the resources {'S1', 'S2'}

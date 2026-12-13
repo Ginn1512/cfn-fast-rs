@@ -1,0 +1,10 @@
+Resources:
+  P:
+    Type: AWS::RDS::DBProxy
+    Properties:
+      DBProxyName: p
+      EngineFamily: MYSQL
+      RoleArn: arn:aws:iam::123456789012:role/r
+      VpcSubnetIds: [subnet-12345678, subnet-87654321]
+      Auth:
+        - {AuthScheme: SECRETS, SecretArn: '{{resolve:secretsmanager:my-secret}}'}

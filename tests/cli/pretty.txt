@@ -1,0 +1,21 @@
+args: -f pretty templates/bad/duplicate.yaml templates/bad/resources_circular_dependency_2.yaml
+stdin: 
+code: 2
+---
+templates/bad/duplicate.yaml
+3:3:                E0000     Duplicate found 'mySnsTopic' (line 3)
+9:3:                E0000     Duplicate found 'mySnsTopic' (line 9)
+13:3:               E0000     Duplicate found 'mySnsTopic' (line 13)
+
+templates/bad/resources_circular_dependency_2.yaml
+2:3:                E3004     Circular Dependencies for resource Resource. Circular dependency with [Resource2]
+7:3:                E3004     Circular Dependencies for resource Resource2. Circular dependency with [Resource3]
+12:3:               E3004     Circular Dependencies for resource Resource3. Circular dependency with [Resource4]
+17:3:               E3004     Circular Dependencies for resource Resource4. Circular dependency with [Resource5]
+22:3:               E3004     Circular Dependencies for resource Resource5. Circular dependency with [Resource6]
+27:3:               E3004     Circular Dependencies for resource Resource6. Circular dependency with [Resource7]
+32:3:               E3004     Circular Dependencies for resource Resource7. Circular dependency with [Resource8]
+37:3:               E3004     Circular Dependencies for resource Resource8. Circular dependency with [Resource9]
+42:3:               E3004     Circular Dependencies for resource Resource9. Circular dependency with [Resource]
+
+Cfn-lint scanned 2 templates against 308 rules and found 12 errors, 0 warnings, and 0 informational violations

@@ -1,0 +1,39 @@
+Resources:
+  P1:
+    Type: AWS::IAM::RolePolicy
+    Properties:
+      PolicyName: p
+      RoleName: r
+      PolicyDocument: {}
+  P2:
+    Type: AWS::IAM::RolePolicy
+    Properties:
+      PolicyName: p
+      RoleName: r
+      PolicyDocument: {}
+  P3:
+    Type: AWS::IAM::RolePolicy
+    Properties:
+      PolicyName: p
+      RoleName: x
+      PolicyDocument: {}
+  T1:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: q
+  T2:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: q
+  L1:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: g
+  L2:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: g
+  L3:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: g

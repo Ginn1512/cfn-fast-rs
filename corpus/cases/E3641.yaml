@@ -1,0 +1,5 @@
+Resources:
+  R:
+    Type: AWS::GameLift::Fleet
+    Properties:
+      EC2InstanceType: not.a.type

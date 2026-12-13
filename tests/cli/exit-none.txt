@@ -1,0 +1,13 @@
+args: --non-zero-exit-code none templates/bad/duplicate.yaml
+stdin: 
+code: 0
+---
+E0000 Duplicate found 'mySnsTopic' (line 3)
+templates/bad/duplicate.yaml:3:3
+
+E0000 Duplicate found 'mySnsTopic' (line 9)
+templates/bad/duplicate.yaml:9:3
+
+E0000 Duplicate found 'mySnsTopic' (line 13)
+templates/bad/duplicate.yaml:13:3
+

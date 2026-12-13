@@ -1,0 +1,1 @@
+{"Patches":{"AWS::SQS::Queue":[{"op":"test","path":"/typeName","value":"AWS::SQS::Queue"},{"op":"copy","from":"/properties/QueueName","path":"/properties/Other"},{"op":"move","from":"/properties/DelaySeconds","path":"/properties/Delay"}]}}

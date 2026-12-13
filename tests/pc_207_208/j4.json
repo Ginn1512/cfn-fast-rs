@@ -1,0 +1,156 @@
+{
+ "Conditions": {
+  "IsProd": {
+   "Fn::Equals": [
+    {
+     "Ref": "AWS::Region"
+    },
+    "us-east-1"
+   ]
+  }
+ },
+ "Resources": {
+  "LT": {
+   "Type": "AWS::EC2::LaunchTemplate",
+   "Properties": {
+    "LaunchTemplateData": {
+     "ImageId": "ami-12345678"
+    }
+   }
+  },
+  "A": {
+   "Type": "AWS::AutoScaling::AutoScalingGroup",
+   "UpdatePolicy": {
+    "Fn::If": [
+     "IsProd",
+     {
+      "AutoScalingRollingUpdate": {
+       "MaxBatchSize": "abc",
+       "Bad": 1
+      }
+     },
+     {
+      "AutoScalingRollingUpdate": {
+       "MaxBatchSize": 2
+      }
+     }
+    ]
+   },
+   "Properties": {
+    "MinSize": "0",
+    "MaxSize": "0",
+    "AvailabilityZones": {
+     "Fn::GetAZs": ""
+    },
+    "LaunchTemplate": {
+     "LaunchTemplateId": {
+      "Ref": "LT"
+     },
+     "Version": "1"
+    }
+   }
+  },
+  "B": {
+   "Type": "AWS::AutoScaling::AutoScalingGroup",
+   "UpdatePolicy": {
+    "Fn::If": [
+     "IsProd",
+     {
+      "AutoScalingRollingUpdate": {
+       "MaxBatchSize": {
+        "Fn::Join": [
+         "",
+         1
+        ]
+       }
+      }
+     },
+     {
+      "AutoScalingRollingUpdate": {
+       "MaxBatchSize": 2
+      }
+     }
+    ]
+   },
+   "Properties": {
+    "MinSize": "0",
+    "MaxSize": "0",
+    "AvailabilityZones": {
+     "Fn::GetAZs": ""
+    },
+    "LaunchTemplate": {
+     "LaunchTemplateId": {
+      "Ref": "LT"
+     },
+     "Version": "1"
+    }
+   }
+  },
+  "C": {
+   "Type": "AWS::AutoScaling::AutoScalingGroup",
+   "UpdatePolicy": {
+    "Fn::If": [
+     "IsProd",
+     {
+      "AutoScalingRollingUpdate": {
+       "MaxBatchSize": {
+        "Ref": "Nope"
+       }
+      }
+     },
+     {
+      "AutoScalingRollingUpdate": {
+       "MaxBatchSize": 2
+      }
+     }
+    ]
+   },
+   "Properties": {
+    "MinSize": "0",
+    "MaxSize": "0",
+    "AvailabilityZones": {
+     "Fn::GetAZs": ""
+    },
+    "LaunchTemplate": {
+     "LaunchTemplateId": {
+      "Ref": "LT"
+     },
+     "Version": "1"
+    }
+   }
+  },
+  "D": {
+   "Type": "AWS::AutoScaling::AutoScalingGroup",
+   "CreationPolicy": {
+    "Fn::If": [
+     "IsProd",
+     {
+      "ResourceSignal": {
+       "Count": {
+        "Fn::Sub": "${Nope2}"
+       }
+      }
+     },
+     {
+      "ResourceSignal": {
+       "Count": 1
+      }
+     }
+    ]
+   },
+   "Properties": {
+    "MinSize": "0",
+    "MaxSize": "0",
+    "AvailabilityZones": {
+     "Fn::GetAZs": ""
+    },
+    "LaunchTemplate": {
+     "LaunchTemplateId": {
+      "Ref": "LT"
+     },
+     "Version": "1"
+    }
+   }
+  }
+ }
+}

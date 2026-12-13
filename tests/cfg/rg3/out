@@ -1,0 +1,6 @@
+r2.yaml:8:7:8:12:E3032:expected maximum item count: 2, found: 3
+r2.yaml:9:11:9:15:E3034:0 is less than the minimum of 1
+r2.yaml:10:11:10:16:E3030:'icmp' is not one of ['tcp', 'udp']
+r2.yaml:11:11:12:9:E3003:'Port' is a required property
+r2.yaml:13:11:13:16:E3002:Additional properties are not allowed ('Extra' was unexpected)
+r2.yaml:15:7:15:14:E3012:'maybe' is not of type 'boolean'

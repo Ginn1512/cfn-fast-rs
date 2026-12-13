@@ -1,0 +1,9 @@
+g:1:1:1:2:E0000:Permission denied when accessing template file: g
+g\A.yaml:4:18:4:21:E3002:Additional properties are not allowed ('Foo' was unexpected)
+g\Sub:1:1:1:2:E0000:Permission denied when accessing template file: g\Sub
+g\Sub\c.yaml:4:18:4:21:E3002:Additional properties are not allowed ('Foo' was unexpected)
+g\b.yaml:4:18:4:21:E3002:Additional properties are not allowed ('Foo' was unexpected)
+g\sub2:1:1:1:2:E0000:Permission denied when accessing template file: g\sub2
+g\sub2\D.YAML:4:18:4:21:E3002:Additional properties are not allowed ('Foo' was unexpected)
+g\sub2\deep:1:1:1:2:E0000:Permission denied when accessing template file: g\sub2\deep
+g\sub2\deep\e.yml:4:18:4:21:E3002:Additional properties are not allowed ('Foo' was unexpected)

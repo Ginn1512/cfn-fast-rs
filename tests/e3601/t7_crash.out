@@ -1,0 +1,11 @@
+t7_crash.yaml:4:5:4:15:E1101:Exception "'list_node' object has no attribute 'get'" raised while validating 'cfnLint'
+t7_crash.yaml:6:7:6:17:E3012:[1] is not of type 'object'
+t7_crash.yaml:6:7:6:17:E3601:[1] is not of type 'object'
+t7_crash.yaml:9:5:9:15:E1101:Exception "'NoneType' object has no attribute 'get'" raised while validating 'cfnLint'
+t7_crash.yaml:14:5:14:15:E1101:Exception "'str_node' object has no attribute 'get'" raised while validating 'cfnLint'
+t7_crash.yaml:17:9:17:16:E3601:Missing 'Next' target 'Q' at /StartAt
+t7_crash.yaml:23:17:23:24:E3601:Missing 'Next' target 'Z' at /States/P/Branches/0/StartAt
+t7_crash.yaml:25:17:25:18:E3601:'x' is not of type 'object'
+t7_crash.yaml:34:9:34:15:E3601:1 does not match any of the regexes: '^.{1,80}$'
+t7_crash.yaml:35:58:35:59:E1028:'C' is not one of []
+t7_crash.yaml:40:7:40:30:E3002:2 does not match any of the regexes: '.*'

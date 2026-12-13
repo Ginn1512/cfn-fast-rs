@@ -1,0 +1,10 @@
+Resources:
+  T:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      NetworkMode: awsvpc
+      ContainerDefinitions:
+        - Name: c
+          Image: nginx
+          PortMappings:
+            - {HostPort: 8080, ContainerPort: 80}

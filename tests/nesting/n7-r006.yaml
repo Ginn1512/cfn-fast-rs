@@ -1,0 +1,8 @@
+Parameters:
+  P: &q {Type: String}
+Resources:
+  B:
+    Type: AWS::S3::Bucket
+    Metadata:
+      k0:
+        - !Foo [[!Bar {b: {a: {a: {a: [{a: {a: [!Foo [[!Foo [[[{a: !Foo [{a: {a: [{a: [{a: {a: [[!Foo [{a: [{a: {a: !Bar {b: {a: !Bar {b: [[{a: {a: {a: {a: [!Bar {b: [!Bar {b: {a: [[{a: !Bar {b: [[[!Bar {b: [{a: [!Foo [[[!Foo [{a: {a: {a: [{a: !Bar {b: {a: [{a: {a: [[[!Bar {b: !Foo [{a: {a: !Foo [!Foo [!Foo [!Foo [[!Bar {b: {a: {a: !Bar {b: [[[{a: {a: [!Foo [{a: {a: {a: [!Bar {b: {a: {a: [[[[{a: {a: !Foo [{a: !Bar {b: {a: [[[{a: [[[!Foo [!Bar {b: !Foo [!Foo [!Bar {b: [{a: !Bar {b: !Bar {b: !Foo [[[!Bar {b: [{a: {a: {a: {a: {a: [[{a: [!Foo [!Foo [!Bar {b: [{a: {a: [[[[!Foo [{a: {a: {a: [[[{a: [{a: [{a: {a: {a: !Bar {b: {a: [{a: !Bar {b: !Foo [{a: {a: {a: {a: [{a: !Bar {b: [[!Foo [!Foo [!Bar {b: {a: {a: {a: !Foo [!Bar {b: !Foo [[{a: [[[!Foo [{a: {a: {a: {a: !Bar {b: [[{a: {a: {a: {a: [[[{a: [{a: !Foo [!Bar {b: {a: !Bar {b: !Foo [!Foo [{a: [[{a: !Foo [!Bar {b: !Bar {b: [{a: !Foo [!Bar {b: {a: !Foo [[[[!Bar {b: !Foo [{a: !Bar {b: !Bar {b: {a: [!Foo [!Foo [!Bar {b: {a: !Bar {b: {a: [!Foo [[[[[{a: [[{a: {a: {a: !Bar {b: [!Bar {b: {a: !Foo [{a: !Bar {b: [{a: !Foo [!Foo [{a: !Bar {b: !Bar {b: !Bar {b: !Bar {b: {a: [[{a: !Bar {b: !Bar {b: {a: [[!Bar {b: {a: [[{a: {a: [{a: {a: {a: {a: {a: !Bar {b: [{a: {a: {a: !Foo [{a: [[!Foo [{a: {a: {a: !Foo [~]}}}]]]}]}}}]}}}}}}]}}]]}}]]}}}}]]}}}}}}]]}]}}]}}]}}}}]]}]]]]]]}}}}]]]}}}}]}]]]]}}]}]}}]}]]}]]}}}]}]}]]]}}}}]]}}}}}]]]]}]]}]}}}}]]]]}}]}}}}]}}]}}}}}]}]}]]]}}}]]]]]}}]}]]]}]]}}}}}]}]]]}}}]}]]}]]]]}]]]}}}]}}]]]]}}}]}}}]]}}]]]}}}}]]]]]}}]}]]]}}]}}}]}}}]]]]]}]}]]]}}]]}}]}]}}}}]]}}}}}]}]]]}}]}]}}]}]]]]]]}}]}}}}]]

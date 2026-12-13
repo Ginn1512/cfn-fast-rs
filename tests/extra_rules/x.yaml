@@ -1,0 +1,15 @@
+Parameters:
+  DbPassword:
+    Type: String
+Rules:
+  R:
+    Assertions:
+      - Assert: !Equals [!Ref DbPassword, x]
+        AssetDescription: typo
+Resources:
+  G:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: x
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 22, ToPort: 22, CidrIp: 0.0.0.0/0}

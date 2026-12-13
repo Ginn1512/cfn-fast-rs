@@ -1,0 +1,1 @@
+{"AWSTemplateFormatVersion": "2010-09-09", "Resources": {"IamPipeline": {"DeletionPolicy": "Delete", "UpdateReplacePolicy": "Delete", "Type": "AWS::CloudFormation::Stack", "Properties": {"TemplateURL": {"Fn::Sub": "10.0.0.0/33"}, "Parameters": {"DeploymentName": "iam-pipeline", "Deploy": "auto"}}}}}

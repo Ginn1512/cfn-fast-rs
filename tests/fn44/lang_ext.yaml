@@ -1,0 +1,16 @@
+Transform: AWS::LanguageExtensions
+Parameters:
+  L:
+    Type: CommaDelimitedList
+Resources:
+  B:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: {"Ref": "Missing"}
+      Tags:
+        - Key: a
+          Value: {"Ref": {"Fn::Sub": "x"}}
+        - Key: b
+          Value: !Ref Missing2
+        - Key: c
+          Value: {Ref: L}

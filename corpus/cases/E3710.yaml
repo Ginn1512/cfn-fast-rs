@@ -1,0 +1,4 @@
+Resources:
+  L:
+    Type: AWS::QLDB::Ledger
+    Properties: {PermissionsMode: STANDARD}

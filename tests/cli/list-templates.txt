@@ -1,0 +1,7 @@
+args: -L templates/bad/duplicate.yaml templates/bad/*.json
+stdin: 
+code: 0
+---
+templates/bad/duplicate.json
+templates/bad/duplicate.yaml
+templates/bad/json_parse.json

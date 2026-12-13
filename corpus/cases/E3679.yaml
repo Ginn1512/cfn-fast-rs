@@ -1,0 +1,6 @@
+Resources:
+  B:
+    Type: AWS::ElasticLoadBalancing::LoadBalancer
+    Properties:
+      AvailabilityZones: [us-east-1a]
+      Listeners: [{InstancePort: '80', LoadBalancerPort: '443', Protocol: HTTPS}]

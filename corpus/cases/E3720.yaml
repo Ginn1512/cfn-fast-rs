@@ -1,0 +1,8 @@
+Resources:
+  D:
+    Type: AWS::RDS::DBInstance
+    Properties:
+      DBInstanceClass: db.t3.micro
+      Engine: mysql
+      AllocatedStorage: '20'
+      KmsKeyId: alias/aws/rds

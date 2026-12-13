@@ -1,0 +1,7 @@
+5:7:5:14:W2531:Runtime 'python3.9' was deprecated on '2025-12-15'. Creation was disabled on '2027-07-29' and update on '2027-08-31'. Please consider updating to 'python3.14'
+9:19:9:26:E2530:'python3.9' is not supported for 'SnapStart' enabled functions
+9:19:9:26:W2530:'SnapStart' is enabled but an 'AWS::Lambda::Version' resource is not attached
+13:7:13:14:E2531:Runtime 'java8' was deprecated on '2024-01-08'. Creation was disabled on '2024-02-08' and update on '2027-08-31'. Please consider updating to 'java25'
+13:7:13:14:E3677:'java8' does not match '^(nodejs.*|python.*)$'
+18:9:18:16:E2530:'java8' is not supported for 'SnapStart' enabled functions
+18:9:18:16:W2530:'SnapStart' is enabled but an 'AWS::Lambda::Version' resource is not attached

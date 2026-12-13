@@ -1,0 +1,8 @@
+Resources:
+  S:
+    Type: AWS::ApiGateway::Stage
+    Properties:
+      RestApiId: abc123
+      StageName: s
+      MethodSettings:
+        - {ResourcePath: nopath, HttpMethod: GET, CachingEnabled: true}

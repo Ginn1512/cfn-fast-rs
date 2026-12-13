@@ -1,0 +1,1 @@
+{"Resources": {"IamRoleModule": {"Type": "Some::IAM::Role::MODULE", "Properties": {"Tags": [{"Key": "key1", "Value": "value1"}]}, "CreationPolicy": "arn:aws:iam::123456789012:role/x"}}}

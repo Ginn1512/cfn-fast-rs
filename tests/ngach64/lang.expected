@@ -1,0 +1,14 @@
+10:22:10:45:E1031:Fn::ToJsonString is not supported without 'AWS::LanguageExtensions' transform
+11:7:11:14:E1030:Fn::Length is not supported without 'AWS::LanguageExtensions' transform
+12:7:12:12:E1031:Fn::ToJsonString is not supported without 'AWS::LanguageExtensions' transform
+14:7:14:16:E1030:Fn::Length is not supported without 'AWS::LanguageExtensions' transform
+16:11:16:14:E1030:Fn::Length is not supported without 'AWS::LanguageExtensions' transform
+17:11:17:16:E1031:Fn::ToJsonString is not supported without 'AWS::LanguageExtensions' transform
+21:7:21:10:E3028:None is not of type 'object', 'array', 'string', 'integer', 'number', 'boolean'
+25:22:25:30:E3009:Additional properties are not allowed ('contentx' was unexpected. Did you mean 'content'?)
+26:11:26:19:E3009:'vpc-zzz' is not of type 'object'
+2:34:2:57:E1031:Fn::ToJsonString is not supported without 'AWS::LanguageExtensions' transform
+31:5:31:10:E1030:Fn::Length is not supported without 'AWS::LanguageExtensions' transform
+3:34:3:53:E1030:Fn::Length is not supported without 'AWS::LanguageExtensions' transform
+9:27:9:50:E1031:Fn::ToJsonString is not supported without 'AWS::LanguageExtensions' transform
+9:52:9:71:E1030:Fn::Length is not supported without 'AWS::LanguageExtensions' transform

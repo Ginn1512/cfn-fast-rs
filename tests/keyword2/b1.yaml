@@ -1,0 +1,103 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Parameters:
+  Secret:
+    Type: String
+    NoEcho: true
+  Odd:
+    Type: List<AWS::EC2::KeyPair::KeyName>
+  Bad:
+    Type: Strin
+Resources:
+  Fn:
+    Type: AWS::Serverless::Function
+    Connectors:
+      A: {}
+    DependsOn:
+      - Missing
+      - Db
+    Properties:
+      Handler: index.handler
+      Runtime: python3.12
+      CodeUri: s3://bucket/key
+  Db:
+    Type: AWS::RDS::DBInstance
+    DependsOn: Db
+    Properties:
+      Engine: mysql
+      ReplicaMode: mounted
+      MasterUserPassword: !Ref Secret
+      AvailabilityZone: us-east-1a
+      DBInstanceClass: db.t3.micro
+  Eip:
+    Type: AWS::EC2::EIP
+    Properties:
+      Domain: Standardx
+  Asg:
+    Type: AWS::AutoScaling::AutoScalingGroup
+    Properties:
+      MinSize: "1"
+      MaxSize: "1"
+      HealthCheckType: "ELB, EC2"
+      AvailabilityZones: [us-east-1b, all]
+  Inst:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: ami-12345678
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          VirtualName: ephemeral0
+          Ebs:
+            VolumeType: gp2
+            Iops: 100
+            VolumeSize: 10
+  Rec:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      Name: www.example.org
+      HostedZoneName: example.com
+      Type: A
+      TTL: "60"
+      ResourceRecords: [1.2.3.4]
+  Bucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      IntelligentTieringConfigurations:
+        - Id: t
+          Status: Enabled
+          Tierings:
+            - AccessTier: ARCHIVE_ACCESS
+              Days: 80
+            - AccessTier: DEEP_ARCHIVE_ACCESS
+              Days: "800"
+  Plan:
+    Type: AWS::Backup::BackupPlan
+    Properties:
+      BackupPlan:
+        BackupPlanName: p
+        BackupPlanRule:
+          - RuleName: r
+            TargetBackupVault: v
+            Lifecycle:
+              DeleteAfterDays: 100
+              MoveToColdStorageAfterDays: 30
+  Stage:
+    Type: AWS::ApiGateway::Stage
+    Properties:
+      RestApiId: abc
+      MethodSettings:
+        - HttpMethod: GET
+          ResourcePath: /x
+  Pipe:
+    Type: AWS::CodePipeline::Pipeline
+    Properties:
+      RoleArn: arn:aws:iam::123456789012:role/r
+      ArtifactStore: {Type: S3, Location: b}
+      Stages:
+        - Name: One
+          Actions:
+            - Name: A
+              ActionTypeId: {Category: Build, Owner: AWS, Provider: CodeBuild, Version: "1"}
+        - Name: Two
+          Actions:
+            - Name: B
+              ActionTypeId: {Category: Source, Owner: AWS, Provider: S3, Version: "1"}

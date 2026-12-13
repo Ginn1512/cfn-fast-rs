@@ -1,0 +1,19 @@
+Resources:
+  V:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.0.0.0/16
+      InstanceTenancy: !Ref AWS::Region
+  P:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      Schema:
+        - AttributeDataType: !Ref AWS::Region
+          Name: email
+  P2:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: userpool
+      Schema:
+        - AttributeDataType: !Ref AWS::Region
+          Name: email

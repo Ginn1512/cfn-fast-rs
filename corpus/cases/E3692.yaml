@@ -1,0 +1,8 @@
+Resources:
+  C:
+    Type: AWS::RDS::DBCluster
+    Properties:
+      Engine: mysql
+      StorageType: io1
+      AllocatedStorage: 100
+      DBClusterInstanceClass: db.m5d.large

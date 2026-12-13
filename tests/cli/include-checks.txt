@@ -1,0 +1,4 @@
+args: -c I -f quiet templates/good/generic.yaml
+stdin: 
+code: 0
+---

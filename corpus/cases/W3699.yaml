@@ -1,0 +1,4 @@
+Resources:
+  D:
+    Type: AWS::RDS::DBInstance
+    Properties: {Engine: mysql, DBInstanceClass: db.t3.micro, AllocatedStorage: '20', ReplicaMode: open-read-only}

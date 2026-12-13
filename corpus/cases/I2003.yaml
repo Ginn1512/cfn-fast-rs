@@ -1,0 +1,32 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Parameters:
+  Good:
+    Type: String
+    AllowedPattern: "^[a-zA-Z][-a-zA-Z0-9]*$"
+  Open:
+    Type: String
+    AllowedPattern: "^(arn:aws:[a-z0-9-]+"
+  Range:
+    Type: String
+    AllowedPattern: "[z-a]+"
+  Escape:
+    Type: String
+    AllowedPattern: "\\q\\d+"
+  Prop:
+    Type: String
+    AllowedPattern: "\\p{Foo}"
+  Repeat:
+    Type: String
+    AllowedPattern: "**"
+  Flags:
+    Type: String
+    AllowedPattern: "(?a)(?u)x"
+  Lines:
+    Type: String
+    AllowedPattern: "a\nb)"
+  Fine:
+    Type: String
+    AllowedPattern: "[\\d-z](?i)abc\\p{L}"
+Resources:
+  Topic:
+    Type: AWS::SNS::Topic

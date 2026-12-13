@@ -1,0 +1,18 @@
+Resources:
+  F:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.9
+      Handler: index.handler
+      Role: arn:aws:iam::123456789012:role/x
+      Code: {ZipFile: x}
+      SnapStart: {ApplyOn: PublishedVersions}
+  G:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: java8
+      Handler: index.handler
+      Role: arn:aws:iam::123456789012:role/x
+      Code: {ZipFile: x}
+      SnapStart:
+        ApplyOn: PublishedVersions

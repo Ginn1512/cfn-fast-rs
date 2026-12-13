@@ -1,0 +1,45 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Conditions:
+  IsProd: !Equals [!Ref "AWS::Region", us-east-1]
+Resources:
+  Wait:
+    Type: AWS::CloudFormation::WaitCondition
+    CreationPolicy:
+      ResourceSignal:
+        Timeout: 5
+        Count: "abc"
+        Extra: 1
+      Bad: true
+  Fleet:
+    Type: AWS::AppStream::Fleet
+    CreationPolicy:
+      StartFleet: notbool
+    Properties:
+      InstanceType: stream.standard.small
+      Name: f
+  Sel:
+    Type: AWS::CloudFormation::WaitCondition
+    CreationPolicy: !Select [0, [{ResourceSignal: {Count: 1}}]]
+  Ifd:
+    Type: AWS::CloudFormation::WaitCondition
+    CreationPolicy:
+      ResourceSignal: !If [IsProd, {Count: x}, {Count: 2}]
+  Other:
+    Type: AWS::SNS::Topic
+    CreationPolicy:
+      Whatever: 1
+  Other2:
+    Type: AWS::SNS::Topic
+    CreationPolicy: !Select [0, [a]]
+  Lst:
+    Type: AWS::CloudFormation::WaitCondition
+    CreationPolicy: [1]
+  Str:
+    Type: AWS::AutoScaling::AutoScalingGroup
+    CreationPolicy:
+      AutoScalingCreationPolicy:
+        MinSuccessfulInstancesPercent: !Ref AWS::NoValue
+      ResourceSignal: {Count: !Ref Cnt, Timeout: PT5M}
+    Properties:
+      MaxSize: "1"
+      MinSize: "0"

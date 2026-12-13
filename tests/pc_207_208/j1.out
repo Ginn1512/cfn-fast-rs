@@ -1,0 +1,1 @@
+j1.json:1:260:1:274:E1019:'Missing' is not one of ['LT', 'A', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']

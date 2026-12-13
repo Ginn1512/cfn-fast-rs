@@ -1,0 +1,11 @@
+refin.json:2:96:2:105:E1020:'Missing' is not one of ['Vpc', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7']
+refin.json:3:37:3:49:E3060:'10.0.0.0/24' overlaps with '10.0.0.0/24'
+refin.json:4:81:4:93:E1020:'Missing' is not one of ['Vpc', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7']
+refin.json:4:37:4:49:E3060:'10.0.0.0/24' overlaps with '10.0.0.0/24'
+refin.json:5:37:5:49:E3060:'10.0.0.0/24' overlaps with '10.0.0.0/24'
+refin.json:5:81:5:90:W1020:'Fn::Sub' isn't needed because there are no variables
+refin.json:6:37:6:49:E3060:'10.0.0.0/24' overlaps with '10.0.0.0/24'
+refin.json:7:37:7:49:E3060:'10.0.0.0/24' overlaps with '10.0.0.0/24'
+refin.json:7:81:7:90:W1020:'Fn::Sub' isn't needed because there are no variables
+refin.json:8:37:8:49:E3060:'10.0.0.0/24' overlaps with '10.0.0.0/24'
+refin.json:8:100:8:109:W1020:'Fn::Sub' isn't needed because there are no variables

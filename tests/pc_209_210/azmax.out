@@ -1,0 +1,3 @@
+azmax.yaml:4:5:4:13:E2001:'MaxValue' is not one of ['AllowedPattern', 'AllowedValues', 'ConstraintDescription', 'Default', 'Description', 'MaxLength', 'MinLength', 'NoEcho', 'Type']
+azmax.yaml:4:5:4:13:E2001:'x' is not of type 'number'
+azmax.yaml:8:5:8:15:E3014:Only one of ['InstanceId', 'LaunchConfigurationName', 'LaunchTemplate', 'MixedInstancesPolicy'] is a required property

@@ -1,0 +1,32 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Test
+        run: cargo test --release
+      - name: Lint the cfn-lint fixtures
+        shell: bash
+        run: |
+          ./target/release/cfnrs --version
+          ./target/release/cfnrs -f parseable corpus/templates/good/generic.yaml && echo "generic.yaml: no findings"
+          ./target/release/cfnrs -f parseable corpus/templates/bad/generic.yaml | head -20 || true
+  clippy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - run: cargo clippy --release -- -D warnings

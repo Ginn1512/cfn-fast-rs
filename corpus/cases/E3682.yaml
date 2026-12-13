@@ -1,0 +1,8 @@
+Resources:
+  D:
+    Type: AWS::RDS::DBInstance
+    Properties:
+      DBInstanceClass: db.r5.large
+      Engine: aurora-mysql
+      DBClusterIdentifier: c
+      AllocatedStorage: '20'

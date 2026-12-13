@@ -1,0 +1,7 @@
+# flags: --include-experimental
+Resources:
+  T:
+    Type: AWS::SNS::Topic
+    Metadata:
+      com.aws.cloudformation.Context:
+        mutability: {DisplayName: mutable}

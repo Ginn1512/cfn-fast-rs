@@ -1,0 +1,1 @@
+{"Transform": "StackMetrics", "Resources": {"Bucket1": {"Ref": "AWS::Region"}}}

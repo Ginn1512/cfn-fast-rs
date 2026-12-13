@@ -1,0 +1,4 @@
+1:1:1:2:E0002:Unknown exception while processing rule E3022: "unhashable type: 'dict_node'"
+6:27:6:33:E1028:{'x': 1} is not one of []
+6:27:6:33:E1028:{'x': 1} is not of type 'string'
+11:18:11:28:E1010:{'Fn::GetAtt': 'a'} is not a valid GetAtt. It must specify a resource and an attribute name

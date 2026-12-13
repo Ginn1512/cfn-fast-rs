@@ -1,0 +1,1 @@
+t.yaml:3:5:3:9:E3006:Resource type 'AWS::S3::Bucket' does not exist in 'us-east-1'

@@ -1,0 +1,30 @@
+args: -f json -t templates/bad/core/config_invalid_json.json
+stdin:
+code: 2
+---
+[
+    {
+        "Filename": "templates/bad/core/config_invalid_json.json",
+        "Id": "a13ad428-4640-f916-066b-498d74843ac8",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 7,
+                "LineNumber": 8
+            },
+            "Path": null,
+            "Start": {
+                "ColumnNumber": 6,
+                "LineNumber": 8
+            }
+        },
+        "Message": "did not find expected ',' or ']'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Checks for JSON/YAML formatting errors in your template",
+            "Id": "E0000",
+            "ShortDescription": "Parsing error found when parsing the template",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    }
+]

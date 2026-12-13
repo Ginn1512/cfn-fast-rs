@@ -1,0 +1,6 @@
+-t -- dd.yaml
+-t dd.yaml -- ee.yaml
+-f parseable -t ee.yaml -- dd.yaml
+-r -- dd.yaml
+--regions us-east-1 -- dd.yaml
+-- -t dd.yaml

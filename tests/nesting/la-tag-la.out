@@ -1,0 +1,1 @@
+la-tag-la.yaml:1:1:1:1:E0000:Template could not be parsed: could not determine a constructor for the tag 'tag:yaml.org,2002:python/object/apply:os.system'   in "<unicode string>", line 4, column 17

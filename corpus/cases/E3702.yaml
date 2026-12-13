@@ -1,0 +1,16 @@
+Resources:
+  P:
+    Type: AWS::CodePipeline::Pipeline
+    Properties:
+      RoleArn: arn:aws:iam::123456789012:role/r
+      ArtifactStore: {Type: S3, Location: b}
+      Stages:
+        - Name: S
+          Actions:
+            - Name: a
+              ActionTypeId: {Category: Source, Owner: AWS, Provider: S3, Version: '1'}
+              Configuration: {S3Bucket: b, S3ObjectKey: k}
+        - Name: T
+          Actions:
+            - Name: b
+              ActionTypeId: {Category: Approval, Owner: AWS, Provider: Manual, Version: '1'}

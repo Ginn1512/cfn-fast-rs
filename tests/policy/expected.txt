@@ -1,0 +1,22 @@
+p1.yaml:5:7:5:21:E3510:'Nope' is not one of ['Allow', 'Deny']
+p1.yaml:5:7:5:21:E3510:{'Ref': 'X'} is not of type 'string', 'array'
+p1.yaml:5:7:5:21:E3510:array items are not unique for keys ['Sid']
+p1.yaml:5:7:5:21:E3510:'bad' is not one of ['2008-10-17', '2012-10-17']
+p1.yaml:15:9:15:18:E3510:array items are not unique for keys ['Sid']
+p1.yaml:30:13:34:11:E3512:Only one of ['Principal', 'NotPrincipal'] is a required property
+p1.yaml:34:13:38:3:E3512:Only one of ['Principal', 'NotPrincipal'] is a required property
+p1.yaml:41:7:41:16:E3512:5 is not valid under any of the given schemas
+p1.yaml:41:7:41:16:E3512:'*' was expected
+p1.yaml:41:7:41:16:E3512:'5' does not match '^\\d{12}$'
+p1.yaml:41:7:41:16:E3512:'5' does not match '^arn:(aws[A-Za-z\\-]*?):iam::\\d{12}:(?:root|user|group|role)'
+p1.yaml:41:7:41:16:E3512:'5' does not match '^arn:(aws[A-Za-z\\-]*?):sts::\\d{12}:(?:assumed-role|root|federated-user)'
+p1.yaml:41:7:41:16:E3512:'5' does not match '^arn:(aws[A-Za-z\\-]*?):iam::cloudfront:user/.+$'
+p1.yaml:45:7:45:31:E3530:'bad' is not valid under any of the given schemas
+p1.yaml:45:7:45:31:E3530:'*' was expected
+p1.yaml:45:7:45:31:E3530:'bad' does not match '^\\d{12}$'
+p1.yaml:45:7:45:31:E3530:'bad' does not match '^arn:(aws[A-Za-z\\-]*?):iam::\\d{12}:(?:root|user|role)'
+p1.yaml:45:7:45:31:E3530:'bad' does not match '^arn:(aws[A-Za-z\\-]*?):sts::\\d{12}:(?:assumed-role|root|federated-user)'
+p1.yaml:45:7:45:31:E3530:'bad' does not match '^arn:(aws[A-Za-z\\-]*?):iam::cloudfront:user/.+$'
+p1.yaml:48:5:48:15:E3710:Resource type 'AWS::QLDB::Ledger' is from a service that was shut down on 2025-07-31
+p1.yaml:57:7:57:11:E3024:array items are not unique for keys ['Key']
+p1.yaml:59:11:59:16:E3024:'1' is not one of ['', 'af-south-1', 'ap-east-1', 'ap-east-2', 'ap-northeast-1', 'ap-northeast-2', 'ap-northeast-3', 'ap-south-1', 'ap-south-2', 'ap-southeast-1', 'ap-southeast-2', 'ap-southeast-3', 'ap-southeast-4', 'ap-southeast-5', 'ap-southeast-6', 'ap-southeast-7', 'ca-west-1', 'ca-central-1', 'cn-north-1', 'cn-northwest-1', 'eu-central-1', 'eu-central-2', 'eu-north-1', 'eu-south-1', 'eu-south-2', 'eu-west-1', 'eu-west-2', 'eu-west-3', 'il-central-1', 'me-south-1', 'me-central-1', 'mx-central-1', 'sa-east-1', 'us-east-1', 'us-east-2', 'us-gov-east-1', 'us-gov-west-1', 'us-west-1', 'us-west-2', 'us-iso-east-1', 'us-iso-west-1', 'us-isob-east-1', 'us-isob-west-1', 'us-isof-east-1', 'us-isof-south-1', 'eu-isoe-west-1', 'eusc-de-east-1']

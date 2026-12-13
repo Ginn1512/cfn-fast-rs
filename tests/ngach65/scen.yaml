@@ -1,0 +1,65 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Parameters:
+  Env:
+    Type: String
+    AllowedValues: [prod, dev]
+  Free:
+    Type: String
+Conditions:
+  IsProd: !Equals [!Ref Env, prod]
+  IsDev: !Equals [!Ref Env, dev]
+  IsFree: !Equals [!Ref Free, "yes"]
+  Both: !And [!Condition IsProd, !Condition IsFree]
+Resources:
+  Pol:
+    Type: AWS::IAM::Policy
+    Properties:
+      PolicyDocument: {}
+      Roles: !If [IsProd, [r1], !Ref AWS::NoValue]
+      PolicyName: !If [IsDev, n, !Ref AWS::NoValue]
+  Pol2:
+    Type: AWS::IAM::Policy
+    Condition: IsProd
+    Properties:
+      PolicyDocument: {}
+      Users: !If [IsDev, [u1], !Ref AWS::NoValue]
+      PolicyName: !If [IsFree, n, !Ref AWS::NoValue]
+  Inst:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: ami-12345678
+      BlockDeviceMappings:
+        - VirtualName: !If [IsProd, ephemeral0, /dev/sdb]
+        - DeviceName: /dev/sdc
+          VirtualName: !If [IsFree, ephemeral1, !If [IsDev, /dev/sdd, ephemeral2]]
+        - !If [Nope, {DeviceName: /dev/sde}, {VirtualName: x}]
+        - DeviceName: /dev/sdf
+          VirtualName: !If [IsDev, ephemeral3, /dev/sdg]
+          Ebs:
+            VolumeSize: !If [IsProd, 10, !Ref AWS::NoValue]
+      Tags:
+        - !If [Nope, {Key: a, Value: b}, {Value: c}]
+        - !If [IsDev, {Key: a, Value: b}, {Value: c}]
+        - Fn::If:
+            - IsProd
+            - {Key: k}
+            - Fn::If: [IsDev, {Value: v}, !Ref AWS::NoValue]
+  Inst2:
+    Type: AWS::EC2::Instance
+    Condition: Both
+    Properties:
+      ImageId: ami-12345678
+      BlockDeviceMappings:
+        Fn::If:
+          - IsDev
+          - - VirtualName: /dev/sdh
+          - - DeviceName: /dev/sdi
+              VirtualName: !If [IsProd, /dev/sdj, ephemeral4]
+  Fun:
+    Type: AWS::Lambda::Function
+    Properties:
+      Role: arn:aws:iam::123456789012:role/x
+      Code: {ZipFile: x}
+      Handler: index.handler
+      Runtime: python3.12
+      Architectures: [x86_64, !If [IsProd, arm64, !Ref AWS::NoValue], !If [IsDev, x86_64, !Ref AWS::NoValue]]

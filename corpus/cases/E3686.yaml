@@ -1,0 +1,7 @@
+Resources:
+  C:
+    Type: AWS::RDS::DBCluster
+    Properties:
+      Engine: aurora-mysql
+      EngineMode: serverless
+      ServerlessV2ScalingConfiguration: {MinCapacity: 1, MaxCapacity: 2}

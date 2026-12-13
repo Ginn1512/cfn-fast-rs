@@ -1,0 +1,2 @@
+ignore_checks: [W3005, W2001]
+mandatory_checks: [W2]

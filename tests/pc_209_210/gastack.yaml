@@ -1,0 +1,10 @@
+Resources:
+  S: {Type: AWS::CloudFormation::Stack, Properties: {TemplateURL: https://x/y}}
+  T1: {Type: AWS::SNS::Topic, Properties: {TopicName: {"Fn::GetAtt": [S, 5]}}}
+  T2: {Type: AWS::SNS::Topic, Properties: {TopicName: {"Fn::GetAtt": [S, ""]}}}
+  T3: {Type: AWS::SNS::Topic, Properties: {TopicName: {"Fn::GetAtt": [S, "${AWS::Region}"]}}}
+  T4: {Type: AWS::SNS::Topic, Properties: {TopicName: {"Fn::GetAtt": [S, Outputs.X]}}}
+  T5: {Type: AWS::SNS::Topic, Properties: {TopicName: {"Fn::GetAtt": [S, Outputs]}}}
+  T6: {Type: AWS::SNS::Topic, Properties: {TopicName: !GetAtt [S, !Ref AWS::Region]}}
+  T7: {Type: AWS::SNS::Topic, Properties: {TopicName: {"Fn::GetAtt": [S, null]}}}
+  T8: {Type: AWS::SNS::Topic, Properties: {TopicName: {"Fn::GetAtt": null}}}

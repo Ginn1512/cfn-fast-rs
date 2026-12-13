@@ -1,0 +1,9 @@
+w4012b.yaml:12:9:12:16:W4012:B: 'mutable' does not match expected shape. True is not of type 'string'. Fix the field to match the expected shape: one of: must-never-change, change-with-constraints, review-required, free-to-tune.
+w4012b.yaml:12:9:12:16:W4012:B: 'mutable' value 'True' is not a recognized value. Use one of the allowed values: must-never-change, change-with-constraints, review-required, free-to-tune.
+w4012b.yaml:13:9:13:13:W4012:B: 'must.0' does not match expected shape. True is not of type 'string'. Fix the field to match the expected shape: array of strings.
+w4012b.yaml:13:9:13:13:W4012:B: 'must.1' does not match expected shape. None is not of type 'string'. Fix the field to match the expected shape: array of strings.
+w4012b.yaml:13:9:13:13:W4012:B: 'must.2' does not match expected shape. 1.5 is not of type 'string'. Fix the field to match the expected shape: array of strings.
+w4012b.yaml:14:9:14:13:W4012:B: 'deps.1' does not match expected shape. 4 is not of type 'string'. Fix the field to match the expected shape: array of strings.
+w4012b.yaml:18:9:18:14:W4012:B: 'owner' belongs at template level. Move the field to the correct level. Template level: arch, must, owner, ref. Resource level: deps, must, mutability, mutable, trust, why.
+w4012b.yaml:19:9:19:12:W4012:B: 'ref' belongs at template level. Move the field to the correct level. Template level: arch, must, owner, ref. Resource level: deps, must, mutability, mutable, trust, why.
+w4012b.yaml:2:3:2:33:W4012:Template: 'Context' does not match expected shape. Expected a mapping of Context fields, got a scalar/list. Fix the field to match the expected shape: object.

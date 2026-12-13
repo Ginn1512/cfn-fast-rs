@@ -1,0 +1,1 @@
+{"Transform": "arn:aws:iam::123456789012:role/x", "Resources": {"Function": {"Type": "AWS::Serverless::Application", "Properties": {"Location": "path/"}}}}

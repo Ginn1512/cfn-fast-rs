@@ -1,0 +1,2 @@
+t.yaml:7:5:7:15:E9001:['Resources', 'Q1', 'Properties', 'MessageRetentionPeriod'] must be defined
+t.yaml:27:5:27:15:E9001:['Resources', 'Q3', 'Properties', 'MessageRetentionPeriod'] must be defined

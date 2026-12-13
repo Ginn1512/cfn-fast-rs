@@ -1,0 +1,8 @@
+args: -f quiet -t templates/bad/string.yaml templates/bad/duplicate.yaml
+stdin: 
+code: 2
+---
+E0000: Parsing error found when parsing the template templates/bad/duplicate.yaml:3
+E0000: Parsing error found when parsing the template templates/bad/duplicate.yaml:9
+E0000: Parsing error found when parsing the template templates/bad/duplicate.yaml:13
+E0000: Parsing error found when parsing the template templates/bad/string.yaml:1

@@ -1,0 +1,5 @@
+nestif.json:1:1:1:2:E0002:Unknown exception while processing rule E3043: "object of type 'int' has no len()"
+nestif.json:1:488:1:496:E1028:99999999999 is not of type 'array'
+nestif.json:1:237:1:250:W3002:This code may only work with 'package' cli command
+nestif.json:1:383:1:396:W3002:This code may only work with 'package' cli command
+nestif.json:1:85:1:96:W8001:Condition IsUsWest2 not used

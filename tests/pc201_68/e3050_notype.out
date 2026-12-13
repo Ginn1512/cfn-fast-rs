@@ -1,0 +1,4 @@
+6:7:6:18:E1020:'Role' is not one of ['Project', 'Project2', 'Role2', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+10:3:10:7:E3001:'Type' is a required property
+17:7:17:18:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be '/test/'.
+25:7:25:31:E3530:'Statement' is a required property

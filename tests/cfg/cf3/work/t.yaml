@@ -1,0 +1,14 @@
+Resources:
+  Zq:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: "bad name!"
+  Queue:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: "10"
+      FifoQueue: "true"
+  Topic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: Zzz_topic

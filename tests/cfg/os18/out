@@ -1,0 +1,1 @@
+t.yaml:10:5:10:9:E3006:Resource type 'AWS::SNS::Topic' does not exist in 'us-east-1'

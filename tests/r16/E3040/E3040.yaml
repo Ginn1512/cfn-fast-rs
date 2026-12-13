@@ -1,0 +1,57 @@
+Conditions:
+  IsProd: !Equals [!Ref AWS::Region, us-east-1]
+Resources:
+  T:
+    Type: My::Org::Thing
+    Properties:
+      Ro: a
+      Rw: b
+      Rs: c
+      Rr: d
+      Obj: {In: e}
+      Lst: [{N: f}, {N: g}]
+      Arr: [h, i]
+      Num: 1
+  U:
+    Type: My::Org::Thing
+    Condition: IsProd
+    Properties:
+      Ro: !If [IsProd, a, !Ref AWS::NoValue]
+      Rs: !Ref AWS::Region
+      Obj: !If [IsProd, {In: x}, {In: y}]
+      Lst: !If [IsProd, [{N: z}], !Ref AWS::NoValue]
+  A:
+    Type: My::Org::A
+    Properties:
+      Ro: a
+      Ro2: b
+  C:
+    Type: My::Org::C
+    Properties:
+      Ro: a
+  D:
+    Type: My::Org::D
+    Properties:
+      Ro: a
+      Ro2: b
+  E:
+    Type: My::Org::E
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks: [E3040]
+    Properties:
+      Ro2: a
+  E2:
+    Type: My::Org::E
+    Properties:
+      Ro2: !Ref AWS::Region
+  F:
+    Type: My::Org::F
+    Properties:
+      S1: a
+      S2: a
+      S3: a
+      S4: a
+      S5: a
+      S6: a

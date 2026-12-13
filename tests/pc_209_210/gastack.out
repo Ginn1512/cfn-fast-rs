@@ -1,0 +1,8 @@
+gastack.yaml:3:44:3:53:E1010:Exception "a bytes-like object is required, not 'int'" raised while validating 'fn_getatt'
+gastack.yaml:4:74:4:76:E1010:'' is not one of ['Outputs..*'] in ['us-east-1']
+gastack.yaml:5:74:5:90:E1010:'${AWS::Region}' is not one of ['Outputs..*'] in ['us-east-1']
+gastack.yaml:5:74:5:90:E1029:Found an embedded parameter "${AWS::Region}" outside of an "Fn::Sub" at Resources/T3/Properties/TopicName/Fn::GetAtt/1
+gastack.yaml:7:74:7:81:E1010:'Outputs' is not one of ['Outputs..*'] in ['us-east-1']
+gastack.yaml:8:67:8:83:E1010:'us-east-1' is not one of ['Outputs..*'] in ['us-east-1'] when {'Ref': 'AWS::Region'} is resolved
+gastack.yaml:9:44:9:53:E1010:Exception "a bytes-like object is required, not 'NoneType'" raised while validating 'fn_getatt'
+gastack.yaml:10:44:10:53:E1010:Exception "'NoneType' object is not subscriptable" raised while validating 'fn_getatt'

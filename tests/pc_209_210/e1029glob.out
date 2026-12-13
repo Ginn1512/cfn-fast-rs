@@ -1,0 +1,4 @@
+e1029glob.json:1:113:1:122:E1001:'${AWS::Region}' is not of type 'object'
+e1029glob.json:1:113:1:122:E1029:Found an embedded parameter "${AWS::Region}" outside of an "Fn::Sub" at Globals
+e1029glob.json:1:1:1:352:E1029:Found an embedded parameter "${AWS::Region}" outside of an "Fn::Sub" at 
+e1029glob.json:1:221:1:230:W2533:Properties ['Runtime'] missing for zip file deployment at Resources/Function/Properties

@@ -1,0 +1,1 @@
+{"Resources": {"Bucket1": {"Type": "AWS::S3::Bucket", "Properties": {}}, "Bucket2": {"Type": "AWS::S3::Bucket", "Properties": {"BucketName": "test"}}, "BucketPolicy": {"Type": "AWS::S3::BucketPolicy", "Properties": {"Bucket": {"Ref": "Bucket2"}, "PolicyDocument": {"Version": "2012-10-17", "Statement": "sg-12345"}}}}}

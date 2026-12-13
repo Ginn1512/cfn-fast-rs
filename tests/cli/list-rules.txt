@@ -1,0 +1,664 @@
+args: -l
+stdin: 
+code: 0
+---
+E0000: Parsing error found when parsing the template
+Checks for JSON/YAML formatting errors in your template
+E0001: Error found when transforming the template
+Errors found when performing transformation on the template
+E0002: Error processing rule on the template
+Errors found when processing a rule on the template
+E0003: Error with cfn-lint configuration
+Error as a result of the cfn-lint configuration
+E0100: Validate deployment file configuration
+Validate if a deployment file has the correct syntax for one of the supported formats
+E0200: Validate parameter file configuration
+Validate if a parameter file has the correct syntax for one of the supported formats
+E1001: Basic CloudFormation Template Configuration
+Making sure the basic CloudFormation template components are properly configured
+E1002: Validate if a template size is too large
+Check the size of the template is less than the upper limit
+E1003: Validate the max size of a description
+Check if the size of the template description is less than the upper limit
+E1004: Template description can only be a string
+Template description can only be a string
+E1005: Validate Transform configuration
+Validate that the transforms section of a template is properly configured
+E1010: GetAtt validation of parameters
+Validates that GetAtt parameters are to valid resources and properties of those resources
+E1011: FindInMap validation of configuration
+Making sure the function is a list of appropriate config
+E1015: GetAz validation of parameters
+Making sure the GetAz function is properly configured
+E1016: ImportValue validation of parameters
+Making sure the ImportValue function is properly configured
+E1017: Select validation of parameters
+Making sure the Select function is properly configured
+E1018: Split validation of parameters
+Making sure the split function is properly configured
+E1019: Sub validation of parameters
+Making sure the sub function is properly configured
+E1020: Ref validation of value
+Making sure the Ref has a String value (no other functions are supported)
+E1021: Base64 validation of parameters
+Making sure the Base64 function is properly configured
+E1022: Join validation of parameters
+Making sure the join function is properly configured
+E1024: Cidr validation of parameters
+Making sure the function CIDR is a list with valid values
+E1027: Check dynamic references secure strings are in supported locations
+Dynamic References Secure Strings are only supported for a small set of resource properties.  Validate that they are being used in the correct location when checking values and Fn::Sub in resource properties. Currently doesn't check outputs, maps, conditions, parameters, and descriptions.
+E1028: Check Fn::If structure for validity
+Check Fn::If to make sure its valid.  Condition has to be a string.
+E1029: Sub is required if a variable is used in a string
+If a substitution variable exists in a string but isn't wrapped with the Fn::Sub function the deployment will fail.
+E1030: Length validation of parameters
+Making sure Fn::Length is configured correctly
+E1031: ToJsonString validation of parameters
+Making sure Fn::ToJsonString is configured correctly
+E1032: Validates ForEach functions
+Validates that ForEach parameters have a valid configuration
+E1033: GetStackOutput validation of parameters
+Making sure the GetStackOutput function is properly configured
+E1040: Check if GetAtt matches destination format
+Validate that if source and destination format exists that they match
+E1041: Check if Ref matches destination format
+When source and destination format exists validate that they match in a Ref
+E1050: Validate the structure of a dynamic reference
+Make sure dynamic reference strings have the correct syntax
+E1051: Validate dynamic references to secrets manager are only in resource properties
+Dynamic references from secrets manager can only be used in resource properties
+E1052: Validate dynamic references to SSM are in a valid location
+Dynamic references to SSM parameters are only supported in certain locations
+E1101: Validate an item against additional checks
+Use supplemental logic to validate properties against
+E1103: Validate the format of a value
+Parent rule for validating the format keyword in schemas
+E1150: Validate security group format
+Security groups have to ref/gettatt to a security group or has the valid pattern
+E1151: Validate VPC id format
+Check that a VPC id matches a pattern
+E1152: Validate AMI id format
+Check that a AMI id matches a pattern
+E1153: Validate security group name
+Security group names have to valid pattern
+E1154: Validate VPC subnet id format
+Check that a VPC subnet id matches a pattern
+E1155: Validate CloudWatch logs group name
+Check that a CloudWatch log group name matches a pattern
+E1156: Validate IAM role ARN format
+Validate IAM role ARN validation for ref/gett and string values
+E1157: Validate KMS key ARN format
+Validate KMS key ARN format for ref/getatt and string values
+E1158: Validate SNS topic ARN format
+Validate SNS topic ARN format for ref/getatt and string values
+E1159: Validate ACM certificate ARN format
+Validate ACM certificate ARN format for ref/getatt and string values
+E1160: Validate Lambda function ARN format
+Validate Lambda function ARN format for ref/getatt and string values
+E1161: Validate S3 bucket name format
+Validate S3 bucket name format for ref/getatt and string values
+E1162: Validate KMS key ID format
+Validate KMS key ID format for key UUIDs and aliases
+E1164: Validate KMS alias name format
+Validate KMS alias name format for ref/getatt and string values
+E1165: Validate IAM role name format
+Validate IAM role name format for ref/getatt and string values
+E1700: Rules have the appropriate configuration
+Making sure the Rules section is properly configured
+E1701: Validate the configuration of Assertions
+Make sure the Assert value in a Rule is properly configured
+E1702: Validate the configuration of Rules RuleCondition
+Make sure the RuleCondition in a Rule is properly configured
+E2001: Parameters have appropriate properties
+Making sure the parameters are properly configured
+E2002: Parameters have appropriate type
+Making sure the parameters have a correct type
+E2003: Parameters have appropriate names
+Check if Parameters are properly named (A-Za-z0-9)
+E2010: Parameter limit not exceeded
+Check the number of Parameters in the template is less than the upper limit
+E2011: Validate the name for a parameter
+Validate the name of a parameter with special handling of the max length length
+E2015: Default value is within parameter constraints
+Making sure the parameters have a default value inside AllowedValues, MinValue, MaxValue, AllowedPattern
+E2529: Check for SubscriptionFilters have beyond 5 attachments to a CloudWatch Log Group
+The current limit for a CloudWatch Log Group is they can have 5 subscription filters. We will look for duplicate LogGroupNames inside Subscription Filters and make sure they are within 5. This doesn't account for any other subscription filters getting set. Filters gated by Conditions are counted per condition scenario, so filters that can never exist at the same time are not counted together.
+E2530: SnapStart supports the configured runtime
+To properly leverage SnapStart, you must have a runtime of Java11 or greater
+E2531: Validate if lambda runtime is deprecated
+Check the lambda runtime has reached the end of life
+E2533: Check if Lambda Function Runtimes are updatable
+Check if an EOL Lambda Runtime is specified and you cannot update the function
+E2900: Validate deployment file parameters are valid against template parameters
+Validates that required properties are provided, allowed values are valid, types are correct, and the pattern matches in a deployment file for the parameters specified in a template
+E3001: Basic CloudFormation Resource Check
+Making sure the basic CloudFormation resources are properly configured
+E3002: Resource properties are invalid
+Making sure that resources properties are properly configured
+E3003: Required Resource properties are missing
+Make sure that Resources properties that are required exist
+E3004: Resource dependencies are not circular
+Check that Resources are not circularly dependent by DependsOn, Ref, Sub, or GetAtt
+E3005: Check DependsOn values for Resources
+Check that the DependsOn values are valid
+E3006: Validate the CloudFormation resource type
+Resource types are validated against the spec accounting for regions
+E3007: Unique resource and parameter names
+All resources and parameters must have unique names
+E3008: Validate an array in order
+Will validate arrays in order for schema validation
+E3009: Check CloudFormation init configuration
+Validate that the items in a CloudFormation init adhere to standards
+E3010: Resource limit not exceeded
+Check the number of Resources in the template is less than the upper limit
+E3011: Check property names in Resources
+Validate property names are property configured in Resources
+E3012: Check resource properties values
+Checks resource property values with Primitive Types for values that match those types.
+E3013: CloudFront Aliases
+CloudFront aliases should contain valid domain names
+E3014: Validate only one of a set of required properties are specified
+Make sure that Resources properties that are required exist. Along with other properties not being specified
+E3015: Validate the resource condition is valid
+Check the condition of a resource to make sure it exists inside the template
+E3016: Check the configuration of a resources UpdatePolicy
+Make sure a resources UpdatePolicy is properly configured
+E3017: Check Properties that need at least one of a list of properties
+Making sure CloudFormation properties that require at least one property from a list. More than one can be included.
+E3018: Check Properties that need only one of a list of properties
+Making sure CloudFormation properties that require only one property from a list. One has to be specified.
+E3019: Validate that all resources have unique primary identifiers
+Use the primary identifiers in a resource schema to validate that resources inside the template are unique
+E3020: Validate that when a property is specified another property should be excluded
+When certain properties are specified other properties should not be included
+E3021: Validate that when a property is specified that other properties should be included
+When certain properties are specified it results in other properties to be required
+E3022: Resource SubnetRouteTableAssociation Properties
+Validate there is only one SubnetRouteTableAssociation per subnet
+E3023: Validate Route53 RecordSets
+Check if all RecordSets are correctly configured
+E3024: Validate tag configuration
+Validates tag values to make sure they have unique keys and they follow pattern requirements
+E3025: Validates RDS DB Instance Class
+Validates the RDS DB instance types based on region and data gathered from the pricing APIs
+E3026: Check Elastic Cache Redis Cluster settings
+Evaluate Redis Cluster groups to make sure automatic failover is enabled when cluster mode is enabled
+E3027: Validate AWS Event ScheduleExpression format
+Validate the formation of the AWS::Event ScheduleExpression
+E3028: Validate the metadata section of a resource
+The metadata section can be unstructured but we do validate the items we can
+E3029: Validate Route53 record set aliases
+When using alias records you can't specify TTL or certain types are allowed
+E3030: Check if properties have a valid value
+Check if properties have a valid value in case of an enumator
+E3031: Check if property values adhere to a specific pattern
+Check if properties have a valid value in case of a pattern (Regular Expression)
+E3032: Check if a array has between min and max number of values specified
+Check array for the number of items in the list to validate they are between the minimum and maximum
+E3033: Check if a string has between min and max number of values specified
+Check strings for its length between the minimum and maximum
+E3034: Check if a number is between min and max
+Check numbers (integers and floats) for its value being between the minimum and maximum
+E3035: Check DeletionPolicy values for Resources
+Check that the DeletionPolicy values are valid
+E3036: Check UpdateReplacePolicy values for Resources
+Check that the UpdateReplacePolicy values are valid
+E3037: Check if a list has duplicate values
+Certain lists don't support duplicate items. Check when duplicates are provided but not supported.
+E3038: Check if Serverless Resources have Serverless Transform
+Check that a template with Serverless Resources also includes the Serverless Transform
+E3039: AttributeDefinitions / KeySchemas mismatch
+Verify the set of Attributes in AttributeDefinitions and KeySchemas match
+E3040: Validate we aren't configuring read only properties
+Read only properties can be configured in a CloudFormation template but they aren't sent to the resource provider code and can cause drift.
+E3041: RecordSet HostedZoneName is a superdomain of or equal to Name
+In a RecordSet, the HostedZoneName must be a superdomain of or equal to the Name being validated
+E3042: Validate at least one essential container is specified
+Check that every TaskDefinition specifies at least one essential container
+E3043: Validate parameters for in a nested stack
+Evalute if parameters for a nested stack are specified and if parameters are specified for a nested stack that aren't required.
+E3044: ECS service using FARGATE or EXTERNAL can only use SchedulingStrategy of REPLICA
+When using a LaunchType of Fargate the SchedulingStrategy has to be Replica
+E3045: Validate AccessControl are set with OwnershipControls
+When using AccessControl other than private you must also configure OwnershipControls. The default is bucket owner enforced which disables ACLs.
+E3046: Validate ECS task logging configuration for awslogs
+When 'awslogs' the options 'awslogs-group' and 'awslogs-region' are required
+E3047: Validate ECS Fargate tasks have the right combination of CPU and memory
+When using a ECS Fargate task there is a specfic combination of memory and cpu that can be used
+E3048: Validate ECS Fargate tasks have required properties and values
+When using a ECS Fargate task there is a specfic combination of required properties and values
+E3049: Validate ECS tasks with dynamic host port have traffic-port ELB target groups
+When using an ECS task definition of host port 0 and associating that container to an ELB the target group has to have a 'HealthCheckPort' of 'traffic-port'
+E3050: Check if REFing to a IAM resource with path set
+Some resources don't support looking up the IAM resource by name. This check validates when a REF is being used and the Path is not '/'
+E3051: Validate the structure of a SSM document
+SSM documents are nested JSON/YAML in CloudFormation this rule adds validation to those documents
+E3052: Validate ECS service requires NetworkConfiguration
+When using an ECS task definition has NetworkMode set to 'awsvpc' then 'NetworkConfiguration' is required
+E3053: Validate ECS task definition is has correct values for 'HostPort'
+The 'HostPort' must either be undefined or equal to the 'ContainerPort' value
+E3054: Validate ECS service using Fargate uses TaskDefinition that allows Fargate
+When using an ECS service with 'LaunchType' of 'FARGATE' the associated task definition must have 'RequiresCompatibilities' specified with 'FARGATE' listed
+E3055: Check CreationPolicy values for Resources
+Check that the CreationPolicy values are valid
+E3056: EC2 health check type cannot be combined with other types
+When specifying multiple health check types for an Auto Scaling group, EC2 cannot be combined with other health check types.
+E3057: Validate that CloudFront TargetOriginId is a specified Origin
+CloudFront TargetOriginId has to map to an Origin Id that is in the same DistributionConfig
+E3058: Validate at least one of the properties are required
+Make sure at least one of the resource properties are included
+E3059: Validate subnet CIDRs are within the CIDRs of the VPC
+When specifying subnet CIDRs for a VPC the subnet CIDRs most be within the VPC CIDRs
+E3060: Validate subnet CIDRs do not overlap with other subnets
+When specifying subnet CIDRs for a VPC the subnet CIDRs most not overlap with eachother
+E3061: Validate the days for tierings in IntelligentTieringConfigurations
+When using AWS::S3::Bucket to configure IntelligentTieringConfigurations the Tierings have minimum and maximum values
+E3062: Validates RDS DB Instance Class based on Engine and EngineVersion
+Validates the RDS DB instance types based on 'Engine' and 'EngineVersion'. 'EngineVersion' is based on the minor version.
+E3063: Validate GuardDuty Detector property exclusivity
+The request failed because both DataSources and Features were provided. You can provide only one; it is recommended to use Features.
+E3064: Validate unique PrivateDnsEnabled per service per VPC
+Only one Interface VPC Endpoint per service can have PrivateDnsEnabled set to true in a VPC. A second endpoint with the same service and PrivateDnsEnabled will fail to create due to a conflicting DNS domain.
+E3065: Check if a list has more unique values than allowed
+Some lists have a maximum number of unique items allowed. Validate that the number of unique items does not exceed the limit.
+E3066: SAM resource attributes require the Serverless Transform
+Connectors and IgnoreGlobals are SAM resource attributes that require the Serverless Transform to be declared
+E3501: Validate SQS queue properties are valid
+Depending on if the queue is FIFO or not the properties and allowed values change. This rule validates properties and values based on the queue type.
+E3502: Validate SQS DLQ queues are the same type
+SQS queues using DLQ have to have the destination queue as the same type (FIFO or standard)
+E3503: ValidationDomain is superdomain of DomainName
+In ValidationDomainOptions, the ValidationDomain must be a superdomain of the DomainName being validated
+E3504: Check minimum 90 period is met between BackupPlan cold and delete
+Check that Backup plans with lifecycle rules have >= 90 days between cold and delete
+E3505: Validate SQS 'VisibilityTimeout' is greater than a function's 'Timeout'
+When attaching a Lambda function to a SQS queue to a Lambda function the SQS 'VisibilityTimeout' has to be greater than or equal to  the lambda functions's 'Timeout'
+E3510: Validate identity based IAM polices
+IAM identity polices are embedded JSON in CloudFormation. This rule validates those embedded policies.
+E3512: Validate resource based IAM polices
+IAM resources polices are embedded JSON in CloudFormation. This rule validates those embedded policies.
+E3513: Validate ECR repository policy
+Private ECR repositories have a policy. This rule validates those policies.
+E3514: Validate IAM resource policy resource ARNs
+Validates an IAM resource policy has a compliant resource ARN
+E3530: Validate IAM trust polices
+IAM trust polices are embedded JSON in CloudFormation. This rule validates those embedded policies.
+E3601: Validate the structure of a StateMachine definition
+Validate the Definition or DefinitionString inside a AWS::StepFunctions::StateMachine resource
+E3615: Validate the period is a valid value
+Valid values are 10, 20, 30, 60, and any multiple of 60.
+E3617: Validate ManagedBlockchain instance type
+Validates the ManagedBlockchain instance types based on region and data gathered from the pricing APIs
+E3620: Validate a DocDB DB Instance class
+Validates the DocDB instance types based on region and data gathered from the pricing APIs
+E3621: Validate the instance types for AppStream Fleet
+Validates the AppStream Fleet instance types based on region and data gathered from the pricing APIs
+E3628: Validate EC2 instance types based on region
+Validates the EC2 instance types based on region and data gathered from the pricing APIs
+E3633: Validate Lambda event source mapping StartingPosition is used correctly
+When 'EventSourceArn' is associate to Kinesis, Kafka, or DynamoDB you must specify 'StartingPosition
+E3634: Validate Lambda event source mapping starting position is used with SQS
+When 'EventSourceArn' is associated to SQS don't specify 'StartingPosition'
+E3635: Validate Neptune DB instance class
+Validates the instance types for Neptune DB based on region and data gathered from the pricing APIs
+E3636: Validate CodeBuild projects using S3 also have Location
+When using 'S3' for 'Type' then you must also specify 'Location'
+E3638: Validate DynamoDB BillingMode pay per request configuration
+When 'BillingMode' is 'PAY_PER_REQUEST' 'ProvisionedThroughput' values must be 0
+E3639: When BillingMode is Provisioned you must specify ProvisionedThroughput
+When 'BillingMode' is 'Provisioned' 'ProvisionedThroughput' is required
+E3640: Validate SageMaker processing instance types based on region
+Validates the SageMaker processing instance types based on region and data gathered from the pricing APIs
+E3641: Validate GameLift Fleet EC2 instance type
+Validates the GameLift Fleet EC2 instance types based on region and data gathered from the pricing APIs
+E3642: Validate SageMaker hosting instance types based on region
+Validates the SageMaker hosting/inference instance types based on region and data gathered from the pricing APIs
+E3643: Validate SageMaker transform instance types based on region
+Validates the SageMaker transform instance types based on region and data gathered from the pricing APIs
+E3644: Validate SageMaker cluster instance types based on region
+Validates the SageMaker cluster instance types based on region and data gathered from the pricing APIs
+E3647: Validate ElastiCache cluster cache node type
+Validates the ElastiCache instance types based on region and data gathered from the pricing APIs
+E3652: Validate Elasticsearch domain cluster instance
+Validates the Elasticsearch instance types based on region and data gathered from the pricing APIs
+E3653: Validate OpenSearch domain cluster instance type
+Validates the OpenSearch instance types based on region and data gathered from the pricing APIs
+E3660: RestApi requires a name when not using an OpenAPI specification
+When using AWS::ApiGateway::RestApi you have to provide 'Name' if you don't provide 'Body' or 'BodyS3Location'
+E3661: Validate Route53 health check has AlarmIdentifier when using CloudWatch
+When 'Type' is 'CLOUDWATCH_METRIC' you must specify 'AlarmIdentifier'
+E3663: Validate Lambda environment variable names aren't reserved
+Lambda reserves a set of environment variable names for its use. This rule validates that the provided environment variable names don't use the reserved variable names
+E3667: Validate RedShift cluster node type
+Validates the RedShift instance types based on region and data gathered from the pricing APIs
+E3670: Validate the instance types for an AmazonMQ Broker
+Validates the instance types for AmazonMQ broker based on region and data gathered from the pricing APIs
+E3671: Validate block device mapping configuration
+Certain volume types require Iops to be specified
+E3672: Validate the cluster node type for a DAX Cluster
+Validates the DAX cluster instance types based on region and data gathered from the pricing APIs
+E3673: Validate if an ImageId is required
+Validate if an ImageID is required. It can be required if the associated LaunchTemplate doesn't specify an ImageID
+E3674: Primary cannoy be True when PrivateIpAddress is specified
+Only specify the private IP address for an instance in one spot
+E3675: Validate EMR cluster instance type
+Validates the EMR cluster instance types based on region and data gathered from the pricing APIs
+E3676: Validate ELBv2 protocols that require certificates have a certificate specified
+When using HTTP or TLS you must specify a certificate
+E3677: Validate Lambda using ZipFile requires an allowable runtime
+Using the ZipFile attribute requires a javascript or python runtime to be specified
+E3678: Using the ZipFile attribute requires a runtime to be specified
+Using the ZipFile attribute requires a runtime to be specified
+E3679: Validate ELB protocols that require certificates have a certificate specified
+When using HTTPS or SSL you must provide a certificate
+E3680: Application load balancers require at least 2 subnets
+
+E3681: Validate target group target type property restrictions
+When a TargetGroup target type is lambda or not there are different restrictions on properties.
+E3682: Validate when using Aurora certain properies aren't required
+When creating an aurora DBInstance don't specify 'AllocatedStorage', 'BackupRetentionPeriod', 'CopyTagsToSnapshot', 'DeletionProtection', 'EnableIAMDatabaseAuthentication', 'MasterUserPassword', or 'StorageEncrypted'
+E3683: Validate target group protocol property restrictions
+When a TargetGroup protocol is HTTP/HTTPS or GENEVE there are different restrictions on properties.
+E3684: Validate target group health check protocol property restrictions
+When a TargetGroup health check protocol is specified there are restrictions on other properties.
+E3685: Container image functions cannot use Handler, Runtime, or Layers
+Functions with PackageType 'Image' cannot specify Handler, Runtime, or Layers properties
+E3686: Validate allowed properties when using a serverless RDS DB cluster
+Validate that when EngineMode is 'serverless' or 'provisioned' that the appropriate allowed properties are provided. If 'EngineMode' is not provided make sure serverless properties don't exist at all.
+E3687: Validate to and from ports based on the protocol
+When using  icmp, icmpv6, tcp, or udp you have to specify the to and from port ranges
+E3688: Validate that to and from ports are both -1
+When ToPort or FromPort are -1 the other one must also be -1. No pairing constraint applies when IpProtocol is -1. For icmp and icmpv6 a FromPort of -1 (all types) requires a ToPort of -1 (all codes).
+E3689: Validate MonitoringInterval and MonitoringRoleArn are used together
+When MonitoringInterval is greater than 0 you need to specify MonitoringRoleArn. If MonitoringRoleArn is specified MonitoringInterval has to be greather than 0.
+E3690: Validate DB Cluster Engine and Engine Version
+Validate the DB Cluster engine along with the engine version
+E3691: Validate DB Instance Engine and Engine Version
+Validate the DB Instance engine along with the engine version
+E3692: Validate Multi-AZ DB cluster configuration
+When creating a Multi-AZ DB Cluster there are required fields and the allowed values are different
+E3693: Validate Aurora DB cluster configuration
+When creating an Aurora DB Cluster there are required fields and the allowed values are different
+E3694: Validates RDS DB Cluster instance class
+Validates the RDS DB Cluster instance types based on region and data gathered from the pricing APIs
+E3695: Validate Elasticache Cluster Engine and Engine Version
+Validate the Elasticache cluster engine along with the engine version
+E3696: LogLevel is not supported when LogFormat is set to Text
+LogLevel is not supported when LogFormat is set to 'Text'. Remove LogLevel from your request or change the LogFormat to 'JSON'
+E3697: Validate Lambda environment variables do not exceed 4 KB
+AWS Lambda limits the total size of all environment variables to 4 KB. If this limit is exceeded, the deployment will fail. This rule measures the size of the compact JSON encoding of the variables and validates the total does not exceed 4096 bytes.
+E3698: API Gateway Stage and Deployment must use the same RestApi
+When an API Gateway Stage references a Deployment, both must reference the same RestApi. A mismatch causes a deployment failure.
+E3699: API Gateway Method and Authorizer must use the same RestApi
+When an API Gateway Method references an Authorizer, both must reference the same RestApi. A mismatch causes a deployment failure.
+E3700: Validate CodePipeline Source actions are only in the first stage
+When using AWS::CodePipeline::Pipeline this rule will validate that Source actions are only used in the first stage
+E3701: Validate input and output artifact names are used properly
+When using AWS::CodePipeline::Pipeline InputArtifacts names have to be previously used OutputArtifact names. Additionally, the OutputArtifacts names have to be unique
+E3702: Validate the number of input and output artifacts in a CodePipeline
+When using AWS::CodePipeline::Pipeline action types have different contraints for InputArtifacts and OutputArtifacts
+E3703: Validate the configuration of a pipeline action
+When definition a CodePipeline certain action types have configuration constraints so this rule validates them
+E3704: Validate TransitEncryptionEnabled is set when using Valkey engine
+When Engine is valkey, TransitEncryptionEnabled must be explicitly set
+E3705: Validate SQS FIFO queue EventSourceMapping BatchSize is at most 10
+When an EventSourceMapping references a FIFO SQS queue, the BatchSize must be at most 10
+E3706: MaxSize must be greater than or equal to MinSize
+Validates that AutoScaling group MaxSize is greater than or equal to MinSize
+E3707: Validate RDS DBInstance Engine matches DBCluster Engine
+When a DBInstance references a DBCluster via DBClusterIdentifier, the Engine property must match between the two resources
+E3708: API Gateway Method AuthorizationType must match Authorizer Type
+When using AuthorizationType 'CUSTOM', the referenced Authorizer must have Type 'TOKEN' or 'REQUEST'. When using AuthorizationType 'COGNITO_USER_POOLS', the Authorizer must have Type 'COGNITO_USER_POOLS'.
+E3709: Validate RDS DBInstance StorageEncrypted matches DBCluster
+When a DBInstance references a DBCluster via DBClusterIdentifier, the StorageEncrypted property must match between the two resources
+E3710: Resource type is from a service that has been shut down
+Checks if a resource type belongs to an AWS service that has reached full shutdown and is no longer available
+E3711: Validate ListenerRule target group protocol is not GENEVE
+When a ListenerRule forwards to a TargetGroup, the TargetGroup protocol must not be GENEVE. GENEVE is only supported with Gateway Load Balancers, not Application or Network Load Balancers.
+E3712: TargetTrackingScaling policy requires ASG MaxSize greater than MinSize
+When using a TargetTrackingScaling policy the referenced AutoScalingGroup must have MaxSize different from MinSize to allow scaling
+E3713: Validate Fargate ECS services use supported log drivers
+When using an ECS service with 'LaunchType' of 'FARGATE' the referenced task definition containers must use a supported log driver ('awslogs', 'splunk', or 'awsfirelens'). Other log drivers like 'json-file' or 'syslog' are not supported on Fargate.
+E3714: Validate LaunchTemplate SecurityGroup and Subnet are in the same VPC
+When a LaunchTemplate references SecurityGroups via 'SecurityGroupIds' and Subnets via 'NetworkInterfaces', the SecurityGroup's VpcId must match the Subnet's VpcId
+E3715: VirtualName must use ephemeral device format when Ebs is absent
+When specifying VirtualName without Ebs in a block device mapping, the value must match 'ephemeralN' (N=0-23) or the deployment will fail.
+E3716: Validate Lambda layer ARN length based on region
+Validates the Lambda layer ARN length based on region. Max length is 176 + len(partition) + len(region).
+E3717: Validate Lambda function Timeout based on CapacityProviderConfig
+The maximum Timeout of 1800 seconds only applies to functions without CapacityProviderConfig. Functions using Lambda Managed Instances (CapacityProviderConfig) can specify a Timeout up to 5400 seconds.
+E3718: Validate API Gateway Authorizer TTL based on type
+AuthorizerResultTtlInSeconds maximum of 3600 only applies to TOKEN and REQUEST authorizers.
+E3719: Validate RDS BackupRetentionPeriod configuration
+BackupRetentionPeriod is not allowed when DBClusterIdentifier is specified. For standalone non-Aurora instances the maximum is 35.
+E3720: Validate StorageEncrypted is set when KmsKeyId is specified
+When specifying a KmsKeyId for a non-custom engine RDS DBInstance, StorageEncrypted must be set to true. Custom engines (custom-*) handle encryption implicitly and do not require StorageEncrypted.
+E3721: Validate ReplicaMode value for Oracle and Db2 engines
+When specifying ReplicaMode for Oracle or Db2 engines, the value must be 'mounted' or 'open-read-only'.
+E3722: Cookies Forward must be a valid enum when CachePolicyId is absent
+When a CloudFront cache behavior does not specify a CachePolicyId, the ForwardedValues Cookies Forward property must be one of 'all', 'none', or 'whitelist'.
+E3723: ResourcePath must start with / when method settings are configured
+When an API Gateway MethodSettings entry includes actual setting properties (LoggingLevel, MetricsEnabled, etc.), the ResourcePath must match the pattern '^/.*$'.
+E3724: Validate Globals section and IgnoreGlobals entries
+The Globals section is only valid in SAM templates. Check that the Serverless transform is declared, validate the Globals section structure, and verify that IgnoreGlobals entries reference valid global property names.
+E3725: Validate FSx file system StorageCapacity based on FileSystemType
+The allowed StorageCapacity range depends on the FileSystemType. Windows file systems allow 32 to 65536 GiB and OpenZFS 64 to 524288 GiB. Lustre has a minimum of 1200 GiB and ONTAP a minimum of 1024 GiB, with no static maximum (the ceiling is an adjustable, account level quota).
+E4001: Metadata Interface have appropriate properties
+Metadata Interface properties are properly configured
+E4002: Validate the configuration of the Metadata section
+Validates that Metadata section is an object and has no null values
+E5001: Check that Modules resources are valid
+Check that Modules resources are valid
+E6001: Check the properties of Outputs
+Validate the property structure for outputs
+E6002: Outputs have required properties
+Making sure the outputs have required properties
+E6003: Check the type of Outputs
+Validate the type of properties in the Outputs section
+E6005: Validate the Output condition is valid
+Check the condition of an output to make sure it exists inside the template
+E6010: Output limit not exceeded
+Check the number of Outputs in the template is less than the upper limit
+E6011: Check property names in Outputs
+Validate property names are property configured in Outputs
+E6101: Validate that outputs values are a string
+Make sure that output values have a type of string
+E6102: Validate that output exports have values of strings
+Make sure output exports have a value of type string
+E7001: Mappings are appropriately configured
+Check if Mappings are properly configured
+E7002: Check property names in Mappings
+Validate property names are property configured in Mappings
+E7010: Max number of properties for Mappings
+Check the number of Mappings in the template is less than the upper limit
+E8001: Conditions have appropriate properties
+Check if Conditions are properly configured
+E8002: Check if the referenced Conditions are defined
+Making sure the used conditions are actually defined in the Conditions section
+E8003: Check Fn::Equals structure for validity
+Check Fn::Equals is a list of two elements
+E8004: Check Fn::And structure for validity
+Check Fn::And is a list of two elements
+E8005: Check Fn::Not structure for validity
+Check Fn::Not is a list of one element
+E8006: Check Fn::Or structure for validity
+Check Fn::Or is a list of two elements
+E8007: Check Condition structure for validity
+Check Condition has a value of another condition
+I1002: Validate approaching the template size limit
+Check the size of the template is approaching the upper limit
+I1003: Validate if we are approaching the max size of a description
+Check if the size of the template description is approaching the upper limit
+I1022: Use Sub instead of Join
+Prefer a sub instead of Join when using a join delimiter that is empty
+I2003: Validate AllowedPattern is a valid regexs
+Validate the pattern defined in a AllowedPattern. This is informational as the service side regex library is different than the Python one
+I2010: Parameter limit
+Check the number of Parameters in the template is approaching the upper limit
+I2011: Parameter name limit
+Check the size of Parameter names in the template is approaching the upper limit
+I2530: Validate that SnapStart is configured for >= Java11 runtimes
+SnapStart is a no-cost feature that can increase performance up to 10x. Enable SnapStart for Java 11 and greater runtimes
+I3010: Resource limit
+Check the number of Resources in the template is approaching the upper limit
+I3011: Check stateful resources have a set UpdateReplacePolicy/DeletionPolicy
+The default action when replacing/removing a resource is to delete it. This check requires you to explicitly set policies
+I3012: Resource name limit
+Check the size of Resource names in the template is approaching the upper limit
+I3013: Check resources with auto expiring content have explicit retention period
+The behaviour for data retention is different across AWS Services.If no retention period is specified the default for some services is to delete the data after a period of time.This check requires you to explicitly set the retention period for those resources to avoid unexpected data losses
+I3037: Check if a list that allows duplicates has any duplicates
+Certain lists support duplicate items.Provide an alert when list of strings or numbers have repeats.
+I3042: ARNs should use correctly placed Pseudo Parameters
+Checks Resources if ARNs use correctly placed Pseudo Parameters instead of hardcoded Partition, Region, and Account Number
+I3100: Checks for legacy instance type generations
+New instance type generations increase performance and decrease cost
+I3510: Validate statement resources match the actions
+IAM policy statements have different constraints between actions and resources. This rule validates that resource ARNs or asterisks match the actions.
+I4010: Template or architecture-relevant resource has no Context block
+Check for a machine-readable Metadata.com.aws.cloudformation.Context block on the template and on architecture-relevant resources. Incidental framework resources, subordinate types such as AWS::Logs::LogGroup, and resource policies (AWS::IAM::Policy, BucketPolicy, TopicPolicy, QueuePolicy, Lambda::Permission) are not expected to carry one.
+I6010: Output limit
+Check the number of Outputs in the template is approaching the upper limit
+I6011: Output name limit
+Check the size of Output names in the template is approaching the upper limit
+I7002: Mapping name limit
+Check the size of Mapping names in the template is approaching the upper limit
+I7010: Mapping limit
+Check the number of Mappings in the template is approaching the upper limit
+W1001: Ref/GetAtt to resource that is available when conditions are applied
+Check the Conditions that affect a Ref/GetAtt to make sure the resource being related to is available when there is a resource condition.
+W1011: Instead of REFing a parameter for a secret use a dynamic reference
+Instead of REFing a parameter for a secret use a dynamic reference. Solutions like SSM parameter store and secrets manager provide better security of sercrets
+W1019: Validate that parameters to a Fn::Sub are used
+Validate that Fn::Sub Parameters are used
+W1020: Sub isn't needed if it doesn't have a variable defined
+Checks sub strings to see if a variable is defined.
+W1028: Check Fn::If has a path that cannot be reached
+Check Fn::If path can be reached
+W1030: Validate the values that come from a Ref function
+Resolve the Ref and then validate the values against the schema
+W1031: Validate the values that come from a Fn::Sub function
+Resolve the Fn::Sub and then validate the values against the schema
+W1032: Validate the values that come from a Fn::Join function
+Resolve the Fn::Join and then validate the values against the schema
+W1033: Validate the values that come from a Fn::Split function
+Resolve the Fn::Split and then validate the values against the schema
+W1034: Validate the values that come from a Fn::FindInMap function
+Resolve the Fn::FindInMap and then validate the values against the schema
+W1035: Validate the values that come from a Fn::Select function
+Resolve the Fn::Select and then validate the values against the schema
+W1036: Validate the values that come from a Fn::GetAZs function
+Resolve the Fn::GetAZs and then validate the values against the schema
+W1040: Validate the values that come from a Fn::ToJsonString function
+Resolve the Fn::ToJsonString and then validate the values against the schema
+W1051: Validate dynamic references to secrets manager are not used when a secrets manager ARN was expected
+Certain properties expect a secret manager ARN. This rule validates if you may be accidently using a secret in place of the ARN
+W1053: Dynamic references should not contain spaces
+Dynamic references with spaces between '{{' and 'resolve' will not be resolved by CloudFormation and will be treated as a literal string
+W1054: Pseudo-parameter string found without Ref
+A pseudo-parameter such as 'AWS::NoValue' or 'AWS::Region' was used as a plain string value. In most cases you want 'Ref: AWS::...' instead of the raw string.
+W1100: Validate if the template is using YAML merge
+The CloudFormation service does not support YAML anchors, aliases, or merging. This rule validates if the merge capability is being used
+W1101: Validate if the template is using YAML aliases
+The CloudFormation service does not support YAML anchors or aliases. Templates that use them can only be deployed through the AWS CLI 'package' command or AWS SAM, which resolve the aliases client-side before sending the template to CloudFormation.
+W2001: Check if Parameters are Used
+Making sure the parameters defined are used
+W2002: Parameter type is not officially supported by CloudFormation
+CloudFormation accepts any AWS::SSM::Parameter::Value<> or List<> pattern, but only validates specific types. Using unsupported types may work but CloudFormation will not validate the parameter values.
+W2010: NoEcho parameters are not masked when used in Metadata and Outputs
+Using the NoEcho attribute does not mask any information stored in the following: Metadata, Outputs, Resource Metadata
+W2030: Check if parameters have a valid value
+Check if parameters have a valid value in case of an enumator. The Parameter's allowed values is based on the usages in property (Ref)
+W2031: Check if parameters have a valid value based on an allowed pattern
+Check if parameters have a valid value in a pattern. The Parameter's allowed pattern is based on the usages in property (Ref)
+W2501: Check if Password Properties are correctly configured
+Password properties should not be strings and if parameter using NoEcho
+W2506: Check if ImageId Parameters have the correct type
+See if there are any refs for ImageId to a parameter of inappropriate type. Appropriate Types are [AWS::EC2::Image::Id, AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>]
+W2511: Check IAM Resource Policies syntax
+See if the elements inside an IAM Resource policy are configured correctly.
+W2530: Validate that SnapStart is properly configured
+To properly leverage SnapStart, you must configure both the lambda function and attach a Lambda version resource
+W2531: Check if EOL Lambda Function Runtimes are used
+Check if an EOL Lambda Runtime is specified and give a warning if used. 
+W2533: Check required properties for Lambda if the deployment package is a .zip file
+When the package type is Zip, you must also specify the `handler` and `runtime` properties.
+W3001: SAM resource-level properties are ignored
+Unknown resource-level properties on AWS::Serverless resources are ignored by the SAM transform. Move supported resource properties under Properties.
+W3002: Warn when properties are configured to only work with the package command
+Some properties can be configured to only work with the CloudFormationpackage command. Warn when this is the case so user is aware.
+W3005: Check obsolete DependsOn configuration for Resources
+Check if DependsOn is specified if not needed. A Ref or a Fn::GetAtt already is an implicit dependency.
+W3010: Availability zone properties should not be hardcoded
+Check if an Availability Zone property is hardcoded.
+W3011: Check resources with UpdateReplacePolicy/DeletionPolicy have both
+Both UpdateReplacePolicy and DeletionPolicy are needed to protect resources from deletion
+W3034: Check if parameter values are between min and max
+Check if parameter values value being between the minimum and maximum
+W3037: Check IAM Permission configuration
+Check for valid IAM Permissions
+W3045: Controlling access to an S3 bucket should be done with bucket policies
+Nearly all access control configurations can be more successfully achieved with bucket policies. Consider using bucket policies instead of access control.
+W3660: Validate if multiple resources are modifying a Rest API definition
+When using AWS::ApiGateway::RestApi with 'Body' or 'BodyS3Location' the resource handler will use PutRestApi with mode overwrite. Depending on how resources are updated the IaC template will drift and create orphaned resources.
+W3663: Validate SourceAccount is required property
+When configuration a Lambda permission with a SourceArn that doesn't have an AccountId you should also specify the SourceAccount
+W3664: Validate Lambda permission Principal matches SourceArn resource type
+When configuring a Lambda permission with a SourceArn that references a resource, the Principal should match the service that owns that resource type
+W3671: Iops is ignored for certain EBS volume types
+When Iops is specified with volume types gp2, st1, sc1, or standard, the value is silently ignored. Remove Iops or use a volume type that supports provisioned IOPS (io1, io2, gp3).
+W3672: Validate block device mappings that are only checked at launch
+Launch templates and Spot Fleet launch specifications are not validated when the stack is created, so a missing or out of range Iops for certain volume types only fails when instances are launched
+W3673: Iops below the gp3 baseline is raised rather than rejected
+EC2 does not reject a gp3 'Iops' between 100 and 2999. It raises the volume to the gp3 baseline of 3000, so the stack deploys and the provisioned IOPS is not the value written in the template
+W3687: Validate that ports aren't specified for certain protocols
+When using a protocol other than icmp, icmpv6, tcp, or udp the port ranges properties are ignored
+W3688: When restoring DBCluster certain properties are ignored
+When creating a DBCluster extra properties are ignored and could result in drift
+W3689: When using a source DB certain properties are ignored
+When creating a DBCluster from a source certain properties are ignored and could result in drift
+W3690: Validate DB Cluster Engine Version is not deprecated
+Validate the DB Cluster engine version is not deprecated and can be used to create new instances
+W3691: Validate DB Instance Engine Version is not deprecated
+Validate the DB Instance engine version is not deprecated and can be used to create new instances
+W3693: Validate Aurora DB cluster configuration for ignored properties
+When creating an Aurora DB Cluster there are fields that will allow for successful deployment but are ignored
+W3694: SNS Subscription Endpoint should match Protocol
+When an SNS Subscription Protocol is 'sqs', the Endpoint should reference an SQS Queue. When Protocol is 'lambda', the Endpoint should reference a Lambda Function.
+W3696: Resource type is from a service that is sunsetting
+Checks if a resource type belongs to an AWS service that is in the sunset phase and will be shut down
+W3697: Resource type is from a service in maintenance mode
+Checks if a resource type belongs to an AWS service that is in maintenance mode with no new features
+W3698: VirtualName is ignored when Ebs is specified
+When both VirtualName and Ebs are specified in a block device mapping, VirtualName is silently ignored by EC2. Remove VirtualName or Ebs.
+W3699: ReplicaMode is ignored for non-Oracle/Db2 engines
+When ReplicaMode is specified with engines other than Oracle or Db2, the value is silently ignored. Remove ReplicaMode or use an engine that supports it.
+W3700: Non-standard Domain values are converted to vpc
+When Domain is specified with a value other than 'standard' or 'vpc', the value is silently converted to 'vpc'. Use 'vpc' explicitly to avoid confusion.
+W3701: SSM Parameter Name should not use /aws/ or /ssm/ prefix
+SSM parameter names starting with /aws/ or /ssm/ (or aws/ssm without a leading slash) are reserved. While some AWS services can create parameters in this namespace, most users cannot.
+W3702: awslayer ARN format may not be available
+Layer ARNs using the 'awslayer' format may not be available.
+W3703: VPNGateway Type should be ipsec.1
+The only supported value for AWS::EC2::VPNGateway Type is 'ipsec.1'. Other values may not be available.
+W3704: ForwardedValues is ignored when CachePolicyId is specified
+When a CloudFront cache behavior specifies a CachePolicyId, ForwardedValues is silently ignored. Remove ForwardedValues or remove CachePolicyId.
+W3705: MethodSettings entry is ignored without any setting properties
+When an API Gateway MethodSettings entry specifies only HttpMethod and ResourcePath without any actual setting properties (LoggingLevel, MetricsEnabled, etc.), the entry is silently dropped by API Gateway.
+W4001: Metadata Interface parameters exist
+Metadata Interface parameters actually exist
+W4005: Validate cfnlint configuration in the Metadata
+Metadata cfn-lint configuration has many values and we want to validate that
+W4011: Context block has no 'why'
+Check that a Metadata.com.aws.cloudformation.Context block records a 'why' rationale, or declares a trust block with conf: low acknowledging the rationale is undocumented.
+W4012: Context field does not match the schema
+Check a supplied Metadata.com.aws.cloudformation.Context block against the Context schema: field types and shapes, recognized enum values, and fields placed at the correct level (template fields on the template, resource fields on resources).
+W6001: Check Outputs using ImportValue
+Check if the Output value is set using ImportValue, so creating an Output of an Output
+W7001: Check if Mappings are Used
+Making sure the mappings defined are used
+W8001: Check if Conditions are Used
+Making sure the conditions defined are used
+W8003: Fn::Equals will always return true or false
+Validate Fn::Equals to see if its comparing two strings or two equal items. While this works it may not be intended.

@@ -1,0 +1,7 @@
+1:722:1:727:E1020:'Github' is not one of ['TestPipeline', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+1:1209:1:1225:E1021:{'Fn::Base64': ['a']} is not of type 'array'
+1:1228:1:1240:E1021:['a'] is not of type 'string'
+1:264:1:273:E1156:'arn:aws:iam:::role/AWSCodePipelineRole' is not a 'AWS::IAM::Role.Arn' with pattern '^arn:aws[a-zA-Z-]*:iam::\\d{12}:role/.+$'
+1:264:1:273:E3031:'arn:aws:iam:::role/AWSCodePipelineRole' does not match 'arn:aws(-[\\w]+)*:iam::[0-9]{12}:role/.*'
+1:757:1:767:E3700:'Source' is not one of ['Build', 'Approval', 'Deploy', 'Test', 'Invoke', 'Compute']
+1:1228:1:1240:E3702:['a'] is not of type 'string' when using {'Owner': 'AWS', 'Category': 'Build', 'Provider': 'CodeBuild'}

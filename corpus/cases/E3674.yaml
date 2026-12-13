@@ -1,0 +1,8 @@
+Resources:
+  I:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: ami-12345678
+      PrivateIpAddress: 10.0.0.5
+      NetworkInterfaces:
+        - {DeviceIndex: '0', PrivateIpAddress: 10.0.0.6}

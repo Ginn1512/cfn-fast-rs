@@ -1,0 +1,1 @@
+{"Patches":{"AWS::SQS::Queue":[{"op":"remove","path":"/properties/Nope"}]}}

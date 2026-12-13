@@ -1,0 +1,35 @@
+args: -f pretty templates/good/parameters/default.yaml templates/quickstart/iam.json
+stdin: 
+code: 6
+---
+templates/good/parameters/default.yaml
+114:1:              E1001     expected minimum property count: 1, found: 0
+4:3:                W2001     Parameter myAllowedPattern not used.
+8:3:                W2001     Parameter myMinValue not used.
+12:3:               W2001     Parameter myMaxValue not used.
+16:3:               W2001     Parameter myAllowedValue not used.
+23:3:               W2001     Parameter myMinLength not used.
+27:3:               W2001     Parameter myMaxLength not used.
+31:3:               W2001     Parameter ArtifactoryDbAdmin not used.
+37:3:               W2001     Parameter CentralAccountId not used.
+42:3:               W2001     Parameter CDLAllowedPattern not used.
+48:3:               W2001     Parameter CDLAllowedPatternWithSpaceInDefault not used.
+58:3:               W2001     Parameter CDLAllowedValues not used.
+67:3:               W2001     Parameter CDLAllowedValuesWithSpaceInDefault not used.
+76:3:               W2001     Parameter CDLWithoutDefault not used.
+78:3:               W2001     Parameter StringList not used.
+81:3:               W2001     Parameter BoolDefaultStringAllowedValues not used.
+87:3:               W2001     Parameter StringDefaultBoolAllowedValues not used.
+93:3:               W2001     Parameter NumberDefaultStringAllowedValues not used.
+97:3:               W2001     Parameter BoolDefaultAllowedPattern not used.
+101:3:              W2001     Parameter StringDefaultAllowedPattern not used.
+105:3:              W2001     Parameter BoolDefaultBoolAllowedValues not used.
+109:3:              W2001     Parameter BoolDefaultCommaDelimitedList not used.
+
+templates/quickstart/iam.json
+45:4:               W3005     'rSysAdminRole' dependency already enforced by a 'Ref' at 'Resources/rSysAdminProfile/Properties/Roles/0'
+139:4:              W3005     'rIAMAdminRole' dependency already enforced by a 'Ref' at 'Resources/rIAMAdminProfile/Properties/Roles/0'
+211:4:              W3005     'rInstanceOpsRole' dependency already enforced by a 'Ref' at 'Resources/rInstanceOpsProfile/Properties/Roles/0'
+324:4:              W3005     'rReadOnlyAdminRole' dependency already enforced by a 'Ref' at 'Resources/rReadOnlyAdminProfile/Properties/Roles/0'
+
+Cfn-lint scanned 2 templates against 308 rules and found 1 errors, 25 warnings, and 0 informational violations

@@ -1,0 +1,26 @@
+[
+    {
+        "Filename": null,
+        "Id": "bbc5889e-401f-4077-37cd-e4f04709148a",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 1,
+                "LineNumber": 1
+            },
+            "Path": null,
+            "Start": {
+                "ColumnNumber": 1,
+                "LineNumber": 1
+            }
+        },
+        "Message": "nomatch.yaml could not be processed by glob.glob",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Error as a result of the cfn-lint configuration",
+            "Id": "E0003",
+            "ShortDescription": "Error with cfn-lint configuration",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    }
+]

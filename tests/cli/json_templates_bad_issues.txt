@@ -1,0 +1,39 @@
+args: -f json -t templates/bad/issues.yaml
+stdin:
+code: 2
+---
+[
+    {
+        "Filename": "templates/bad/issues.yaml",
+        "Id": "5c03c566-d852-b4c3-d0e3-29f128a769ee",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 38,
+                "LineNumber": 11
+            },
+            "Path": [
+                "Resources",
+                "RDSOptionGroup",
+                "Properties",
+                "OptionConfigurations",
+                0,
+                "VpcSecurityGroupMemberships",
+                0,
+                "Ref"
+            ],
+            "Start": {
+                "ColumnNumber": 11,
+                "LineNumber": 11
+            }
+        },
+        "Message": "'PrivateSecurityGroup' is not one of ['RDSOptionGroup', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the Ref has a String value (no other functions are supported)",
+            "Id": "E1020",
+            "ShortDescription": "Ref validation of value",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-ref.html"
+        }
+    }
+]

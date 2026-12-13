@@ -1,0 +1,19 @@
+Parameters:
+  Env:
+    Type: String
+    AllowedValues: [prod, dev, test]
+  Free:
+    Type: String
+Conditions:
+  IsProd: !Equals [!Ref Env, prod]
+Resources:
+  S1:
+    Type: AWS::S3::Bucket
+    Condition: IsProd
+    Properties:
+      BucketName: one
+  S2:
+    Type: AWS::S3::Bucket
+    Condition: IsProd
+    Properties:
+      BucketName: one

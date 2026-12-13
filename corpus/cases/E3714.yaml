@@ -1,0 +1,11 @@
+Resources:
+  V1: {Type: AWS::EC2::VPC, Properties: {CidrBlock: 10.0.0.0/16}}
+  V2: {Type: AWS::EC2::VPC, Properties: {CidrBlock: 10.1.0.0/16}}
+  G: {Type: AWS::EC2::SecurityGroup, Properties: {GroupDescription: d, VpcId: !Ref V1}}
+  S: {Type: AWS::EC2::Subnet, Properties: {CidrBlock: 10.1.0.0/24, VpcId: !Ref V2}}
+  L:
+    Type: AWS::EC2::LaunchTemplate
+    Properties:
+      LaunchTemplateData:
+        SecurityGroupIds: [!Ref G]
+        NetworkInterfaces: [{DeviceIndex: 0, SubnetId: !Ref S}]

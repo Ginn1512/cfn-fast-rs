@@ -1,0 +1,45 @@
+Parameters:
+  Env:
+    Type: String
+Resources:
+  Db:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+    Properties: {}
+  Bucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+  Topic:
+    Type: AWS::SNS::Topic
+    DeletionPolicy: RetainExceptOnCreate
+    UpdateReplacePolicy: RetainExceptOnCreate
+  Queue:
+    Type: AWS::SQS::Queue
+    DeletionPolicy: Delete
+  Queue2:
+    Type: AWS::SQS::Queue
+    UpdateReplacePolicy: Delete
+  Queue3:
+    Type: AWS::SQS::Queue
+    DeletionPolicy: [Retain]
+    UpdateReplacePolicy: 0
+  Queue4:
+    Type: AWS::SQS::Queue
+    DeletionPolicy: !Ref Env
+  NoType:
+    Properties: {}
+    DeletionPolicy: Snapshot
+  Ignored:
+    Type: AWS::SQS::Queue
+    DeletionPolicy: Bad
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks: [E3035]
+  Ver:
+    Type: AWS::Lambda::Version
+    DeletionPolicy: Delete
+    Properties:
+      FunctionName: x

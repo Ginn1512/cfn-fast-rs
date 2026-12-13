@@ -1,0 +1,94 @@
+args: -f json -t templates/bad/functions_base64.yaml
+stdin:
+code: 2
+---
+[
+    {
+        "Filename": "templates/bad/functions_base64.yaml",
+        "Id": "8ed5368f-cfe5-d5b6-b5e2-4e2e9b439da4",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 13,
+                "LineNumber": 6
+            },
+            "Path": [
+                "Resources",
+                "myInstance"
+            ],
+            "Start": {
+                "ColumnNumber": 3,
+                "LineNumber": 6
+            }
+        },
+        "Message": "Circular Dependencies for resource myInstance. Circular dependency with [myInstance]",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Check that Resources are not circularly dependent by DependsOn, Ref, Sub, or GetAtt",
+            "Id": "E3004",
+            "ShortDescription": "Resource dependencies are not circular",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    },
+    {
+        "Filename": "templates/bad/functions_base64.yaml",
+        "Id": "4ab96ad8-8023-d29d-fe39-8b442ca25b92",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 92,
+                "LineNumber": 9
+            },
+            "Path": [
+                "Resources",
+                "myInstance",
+                "Properties",
+                "ImageId",
+                "Fn::FindInMap",
+                2
+            ],
+            "Start": {
+                "ColumnNumber": 57,
+                "LineNumber": 9
+            }
+        },
+        "Message": "{'Fn::GetAtt': ['myInstance', 'AvailabilityZone']} is not of type 'string'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the function is a list of appropriate config",
+            "Id": "E1011",
+            "ShortDescription": "FindInMap validation of configuration",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-findinmap.html"
+        }
+    },
+    {
+        "Filename": "templates/bad/functions_base64.yaml",
+        "Id": "3fdff21a-7f06-2cda-3284-0b6612506c07",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 19,
+                "LineNumber": 11
+            },
+            "Path": [
+                "Resources",
+                "myInstance",
+                "Properties",
+                "UserData",
+                "Fn::Base64"
+            ],
+            "Start": {
+                "ColumnNumber": 9,
+                "LineNumber": 11
+            }
+        },
+        "Message": "['Random String'] is not of type 'string'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the Base64 function is properly configured",
+            "Id": "E1021",
+            "ShortDescription": "Base64 validation of parameters",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-base64.html"
+        }
+    }
+]

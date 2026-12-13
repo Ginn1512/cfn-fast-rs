@@ -1,0 +1,1 @@
+{"Transform": {"Fn::Length": "x"}, "Resources": {"Function": {"Type": "AWS::Serverless::Application", "Properties": {"Location": "path/"}}}}

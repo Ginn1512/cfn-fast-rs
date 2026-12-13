@@ -1,0 +1,11 @@
+5:7:5:11:E7001:{'a': 'b'} is not of type 'string', 'boolean', 'integer', 'number', 'array'
+18:39:18:41:E1011:'' is not one of ['TopKey1'] for mapping 'MapName'
+22:44:22:62:E1011:{'Fn::Join': ['', ['a', 'b']]} is not of type 'string'
+26:7:26:16:E1011:'5' is not one of ['TopKey1'] for mapping 'MapName'
+30:7:30:16:E1011:'7' is not one of ['SecondKey1'] for mapping 'MapName' and key 'TopKey1'
+34:30:34:34:E1011:'Nope' is not one of ['MapName', 'Regions', 'Acct', 'Tr']
+42:57:42:64:E1011:'Missing' is not a second level key when {'Ref': 'AWS::Region'} is resolved for mapping 'Regions'
+46:39:46:55:E1011:{'Ref': 'AWS::Region'} is not a first level key for mapping 'MapName'
+54:58:54:62:E1011:'Nope' is not a second level key when {'Ref': 'AWS::StackId'} is resolved for mapping 'MapName'
+58:48:58:52:E1011:'Dict' is not one of ['SecondKey1'] for mapping 'MapName' and key 'TopKey1'
+62:36:62:55:E1011:{'Ref': 'AWS::AccountId'} is not a first level key for mapping 'Acct'

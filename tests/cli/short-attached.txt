@@ -1,0 +1,5 @@
+args: -fquiet templates/bad/string.yaml
+stdin: 
+code: 2
+---
+E0000: Parsing error found when parsing the template templates/bad/string.yaml:1

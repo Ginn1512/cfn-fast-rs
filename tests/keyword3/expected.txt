@@ -1,0 +1,12 @@
+d1.yaml:19:3:19:7:W8003:['x', 'x'] will always return True or False
+d1.yaml:45:5:45:14:E3015:'Missing' is not one of ['IsProd', 'IsDev', 'IsTest', 'FlagOn', 'FreeA', 'FreeB', 'Always', 'Never', 'Same', 'Both']
+d1.yaml:48:17:48:21:E3005:'Prod' will not exist when condition 'IsProd' is False
+d1.yaml:48:23:48:26:E3005:'Dev' will not exist when condition 'IsDev' is False
+d1.yaml:48:52:48:57:E3005:'FlagT' will not exist when condition 'FlagOn' is False
+d1.yaml:48:59:48:60:E3005:'A' will not exist when condition 'FreeA' is False
+d1.yaml:48:62:48:67:E3005:'Ghost' will not exist when condition 'Missing' is False
+d1.yaml:52:26:52:29:E3005:'Dev' will not exist when condition 'Both' is True and when condition 'IsDev' is False
+d1.yaml:52:31:52:36:E3005:'FlagT' will not exist when condition 'Both' is True and when condition 'FlagOn' is False
+d1.yaml:56:5:56:14:E3005:'A' will not exist when condition 'FreeA' is False and when condition 'FreeB' is True
+d1.yaml:59:5:59:14:E3015:'Missing' is not one of ['IsProd', 'IsDev', 'IsTest', 'FlagOn', 'FreeA', 'FreeB', 'Always', 'Never', 'Same', 'Both']
+d1.yaml:64:23:64:26:E3005:'Dev' will not exist when condition 'IsDev' is False and when condition 'IsProd' is True

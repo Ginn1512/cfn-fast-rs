@@ -1,0 +1,1 @@
+t.yaml:5:7:5:19:E3031:'bad name!' does not match '^[.\\-_/#A-Za-z0-9]{1,512}\\Z'

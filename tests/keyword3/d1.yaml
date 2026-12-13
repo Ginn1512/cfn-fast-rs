@@ -1,0 +1,64 @@
+Parameters:
+  Env:
+    Type: String
+    AllowedValues: [prod, dev]
+  Flag:
+    Type: String
+    AllowedValues: [yes, 'no']
+  Free:
+    Type: String
+Conditions:
+  IsProd: !Equals [!Ref Env, prod]
+  IsDev: !Equals [!Ref Env, dev]
+  IsTest: !Equals [!Ref Env, test]
+  FlagOn: !Equals [!Ref Flag, 'yes']
+  FreeA: !Equals [!Ref Free, a]
+  FreeB: !Equals [!Ref Free, b]
+  Always: !Or [!Condition IsProd, !Condition IsDev]
+  Never: !Not [!Condition IsTest]
+  Same: !Equals [x, x]
+  Both: !And [!Condition FreeA, !Condition IsProd]
+Resources:
+  Prod:
+    Type: AWS::SNS::Topic
+    Condition: IsProd
+  Dev:
+    Type: AWS::SNS::Topic
+    Condition: IsDev
+  AlwaysT:
+    Type: AWS::SNS::Topic
+    Condition: Always
+  NeverT:
+    Type: AWS::SNS::Topic
+    Condition: Never
+  SameT:
+    Type: AWS::SNS::Topic
+    Condition: Same
+  FlagT:
+    Type: AWS::SNS::Topic
+    Condition: FlagOn
+  A:
+    Type: AWS::SNS::Topic
+    Condition: FreeA
+  Ghost:
+    Type: AWS::SNS::Topic
+    Condition: Missing
+  User1:
+    Type: AWS::SNS::Topic
+    DependsOn: [Prod, Dev, AlwaysT, NeverT, SameT, FlagT, A, Ghost]
+  User2:
+    Type: AWS::SNS::Topic
+    Condition: Both
+    DependsOn: [Prod, A, Dev, FlagT, Ghost]
+  User3:
+    Type: AWS::SNS::Topic
+    Condition: FreeB
+    DependsOn: A
+  User4:
+    Type: AWS::SNS::Topic
+    Condition: Missing
+    DependsOn: [Prod, Ghost]
+  User5:
+    Type: AWS::SNS::Topic
+    Condition: IsProd
+    DependsOn: [Prod, Dev]

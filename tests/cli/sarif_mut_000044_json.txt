@@ -1,0 +1,164 @@
+args: -f sarif -t mut/000044.json
+stdin:
+code: 6
+---
+{
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "cfn-lint",
+          "rules": [
+            {
+              "id": "E2001",
+              "fullDescription": {
+                "text": "Making sure the parameters are properly configured"
+              },
+              "helpUri": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/parameters-section-structure.html",
+              "shortDescription": {
+                "text": "Parameters have appropriate properties"
+              }
+            },
+            {
+              "id": "W8001",
+              "fullDescription": {
+                "text": "Making sure the conditions defined are used"
+              },
+              "helpUri": "https://github.com/aws-cloudformation/cfn-lint",
+              "shortDescription": {
+                "text": "Check if Conditions are Used"
+              }
+            }
+          ],
+          "version": "1.61.0",
+          "informationUri": "https://github.com/aws-cloudformation/cfn-lint",
+          "shortDescription": {
+            "text": "Validates AWS CloudFormation templates against the resource specification and additional checks."
+          }
+        }
+      },
+      "results": [
+        {
+          "message": {
+            "text": "'x' is not of type 'array'"
+          },
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 341,
+                  "endLine": 1,
+                  "startColumn": 326,
+                  "startLine": 1
+                },
+                "artifactLocation": {
+                  "uri": "mut/000044.json",
+                  "uriBaseId": "EXECUTIONROOT"
+                }
+              }
+            }
+          ],
+          "ruleId": "E2001"
+        },
+        {
+          "message": {
+            "text": "Condition IsParamAEnabled not used"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 458,
+                  "endLine": 1,
+                  "startColumn": 429,
+                  "startLine": 1
+                },
+                "artifactLocation": {
+                  "uri": "mut/000044.json",
+                  "uriBaseId": "EXECUTIONROOT"
+                }
+              }
+            }
+          ],
+          "ruleId": "W8001"
+        },
+        {
+          "message": {
+            "text": "Condition IsParamBEnabled not used"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 458,
+                  "endLine": 1,
+                  "startColumn": 429,
+                  "startLine": 1
+                },
+                "artifactLocation": {
+                  "uri": "mut/000044.json",
+                  "uriBaseId": "EXECUTIONROOT"
+                }
+              }
+            }
+          ],
+          "ruleId": "W8001"
+        },
+        {
+          "message": {
+            "text": "Condition IsParamCEnabled not used"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 458,
+                  "endLine": 1,
+                  "startColumn": 429,
+                  "startLine": 1
+                },
+                "artifactLocation": {
+                  "uri": "mut/000044.json",
+                  "uriBaseId": "EXECUTIONROOT"
+                }
+              }
+            }
+          ],
+          "ruleId": "W8001"
+        },
+        {
+          "message": {
+            "text": "Condition IsParamDEnabled not used"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 458,
+                  "endLine": 1,
+                  "startColumn": 429,
+                  "startLine": 1
+                },
+                "artifactLocation": {
+                  "uri": "mut/000044.json",
+                  "uriBaseId": "EXECUTIONROOT"
+                }
+              }
+            }
+          ],
+          "ruleId": "W8001"
+        }
+      ],
+      "originalUriBaseIds": {
+        "EXECUTIONROOT": {
+          "description": {
+            "text": "The directory in which cfn-lint was run."
+          }
+        }
+      }
+    }
+  ],
+  "version": "2.1.0",
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/cos02/schemas/sarif-schema-2.1.0.json"
+}

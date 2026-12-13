@@ -1,0 +1,4 @@
+5:3:5:9:E2001:'Type' is a required property
+11:7:11:19:W8001:Condition IsParamA not used
+11:7:11:19:W8001:Condition IsParamC not used
+12:9:12:19:E1020:'ParamC' is not one of ['ParamA', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']

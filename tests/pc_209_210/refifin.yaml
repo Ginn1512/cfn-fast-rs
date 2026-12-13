@@ -1,0 +1,31 @@
+Parameters:
+  P: {Type: String}
+Conditions:
+  C: !Equals [!Ref P, x]
+Mappings:
+  M: {a: {b: c}}
+Resources:
+  T1:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Join ["", [a, {"Ref": {"Fn::If": [Missing1, a, b]}}]]
+  T2:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !FindInMap [M, {"Ref": {"Fn::If": [Missing2, a, b]}}, b]
+  T3:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Select [0, [{"Ref": {"Fn::If": [Missing3, a, b]}}]]
+  T4:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub ["${x}", {x: {"Ref": {"Fn::If": [Missing4, a, b]}}}]
+  T5:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Base64 {"Ref": {"Fn::If": [Missing5, a, b]}}
+  T6:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !If [C, {"Ref": {"Fn::If": [Missing6, a, b]}}, z]

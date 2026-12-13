@@ -1,0 +1,15 @@
+{
+  "typeName": "Org::Thing::Res",
+  "description": "test",
+  "properties": {
+    "Name": {"type": "string", "minLength": 3},
+    "Count": {"type": "integer", "maximum": 10},
+    "Mode": {"type": "string", "enum": ["a", "b"]},
+    "Id": {"type": "string"},
+    "Arn": {"type": "string"}
+  },
+  "required": ["Name"],
+  "additionalProperties": false,
+  "primaryIdentifier": ["/properties/Id"],
+  "readOnlyProperties": ["/properties/Id", "/properties/Arn"]
+}

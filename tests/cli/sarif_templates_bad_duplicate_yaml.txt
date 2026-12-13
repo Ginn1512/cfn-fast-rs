@@ -1,0 +1,112 @@
+args: -f sarif -t templates/bad/duplicate.yaml
+stdin:
+code: 2
+---
+{
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "cfn-lint",
+          "rules": [
+            {
+              "id": "E0000",
+              "fullDescription": {
+                "text": "Checks for JSON/YAML formatting errors in your template"
+              },
+              "helpUri": "https://github.com/aws-cloudformation/cfn-lint",
+              "shortDescription": {
+                "text": "Parsing error found when parsing the template"
+              }
+            }
+          ],
+          "version": "1.61.0",
+          "informationUri": "https://github.com/aws-cloudformation/cfn-lint",
+          "shortDescription": {
+            "text": "Validates AWS CloudFormation templates against the resource specification and additional checks."
+          }
+        }
+      },
+      "results": [
+        {
+          "message": {
+            "text": "Duplicate found 'mySnsTopic' (line 3)"
+          },
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 13,
+                  "endLine": 3,
+                  "startColumn": 3,
+                  "startLine": 3
+                },
+                "artifactLocation": {
+                  "uri": "templates/bad/duplicate.yaml",
+                  "uriBaseId": "EXECUTIONROOT"
+                }
+              }
+            }
+          ],
+          "ruleId": "E0000"
+        },
+        {
+          "message": {
+            "text": "Duplicate found 'mySnsTopic' (line 9)"
+          },
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 13,
+                  "endLine": 9,
+                  "startColumn": 3,
+                  "startLine": 9
+                },
+                "artifactLocation": {
+                  "uri": "templates/bad/duplicate.yaml",
+                  "uriBaseId": "EXECUTIONROOT"
+                }
+              }
+            }
+          ],
+          "ruleId": "E0000"
+        },
+        {
+          "message": {
+            "text": "Duplicate found 'mySnsTopic' (line 13)"
+          },
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 13,
+                  "endLine": 13,
+                  "startColumn": 3,
+                  "startLine": 13
+                },
+                "artifactLocation": {
+                  "uri": "templates/bad/duplicate.yaml",
+                  "uriBaseId": "EXECUTIONROOT"
+                }
+              }
+            }
+          ],
+          "ruleId": "E0000"
+        }
+      ],
+      "originalUriBaseIds": {
+        "EXECUTIONROOT": {
+          "description": {
+            "text": "The directory in which cfn-lint was run."
+          }
+        }
+      }
+    }
+  ],
+  "version": "2.1.0",
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/cos02/schemas/sarif-schema-2.1.0.json"
+}

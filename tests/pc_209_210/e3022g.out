@@ -1,0 +1,10 @@
+e3022g.yaml:4:83:4:91:E3022:SubnetId in A1 is also associated with A2
+e3022g.yaml:5:83:5:91:E3022:SubnetId in A2 is also associated with A1
+e3022g.yaml:6:83:6:91:E1010:Exception "a bytes-like object is required, not 'int'" raised while validating 'fn_getatt'
+e3022g.yaml:7:112:7:115:E1010:['a'] is not of type 'string'
+e3022g.yaml:8:83:8:91:E1010:Exception "a bytes-like object is required, not 'NoneType'" raised while validating 'fn_getatt'
+e3022g.yaml:9:112:9:114:E1010:'Id' is not one of ['AssignIpv6AddressOnCreation', 'AvailabilityZone', 'AvailabilityZoneId', 'BlockPublicAccessStates.InternetGatewayBlockMode', 'CidrBlock', 'EnableDns64', 'EnableLniAtDeviceIndex', 'Ipv4IpamPoolId', 'Ipv4NetmaskLength', 'Ipv6CidrBlock', 'Ipv6CidrBlocks', 'Ipv6IpamPoolId', 'Ipv6Native', 'Ipv6NetmaskLength', 'MapPublicIpOnLaunch', 'NetworkAclAssociationId', 'OutpostArn', 'PrivateDnsNameOptionsOnLaunch.EnableResourceNameDnsAAAARecord', 'PrivateDnsNameOptionsOnLaunch.EnableResourceNameDnsARecord', 'PrivateDnsNameOptionsOnLaunch.HostnameType', 'SubnetId', 'Tags', 'VpcId'] in ['us-east-1']
+e3022g.yaml:9:83:9:91:E3022:SubnetId in A7 is also associated with A8
+e3022g.yaml:10:112:10:114:E1010:'Id' is not one of ['AssignIpv6AddressOnCreation', 'AvailabilityZone', 'AvailabilityZoneId', 'BlockPublicAccessStates.InternetGatewayBlockMode', 'CidrBlock', 'EnableDns64', 'EnableLniAtDeviceIndex', 'Ipv4IpamPoolId', 'Ipv4NetmaskLength', 'Ipv6CidrBlock', 'Ipv6CidrBlocks', 'Ipv6IpamPoolId', 'Ipv6Native', 'Ipv6NetmaskLength', 'MapPublicIpOnLaunch', 'NetworkAclAssociationId', 'OutpostArn', 'PrivateDnsNameOptionsOnLaunch.EnableResourceNameDnsAAAARecord', 'PrivateDnsNameOptionsOnLaunch.EnableResourceNameDnsARecord', 'PrivateDnsNameOptionsOnLaunch.HostnameType', 'SubnetId', 'Tags', 'VpcId'] in ['us-east-1']
+e3022g.yaml:10:83:10:91:E3022:SubnetId in A8 is also associated with A7
+e3022g.yaml:11:44:11:49:E1151:'v' is not a 'AWS::EC2::VPC.Id' with pattern '^vpc-(([0-9A-Fa-f]{8})|([0-9A-Fa-f]{17}))$'

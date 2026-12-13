@@ -1,0 +1,17 @@
+digraph "template" {
+FunctionA [label="FunctionA\n<AWS::Serverless::Function>", color=black, shape=ellipse, type=Resource];
+FunctionALogGroup [label="FunctionALogGroup\n<AWS::Logs::LogGroup>", color=black, shape=ellipse, type=Resource];
+FunctionB [label="FunctionB\n<AWS::Serverless::Function>", color=black, shape=ellipse, type=Resource];
+FunctionBLogGroup [label="FunctionBLogGroup\n<AWS::Logs::LogGroup>", color=black, shape=ellipse, type=Resource];
+FunctionC [label="FunctionC\n<AWS::Serverless::Function>", color=black, shape=ellipse, type=Resource];
+FunctionCLogGroup [label="FunctionCLogGroup\n<AWS::Logs::LogGroup>", color=black, shape=ellipse, type=Resource];
+LogSubscriptionFunction [label="LogSubscriptionFunction\n<AWS::Serverless::Function>", color=black, shape=ellipse, type=Resource];
+LogSubscriptionFunctionLogGroup [label="LogSubscriptionFunctionLogGroup\n<AWS::Logs::LogGroup>", color=black, shape=ellipse, type=Resource];
+FunctionALogGroup -> FunctionA [key=0, source_paths="[\"Properties\", \"LogGroupName\"]", label=Ref, color=black];
+FunctionBLogGroup -> FunctionB [key=0, source_paths="[\"Properties\", \"LogGroupName\"]", label=Ref, color=black];
+FunctionCLogGroup -> FunctionC [key=0, source_paths="[\"Properties\", \"LogGroupName\"]", label=Ref, color=black];
+LogSubscriptionFunction -> FunctionALogGroup [key=0, source_paths="[\"Properties\", \"Events\", \"FunctionALogGroup\", \"Properties\", \"LogGroupName\"]", label=Ref, color=black];
+LogSubscriptionFunction -> FunctionBLogGroup [key=0, source_paths="[\"Properties\", \"Events\", \"FunctionBLogGroup\", \"Properties\", \"LogGroupName\"]", label=Ref, color=black];
+LogSubscriptionFunction -> FunctionCLogGroup [key=0, source_paths="[\"Properties\", \"Events\", \"FunctionCLogGroup\", \"Properties\", \"LogGroupName\"]", label=Ref, color=black];
+LogSubscriptionFunctionLogGroup -> LogSubscriptionFunction [key=0, source_paths="[\"Properties\", \"LogGroupName\"]", label=Ref, color=black];
+}

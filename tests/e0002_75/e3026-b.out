@@ -1,0 +1,5 @@
+1:1:1:2:E0002:Unknown exception while processing rule E3026: "'NoneType' object has no attribute 'get'"
+1:1:1:2:E0002:Unknown exception while processing rule E3026: "unhashable type: 'list_node'"
+4:5:4:15:E3012:None is not of type object
+14:33:14:36:E1020:['x'] is not one of ['P', 'R', 'S', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+14:33:14:36:E1020:['x'] is not of type 'string'

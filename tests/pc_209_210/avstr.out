@@ -1,0 +1,6 @@
+avstr.json:1:1675:1:1682:E1151:'vpc-1234567' is not a 'AWS::EC2::VPC.Id' with pattern '^vpc-(([0-9A-Fa-f]{8})|([0-9A-Fa-f]{17}))$'
+avstr.json:1:1808:1:1815:E1151:'vpc-1234567' is not a 'AWS::EC2::VPC.Id' with pattern '^vpc-(([0-9A-Fa-f]{8})|([0-9A-Fa-f]{17}))$'
+avstr.json:1:787:1:802:E2001:'sg-12345' is not of type 'array'
+avstr.json:1:787:1:802:W1030:{'Ref': 'vpcTenancy'} is not one of ['dedicated', 'default', 'host'] when 'Ref' is resolved at 'Resources/myVpc2/Properties/InstanceTenancy'
+avstr.json:1:787:1:802:W1030:{'Ref': 'vpcTenancy'} is not one of ['dedicated', 'default', 'host'] when 'Ref' is resolved at 'Resources/myVpc3/Properties/InstanceTenancy'
+avstr.json:1:787:1:802:W1030:{'Ref': 'vpcTenancy'} is not one of ['dedicated', 'default', 'host'] when 'Ref' is resolved at 'Resources/myVpc4/Properties/InstanceTenancy'

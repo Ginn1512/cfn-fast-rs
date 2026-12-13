@@ -1,0 +1,4 @@
+args: templates/bad/string.yaml -f quiet templates/bad/duplicate.yaml
+stdin: 
+code: 1
+---

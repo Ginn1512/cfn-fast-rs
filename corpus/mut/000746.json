@@ -1,0 +1,1 @@
+{"AWSTemplateFormatVersion": "2010-09-09", "Conditions": {"IsUsEast1": {"Fn::Equals": [{"Ref": "AWS::Region"}, "us-east-1"]}}, "Parameters": {"DBPolicy": {"Type": "String"}}, "Mappings": {"StackIdMap01": {"teststack1": {"DeletionPolicy": "Retain"}, "teststack2": {"DeletionPolicy": "Delete"}}}, "Resources": null}

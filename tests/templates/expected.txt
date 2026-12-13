@@ -1,0 +1,53 @@
+c2.yaml:11:16:11:17:E1001:None is not of type 'array', 'boolean', 'integer', 'number', 'object', 'string'
+c2.yaml:11:3:11:4:E1001:None is not of type 'array', 'boolean', 'integer', 'number', 'object', 'string'
+c2.yaml:2:3:2:4:E1001:None is not of type 'array', 'boolean', 'integer', 'number', 'object', 'string'
+c2.yaml:4:3:4:4:E1001:None is not of type 'array', 'boolean', 'integer', 'number', 'object', 'string'
+c2.yaml:5:3:5:4:E1001:datetime.datetime(2001, 12, 14, 21, 59, 43, tzinfo=datetime.timezone(datetime.timedelta(seconds=19800))) is not of type 'array', 'boolean', 'integer', 'number', 'object', 'string'
+c2.yaml:6:7:6:13:E1001:None is not of type 'array', 'boolean', 'integer', 'number', 'object', 'string'
+cfg1.yaml:7:3:7:6:E7001:'a.b' does not match any of the regexes: '^[a-zA-Z0-9]+$'
+cfg2.yaml:8:3:8:6:E7001:'a.b' does not match any of the regexes: '^[a-zA-Z0-9]+$'
+cfg3.yaml:5:1:5:10:E1001:expected minimum property count: 1, found: 0
+cond1.yaml:2:3:2:4:E1001:datetime.date(2020, 1, 1) is not of type 'array', 'boolean', 'integer', 'number', 'object', 'string'
+cond1.yaml:3:11:3:12:E1001:None is not of type 'array', 'boolean', 'integer', 'number', 'object', 'string'
+cond1.yaml:3:3:3:4:E1001:None is not of type 'array', 'boolean', 'integer', 'number', 'object', 'string'
+cond1.yaml:9:9:9:15:E1001:None is not of type 'array', 'boolean', 'integer', 'number', 'object', 'string'
+j1.json:3:24:3:36:E1001:None is not of type 'array', 'boolean', 'integer', 'number', 'object', 'string'
+j1.json:3:46:3:51:E1001:None is not of type 'array', 'boolean', 'integer', 'number', 'object', 'string'
+j1.json:3:62:3:65:E1001:None is not of type 'array', 'boolean', 'integer', 'number', 'object', 'string'
+j1.json:4:43:4:46:E7001:None is not of type 'string', 'boolean', 'integer', 'number', 'array'
+j1.json:4:54:4:57:E7001:None is not of type 'array', 'boolean', 'integer', 'number', 'object', 'string'
+j1.json:5:3:5:14:E1001:Additional properties are not allowed ('Parameter' was unexpected. Did you mean 'Parameters'?)
+keys1.yaml:1:1:1:10:E1001:expected minimum property count: 1, found: 0
+keys1.yaml:1:1:8:1:E1001:Exception "object of type 'bool' has no len()" raised while validating 'additionalProperties'
+m2.yaml:1:1:1:9:E7001:2 does not match any of the regexes: '^[a-zA-Z0-9]+$'
+m2.yaml:2:3:2:4:E7001:1 does not match any of the regexes: '^[a-zA-Z0-9.-]+$'
+m2.yaml:4:5:4:6:E7001:1.5 does not match any of the regexes: '^[a-zA-Z0-9]+$'
+m2.yaml:4:5:4:6:E7001:16 does not match any of the regexes: '^[a-zA-Z0-9]+$'
+m2.yaml:7:7:7:9:E7001:None is not of type 'array', 'boolean', 'integer', 'number', 'object', 'string'
+m2.yaml:9:3:9:4:E7001:True does not match any of the regexes: '^[a-zA-Z0-9.-]+$'
+map1.yaml:10:5:10:6:E7001:expected minimum property count: 1, found: 0
+map1.yaml:11:3:11:4:E7001:[1] is not of type 'object'
+map1.yaml:12:3:12:4:E7001:None is not of type 'object'
+map1.yaml:13:3:13:8:E7001:'x-y' does not match any of the regexes: '^[a-zA-Z0-9]+$'
+map1.yaml:6:7:6:8:E7001:None is not of type 'string', 'boolean', 'integer', 'number', 'array'
+map1.yaml:7:7:7:8:E7001:{'x': 1} is not of type 'string', 'boolean', 'integer', 'number', 'array'
+map1.yaml:8:7:8:9:E7001:'' does not match any of the regexes: '^[a-zA-Z0-9]+$'
+map1.yaml:8:7:8:9:E7001:expected minimum length: 1, found: 0
+map1.yaml:9:5:9:7:E7001:'' does not match any of the regexes: '^[a-zA-Z0-9.-]+$'
+tabs.json:2:2:2:13:E1001:expected minimum property count: 1, found: 0
+tabs.json:3:12:3:15:E1001:None is not of type 'array', 'boolean', 'integer', 'number', 'object', 'string'
+top1.yaml:1:1:1:9:E7001:[] is not of type 'object'
+top1.yaml:3:1:3:11:E1001:None is not of type 'object'
+top1.yaml:4:1:4:8:E1001:[None] is not of type 'object'
+top1.yaml:5:1:5:25:E1001:datetime.datetime(2010, 9, 9, 10, 0) is not one of ['2010-09-09']
+top2.yaml:6:1:6:25:E1001:[datetime.date(2010, 9, 9)] is not of type 'string', 'date'
+top2.yaml:6:1:6:25:E1001:[datetime.date(2010, 9, 9)] is not one of ['2010-09-09']
+tr1.yaml:1:1:1:10:E1005:3 is not of type 'string', 'array', 'object'
+tr1.yaml:1:1:1:10:E1005:3 is not of type 'string', 'object'
+tr1.yaml:1:1:1:10:E1005:None is not of type 'string', 'array', 'object'
+tr1.yaml:1:1:1:10:E1005:None is not of type 'string', 'object'
+tr1.yaml:3:18:3:26:E1005:None is not of type 'array', 'boolean', 'integer', 'number', 'object', 'string'
+tr1.yaml:3:18:3:26:E1005:None is not of type 'string', 'array', 'boolean', 'object', 'number', 'integer'
+tr1.yaml:7:5:7:9:E1005:None is not of type 'array', 'boolean', 'integer', 'number', 'object', 'string'
+tr1.yaml:7:5:7:9:E1005:None is not of type 'string'
+tr1.yaml:7:5:8:1:E1005:'Name' is a required property

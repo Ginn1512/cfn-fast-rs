@@ -1,0 +1,22 @@
+Transform: AWS::LanguageExtensions
+Resources:
+  B:
+    Type: AWS::SQS::Queue
+  T:
+    Type: AWS::SNS::Topic
+    Properties:
+      Tags:
+        - Key: k
+          Value: !GetAtt [!Ref "AWS::AccountId", Arn]
+        - Key: k2
+          Value: !GetAtt [!Ref "AWS::Partition", Arn]
+        - Key: k3
+          Value: !GetAtt [!Ref "AWS::StackName", Arn]
+      TopicName: !GetAtt [!Ref "AWS::URLSuffix", Arn]
+  Q:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !GetAtt [!Ref "AWS::Region", Arn]
+Outputs:
+  O:
+    Value: !GetAtt [!Ref "AWS::Region", Arn]

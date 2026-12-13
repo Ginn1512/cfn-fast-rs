@@ -1,0 +1,7 @@
+e1029sam.json:1:558:1:567:E1021:{'Fn::Transform': {'Name': 'DynamicUserData'}} is not of type 'array', 'string'
+e1029sam.json:1:195:1:200:E1029:Found an embedded parameter "${AWS::Region}" outside of an "Fn::Sub" at Globals/Function/CodeUri/Key
+e1029sam.json:1:195:1:200:E1029:Found an embedded parameter "${AWS::Region}" outside of an "Fn::Sub" at Resources/SomeLambda/Properties/CodeUri/Key
+e1029sam.json:1:1:1:2:E1029:Found an embedded parameter "${AWS::Region}" outside of an "Fn::Sub" at Function/CodeUri/Key
+e1029sam.json:1:477:1:486:E1152:'ami-123456' is not a 'AWS::EC2::Image.Id' with pattern '^ami-([0-9a-z]{8}|[0-9a-z]{17})$'
+e1029sam.json:1:348:1:357:E2531:Runtime 'java8' was deprecated on '2024-01-08'. Creation was disabled on '2024-02-08' and update on '2027-08-31'. Please consider updating to 'java25'
+e1029sam.json:1:462:1:474:W3697:Resource type 'AWS::AutoScaling::LaunchConfiguration' is from a service in maintenance mode since 2024-10-01. Consider migrating to an alternative

@@ -1,0 +1,8 @@
+Resources:
+  L:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/x/1234567890123456
+      Port: 443
+      Protocol: HTTPS
+      DefaultActions: [{Type: fixed-response, FixedResponseConfig: {StatusCode: '200'}}]

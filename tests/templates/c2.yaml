@@ -1,0 +1,15 @@
+Conditions:
+  A: !Not [!Equals [!GetAtt a.b, ~]]
+  B: {Fn::Transform: ~}
+  C: !Select [0, [~]]
+  D: 2001-12-14T21:59:43+05:30
+  E: {Fn::If: ~}
+  F: [{Fn::If: [~]}]
+Resources:
+  T: {Type: AWS::SNS::Topic}
+Rules:
+  R: [[~, [~, {a: [~]}]]]
+Globals:
+  G: AWS::Region
+  H: "{{resolve:ssm:abc}}"
+  I: "{{ resolve:ssm:abc}}"

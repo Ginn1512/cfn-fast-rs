@@ -1,0 +1,5 @@
+Resources:
+  R:
+    Type: AWS::DAX::Cluster
+    Properties:
+      NodeType: not.a.type

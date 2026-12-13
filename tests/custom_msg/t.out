@@ -1,0 +1,11 @@
+t.yaml:5:7:5:17:E1161:'My_Bad_Bucket' is not a 'AWS::S3::Bucket.Name' with pattern '^(?![.\\-])(?!.*\\.\\.)(?!.*\\-\\.)(?!.*\\.\\-)[a-z0-9.\\-]{3,63}(?<![.\\-])$'
+t.yaml:5:7:5:17:E3031:'My_Bad_Bucket' does not match '^([a-z0-9][a-z0-9.-]*[a-z0-9])?$'
+t.yaml:5:7:5:17:E9001:Must equal check failed
+t.yaml:5:7:5:17:W9002:Must not equal check failed
+t.yaml:9:7:9:13:E9003:engine khong duoc phep
+t.yaml:10:7:10:22:E9004:Regex does not match
+t.yaml:14:7:14:23:E9005:['Resources', 'G', 'Properties', 'GroupDescription'] must not be defined
+t.yaml:17:5:17:15:E3678:'Runtime' is a required property
+t.yaml:18:7:18:14:E9006:Greater than check failed
+t.yaml:19:7:19:11:E3031:'r' does not match '^arn:(aws[a-zA-Z-]*)?:iam::\\d{12}:role/?[a-zA-Z_0-9+=,.@\\-_/]+$'
+t.yaml:20:7:20:11:W2533:Properties ['Handler', 'Runtime'] missing for zip file deployment at Resources/F/Properties

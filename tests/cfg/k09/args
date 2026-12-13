@@ -1,0 +1,1 @@
+--config-file nope.yaml -f quiet i.json p.yaml

@@ -1,0 +1,7 @@
+args: -b templates/nothere*
+stdin: 
+code: 2
+---
+E1001 'Resources' is a required property
+None:1:1
+

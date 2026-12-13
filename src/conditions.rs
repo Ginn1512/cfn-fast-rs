@@ -1,0 +1,820 @@
+//! The condition solver every rule shares: cfn-lint 1.61.0's two condition classes, without sympy.
+//!
+//! * [`Tpl`] is `cfnlint.conditions.Conditions` (template level: `check_implies`, `is_always_true`; W1001, E3005).
+//!   A condition is built only when its whole tree is: the constructor recurses into every `Condition` it names, so a
+//!   reference to a broken or cyclic condition breaks it too. An `Equal` sorts its sides by `json.dumps`, keeps
+//!   literals as `str()`, a mapping as its parameter; two literals (or one parameter twice) are `BooleanTrue/False`.
+//!   `_build_cnf`: an Equals that is not constant cannot hold with an earlier one sharing a parameter (NAND); with
+//!   `AllowedValues`, an Equals of a string outside the list (or already taken) is `BooleanFalse`, and once the list
+//!   is used up one Equals of that parameter holds.
+//! * [`Context`] is `cfnlint.context.conditions.Conditions` (`_is_satisfiable`: W1028, scenario enumeration): every
+//!   Equals is a free symbol (constants too), `Condition: X` is the symbol `X`, a broken condition is the symbol of
+//!   `Equals [None, None]` (shared); NAND only between `string == {mapping}` Equals of one mapping with different
+//!   strings; a covered `AllowedValues` list makes one of its Equals true.
+//!
+//! Both encode to CNF with Tseitin variables (linear in the template: never the 2^n of distributing And over Or that
+//! makes cfn-lint hang on many conditions, issues #4406, #2212) and answer with a small DPLL solver (two watched
+//! literals), memoized per query. [`prepare`] rebuilds the state for every template.
+use crate::load::{Kind, Node, py_repr};
+use crate::schema::{FUNCTIONS, Py, py};
+use std::cell::RefCell;
+use std::collections::HashMap;
+
+/// The context parameters' `allowed_values` (`rules_resources::context_allowed`).
+type CtxAllowed = [(String, Vec<Option<String>>)];
+
+/// A boolean expression over solver variables.
+#[derive(Clone)]
+enum E {
+    T,
+    F,
+    V(i32),
+    Not(Box<E>),
+    And(Vec<E>),
+    Or(Vec<E>),
+}
+
+/// Clauses over variables 1..=n; variable 1 is the constant true.
+#[derive(Default)]
+struct Cnf {
+    n: u32,
+    clauses: Vec<Vec<i32>>,
+    empty: bool,
+    memo: RefCell<HashMap<Vec<i32>, bool>>,
+}
+
+impl Cnf {
+    fn new() -> Self {
+        Cnf { n: 1, ..Cnf::default() }
+    }
+
+    fn var(&mut self) -> i32 {
+        self.n += 1;
+        self.n as i32
+    }
+
+    fn clause(&mut self, mut c: Vec<i32>) {
+        c.sort_unstable();
+        c.dedup();
+        if c.windows(2).any(|w| w[0] == -w[1]) || c.contains(&1) {
+            return;
+        }
+        c.retain(|&l| l != -1);
+        if c.is_empty() {
+            self.empty = true;
+        } else {
+            self.clauses.push(c);
+        }
+    }
+
+    /// Tseitin: a literal equivalent to `e` (one fresh variable per And/Or of two or more terms).
+    fn lit(&mut self, e: &E) -> i32 {
+        match e {
+            E::T => 1,
+            E::F => -1,
+            E::V(v) => *v,
+            E::Not(x) => -self.lit(x),
+            E::And(xs) | E::Or(xs) => {
+                let s = if matches!(e, E::And(_)) { 1 } else { -1 };
+                let ls: Vec<i32> = xs.iter().map(|x| self.lit(x)).collect();
+                match ls.as_slice() {
+                    [] => s,
+                    [l] => *l,
+                    _ => {
+                        let x = self.var();
+                        for &l in &ls {
+                            self.clause(vec![-x * s, l * s]);
+                        }
+                        let mut all: Vec<i32> = ls.iter().map(|l| -l * s).collect();
+                        all.push(x * s);
+                        self.clause(all);
+                        x
+                    }
+                }
+            }
+        }
+    }
+
+    fn assert(&mut self, e: &E) {
+        let l = self.lit(e);
+        self.clause(vec![l]);
+    }
+
+    fn equiv(&mut self, sym: i32, e: &E) {
+        let l = self.lit(e);
+        self.clause(vec![-sym, l]);
+        self.clause(vec![sym, -l]);
+    }
+
+    /// Whether the clauses and the `assume` literals hold together (memoized on the sorted literals).
+    fn sat(&self, assume: &[i32]) -> bool {
+        let mut key = assume.to_vec();
+        key.sort_unstable();
+        key.dedup();
+        if let Some(&r) = self.memo.borrow().get(&key) {
+            return r;
+        }
+        let r = !self.empty && dpll(self.n as usize, &self.clauses, &key);
+        self.memo.borrow_mut().insert(key, r);
+        r
+    }
+}
+
+fn lv(val: &[i8], l: i32) -> i8 {
+    let v = val[l.unsigned_abs() as usize];
+    if l < 0 { -v } else { v }
+}
+
+fn wi(l: i32) -> usize {
+    l.unsigned_abs() as usize * 2 + usize::from(l < 0)
+}
+
+/// DPLL with unit propagation over two watched literals and chronological backtracking (false first).
+fn dpll(n: usize, clauses: &[Vec<i32>], assume: &[i32]) -> bool {
+    let mut cl: Vec<Vec<i32>> = clauses.to_vec();
+    let mut val = vec![0i8; n + 1];
+    let mut watch: Vec<Vec<u32>> = vec![Vec::new(); 2 * n + 2];
+    let mut trail: Vec<i32> = Vec::new();
+    let mut units: Vec<i32> = assume.to_vec();
+    units.push(1);
+    for (i, c) in cl.iter().enumerate() {
+        if c.len() == 1 {
+            units.push(c[0]);
+        } else {
+            watch[wi(c[0])].push(i as u32);
+            watch[wi(c[1])].push(i as u32);
+        }
+    }
+    for u in units {
+        match lv(&val, u) {
+            1 => {}
+            -1 => return false,
+            _ => {
+                val[u.unsigned_abs() as usize] = if u > 0 { 1 } else { -1 };
+                trail.push(u);
+            }
+        }
+    }
+    let base = trail.len();
+    let mut qhead = 0;
+    let mut levels: Vec<(usize, i32, bool)> = Vec::new();
+    let mut next = 1usize;
+    loop {
+        let mut conflict = false;
+        while qhead < trail.len() && !conflict {
+            let f = -trail[qhead];
+            qhead += 1;
+            let ws = std::mem::take(&mut watch[wi(f)]);
+            let mut keep: Vec<u32> = Vec::with_capacity(ws.len());
+            for (k, &ci) in ws.iter().enumerate() {
+                if conflict {
+                    keep.extend_from_slice(&ws[k..]);
+                    break;
+                }
+                let c = &mut cl[ci as usize];
+                if c[0] == f {
+                    c.swap(0, 1);
+                }
+                if lv(&val, c[0]) == 1 {
+                    keep.push(ci);
+                    continue;
+                }
+                if let Some(j) = (2..c.len()).find(|&j| lv(&val, c[j]) != -1) {
+                    c.swap(1, j);
+                    watch[wi(c[1])].push(ci);
+                    continue;
+                }
+                keep.push(ci);
+                match lv(&val, c[0]) {
+                    -1 => conflict = true,
+                    0 => {
+                        let u = c[0];
+                        val[u.unsigned_abs() as usize] = if u > 0 { 1 } else { -1 };
+                        trail.push(u);
+                    }
+                    _ => {}
+                }
+            }
+            watch[wi(f)] = keep;
+        }
+        if conflict {
+            loop {
+                let Some((pos, lit, flipped)) = levels.pop() else { return false };
+                while trail.len() > pos {
+                    let l = trail.pop().unwrap_or(1);
+                    val[l.unsigned_abs() as usize] = 0;
+                }
+                qhead = pos.max(base).min(trail.len());
+                if !flipped {
+                    levels.push((pos, -lit, true));
+                    val[lit.unsigned_abs() as usize] = if lit > 0 { -1 } else { 1 };
+                    trail.push(-lit);
+                    next = 1;
+                    break;
+                }
+            }
+            continue;
+        }
+        while next <= n && val[next] != 0 {
+            next += 1;
+        }
+        if next > n {
+            return true;
+        }
+        levels.push((trail.len(), -(next as i32), false));
+        val[next] = -1;
+        trail.push(-(next as i32));
+    }
+}
+
+/// `_make_hashable` of a loaded value as text: mappings as their items sorted by key, lists as tuples, scalars as
+/// `repr()` (what makes two `get_hash` equal).
+fn hk(n: &Node) -> String {
+    match &n.kind {
+        Kind::Map(m) => {
+            let mut kv: Vec<(String, String)> = m.iter().map(|(k, v)| (if let Py::Str(s) = py(k) { s.into_owned() } else { py(k).repr() }, hk(v))).collect();
+            kv.sort();
+            format!("({})", kv.iter().map(|(k, v)| format!("({},{v})", py_repr(k))).collect::<Vec<_>>().join(","))
+        }
+        Kind::Seq(s) => format!("[{}]", s.iter().map(hk).collect::<Vec<_>>().join(",")),
+        Kind::Scalar { .. } => py(n).repr(),
+    }
+}
+
+fn hk_ref(name: &str) -> String {
+    format!("(({},{}))", py_repr("Ref"), py_repr(name))
+}
+
+/// Python's `str()` of a loaded value; `None` for dates (cfn-lint's `json.dumps` and `isinstance` checks reject them).
+fn py_text(n: &Node) -> Option<String> {
+    Some(match py(n) {
+        Py::Str(s) => s.into_owned(),
+        Py::Date(..) | Py::DateTime(_) => return None,
+        p => p.repr(),
+    })
+}
+
+fn has_date(n: &Node) -> bool {
+    matches!(py(n), Py::Date(..) | Py::DateTime(_)) || n.items().iter().any(has_date) || n.entries().iter().any(|(_, v)| has_date(v))
+}
+
+/// `json.dumps(value)` (default separators, `ensure_ascii`), the sort key of a template-level `Equal`.
+fn json_dumps(n: &Node, out: &mut String) {
+    match &n.kind {
+        Kind::Map(m) => {
+            out.push('{');
+            for (i, (k, v)) in m.iter().enumerate() {
+                if i > 0 {
+                    out.push_str(", ");
+                }
+                json_str(&py_text(k).unwrap_or_default(), out);
+                out.push_str(": ");
+                json_dumps(v, out);
+            }
+            out.push('}');
+        }
+        Kind::Seq(s) => {
+            out.push('[');
+            for (i, v) in s.iter().enumerate() {
+                if i > 0 {
+                    out.push_str(", ");
+                }
+                json_dumps(v, out);
+            }
+            out.push(']');
+        }
+        Kind::Scalar { .. } => match py(n) {
+            Py::Str(s) => json_str(&s, out),
+            Py::None => out.push_str("null"),
+            Py::Bool(b) => out.push_str(if b { "true" } else { "false" }),
+            p => out.push_str(&p.repr()),
+        },
+    }
+}
+
+fn json_str(s: &str, out: &mut String) {
+    out.push('"');
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            '\u{8}' => out.push_str("\\b"),
+            '\u{c}' => out.push_str("\\f"),
+            c if (c as u32) < 0x20 || (c as u32) > 0x7e => {
+                let mut b = [0u16; 2];
+                for u in c.encode_utf16(&mut b) {
+                    out.push_str(&format!("\\u{u:04x}"));
+                }
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+}
+
+/// `is_function`: a one-key mapping whose key is a function name (`FUNCTIONS_ALL`).
+fn is_function(n: &Node) -> Option<(String, &Node)> {
+    let [(k, v)] = n.entries() else { return None };
+    let Py::Str(k) = py(k) else { return None };
+    let all = ["Fn::And", "Fn::Or", "Fn::Not", "Fn::Equals", "Condition"];
+    (n.is_map() && (FUNCTIONS.contains(&k.as_ref()) || all.contains(&k.as_ref()))).then(|| (k.into_owned(), v))
+}
+
+/// The value of `name` in a mapping as Python's dict keeps it (the last one written).
+fn last<'a>(map: &'a Node, name: &str) -> Option<&'a Node> {
+    map.entries().iter().rev().find(|(k, _)| matches!(py(k), Py::Str(s) if s == name)).map(|(_, v)| v)
+}
+
+/// The string keys of a mapping, each once, where Python's dict keeps it (first written).
+fn keys(map: &Node) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for (k, _) in map.entries() {
+        if let Py::Str(s) = py(k)
+            && !out.iter().any(|o| *o == s)
+        {
+            out.push(s.into_owned());
+        }
+    }
+    out
+}
+
+// ------------------------------------------------------------------------------------------------------------------
+// Template level: `cfnlint.conditions.Conditions`
+
+enum T {
+    Eq(usize),
+    Ref(usize),
+    Not(Box<T>),
+    And(Vec<T>),
+    Or(Vec<T>),
+}
+
+/// An `Equal`: its hash, its sides (`Ok` = a literal's `str()`, `Err` = a mapping's hash), `is_static`.
+struct TEq {
+    key: String,
+    sides: [Result<String, String>; 2],
+    fixed: Option<bool>,
+}
+
+impl TEq {
+    fn params(&self) -> impl Iterator<Item = &String> {
+        self.sides.iter().filter_map(|s| s.as_ref().err())
+    }
+}
+
+pub struct Tpl {
+    cnf: Cnf,
+    /// The built conditions (`_conditions`), template order, with their `__cond_` variable.
+    names: Vec<(String, i32)>,
+}
+
+struct TBuild<'a> {
+    conds: &'a Node,
+    names: Vec<String>,
+    state: Vec<u8>,
+    trees: Vec<Option<T>>,
+    eqs: Vec<TEq>,
+    depth: usize,
+}
+
+impl TBuild<'_> {
+    fn build(&mut self, i: usize) -> bool {
+        match self.state[i] {
+            1 => return false,
+            2 => return self.trees[i].is_some(),
+            _ => {}
+        }
+        self.state[i] = 1;
+        self.depth += 1;
+        let v = last(self.conds, &self.names[i]).filter(|v| v.is_map() && self.depth < 120);
+        let t = v.and_then(|v| self.node(v));
+        self.depth -= 1;
+        self.trees[i] = t;
+        self.state[i] = 2;
+        self.trees[i].is_some()
+    }
+
+    fn node(&mut self, v: &Node) -> Option<T> {
+        let [(k, args)] = v.entries() else { return None };
+        let Py::Str(k) = py(k) else { return None };
+        match k.as_ref() {
+            "Fn::And" | "Fn::Or" | "Fn::Not" | "Fn::Equals" if !args.is_seq() => None,
+            "Fn::Equals" => self.equal(args.items()).map(T::Eq),
+            "Fn::And" | "Fn::Or" | "Fn::Not" => {
+                let mut cs = Vec::new();
+                for c in args.items() {
+                    cs.push(if c.is_map() { self.node(c)? } else { return None });
+                }
+                match k.as_ref() {
+                    "Fn::And" => Some(T::And(cs)),
+                    "Fn::Or" => Some(T::Or(cs)),
+                    _ if cs.len() == 1 => cs.pop().map(|c| T::Not(Box::new(c))),
+                    _ => None,
+                }
+            }
+            "Condition" => {
+                let Py::Str(name) = py(args) else { return None };
+                let j = self.names.iter().position(|n| *n == name)?;
+                self.build(j).then_some(T::Ref(j))
+            }
+            _ => None,
+        }
+    }
+
+    fn equal(&mut self, items: &[Node]) -> Option<usize> {
+        let [a, b] = items else { return None };
+        if has_date(a) || has_date(b) {
+            return None;
+        }
+        let (mut ja, mut jb) = (String::new(), String::new());
+        json_dumps(a, &mut ja);
+        json_dumps(b, &mut jb);
+        let (a, b) = if jb < ja { (b, a) } else { (a, b) };
+        let side = |n: &Node| if n.is_map() { Err(hk(n)) } else { Ok(py_text(n).unwrap_or_default()) };
+        let sides = [side(a), side(b)];
+        let text = |s: &Result<String, String>| match s {
+            Ok(t) => py_repr(t),
+            Err(h) => h.clone(),
+        };
+        let key = format!("({},{})", text(&sides[0]), text(&sides[1]));
+        let fixed = match &sides {
+            [Ok(x), Ok(y)] => Some(x == y),
+            [Err(x), Err(y)] if x == y => Some(true),
+            _ => None,
+        };
+        Some(self.eqs.iter().position(|e| e.key == key).unwrap_or_else(|| {
+            self.eqs.push(TEq { key, sides, fixed });
+            self.eqs.len() - 1
+        }))
+    }
+
+    /// `Condition.equals`: the Equals in tree order, through the conditions it names (each once).
+    fn flat(&self, t: &T, out: &mut Vec<usize>, seen: &mut Vec<bool>) {
+        match t {
+            T::Eq(e) => {
+                if !out.contains(e) {
+                    out.push(*e);
+                }
+            }
+            T::Ref(j) => {
+                if !seen[*j] {
+                    seen[*j] = true;
+                    if let Some(t) = &self.trees[*j] {
+                        self.flat(t, out, seen);
+                    }
+                }
+            }
+            T::Not(x) => self.flat(x, out, seen),
+            T::And(xs) | T::Or(xs) => xs.iter().for_each(|x| self.flat(x, out, seen)),
+        }
+    }
+}
+
+fn texpr(t: &T, val: &[E], sym: &[i32]) -> E {
+    match t {
+        T::Eq(e) => val[*e].clone(),
+        T::Ref(j) => E::V(sym[*j]),
+        T::Not(x) => E::Not(Box::new(texpr(x, val, sym))),
+        T::And(xs) => E::And(xs.iter().map(|x| texpr(x, val, sym)).collect()),
+        T::Or(xs) => E::Or(xs.iter().map(|x| texpr(x, val, sym)).collect()),
+    }
+}
+
+/// `Conditions.__init__` for a template; `None` where not ported (`Rules` with assertions, a condition name that is
+/// not a string).
+fn build_tpl(template: &Node, allowed: &[(String, Vec<String>)]) -> Option<Tpl> {
+    let conds = template.get("Conditions").filter(|c| c.is_map());
+    if conds.is_some() && template.get("Rules").is_some_and(|r| r.is_map() && r.entries().iter().any(|(_, v)| v.is_map())) {
+        return None;
+    }
+    let Some(conds) = conds else { return Some(Tpl { cnf: Cnf::new(), names: Vec::new() }) };
+    if conds.entries().iter().any(|(k, _)| !matches!(py(k), Py::Str(_))) {
+        return None;
+    }
+    let names = keys(conds);
+    let n = names.len();
+    let mut b = TBuild { conds, names, state: vec![0; n], trees: (0..n).map(|_| None).collect(), eqs: Vec::new(), depth: 0 };
+    for i in 0..n {
+        b.build(i);
+    }
+    let built: Vec<usize> = (0..n).filter(|&i| b.trees[i].is_some()).collect();
+    let mut cnf = Cnf::new();
+    let mut val: Vec<E> = vec![E::T; b.eqs.len()];
+    let mut set = vec![false; b.eqs.len()];
+    let mut order: Vec<usize> = Vec::new();
+    for &i in &built {
+        let mut flat = Vec::new();
+        let mut seen = vec![false; n];
+        seen[i] = true;
+        if let Some(t) = &b.trees[i] {
+            b.flat(t, &mut flat, &mut seen);
+        }
+        for e in flat {
+            if set[e] {
+                continue;
+            }
+            set[e] = true;
+            match b.eqs[e].fixed {
+                Some(f) => val[e] = if f { E::T } else { E::F },
+                None => {
+                    val[e] = E::V(cnf.var());
+                    for p in b.eqs[e].params() {
+                        for &o in &order {
+                            if b.eqs[o].params().any(|q| q == p) {
+                                cnf.assert(&E::Not(Box::new(E::And(vec![val[e].clone(), val[o].clone()]))));
+                            }
+                        }
+                    }
+                }
+            }
+            order.push(e);
+        }
+    }
+    let mut left: Vec<(String, Vec<String>)> = allowed.iter().map(|(p, v)| (hk_ref(p), v.clone())).collect();
+    if !left.is_empty() {
+        for &e in &order {
+            let params: Vec<String> = b.eqs[e].params().cloned().collect();
+            for p in params {
+                let Some(l) = left.iter_mut().find(|(h, _)| *h == p) else { continue };
+                for s in b.eqs[e].sides.iter().filter_map(|s| s.as_ref().ok()) {
+                    match l.1.iter().position(|x| x == s) {
+                        Some(k) => drop(l.1.remove(k)),
+                        None => val[e] = E::F,
+                    }
+                }
+            }
+        }
+        for (h, l) in &left {
+            if l.is_empty() {
+                let terms: Vec<E> = order.iter().filter(|&&e| b.eqs[e].params().any(|q| q == h)).map(|&e| E::Not(Box::new(val[e].clone()))).collect();
+                if !terms.is_empty() {
+                    cnf.assert(&E::Not(Box::new(E::And(terms))));
+                }
+            }
+        }
+    }
+    let mut sym = vec![0i32; n];
+    for &i in &built {
+        sym[i] = cnf.var();
+    }
+    for &i in &built {
+        if let Some(t) = &b.trees[i] {
+            let e = texpr(t, &val, &sym);
+            cnf.equiv(sym[i], &e);
+        }
+    }
+    let names = built.iter().map(|&i| (b.names[i].clone(), sym[i])).collect();
+    Some(Tpl { cnf, names })
+}
+
+impl Tpl {
+    fn get(&self, name: &str) -> Option<i32> {
+        self.names.iter().find(|(n, _)| n == name).map(|(_, s)| *s)
+    }
+
+    /// `check_implies`: whether `target` holds whenever every condition of `scenario` has its value.
+    pub fn implies(&self, scenario: &[(String, bool)], target: &str) -> bool {
+        if scenario.iter().any(|(n, v)| n == target && !v) {
+            return false;
+        }
+        let Some(mut lits) = scenario.iter().map(|(n, v)| self.get(n).map(|s| if *v { s } else { -s })).collect::<Option<Vec<i32>>>() else { return true };
+        let Some(t) = self.get(target) else { return true };
+        lits.push(-t);
+        !self.cnf.sat(&lits)
+    }
+
+    /// `is_always_true`.
+    pub fn always_true(&self, name: &str) -> bool {
+        self.get(name).is_some() && self.implies(&[], name)
+    }
+
+    /// `build_scenarios`' test of one assignment: whether the pins hold together (`None`: a name not built, where
+    /// cfn-lint's `self._conditions[name]` raises `KeyError` and yields nothing).
+    pub fn sat(&self, pins: &[(String, bool)]) -> Option<bool> {
+        let lits = pins.iter().map(|(n, v)| self.get(n).map(|s| if *v { s } else { -s })).collect::<Option<Vec<i32>>>()?;
+        Some(self.cnf.sat(&lits))
+    }
+}
+
+// ------------------------------------------------------------------------------------------------------------------
+// Context: `cfnlint.context.conditions.Conditions`
+
+pub struct Context {
+    cnf: Cnf,
+    names: Vec<(String, i32)>,
+}
+
+/// An Equals of the context: its hash, `left.instance` when a string, `right.hash` when a mapping.
+struct CEq {
+    key: String,
+    left: Option<String>,
+    right: Option<String>,
+}
+
+/// `_sorted` (the `cmp_to_key` order the context sorts an Equals by).
+fn cmp(a: &Node, b: &Node) -> i32 {
+    if a.is_map() && b.is_map() {
+        return match (is_function(a), is_function(b)) {
+            (None, Some(_)) => 1,
+            (Some(_), None) => -1,
+            (None, None) => 0,
+            (Some((ak, av)), Some((bk, bv))) => match (ak.as_str(), py(av), bk.as_str(), py(bv)) {
+                ("Ref", Py::Str(x), "Ref", Py::Str(y)) => if x <= y { -1 } else { 1 },
+                _ => if ak <= bk { -1 } else { 1 },
+            },
+        };
+    }
+    let text = |n: &Node| if n.is_map() || n.is_seq() { py(n).repr() } else { py_text(n).unwrap_or_default() };
+    if text(a) <= text(b) { -1 } else { 1 }
+}
+
+struct CBuild {
+    cnf: Cnf,
+    syms: HashMap<String, i32>,
+    eqs: Vec<(CEq, i32)>,
+}
+
+impl CBuild {
+    fn sym(&mut self, name: &str) -> i32 {
+        if let Some(&s) = self.syms.get(name) {
+            return s;
+        }
+        let s = self.cnf.var();
+        self.syms.insert(name.to_string(), s);
+        s
+    }
+
+    fn eq_var(&mut self, e: CEq) -> i32 {
+        if let Some((_, v)) = self.eqs.iter().find(|(x, _)| x.key == e.key) {
+            return *v;
+        }
+        let v = self.cnf.var();
+        self.eqs.push((e, v));
+        v
+    }
+
+    /// `Condition.create_from_instance`; `None` where it raises `ValueError` (the Equals met are put in `found`).
+    fn node(&mut self, v: &Node, found: &mut Vec<CEq>) -> Option<E> {
+        let (k, args) = is_function(v)?;
+        match k.as_str() {
+            "Fn::And" | "Fn::Or" | "Fn::Not" | "Fn::Equals" if !args.is_seq() => None,
+            "Fn::Equals" => {
+                let [a, b] = args.items() else { return None };
+                if [a, b].iter().any(|n| n.is_seq() || matches!(py(n), Py::Date(..) | Py::DateTime(_))) {
+                    return None;
+                }
+                let (a, b) = if cmp(b, a) < 0 { (b, a) } else { (a, b) };
+                let key = format!("[{},{}]", hk(a), hk(b));
+                let left = (!a.is_map() && !matches!(py(a), Py::None)).then(|| py_text(a).unwrap_or_default());
+                let right = b.is_map().then(|| hk(b));
+                found.push(CEq { key: key.clone(), left: left.clone(), right: right.clone() });
+                Some(E::V(self.eq_var(CEq { key, left, right })))
+            }
+            "Fn::And" | "Fn::Or" | "Fn::Not" => {
+                let mut cs = Vec::new();
+                for c in args.items() {
+                    cs.push(self.node(c, found)?);
+                }
+                match k.as_str() {
+                    "Fn::And" => Some(E::And(cs)),
+                    "Fn::Or" => Some(E::Or(cs)),
+                    _ if cs.len() == 1 => cs.pop().map(|c| E::Not(Box::new(c))),
+                    _ => None,
+                }
+            }
+            "Condition" => {
+                let Py::Str(name) = py(args) else { return None };
+                Some(E::V(self.sym(&name)))
+            }
+            _ => None,
+        }
+    }
+}
+
+/// `Conditions.create_from_instance` of the context for the condition `names` (none where cfn-lint's context starts
+/// empty) and the parameters' `allowed_values` (`None`: not a list, not ported).
+fn build_context(template: &Node, names: &[String], allowed: Option<&CtxAllowed>) -> Option<Context> {
+    let allowed = allowed?;
+    let mut b = CBuild { cnf: Cnf::new(), syms: HashMap::new(), eqs: Vec::new() };
+    let conds = template.get("Conditions").filter(|c| c.is_map());
+    let mut distinct: Vec<CEq> = Vec::new();
+    let mut out = Vec::new();
+    for name in names {
+        let s = b.sym(name);
+        out.push((name.clone(), s));
+    }
+    for (name, s) in &out {
+        let mut found = Vec::new();
+        let e = match conds.and_then(|c| last(c, name)).and_then(|v| b.node(v, &mut found)) {
+            Some(e) => e,
+            None => {
+                found.clear();
+                E::V(b.eq_var(CEq { key: "[None,None]".into(), left: None, right: None }))
+            }
+        };
+        b.cnf.equiv(*s, &e);
+        for f in found {
+            if !distinct.iter().any(|d| d.key == f.key) {
+                distinct.push(f);
+            }
+        }
+    }
+    let var = |b: &CBuild, key: &str| b.eqs.iter().find(|(x, _)| x.key == key).map_or(1, |(_, v)| *v);
+    for (i, x) in distinct.iter().enumerate() {
+        let (Some(l), Some(r)) = (&x.left, &x.right) else { continue };
+        for y in &distinct[..i] {
+            if y.right.as_ref() == Some(r) && y.left.as_ref().is_some_and(|m| m != l) {
+                let (u, w) = (var(&b, &x.key), var(&b, &y.key));
+                b.cnf.clause(vec![-u, -w]);
+            }
+        }
+    }
+    for (p, values) in allowed {
+        let h = hk_ref(p);
+        let mut left = values.clone();
+        let mut ors: Vec<i32> = Vec::new();
+        for x in distinct.iter().filter(|x| x.right.as_deref() == Some(h.as_str())) {
+            let Some(l) = &x.left else { continue };
+            ors.push(var(&b, &x.key));
+            if let Some(k) = left.iter().position(|v| v.as_ref() == Some(l)) {
+                left.remove(k);
+            }
+        }
+        if left.is_empty() && !ors.is_empty() {
+            b.cnf.clause(ors);
+        }
+    }
+    Some(Context { cnf: b.cnf, names: out })
+}
+
+impl Context {
+    /// `_is_satisfiable`: whether the pins (on the context's conditions; others are not pinned) hold together.
+    pub fn sat(&self, pins: &[(String, bool)]) -> bool {
+        let lits: Vec<i32> = pins.iter().filter_map(|(n, v)| self.names.iter().find(|(m, _)| m == n).map(|(_, s)| if *v { *s } else { -*s })).collect();
+        self.cnf.sat(&lits)
+    }
+}
+
+thread_local! {
+    static STATE: RefCell<(Option<Tpl>, Option<Context>)> = const { RefCell::new((None, None)) };
+}
+
+/// Build both solvers for a template (called once per template, so nothing carries over to the next one).
+pub fn prepare(template: &Node, allowed: &[(String, Vec<String>)], context_names: Option<&[String]>, context_allowed: Option<&CtxAllowed>) {
+    let tpl = build_tpl(template, allowed);
+    let ctx = context_names.and_then(|n| build_context(template, n, context_allowed));
+    STATE.with(|s| *s.borrow_mut() = (tpl, ctx));
+}
+
+/// `Conditions.check_implies` (`None`: not ported for this template).
+pub fn implies(scenario: &[(String, bool)], target: &str) -> Option<bool> {
+    STATE.with(|s| s.borrow().0.as_ref().map(|t| t.implies(scenario, target)))
+}
+
+/// `Conditions.is_always_true`.
+pub fn always_true(name: &str) -> Option<bool> {
+    STATE.with(|s| s.borrow().0.as_ref().map(|t| t.always_true(name)))
+}
+
+/// `Conditions.build_scenarios` for one assignment (template solver: two literals are constants).
+pub fn tpl_sat(pins: &[(String, bool)]) -> Option<bool> {
+    STATE.with(|s| s.borrow().0.as_ref().and_then(|t| t.sat(pins)))
+}
+
+/// Whether `name` is one of the conditions `cfnlint.conditions.Conditions` built (`None`: not ported).
+pub fn built(name: &str) -> Option<bool> {
+    STATE.with(|s| s.borrow().0.as_ref().map(|t| t.get(name).is_some()))
+}
+
+/// The context's `_is_satisfiable` for the pins.
+pub fn context_sat(pins: &[(String, bool)]) -> Option<bool> {
+    STATE.with(|s| s.borrow().1.as_ref().map(|c| c.sat(pins)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn dpll_finds_and_refutes() {
+        let mut c = Cnf::new();
+        let (a, b) = (c.var(), c.var());
+        let or = E::Or(vec![E::V(a), E::V(b)]);
+        c.assert(&or);
+        c.clause(vec![-a, -b]);
+        assert!(c.sat(&[]));
+        assert!(c.sat(&[-a]));
+        assert!(!c.sat(&[-a, -b]));
+        assert!(!c.sat(&[a, b]));
+    }
+
+    #[test]
+    fn json_sort_key_escapes_like_python() {
+        let mut s = String::new();
+        json_str("é\"\n", &mut s);
+        assert_eq!(s, "\"\\u00e9\\\"\\n\"");
+    }
+}

@@ -1,0 +1,6 @@
+Mappings:
+  N:
+    1: {b: c}
+    true: {b: t}
+Resources:
+  R1: {Type: AWS::SNS::Topic}

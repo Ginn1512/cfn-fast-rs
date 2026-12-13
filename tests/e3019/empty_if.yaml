@@ -1,0 +1,14 @@
+Conditions:
+  IsProd: !Equals [!Ref "AWS::Region", us-east-1]
+Resources:
+  RoleA:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: same
+      AssumeRolePolicyDocument: {Statement: []}
+      ManagedPolicyArns: {"Fn::If": []}
+  RoleB:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: same
+      AssumeRolePolicyDocument: {Statement: []}

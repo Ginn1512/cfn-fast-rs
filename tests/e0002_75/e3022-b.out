@@ -1,0 +1,3 @@
+1:1:1:2:E0002:Unknown exception while processing rule E3022: 'sequence item 0: expected str instance, dict_node found'
+6:7:6:15:E1154:'s' is not a 'AWS::EC2::Subnet.Id' with pattern '^subnet-(([0-9A-Fa-f]{8})|([0-9A-Fa-f]{17}))$'
+11:31:11:37:E1010:{'a': 1} is not of type 'string'

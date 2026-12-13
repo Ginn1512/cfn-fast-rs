@@ -1,0 +1,4 @@
+10:5:10:18:E1020:'Missing' is not one of ['P', 'N', 'L', 'B', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+15:26:15:32:E1020:{'Ref': 'L'} is not of type 'string'
+18:27:18:30:E1020:['a'] is not one of ['P', 'N', 'L', 'B', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+18:27:18:30:E1020:['a'] is not of type 'string'

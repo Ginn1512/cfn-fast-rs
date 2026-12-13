@@ -1,0 +1,61 @@
+Resources:
+  P:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      PolicyDocument: '{"Version": "bad", "Statement": [{"Effect": "Nope", "Action": "s3:*", "Resource": "*", "Sid": "a"}, {"Sid": "a", "Effect": "Allow", "Action": ["x"], "Resource": {"Ref": "X"}}]}'
+  Q:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      PolicyDocument: '{Version: 1}'
+  R:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: a
+            Effect: Allow
+            Action: s3:*
+            Resource: '*'
+          - Sid: a
+            Effect: Allow
+            Action: [s3:*]
+            NotResource: !Sub 'arn:${AWS::Partition}:s3:::x'
+  B:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: x
+      PolicyDocument:
+        Statement:
+          - Sid: a
+            Effect: Allow
+            Action: s3:*
+            Resource: '*'
+          - Sid: a
+            Effect: Allow
+            Action: s3:*
+            Resource: '*'
+  K:
+    Type: AWS::KMS::Key
+    Properties:
+      KeyPolicy: '{"Statement": {"Effect": "Allow", "Action": "kms:*", "Resource": "*", "Principal": {"AWS": 5}}}'
+  T:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: '{"Statement": [{"Effect": "Allow", "Action": "sts:AssumeRole", "Principal": {"AWS": "bad"}}]}'
+  L:
+    Type: AWS::QLDB::Ledger
+    Properties:
+      PermissionsMode: STANDARD
+      Tags:
+        - Key: aws:x
+          Value: v
+        - Value: w
+  S:
+    Type: AWS::SNS::Topic
+    Properties:
+      Tags:
+        - Key: a
+          Value: !GetAZs 1
+        - Key: a
+          Value: b

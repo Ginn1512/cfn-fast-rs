@@ -1,0 +1,66 @@
+args: -f sarif -t templates/bad/modules/bad_uses_module_metadata.yaml
+stdin:
+code: 2
+---
+{
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "cfn-lint",
+          "rules": [
+            {
+              "id": "E5001",
+              "fullDescription": {
+                "text": "Check that Modules resources are valid"
+              },
+              "helpUri": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/",
+              "shortDescription": {
+                "text": "Check that Modules resources are valid"
+              }
+            }
+          ],
+          "version": "1.61.0",
+          "informationUri": "https://github.com/aws-cloudformation/cfn-lint",
+          "shortDescription": {
+            "text": "Validates AWS CloudFormation templates against the resource specification and additional checks."
+          }
+        }
+      },
+      "results": [
+        {
+          "message": {
+            "text": "The Metadata key AWS::CloudFormation::Module is reserved"
+          },
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "region": {
+                  "endColumn": 34,
+                  "endLine": 7,
+                  "startColumn": 7,
+                  "startLine": 7
+                },
+                "artifactLocation": {
+                  "uri": "templates/bad/modules/bad_uses_module_metadata.yaml",
+                  "uriBaseId": "EXECUTIONROOT"
+                }
+              }
+            }
+          ],
+          "ruleId": "E5001"
+        }
+      ],
+      "originalUriBaseIds": {
+        "EXECUTIONROOT": {
+          "description": {
+            "text": "The directory in which cfn-lint was run."
+          }
+        }
+      }
+    }
+  ],
+  "version": "2.1.0",
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/cos02/schemas/sarif-schema-2.1.0.json"
+}

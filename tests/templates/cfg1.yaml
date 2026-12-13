@@ -1,0 +1,7 @@
+Metadata:
+  cfn-lint:
+    config:
+      ignore_checks: [E1001]
+Resources: {}
+Mappings:
+  a.b: {}

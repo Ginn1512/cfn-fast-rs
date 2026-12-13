@@ -1,0 +1,7 @@
+a.yaml:7:5:7:9:W2506:'String' is not one of ['AWS::EC2::Image::Id', 'AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>']
+a.yaml:21:5:21:9:W2506:'AWS::SSM::Parameter::Value<String>' is not one of ['AWS::EC2::Image::Id', 'AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>']
+a.yaml:39:7:39:12:W1030:{'Ref': 'Vpc'} is not a 'AWS::EC2::VPC.Id' with pattern '^vpc-(([0-9A-Fa-f]{8})|([0-9A-Fa-f]{17}))$' when 'Ref' is resolved
+a.yaml:48:7:48:14:W1030:{'Ref': 'Ami'} is not a 'AWS::EC2::Image.Id' with pattern '^ami-([0-9a-z]{8}|[0-9a-z]{17})$' when 'Ref' is resolved
+a.yaml:50:7:50:15:W1030:{'Ref': 'Vpc'} is not a 'AWS::EC2::Subnet.Id' with pattern '^subnet-(([0-9A-Fa-f]{8})|([0-9A-Fa-f]{17}))$' when 'Ref' is resolved
+a.yaml:59:7:59:12:W1030:{'Ref': 'AWS::AccountId'} is not a 'AWS::EC2::VPC.Id' with pattern '^vpc-(([0-9A-Fa-f]{8})|([0-9A-Fa-f]{17}))$' when 'Ref' is resolved
+a.yaml:60:7:60:16:W1030:{'Ref': 'Cidr'} is not a 'ipv4-network' when 'Ref' is resolved

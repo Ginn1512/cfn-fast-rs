@@ -1,0 +1,2 @@
+e3039if.json:1:597:1:606:E1028:'Missing' is not one of ['IsUsEast1']
+e3039if.json:1:188:1:200:E3039:The set of Attributes in AttributeDefinitions: ['ArtistId', 'Concert', 'TicketSales'] and KeySchemas: ['ArtistId', 'Concert'] must match at Resources/DDBTable1/Properties

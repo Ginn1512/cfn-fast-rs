@@ -1,0 +1,5 @@
+1:1:1:2:E0002:Unknown exception while processing rule W2001: 'list index out of range'
+1:1:1:2:E0002:Unknown exception while processing rule W2501: "'list_node' object has no attribute 'keys'"
+1:1:1:2:E0002:Unknown exception while processing rule E1029: "'list_node' object has no attribute 'items'"
+1:99:1:108:E1019:expected minimum item count: 2, found: 0
+1:2:1:14:E2001:['x'] is not of type 'object'

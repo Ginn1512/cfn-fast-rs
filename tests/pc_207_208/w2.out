@@ -1,0 +1,12 @@
+w2.yaml:4:16:4:22:E1029:Found an embedded parameter "${P}" outside of an "Fn::Sub" at Conditions/C1/Fn::Equals/0
+w2.yaml:4:3:4:5:W8003:['${P}', 'yes'] will always return False
+w2.yaml:5:16:5:32:E1029:Found an embedded parameter "${AWS::Region}" outside of an "Fn::Sub" at Conditions/C2/Fn::Equals/0
+w2.yaml:5:3:5:5:W8003:['${AWS::Region}', 'yes'] will always return False
+w2.yaml:6:16:6:26:E1029:Found an embedded parameter "${Q.Arn}" outside of an "Fn::Sub" at Conditions/C3/Fn::Equals/0
+w2.yaml:6:3:6:5:W8003:['${Q.Arn}', 'yes'] will always return False
+w2.yaml:7:16:7:22:E1029:Found an embedded parameter "${Q}" outside of an "Fn::Sub" at Conditions/C4/Fn::Equals/0
+w2.yaml:7:3:7:5:W8003:['${Q}', 'yes'] will always return False
+w2.yaml:8:3:8:5:W8003:['${!P}', 'yes'] will always return False
+w2.yaml:9:16:9:42:E1029:Found an embedded parameter "${P}" outside of an "Fn::Sub" at Conditions/C6/Fn::Equals/0
+w2.yaml:9:3:9:5:W8003:['x-${P}-{{resolve:ssm:y}}', 'yes'] will always return False
+w2.yaml:11:3:11:5:W8003:['${Nope}', 'yes'] will always return False

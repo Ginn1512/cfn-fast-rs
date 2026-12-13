@@ -1,0 +1,2 @@
+c.yaml:11:27:11:48:E1010:'123456789012' is not one of ['Q'] when {'Ref': 'AWS::AccountId'} is resolved
+c.yaml:12:53:12:74:E1010:'aws' is not one of ['Q'] when {'Ref': 'AWS::Partition'} is resolved

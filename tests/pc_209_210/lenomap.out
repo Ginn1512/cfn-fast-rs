@@ -1,0 +1,4 @@
+lenomap.json:1:1:1:2:E0002:Unknown exception while processing rule W7001: "'str_node' object has no attribute 'items'"
+lenomap.json:1:1093:1:1107:E1011:'StackIdMap01' is not one of []
+lenomap.json:1:597:1:607:E7001:'${AWS::Region}' is not of type 'object'
+lenomap.json:1:1863:1:1872:W2531:Runtime 'python3.9' was deprecated on '2025-12-15'. Creation was disabled on '2027-07-29' and update on '2027-08-31'. Please consider updating to 'python3.14'

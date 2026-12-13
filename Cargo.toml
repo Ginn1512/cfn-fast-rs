@@ -1,0 +1,23 @@
+[package]
+# 12/12/2026 bạn chốt tên sản phẩm "CFN-Fast-RS"; lệnh chạy giữ `cfnrs` (như ripgrep → rg).
+name = "cfn-fast-rs"
+version = "0.1.0"
+edition = "2024"
+description = "Fast CloudFormation linter in Rust with cfn-lint compatible output"
+license = "MIT"
+readme = "README.md"
+keywords = ["cloudformation", "aws", "linter", "cfn-lint", "iac"]
+categories = ["command-line-utilities", "development-tools"]
+
+[[bin]]
+name = "cfnrs"
+path = "src/main.rs"
+
+[dependencies]
+libyaml-safer = "0.3.0"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true

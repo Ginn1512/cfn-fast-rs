@@ -1,0 +1,4 @@
+args: -f parseable
+stdin: templates/good/generic.yaml
+code: 0
+---

@@ -1,0 +1,1 @@
+1:54:1:66:E1031:Fn::ToJsonString is not supported without 'AWS::LanguageExtensions' transform

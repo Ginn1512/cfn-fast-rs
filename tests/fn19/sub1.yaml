@@ -1,0 +1,69 @@
+Parameters:
+  Subnets:
+    Type: List<AWS::EC2::Subnet::Id>
+Resources:
+  B1:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub '${Nope}-x'
+  B2:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub ['${Nope}', {}]
+  B3:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub ['${A}', {A: !Ref Nope2}]
+  B4:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub {a: b}
+  I5:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: ami-12345678
+      UserData: {"Fn::Base64": {"Fn::Sub": {"Rain::Embed": x}}}
+  B6:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub ['${A}', {A: [x]}]
+  B7:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Join ['', [!Sub '${Nope3}']]
+  B8:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub '${Subnets}'
+  B9:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub '${AWS::Region}-${B1.Arn}-${!Literal}-${ B1 }'
+  B10:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub [a, b, c]
+  B11:
+    Type: AWS::S3::Bucket
+    Properties:
+      Tags: !Sub x
+  B12:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: {"Fn::Sub": 5}
+  B13:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub ['${A}', {A: {"Fn::Base64": x}, "b-c": x}]
+  B14:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Select [0, [!Sub '${Nope4}']]
+  B15:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub ['${A}', {A: !Ref A}]
+  B16:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub '${Nope.Arn}'

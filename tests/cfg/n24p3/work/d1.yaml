@@ -1,0 +1,7 @@
+template-file-path: t.yaml
+parameters:
+  S: a
+  Z: 1
+  E: q
+tags:
+  a: b

@@ -1,0 +1,9 @@
+subctx.json:1:365:1:374:E1016:'ECSStack' is not valid under any of the given schemas
+subctx.json:1:789:1:798:E1016:'CognitoStackName' is not valid under any of the given schemas
+subctx.json:1:484:1:493:E1019:'AppStack' is not valid under any of the given schemas
+subctx.json:1:365:1:374:E3030:'ECSStack' is not one of ['MyAPI', 'MyAPIStage', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+subctx.json:1:484:1:493:E3030:'AppStack' is not one of ['MyAPI', 'MyAPIStage', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+subctx.json:1:789:1:798:E3030:'CognitoStackName' is not one of ['MyAPI', 'MyAPIStage', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+subctx.json:1:365:1:374:E3031:'ECSStack' does not match '^MyAPI.+'
+subctx.json:1:484:1:493:E3031:'AppStack' does not match '^MyAPI.+'
+subctx.json:1:789:1:798:E3031:'CognitoStackName' does not match '^MyAPI.+'

@@ -1,0 +1,5 @@
+rrnull.yaml:14:11:14:26:E3023:'bad2' is not a 'ipv6'
+rrnull.yaml:15:15:15:21:E3023:'bad1' is not a 'ipv6'
+rrnull.yaml:17:15:17:21:E3023:'bad3' is not a 'ipv6'
+rrnull.yaml:26:7:26:22:E3023:'bad5' is not a 'ipv6'
+rrnull.yaml:27:11:27:17:E3023:'bad4' is not a 'ipv6'

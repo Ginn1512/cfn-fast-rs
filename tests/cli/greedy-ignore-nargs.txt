@@ -1,0 +1,4 @@
+args: -i E1 templates/bad/string.yaml
+stdin: 
+code: 0
+---

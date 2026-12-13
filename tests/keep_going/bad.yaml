@@ -1,0 +1,7 @@
+Metadata:
+  cfn-lint:
+    config:
+      regions: [us-east-1a]
+Resources:
+  B:
+    Type: AWS::S3::Bucket

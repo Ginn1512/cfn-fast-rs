@@ -1,0 +1,30 @@
+args: --non-zero-exit-code error -f quiet templates/good/parameters/default.yaml templates/quickstart/iam.json
+stdin: 
+code: 2
+---
+W2001: Check if Parameters are Used templates/good/parameters/default.yaml:4
+W2001: Check if Parameters are Used templates/good/parameters/default.yaml:8
+W2001: Check if Parameters are Used templates/good/parameters/default.yaml:12
+W2001: Check if Parameters are Used templates/good/parameters/default.yaml:16
+W2001: Check if Parameters are Used templates/good/parameters/default.yaml:23
+W2001: Check if Parameters are Used templates/good/parameters/default.yaml:27
+W2001: Check if Parameters are Used templates/good/parameters/default.yaml:31
+W2001: Check if Parameters are Used templates/good/parameters/default.yaml:37
+W2001: Check if Parameters are Used templates/good/parameters/default.yaml:42
+W2001: Check if Parameters are Used templates/good/parameters/default.yaml:48
+W2001: Check if Parameters are Used templates/good/parameters/default.yaml:58
+W2001: Check if Parameters are Used templates/good/parameters/default.yaml:67
+W2001: Check if Parameters are Used templates/good/parameters/default.yaml:76
+W2001: Check if Parameters are Used templates/good/parameters/default.yaml:78
+W2001: Check if Parameters are Used templates/good/parameters/default.yaml:81
+W2001: Check if Parameters are Used templates/good/parameters/default.yaml:87
+W2001: Check if Parameters are Used templates/good/parameters/default.yaml:93
+W2001: Check if Parameters are Used templates/good/parameters/default.yaml:97
+W2001: Check if Parameters are Used templates/good/parameters/default.yaml:101
+W2001: Check if Parameters are Used templates/good/parameters/default.yaml:105
+W2001: Check if Parameters are Used templates/good/parameters/default.yaml:109
+E1001: Basic CloudFormation Template Configuration templates/good/parameters/default.yaml:114
+W3005: Check obsolete DependsOn configuration for Resources templates/quickstart/iam.json:45
+W3005: Check obsolete DependsOn configuration for Resources templates/quickstart/iam.json:139
+W3005: Check obsolete DependsOn configuration for Resources templates/quickstart/iam.json:211
+W3005: Check obsolete DependsOn configuration for Resources templates/quickstart/iam.json:324

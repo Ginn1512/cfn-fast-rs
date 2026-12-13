@@ -1,0 +1,9 @@
+digraph "template" {
+EC2Instance [label="EC2Instance\n<AWS::EC2::Instance>", color=black, shape=ellipse, type=Resource];
+MountPoint [label="MountPoint\n<AWS::EC2::VolumeAttachment>", color=black, shape=ellipse, type=Resource];
+NewVolume [label="NewVolume\n<AWS::EC2::Volume>", color=black, shape=ellipse, type=Resource];
+CloudFrontDistribution [label="CloudFrontDistribution\n<AWS::CloudFront::Distribution>", color=black, shape=ellipse, type=Resource];
+MountPoint -> EC2Instance [key=0, source_paths="[\"Properties\", \"InstanceId\"]", label=Ref, color=black];
+MountPoint -> NewVolume [key=0, source_paths="[\"Properties\", \"VolumeId\"]", label=Ref, color=black];
+NewVolume -> EC2Instance [key=0, source_paths="[\"Properties\", \"AvailabilityZone\"]", label=GetAtt, color=black];
+}

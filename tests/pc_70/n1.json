@@ -1,0 +1,1 @@
+{"Parameters": {"P": {"Type": "String", "NoEcho": true}}, "Resources": {"A-b": {"Type": "AWS::SNS::Topic", "Metadata": {"x": {"Ref": "P"}}}, "Ab": {"Type": "AWS::SNS::Topic", "Metadata": {"x": {"Ref": "P"}}}, "Ac\n": {"Type": "AWS::SNS::Topic", "Metadata": {"x": {"Fn::Sub": "${P}"}}}}}

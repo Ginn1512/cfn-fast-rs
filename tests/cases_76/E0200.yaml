@@ -1,0 +1,8 @@
+Parameters:
+  A:
+    Type: String
+Resources:
+  T:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Ref A

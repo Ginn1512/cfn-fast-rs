@@ -1,0 +1,76 @@
+Parameters:
+  Env:
+    Type: String
+    AllowedValues: [prod, dev, test]
+  Free:
+    Type: String
+Conditions:
+  IsProd: !Equals [!Ref Env, prod]
+  IsDev: !Equals [!Ref Env, dev]
+  IsEast: !Equals [!Ref "AWS::Region", us-east-1]
+  IsWest: !Equals [!Ref "AWS::Region", us-west-2]
+  FreeA: !Equals [!Ref Free, a]
+Resources:
+  A1:
+    Type: AWS::S3::Bucket
+    Condition: IsProd
+    Properties:
+      BucketName: b
+  A2:
+    Type: AWS::S3::Bucket
+    Condition: IsDev
+    Properties:
+      BucketName: b
+  A3:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: b
+  A4:
+    Type: AWS::S3::Bucket
+    Condition: IsProd
+    Properties:
+      BucketName: b
+  A5:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !If [IsProd, b, c]
+  A6:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !If [IsDev, c, !Ref "AWS::NoValue"]
+  A7:
+    Type: AWS::S3::Bucket
+    Condition: IsEast
+    Properties:
+      BucketName: c
+  A8:
+    Type: AWS::S3::Bucket
+    Condition: IsWest
+    Properties:
+      BucketName: c
+  A9:
+    Type: AWS::S3::Bucket
+    Condition: IsEast
+    Properties:
+      BucketName: c
+  B1:
+    Type: AWS::IAM::Role
+    Properties:
+      Fn::If:
+        - IsProd
+        - RoleName: r
+        - RoleName: s
+  B2:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: r
+  B3:
+    Type: AWS::IAM::Role
+    Condition: IsDev
+    Properties:
+      RoleName: s
+  B4:
+    Type: AWS::IAM::Role
+    Condition: IsProd
+    Properties:
+      RoleName: !If [FreeA, s, r]

@@ -1,0 +1,1 @@
+{"Parameters": {"Fn::Select": [9, ["a"]]}, "Resources": {}}

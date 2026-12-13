@@ -1,0 +1,6 @@
+r1b.yaml:10:7:10:11:E3033:'ab' is shorter than 3
+r1b.yaml:11:7:11:12:E3034:30 is greater than the maximum of 10
+r1b.yaml:12:7:12:11:E3030:'z' is not one of ['a', 'b']
+r1b.yaml:13:7:13:12:E3002:Additional properties are not allowed ('Extra' was unexpected)
+r1b.yaml:16:5:16:15:E3003:'Name' is a required property
+r1b.yaml:19:5:19:9:E3006:Resource type 'Org::Other::Res' does not exist in 'us-east-1'

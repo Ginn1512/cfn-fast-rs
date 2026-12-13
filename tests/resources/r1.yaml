@@ -1,0 +1,67 @@
+Conditions:
+  C: !Equals [a, b]
+Resources:
+  Bad:
+    Type: AWS::S3::Bukket
+  NoProps:
+    Type: AWS::IAM::Role
+  Extra:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicNam: x
+      FifoTopic: notabool
+  Q:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: [1]
+      QueueName: ~
+  B:
+    Type: AWS::S3::Bucket
+    Properties:
+      AccessControl: Nope
+      VersioningConfiguration:
+        Status: Off
+  L:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 3
+      LogGroupName: "bad name!"
+  N:
+    Type: AWS::SNS::Topic
+    Properties: !Ref AWS::NoValue
+  P:
+    Type: AWS::SNS::Topic
+    Properties: []
+  S: just a string
+  Ign:
+    Type: AWS::S3::Bukket
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks: [E3006]
+  Cond:
+    Type: AWS::IAM::Role
+    Condition: C
+    Properties:
+      RoleName: !If [C, a, !Ref AWS::NoValue]
+  Custom:
+    Type: Custom::Thing
+    Properties:
+      Anything: 1
+  Bad-Name:
+    Type: AWS::SNS::Topic
+  Many:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: x
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          CidrIp: 10.0.0.0/8
+          FromPort: 1
+          ToPort: 2
+        - IpProtocol: tcp
+          CidrIp: 10.0.0.0/8
+          FromPort: 1
+          ToPort: 2
+      Tags:
+        - Key: a

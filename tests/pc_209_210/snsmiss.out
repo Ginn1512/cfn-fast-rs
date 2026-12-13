@@ -1,0 +1,40 @@
+snsmiss.yaml:10:9:10:10:E3017:{'Type': 'SNS', 'Properties': {'Topic': {'Fn::GetAtt': ['Missing', 'Arn']}}} is not valid under any of the given schemas
+snsmiss.yaml:11:11:11:15:E3030:'SNS' is not one of ['S3']
+snsmiss.yaml:11:11:11:15:E3030:'SNS' is not one of ['Kinesis']
+snsmiss.yaml:11:11:11:15:E3030:'SNS' is not one of ['DynamoDB']
+snsmiss.yaml:11:11:11:15:E3030:'SNS' is not one of ['DocumentDB']
+snsmiss.yaml:11:11:11:15:E3030:'SNS' is not one of ['SQS']
+snsmiss.yaml:11:11:11:15:E3030:'SNS' is not one of ['Api']
+snsmiss.yaml:11:11:11:15:E3030:'SNS' is not one of ['Schedule']
+snsmiss.yaml:11:11:11:15:E3030:'SNS' is not one of ['ScheduleV2']
+snsmiss.yaml:11:11:11:15:E3030:'SNS' is not one of ['CloudWatchEvent']
+snsmiss.yaml:11:11:11:15:E3030:'SNS' is not one of ['EventBridgeRule']
+snsmiss.yaml:11:11:11:15:E3030:'SNS' is not one of ['CloudWatchLogs']
+snsmiss.yaml:11:11:11:15:E3030:'SNS' is not one of ['IoTRule']
+snsmiss.yaml:11:11:11:15:E3030:'SNS' is not one of ['AlexaSkill']
+snsmiss.yaml:11:11:11:15:E3030:'SNS' is not one of ['Cognito']
+snsmiss.yaml:11:11:11:15:E3030:'SNS' is not one of ['HttpApi']
+snsmiss.yaml:11:11:11:15:E3030:'SNS' is not one of ['MSK']
+snsmiss.yaml:11:11:11:15:E3030:'SNS' is not one of ['MQ']
+snsmiss.yaml:11:11:11:15:E3030:'SNS' is not one of ['SelfManagedKafka']
+snsmiss.yaml:12:11:12:21:E3003:'Bucket' is a required property
+snsmiss.yaml:12:11:12:21:E3003:'Events' is a required property
+snsmiss.yaml:12:11:12:21:E3003:'Stream' is a required property
+snsmiss.yaml:12:11:12:21:E3003:'Cluster' is a required property
+snsmiss.yaml:12:11:12:21:E3003:'DatabaseName' is a required property
+snsmiss.yaml:12:11:12:21:E3003:'SourceAccessConfigurations' is a required property
+snsmiss.yaml:12:11:12:21:E3003:'Queue' is a required property
+snsmiss.yaml:12:11:12:21:E3003:'Method' is a required property
+snsmiss.yaml:12:11:12:21:E3003:'Path' is a required property
+snsmiss.yaml:12:11:12:21:E3003:'Pattern' is a required property
+snsmiss.yaml:12:11:12:21:E3003:'FilterPattern' is a required property
+snsmiss.yaml:12:11:12:21:E3003:'LogGroupName' is a required property
+snsmiss.yaml:12:11:12:21:E3003:'Sql' is a required property
+snsmiss.yaml:12:11:12:21:E3003:'Trigger' is a required property
+snsmiss.yaml:12:11:12:21:E3003:'UserPool' is a required property
+snsmiss.yaml:12:11:12:21:E3003:'Topics' is a required property
+snsmiss.yaml:12:11:12:21:E3003:'Broker' is a required property
+snsmiss.yaml:12:11:12:21:E3003:'Queues' is a required property
+snsmiss.yaml:13:13:13:18:E1010:Exception "'Missing'" raised while validating 'fn_getatt'
+snsmiss.yaml:13:13:13:18:E3002:Additional properties are not allowed ('Topic' was unexpected)
+snsmiss.yaml:13:13:13:18:E3002:Additional properties are not allowed ('Topic' was unexpected. Did you mean 'Topics'?)

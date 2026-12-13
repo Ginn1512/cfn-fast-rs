@@ -1,0 +1,20 @@
+e8003.json:1:629:1:641:E1001:None is not of type 'array', 'boolean', 'integer', 'number', 'object', 'string'
+e8003.json:1:651:1:662:E1001:expected minimum property count: 1, found: 0
+e8003.json:1:478:1:501:E1020:{'Ref': 'Environments'} is not of type 'string'
+e8003.json:1:160:1:172:E8003:'Value' is not of type 'array'
+e8003.json:1:412:1:426:E8003:['Not a List'] is not of type 'string'
+e8003.json:1:205:1:217:E8003:expected minimum item count: 2, found: 1
+e8003.json:1:546:1:603:E8003:{'Ref': 'AWS::Region', 'Fn::Select': ['Environments', 0]} is not of type 'string'
+e8003.json:1:629:1:641:E8003:None is not of type 'array'
+e8003.json:1:326:1:350:E8003:[{'Ref': 'AWS::Region'}] is not of type 'string'
+e8003.json:1:352:1:368:E8003:{'Bad': 'Value'} is not of type 'string'
+e8003.json:1:273:1:285:E8003:9 is greater than the maximum of 0
+e8003.json:1:247:1:259:E8003:expected maximum item count: 2, found: 3
+e8003.json:1:146:1:157:W8001:Condition TestEqual not used
+e8003.json:1:184:1:202:W8001:Condition TestEqualToShort not used
+e8003.json:1:227:1:244:W8001:Condition TestEqualToLong not used
+e8003.json:1:302:1:308:W8001:Condition Test not used
+e8003.json:1:372:1:387:W8001:Condition TestWrongType not used
+e8003.json:1:430:1:447:W8001:Condition TagEnvironments not used
+e8003.json:1:511:1:528:W8001:Condition ToManyFunctions not used
+e8003.json:1:614:1:626:W8001:Condition NullEquals not used

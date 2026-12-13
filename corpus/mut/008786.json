@@ -1,0 +1,1 @@
+{"AWSTemplateFormatVersion": "2010-09-09", "Description": "This template demonstrates how to use the Fn::ForEach function to create mutiple tables", "Transform": "AWS::LanguageExtensions", "Resources": {"Fn::ForEach::Tables": "us-east-1a"}}

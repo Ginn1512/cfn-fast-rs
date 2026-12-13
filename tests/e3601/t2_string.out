@@ -1,0 +1,7 @@
+t2_string.yaml:6:7:6:23:E3601:Additional properties are not allowed ('Extra' was unexpected)
+t2_string.yaml:6:7:6:23:E3601:Additional properties are not allowed ('Bogus' was unexpected) at 'States/A/Bogus'
+t2_string.yaml:6:7:6:23:E3601:'${ Beat }' is not of type 'number' at 'States/P/Branches/1/States/Z/HeartbeatSeconds'
+t2_string.yaml:6:7:6:23:E3601:Missing 'Next' target 'X' at /States/P/Branches/0/StartAt
+t2_string.yaml:6:7:6:23:E3601:Missing 'Next' target 'Q' at /States/M/Iterator/StartAt
+t2_string.yaml:31:7:31:23:E3601:'Nope' is not one of ['Pass', 'Task', 'Wait', 'Choice', 'Succeed', 'Fail', 'Parallel', 'Map'] at 'States/A/Type'
+t2_string.yaml:31:7:31:23:E3601:'StartAt' is a required property

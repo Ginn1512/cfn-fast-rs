@@ -1,0 +1,10 @@
+rulebool.json:1:58:1:61:W8001:Condition C not used
+rulebool.json:3:65:3:67:E8004:{} is not of type 'boolean'
+rulebool.json:3:16:3:25:E8004:-1 is not of type 'boolean'
+rulebool.json:3:73:3:76:E8004:'x' is not of type 'boolean'
+rulebool.json:3:86:3:98:E8004:{'Ref': 'U'} is not of type 'boolean'
+rulebool.json:3:101:3:112:E8004:'Z' is not one of ['C']
+rulebool.json:4:40:4:42:E8006:{} is not of type 'boolean'
+rulebool.json:4:65:4:68:E8006:'q' is not of type 'boolean'
+rulebool.json:5:28:5:30:E8005:[] is not of type 'boolean'
+rulebool.json:6:46:6:48:E8005:{} is not of type 'boolean'

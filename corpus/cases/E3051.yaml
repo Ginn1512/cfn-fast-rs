@@ -1,0 +1,8 @@
+Resources:
+  D:
+    Type: AWS::SSM::Document
+    Properties:
+      DocumentType: Command
+      Content:
+        schemaVersion: '9.9'
+        description: x

@@ -1,0 +1,31 @@
+Resources:
+  SM:
+    Type: AWS::StepFunctions::StateMachine
+    Properties:
+      RoleArn: arn:aws:iam::123456789012:role/x
+      DefinitionString: |
+        {
+          "StartAt": "A",
+          "Extra": true,
+          "States": {
+            "A": {"Type": "Pass", "Next": "P", "Bogus": 1},
+            "P": {"Type": "Parallel", "End": true, "Branches": [
+              {"StartAt": "X", "States": {"Y": {"Type": "Succeed"}}},
+              {"StartAt": "Z", "States": {"Z": {"Type": "Task", "Resource": "arn:aws:states:::sqs:sendMessage", "TimeoutSeconds": "${Timeout}", "HeartbeatSeconds": "${ Beat }", "Catch": [{"ErrorEquals": ["States.ALL"], "Next": "Z", "Bad": 1}], "End": true}}}
+            ]},
+            "W": {"Type": "Wait", "Seconds": 1.5, "Next": "A"},
+            "M": {"Type": "Map", "End": true, "Iterator": {"StartAt": "Q", "States": {"R": {"Type": "Pass", "End": true}}}}
+          }
+        }
+      DefinitionSubstitutions:
+        Timeout: 10
+  SM2:
+    Type: AWS::StepFunctions::StateMachine
+    Properties:
+      RoleArn: arn:aws:iam::123456789012:role/x
+      DefinitionString: '{"StartAt": "A", "States": {"A": {"Type": "Pass", "End": true,}}}'
+  SM3:
+    Type: AWS::StepFunctions::StateMachine
+    Properties:
+      RoleArn: arn:aws:iam::123456789012:role/x
+      DefinitionString: '{"States": {"A": {"Type": "Fail", "Type": "Nope"}}, "TimeoutSeconds": 1e3}'

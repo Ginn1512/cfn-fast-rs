@@ -1,0 +1,4 @@
+w2010join.yaml:9:7:9:11:W2010:Don't use 'NoEcho' parameter 'Pw' in resource metadata
+w2010join.yaml:10:13:10:23:E1022:expected minimum item count: 2, found: 1
+w2010join.yaml:10:26:10:40:E1022:['x', {'Ref': 'Pw'}] is not of type 'string'
+w2010join.yaml:11:28:11:35:E1022:{'Ref': 'Pw'} is not of type 'string'

@@ -1,0 +1,3 @@
+1:73:1:78:E3001:'A-b' does not match any of the regexes: '^[a-zA-Z0-9]+$'
+1:195:1:200:W2010:Don't use 'NoEcho' parameter 'P' in resource metadata
+1:265:1:274:W2010:Don't use 'NoEcho' parameter 'P' in resource metadata

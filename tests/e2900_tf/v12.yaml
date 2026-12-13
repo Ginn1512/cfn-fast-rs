@@ -1,0 +1,7 @@
+Transform: []
+Parameters:
+  P5:
+    Type: String
+Resources:
+  T:
+    Type: AWS::SNS::Topic

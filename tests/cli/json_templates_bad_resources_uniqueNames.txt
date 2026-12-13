@@ -1,0 +1,60 @@
+args: -f json -t templates/bad/resources/uniqueNames.yaml
+stdin:
+code: 6
+---
+[
+    {
+        "Filename": "templates/bad/resources/uniqueNames.yaml",
+        "Id": "b2f94c74-a223-3021-9b9c-b58d66da7529",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 7,
+                "LineNumber": 2
+            },
+            "Path": [
+                "Parameters",
+                "Name"
+            ],
+            "Start": {
+                "ColumnNumber": 3,
+                "LineNumber": 2
+            }
+        },
+        "Message": "Parameter Name not used.",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the parameters defined are used",
+            "Id": "W2001",
+            "ShortDescription": "Check if Parameters are Used",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    },
+    {
+        "Filename": "templates/bad/resources/uniqueNames.yaml",
+        "Id": "d95eb1f1-d031-9f1f-376c-3357810c4f36",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 7,
+                "LineNumber": 5
+            },
+            "Path": [
+                "Resources",
+                "Name"
+            ],
+            "Start": {
+                "ColumnNumber": 3,
+                "LineNumber": 5
+            }
+        },
+        "Message": "Resources and Parameters must not share name: Name",
+        "ParentId": null,
+        "Rule": {
+            "Description": "All resources and parameters must have unique names",
+            "Id": "E3007",
+            "ShortDescription": "Unique resource and parameter names",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/resources-section-structure.html"
+        }
+    }
+]

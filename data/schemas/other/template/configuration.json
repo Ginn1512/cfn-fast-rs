@@ -1,0 +1,36 @@
+{
+ "additionalProperties": false,
+ "properties": {
+  "AWSTemplateFormatVersion": {
+   "enum": [
+    "2010-09-09"
+   ],
+   "type": [
+    "string",
+    "date"
+   ]
+  },
+  "Conditions": {
+   "type": "object"
+  },
+  "Description": {},
+  "Globals": {
+   "type": "object"
+  },
+  "Mappings": {},
+  "Metadata": {},
+  "Outputs": {},
+  "Parameters": {},
+  "Resources": {
+   "minProperties": 1
+  },
+  "Rules": {
+   "type": "object"
+  },
+  "Transform": {}
+ },
+ "required": [
+  "Resources"
+ ],
+ "type": "object"
+}

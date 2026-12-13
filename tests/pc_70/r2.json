@@ -1,0 +1,1 @@
+{"Resources": {"D": {"Type": "AWS::RDS::DBInstance", "Properties": {"Ref": "AWS::Region"}}, "E": {"Type": "AWS::RDS::DBInstance", "Properties": {"Ref": "AWS::StackName"}}}}

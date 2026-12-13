@@ -1,0 +1,23 @@
+b.yaml:1:1:1:2:I4010:This template is missing a top-level Metadata.com.aws.cloudformation.Context block describing its architecture. Add top-level Metadata.com.aws.cloudformation.Context and set 'arch' to a concise summary of the template's high-level resource and data flow. Add 'must' as a list only for known cross-cutting constraints; otherwise omit it. Do not guess or invent constraints.
+b.yaml:5:5:5:12:W1033:'badarch' is not one of ['x86_64', 'arm64'] when 'Fn::Split' is resolved at 'Resources/Fn/Properties/Architectures'
+b.yaml:17:3:17:9:I4010:These architecture-relevant resources are missing Metadata.com.aws.cloudformation.Context: Bucket (AWS::S3::Bucket), Bucket2 (AWS::S3::Bucket), Bucket3 (AWS::S3::Bucket), Bucket4 (AWS::S3::Bucket), Bucket5 (AWS::S3::Bucket), Fn (AWS::Lambda::Function), Vpc (AWS::EC2::VPC), Vpc2 (AWS::EC2::VPC), Subnet (AWS::EC2::Subnet), Sg (AWS::EC2::SecurityGroup). For each listed resource, add Metadata.com.aws.cloudformation.Context. Set 'why' to the resource's purpose or design rationale. If the rationale is not documented, set trust to {src: infer, conf: low, note: "rationale not documented"} instead of guessing. Add 'must' as a list only for known constraints whose violation would break the system; otherwise omit it. Leave unlisted resources unchanged.
+b.yaml:20:7:20:17:E3019:Primary identifiers {'BucketName': {'Fn::Select': [1, ['good', 'BAD_NAME']]}} should have unique values across the resources {'Bucket', 'Bucket3'}
+b.yaml:20:7:20:17:W1035:{'Fn::Select': [1, ['good', 'BAD_NAME']]} is not a 'AWS::S3::Bucket.Name' with pattern '^(?![.\\-])(?!.*\\.\\.)(?!.*\\-\\.)(?!.*\\.\\-)[a-z0-9.\\-]{3,63}(?<![.\\-])$' when 'Fn::Select' is resolved
+b.yaml:20:7:20:17:W1035:{'Fn::Select': [1, ['good', 'BAD_NAME']]} does not match '^([a-z0-9][a-z0-9.-]*[a-z0-9])?$' when 'Fn::Select' is resolved
+b.yaml:29:7:29:17:E3019:Primary identifiers {'BucketName': {'Fn::Select': [1, ['good', 'BAD_NAME']]}} should have unique values across the resources {'Bucket', 'Bucket3'}
+b.yaml:29:7:29:17:W1035:{'Fn::Select': [1, ['good', 'BAD_NAME']]} is not a 'AWS::S3::Bucket.Name' with pattern '^(?![.\\-])(?!.*\\.\\.)(?!.*\\-\\.)(?!.*\\.\\-)[a-z0-9.\\-]{3,63}(?<![.\\-])$' when 'Fn::Select' is resolved
+b.yaml:29:7:29:17:W1035:{'Fn::Select': [1, ['good', 'BAD_NAME']]} does not match '^([a-z0-9][a-z0-9.-]*[a-z0-9])?$' when 'Fn::Select' is resolved
+b.yaml:33:26:33:28:I1022:Prefer using Fn::Sub over Fn::Join with an empty delimiter
+b.yaml:33:7:33:17:W1032:{'Fn::Join': ['', ['Bad_', {'Ref': 'AWS::Region'}]]} is not a 'AWS::S3::Bucket.Name' with pattern '^(?![.\\-])(?!.*\\.\\.)(?!.*\\-\\.)(?!.*\\.\\-)[a-z0-9.\\-]{3,63}(?<![.\\-])$' when 'Fn::Join' is resolved
+b.yaml:33:7:33:17:W1032:{'Fn::Join': ['', ['Bad_', {'Ref': 'AWS::Region'}]]} does not match '^([a-z0-9][a-z0-9.-]*[a-z0-9])?$' when 'Fn::Join' is resolved
+b.yaml:37:26:37:28:I1022:Prefer using Fn::Sub over Fn::Join with an empty delimiter
+b.yaml:50:7:50:16:W1034:{'Fn::FindInMap': ['Nets', 'eu-west-1a', 'Cidr']} is not a 'ipv4-network' when 'Fn::FindInMap' is resolved
+b.yaml:64:7:64:23:W1053:'{{ resolve:ssm:/a/b }}' has spaces and will not be resolved as a dynamic reference. Remove spaces from '{{resolve:...}}'
+b.yaml:65:7:65:27:W1036:'us-east-1a' is not of type 'object' when 'Fn::GetAZs' is resolved
+b.yaml:65:7:65:27:W1036:'us-east-1b' is not of type 'object' when 'Fn::GetAZs' is resolved
+b.yaml:65:7:65:27:W1036:'us-east-1c' is not of type 'object' when 'Fn::GetAZs' is resolved
+b.yaml:65:7:65:27:W1036:'us-east-1d' is not of type 'object' when 'Fn::GetAZs' is resolved
+b.yaml:65:7:65:27:W1036:'us-east-1e' is not of type 'object' when 'Fn::GetAZs' is resolved
+b.yaml:65:7:65:27:W1036:'us-east-1f' is not of type 'object' when 'Fn::GetAZs' is resolved
+b.yaml:66:7:66:12:W1054:'AWS::Region' is a pseudo-parameter and should probably be used as 'Ref: AWS::Region' instead of a plain string
+b.yaml:69:19:69:21:I1022:Prefer using Fn::Sub over Fn::Join with an empty delimiter

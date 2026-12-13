@@ -1,0 +1,1 @@
+{"Parameters": {"One": {"Fn::Base64": ["a"]}, "Two": {"Type": "String"}}, "Resources": {}}

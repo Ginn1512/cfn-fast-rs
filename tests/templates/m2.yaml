@@ -1,0 +1,12 @@
+Mappings:
+  M:
+    1: {a: 1}
+    k:
+      1.5: x
+      0x10: y
+      ok: [~]
+  2: {}
+  N:
+    true: {a: 1}
+Resources:
+  T: {Type: AWS::SNS::Topic}

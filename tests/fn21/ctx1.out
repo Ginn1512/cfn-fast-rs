@@ -1,0 +1,17 @@
+7:3:7:9:E1020:'Bucket' is not one of ['Envs', 'Name', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+7:3:7:9:W8001:Condition IsProd not used
+8:26:8:35:E1020:{'Ref': 'Envs'} is not of type 'string'
+8:3:8:9:W8001:Condition IsList not used
+9:3:9:12:E1020:'Missing' is not one of ['Envs', 'Name', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+9:3:9:12:W8001:Condition IsMissing not used
+10:3:10:9:E1020:'Nope' is not one of ['Envs', 'Name', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+10:3:10:9:W8001:Condition Nested not used
+16:9:16:24:E1020:'Gone' is not one of ['Envs', 'Name', 'Bucket', 'Wait', 'Wait2', 'Group', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+21:15:21:22:E1020:'Lost' is not one of ['Envs', 'Name', 'Bucket', 'Wait', 'Wait2', 'Group', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+24:5:24:19:E1020:{'Ref': 'Name'} is not of type 'object'
+29:9:29:14:E1020:{'Ref': 'Envs'} is not of type 'integer'
+32:5:32:17:E1019:{'Fn::Sub': '${Name}'} is not of type 'object'
+33:5:33:15:E3014:Only one of ['InstanceId', 'LaunchConfigurationName', 'LaunchTemplate', 'MixedInstancesPolicy'] is a required property
+38:5:38:10:E6101:'Nothing' is not one of ['Envs', 'Name', 'Bucket', 'Wait', 'Wait2', 'Group', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+40:7:40:11:E1020:'Bucket' is not one of ['Envs', 'Name', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+42:24:42:33:E6101:{'Ref': 'Envs'} is not of type 'string'

@@ -1,0 +1,1 @@
+{"Transform": "AWS::Serverless-2016-10-31", "Resources": {"App1": {"Fn::ImportValue": {"Fn::GetAtt": ["A", "B"]}}, "App2": {"Type": "AWS::Serverless::Application", "Properties": {"Location": {"ApplicationId": "1"}}}}}

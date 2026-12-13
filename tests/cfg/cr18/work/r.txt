@@ -1,0 +1,3 @@
+AWS::SQS::Queue DelaySeconds >= 10
+AWS::SQS::Queue MessageRetentionPeriod IS NOT_DEFINED
+AWS::S3::Bucket VersioningConfiguration IS DEFINED

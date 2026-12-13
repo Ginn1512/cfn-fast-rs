@@ -1,0 +1,2 @@
+1:69:1:74:W1030:Exception "'str' object has no attribute 'get'" raised while validating 'cfnLint' when 'Ref' is resolved
+1:146:1:151:W1030:Exception "'str' object has no attribute 'get'" raised while validating 'cfnLint' when 'Ref' is resolved
