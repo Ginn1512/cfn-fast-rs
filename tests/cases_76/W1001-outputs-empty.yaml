@@ -1,0 +1,8 @@
+Outputs: []
+Resources:
+  M:
+    Properties:
+      Parameters:
+        p: !GetAtt [Prod, Outputs.x]
+  Prod:
+    Condition: EulaAccepted

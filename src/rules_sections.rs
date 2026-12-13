@@ -93,7 +93,7 @@ fn suppressed(t: &Node, rule: &str, resource: &Node) -> bool {
     if config(t).and_then(|c| c.get("mandatory_checks").cloned()).is_some_and(|m| m.items().iter().filter_map(text).any(|p| rule.starts_with(&p))) {
         return false;
     }
-    resource.is_map() && config(resource).and_then(|c| c.get("ignore_checks").cloned()).is_some_and(|l| l.items().iter().filter_map(text).any(|x| x == rule))
+    resource.is_map() && crate::rules_misc::has_type(resource) && config(resource).and_then(|c| c.get("ignore_checks").cloned()).is_some_and(|l| l.items().iter().filter_map(text).any(|x| x == rule))
 }
 
 /// `Template.is_cdk_template()`.

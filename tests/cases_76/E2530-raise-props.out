@@ -1,0 +1,28 @@
+7:37:7:47:E3012:'abc' is not of type object
+8:37:8:47:E3012:[1] is not of type object
+9:37:9:47:E3012:5 is not of type object
+10:37:10:47:E3012:None is not of type object
+11:37:11:47:E3003:'Code' is a required property
+11:37:11:47:E3003:'Role' is a required property
+11:37:11:47:W1030:Exception "'str' object has no attribute 'get'" raised while validating 'cfnLint' when 'Ref' is resolved
+12:37:12:47:E3003:'Code' is a required property
+12:37:12:47:E3003:'Role' is a required property
+13:57:13:60:E1101:Exception "'str_node' object has no attribute 'get'" raised while validating 'cfnLint'
+13:83:13:87:E3031:'r' does not match '^arn:(aws[a-zA-Z-]*)?:iam::\\d{12}:role/?[a-zA-Z_0-9+=,.@\\-_/]+$'
+14:37:14:47:E3012:[] is not of type object
+15:37:15:47:E3003:'Code' is a required property
+15:37:15:47:E3003:'Role' is a required property
+15:37:15:47:W1030:Exception "'str' object has no attribute 'get'" raised while validating 'cfnLint' when 'Ref' is resolved
+16:38:16:48:E3003:'Code' is a required property
+16:38:16:48:E3003:'Role' is a required property
+16:38:16:48:W1030:Exception "'list_node' object has no attribute 'get'" raised while validating 'cfnLint' when 'Ref' is resolved
+17:38:17:48:E3003:'Code' is a required property
+17:38:17:48:E3003:'Role' is a required property
+17:38:17:48:W1036:Exception "'list_node' object has no attribute 'get'" raised while validating 'cfnLint' when 'Fn::GetAZs' is resolved
+18:38:18:48:E3012:True is not of type object
+19:38:19:48:E3003:'Code' is a required property
+19:38:19:48:E3003:'Role' is a required property
+19:38:19:48:W1031:Exception "'str' object has no attribute 'get'" raised while validating 'cfnLint' when 'Fn::Sub' is resolved
+20:38:20:48:E3003:'Code' is a required property
+20:38:20:48:E3003:'Role' is a required property
+20:38:20:48:W1032:Exception "'str' object has no attribute 'get'" raised while validating 'cfnLint' when 'Fn::Join' is resolved

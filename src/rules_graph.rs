@@ -6,7 +6,7 @@ use crate::rules::Finding;
 /// cfn-lint's resource-level `Metadata: cfn-lint: config: ignore_checks` (exact rule ids): the runner drops a match
 /// whose path is `Resources/<name>/...` when that resource lists the rule.
 fn ignored_on(t: &Node, name: &str, rule: &str) -> bool {
-    let list = t.get("Resources").and_then(|r| child(r, name)).and_then(|r| r.get("Metadata")).and_then(|m| m.get("cfn-lint")).and_then(|c| c.get("config")).and_then(|c| c.get("ignore_checks"));
+    let list = t.get("Resources").and_then(|r| child(r, name)).filter(|r| crate::rules_misc::has_type(r)).and_then(|r| r.get("Metadata")).and_then(|m| m.get("cfn-lint")).and_then(|c| c.get("config")).and_then(|c| c.get("ignore_checks"));
     list.is_some_and(|l| l.items().iter().any(|x| x.as_str() == Some(rule)))
 }
 

@@ -1,0 +1,5 @@
+1:1:1:8:E6003:[1] is not of type 'object'
+3:3:3:4:E3001:'Type' is a required property
+6:9:6:10:W1001:GetAtt to resource 'Prod' that may not be available when condition 'EulaAccepted' is False at Resources/M/Properties/Parameters/p
+7:3:7:7:E3001:'Type' is a required property
+8:5:8:14:E3015:'EulaAccepted' is not one of []

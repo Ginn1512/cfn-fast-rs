@@ -1,0 +1,20 @@
+Parameters:
+  P:
+    Type: String
+Conditions:
+  C: !Equals [!Ref P, x]
+  D: !Equals [!Ref P, y]
+Resources:
+  H1: {Type: AWS::Lambda::Function, Properties: {Code: {ZipFile: x}, Role: "arn:aws:iam::123456789012:role/r", Handler: h, Runtime: python3.12, SnapStart: !If [C, abc, [1]]}}
+  H2: {Type: AWS::Lambda::Function, Properties: {Code: {ZipFile: x}, Role: "arn:aws:iam::123456789012:role/r", Handler: h, Runtime: python3.12, SnapStart: !If [C, {ApplyOn: None}, [1]]}}
+  H3: {Type: AWS::Lambda::Function, Properties: !If [C, [1], {Code: {ZipFile: x}, Role: "arn:aws:iam::123456789012:role/r", Handler: h, Runtime: python3.12}]}
+  H4: {Type: AWS::Lambda::Function, Properties: !If [C, 5, null]}
+  H5: {Type: AWS::Lambda::Function, Properties: {Code: {ZipFile: x}, Role: "arn:aws:iam::123456789012:role/r", Handler: h, Runtime: python3.12, SnapStart: !If [C, !If [D, abc, 0], [1]]}}
+  H6: {Type: AWS::Lambda::Function, Properties: {Code: {ZipFile: x}, Role: "arn:aws:iam::123456789012:role/r", Handler: h, Runtime: python3.12, SnapStart: 1.5}}
+  H7: {Type: AWS::Lambda::Function, Properties: {Code: {ZipFile: x}, Role: "arn:aws:iam::123456789012:role/r", Handler: h, Runtime: python3.12, SnapStart: 2024-01-01}}
+  H8: {Type: AWS::Lambda::Function, Properties: {Code: {ZipFile: x}, Role: "arn:aws:iam::123456789012:role/r", Handler: h, Runtime: !If [C, java11, java17], SnapStart: abc}}
+  H9: {Type: AWS::Lambda::Function, Properties: {Code: {ZipFile: x}, Role: "arn:aws:iam::123456789012:role/r", Handler: h, Runtime: python3.12, SnapStart: []}}
+  H10: {Type: AWS::Lambda::Function, Properties: {Code: {ZipFile: x}, Role: "arn:aws:iam::123456789012:role/r", Handler: h, Runtime: python3.12, SnapStart: {}}}
+  H11: {Type: AWS::Lambda::Function, Properties: {Code: {ZipFile: x}, Role: "arn:aws:iam::123456789012:role/r", Handler: h, Runtime: python3.12, SnapStart: {"Fn::If": [C, abc]}}}
+  H12: {Type: AWS::Lambda::Function, Properties: {Code: {ZipFile: x}, Role: "arn:aws:iam::123456789012:role/r", Handler: h, Runtime: python3.12, SnapStart: !If [C, !Ref AWS::NoValue, abc]}}
+  H13: {Type: AWS::Lambda::Function, Properties: {Code: {ZipFile: x}, Role: "arn:aws:iam::123456789012:role/r", Handler: h, Runtime: python3.12, SnapStart: !If [Missing, abc, [1]]}}

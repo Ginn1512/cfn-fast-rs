@@ -50,7 +50,7 @@ fn suppressed(t: &Node, rule: &str, resource: &Node) -> bool {
     if config(t).and_then(|c| c.get("mandatory_checks").cloned()).is_some_and(|m| m.items().iter().filter_map(text).any(|p| rule.starts_with(&p))) {
         return false;
     }
-    resource.is_map() && config(resource).and_then(|c| c.get("ignore_checks").cloned()).is_some_and(|l| l.items().iter().filter_map(text).any(|x| x == rule))
+    resource.is_map() && crate::rules_misc::has_type(resource) && config(resource).and_then(|c| c.get("ignore_checks").cloned()).is_some_and(|l| l.items().iter().filter_map(text).any(|x| x == rule))
 }
 
 /// One step of a `search_deep_keys` path.
@@ -210,7 +210,13 @@ fn owner<'t>(t: &'t Node, path: &[Step]) -> Option<&'t Node> {
 /// `cfn.get_resources()`: the resources that are mappings with a `Type` that is not null.
 pub(crate) fn resources(t: &Node) -> Vec<&(Node, Node)> {
     let Some(r) = t.get("Resources").filter(|r| r.is_map()) else { return Vec::new() };
-    r.entries().iter().filter(|(_, v)| v.is_map() && v.get("Type").is_some_and(|ty| !matches!(py(ty), Py::None))).collect()
+    r.entries().iter().filter(|(_, v)| v.is_map() && has_type(v)).collect()
+}
+
+/// `get_resources()` keeps a resource whose `Type` is not None; `get_directives` reads `ignore_checks` only there
+/// (rut 18-E3001: a resource without `Type` that ignores E3001 still gets it).
+pub(crate) fn has_type(v: &Node) -> bool {
+    v.get("Type").is_some_and(|ty| !matches!(py(ty), Py::None))
 }
 
 /// E3007: a resource and a parameter with the same name.

@@ -1,0 +1,20 @@
+Parameters:
+  P:
+    Type: String
+Conditions:
+  C: !Equals [!Ref P, x]
+  D: !Equals [!Ref P, y]
+Resources:
+  I1: {Type: AWS::EC2::Instance, Properties: !If [C, abc, {ImageId: ami-12345678}]}
+  I2: {Type: AWS::EC2::Instance, Properties: !If [C, [1], {ImageId: ami-12345678}]}
+  I3: {Type: AWS::EC2::Instance, Properties: !If [C, 5, null]}
+  I4: {Type: AWS::EC2::Instance, Properties: !If [C, !Ref AWS::NoValue, abc]}
+  I5: {Type: AWS::EC2::Instance, Properties: !Ref AWS::Region}
+  I6: {Type: AWS::EC2::Instance, Properties: !If [C, {}, !If [D, {}, abc]]}
+  I7: {Type: AWS::EC2::Instance, Properties: !If [C, "", {ImageId: ami-12345678}]}
+  I9: {Type: AWS::EC2::Instance, Properties: !Sub abc}
+  J1: {Type: AWS::EC2::Instance, Properties: !If [C, 5, {ImageId: ami-12345678}]}
+  J2: {Type: AWS::EC2::Instance, Properties: !If [C, {ImageId: ami-12345678}, null]}
+  J3: {Type: AWS::EC2::Instance, Properties: !If [C, true, {ImageId: ami-12345678}]}
+  J4: {Type: AWS::EC2::Instance, Properties: !If [C, 1.5, {ImageId: ami-12345678}]}
+  J5: {Type: AWS::EC2::Instance, Properties: !If [C, [], {ImageId: ami-12345678}]}

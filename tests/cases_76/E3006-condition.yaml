@@ -1,0 +1,22 @@
+Conditions:
+  isPrimaryAndProdOrStage: !And [!Equals [!FindInMap [!Ref AWS::Region]]]
+  InEast: !Equals [!Ref AWS::Region, us-east-1]
+  NotEast: !Equals [!Ref AWS::Region, us-west-2]
+  NotInEast: !Not [!Condition InEast]
+  EastOrWest: !Or [!Condition InEast, !Condition NotEast]
+Resources:
+  R:
+    Condition: isPrimary
+    Type: "arn:aws:iam::123456789012:role/x"
+  S:
+    Condition: InEast
+    Type: AWS::SNS::Topicx
+  T:
+    Condition: NotEast
+    Type: AWS::SNS::Topicx
+  U:
+    Condition: NotInEast
+    Type: AWS::SNS::Topicy
+  V:
+    Condition: EastOrWest
+    Type: AWS::SNS::Topicz

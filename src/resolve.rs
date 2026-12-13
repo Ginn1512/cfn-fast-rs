@@ -54,6 +54,8 @@ struct Template {
     mappings: Option<Node>,
     /// `Template.is_cdk_template`.
     cdk: bool,
+    /// `{"Conditions": ...}` of the template, for the scenarios of `get_object_without_conditions` (E2530).
+    conditions_root: Option<Node>,
 }
 
 thread_local! {
@@ -222,6 +224,11 @@ pub fn prepare(template: &Node) {
         Some(_) => None,
     };
     t.mappings = template.get("Mappings").filter(|m| m.is_map() && !has_key(m, "Fn::Transform")).cloned();
+    t.conditions_root = Some(Node {
+        kind: crate::load::Kind::Map(template.entries().iter().filter(|(k, _)| k.as_str() == Some("Conditions")).cloned().collect()),
+        start: template.start,
+        end: template.end,
+    });
     t.cdk = template.get("Resources").is_some_and(|r| {
         r.entries().iter().any(|(k, v)| {
             k.as_str() == Some("CDKMetadata")
@@ -230,6 +237,11 @@ pub fn prepare(template: &Node) {
         })
     });
     TEMPLATE.with(|c| *c.borrow_mut() = Some(t));
+}
+
+/// The template root reduced to its `Conditions` (what `rules_e3019::objects_of` reads), once the template is read.
+pub fn conditions_root() -> Option<Node> {
+    TEMPLATE.with(|c| c.borrow().as_ref().and_then(|t| t.conditions_root.clone()))
 }
 
 fn has_key(n: &Node, key: &str) -> bool {

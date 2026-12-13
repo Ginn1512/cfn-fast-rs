@@ -498,7 +498,7 @@ fn suppressed(t: &Node, resource: &Node) -> bool {
     if config(t).and_then(|c| c.get("mandatory_checks").cloned()).is_some_and(|m| m.items().iter().filter_map(Node::as_str).any(|p| "E3019".starts_with(p))) {
         return false;
     }
-    resource.is_map() && config(resource).and_then(|c| c.get("ignore_checks").cloned()).is_some_and(|l| l.items().iter().filter_map(Node::as_str).any(|x| x == "E3019"))
+    resource.is_map() && crate::rules_misc::has_type(resource) && config(resource).and_then(|c| c.get("ignore_checks").cloned()).is_some_and(|l| l.items().iter().filter_map(Node::as_str).any(|x| x == "E3019"))
 }
 
 /// E3019 on the template the rules run on.

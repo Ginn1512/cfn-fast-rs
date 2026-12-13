@@ -1,0 +1,16 @@
+Parameters:
+  P:
+    Type: String
+Conditions:
+  C: !Equals [!Ref P, x]
+Resources:
+  G1: {Type: AWS::Lambda::Function, Properties: {Code: {ZipFile: x}, Role: "arn:aws:iam::123456789012:role/r", Handler: h, SnapStart: abc}}
+  G2: {Type: AWS::Lambda::Function, Properties: {Code: {ZipFile: x}, Role: "arn:aws:iam::123456789012:role/r", Handler: h, SnapStart: [1]}}
+  G3: {Type: AWS::Lambda::Function, Properties: {Code: {ZipFile: x}, Role: "arn:aws:iam::123456789012:role/r", Handler: h, Runtime: python3.12, SnapStart: true}}
+  G4: {Type: AWS::Lambda::Function, Properties: {Code: {ZipFile: x}, Role: "arn:aws:iam::123456789012:role/r", Handler: h, Runtime: python3.12, SnapStart: ""}}
+  G5: {Type: AWS::Lambda::Function, Properties: {Code: {ZipFile: x}, Role: "arn:aws:iam::123456789012:role/r", Handler: h, Runtime: python3.12, SnapStart: !If [C, abc, {ApplyOn: None}]}}
+  G6: {Type: AWS::Lambda::Function, Properties: {Code: {ZipFile: x}, Role: "arn:aws:iam::123456789012:role/r", Handler: h, Runtime: python3.12, SnapStart: !Ref P}}
+  G7: {Type: AWS::Lambda::Function, Properties: {Code: {ZipFile: x}, Role: "arn:aws:iam::123456789012:role/r", Handler: h, Runtime: python3.12, SnapStart: 5}}
+  G8: {Type: AWS::Lambda::Function, Properties: !If [C, {Code: {ZipFile: x}, Role: "arn:aws:iam::123456789012:role/r", Handler: h, SnapStart: abc}, !Ref AWS::NoValue]}
+  G9: {Type: AWS::Lambda::Function, Properties: {Code: {ZipFile: x}, Role: "arn:aws:iam::123456789012:role/r", Handler: h, Runtime: python3.12, SnapStart: !Ref AWS::Region}}
+  G10: {Type: AWS::Lambda::Function, Properties: {Code: {ZipFile: x}, Role: "arn:aws:iam::123456789012:role/r", Handler: h, Runtime: python3.12, SnapStart: {"Fn::If": [C, [1], 0]}}}

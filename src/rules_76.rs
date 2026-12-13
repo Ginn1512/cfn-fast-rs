@@ -50,6 +50,29 @@ fn runtime_valid(r: &str) -> bool {
     !["dotnet5.0", "dotnet6", "dotnet7", "java8.al2", "java8", "python3.10", "python3.11", "python3.7", "python3.8", "python3.9"].contains(&r)
 }
 
+/// Where E2530 raises: it runs inside the `cfnLint` keyword of `Resources/AWS::Lambda::Function/Properties`, and
+/// `get_object_without_conditions(instance, ["Runtime", "SnapStart"])` hands back anything but a mapping as it is (a
+/// list as a `list_node`), so `props.get` fails on it; a truthy `SnapStart` that is no mapping fails at
+/// `snap_start.get` (its lists deep-copied into plain `list`s, `Fn::If` branches true first). The class Python names
+/// in the message; `resolved` for a value a function resolved to (a plain `str`). Rut 11-W1030, tests lam/lam2.
+pub fn e2530_raises(inst: crate::schema::Inst, resolved: bool) -> Option<&'static str> {
+    use crate::schema::Py;
+    if !inst.is_map() {
+        return Some(match inst.py() {
+            Py::Str(_) if resolved => "str",
+            Py::List(_) => "list_node",
+            _ => crate::rules_solo::type_name(inst.node),
+        });
+    }
+    // the scenarios of the conditions in `Runtime` and `SnapStart` (src/rules_e3019.rs), unless not followed there
+    let key = |k: &str| Node { kind: crate::load::Kind::Scalar { value: k.to_string(), plain: false }, start: inst.node.start, end: inst.node.end };
+    let pairs = ["Runtime", "SnapStart"].iter().filter_map(|k| inst.node.get(k).map(|v| (key(k), v.clone()))).collect();
+    let o = Node { kind: crate::load::Kind::Map(pairs), start: inst.node.start, end: inst.node.end };
+    let objects = crate::rules_e3019::objects_of(&crate::resolve::conditions_root()?, &o)?;
+    objects.iter().filter_map(|obj| obj.get("SnapStart")).find(|s| !s.is_map() && crate::rules_misc::truthy(s))
+        .map(|s| if s.is_seq() { "list" } else { crate::rules_solo::type_name(s) })
+}
+
 /// E2530 on `Resources/AWS::Lambda::Function/Properties`; `validator.context.regions` is `-r` (or the configuration file),
 /// else us-east-1; a template naming its own regions in `Metadata` is left out, so are SAM templates (their positions).
 fn e2530(template: &Node, t: &Node, out: &mut Vec<Finding>) {

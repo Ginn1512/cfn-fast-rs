@@ -673,7 +673,15 @@ fn e3673<'t>(inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
     let Some(Seg::Key(resources)) = ctx.path.first() else { return Vec::new() };
     // an `Fn::If` elsewhere (`Tags`) does not touch the walk of `ImageId` and `LaunchTemplate` (pc-205 lo/005551)
     let near_if = inst.node.entries().iter().any(|(k, v)| matches!(py(k), Py::Str(s) if s == "Fn::If" || s == "ImageId" || s == "LaunchTemplate") && (k.as_str() == Some("Fn::If") || has_if(v)));
-    if !inst.is_map() || near_if || last(own, "Condition").is_some() {
+    if last(own, "Condition").is_some() {
+        return Vec::new();
+    }
+    // an `Fn::If` branch or a resolved value that is no mapping: `get_value_from_path` gives None and no launch
+    // template, so the error lands on the value (rut 10-E3673, tests/cases_76/E3673-branches)
+    if !inst.is_map() {
+        return vec![VError::new("'ImageId' is a required property".to_string())];
+    }
+    if near_if {
         return Vec::new();
     }
     // `ImageId: {Ref: AWS::NoValue}` resolves to None with the validator's path at the `Ref`: the error lands there
@@ -758,12 +766,6 @@ thread_local! {
 /// (rule, VPC, CIDR or service, network bits).
 type Seen = (&'static str, String, String, (u32, u32));
 
-/// Whether the endpoint or subnet resource is plain: no `Condition`, no `Fn::If` (the condition solver is not ported;
-/// such a resource is neither checked nor remembered).
-fn plain(inst: &Inst, ctx: &Ctx) -> bool {
-    inst.is_map() && !has_if(inst.node) && own_resource(ctx).is_some_and(|(_, own)| last(own, "Condition").is_none())
-}
-
 /// `ipaddress.ip_network(s)` for IPv4 (strict: no host bits), as (address, prefix length).
 fn ipv4_network(s: &str) -> Option<(u32, u32)> {
     let (addr, prefix) = s.split_once('/').unwrap_or((s, "32"));
@@ -775,7 +777,10 @@ fn ipv4_network(s: &str) -> Option<(u32, u32)> {
 
 /// E3060: the IPv4 CIDRs of the subnets of one VPC do not overlap (IPv6 is left silent).
 fn e3060<'t>(inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
-    if !plain(&inst, ctx) {
+    // `get_value_from_path` walks `VpcId`, `CidrBlock` and `Ipv6CidrBlock` only: an `Fn::If` elsewhere (`AvailabilityZone`,
+    // `Tags`) changes nothing (rut 16-E3060, tests/cases_76/E3060-if-elsewhere)
+    let walked = ["VpcId", "CidrBlock", "Ipv6CidrBlock"].iter().all(|k| last(inst.node, k).is_none_or(|(_, v)| !has_if(v)));
+    if !inst.is_map() || last(inst.node, "Fn::If").is_some() || !walked || own_resource(ctx).is_none_or(|(_, own)| last(own, "Condition").is_some()) {
         return Vec::new();
     }
     let Some((_, vpc)) = last(inst.node, "VpcId") else { return Vec::new() };
@@ -1071,10 +1076,13 @@ fn e3701<'t>(inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
     })
 }
 
-/// E3504: at least 90 days between cold storage and deletion (integers only; a string makes cfn-lint raise).
-fn e3504<'t>(inst: Inst<'t>) -> Vec<VError<'t>> {
+/// E3504: at least 90 days between cold storage and deletion (integers only). `instance.get` on anything but a
+/// mapping raises and the `cfnLint` keyword reports it: E1101, or W1030 for a resolved `Ref` (rut 02-E1101).
+fn e3504<'t>(inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
     if !inst.is_map() {
-        return Vec::new();
+        let mut e = VError::new(crate::rules_bulk::no_get(inst, ctx));
+        e.keyword = Some("cfnLint".into());
+        return vec![e];
     }
     let int = |k: &str| match last(inst.node, k).map(|(_, v)| py(v)) {
         Some(Py::Int(i)) => Some(i),
@@ -1222,7 +1230,7 @@ fn batch<'t>(id: &str, inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
         "E3057" => e3057(inst),
         "E3064" => e3064(inst, ctx),
         "E3701" => e3701(inst, ctx),
-        "E3504" => e3504(inst),
+        "E3504" => e3504(inst, ctx),
         "E3041" => e3041(inst),
         "E3061" => e3061(inst),
         "E3700" => e3700(inst, ctx),
