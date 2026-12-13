@@ -91,6 +91,7 @@ fn config_files_and_flags_match_cfn_lint() {
         let log_ok = (code != 32 || err.contains("Regions [") && err.contains("] are unsupported. Supported regions are ['af-south-1'"))
             && (!args.iter().any(|a| a == "-I") || err.contains("cfnlint.runner.template.runner - INFO - Run scan of template "));
         if got != want || out.status.code() != Some(code) || !log_ok {
+            eprintln!("{name}: got {got:?} (exit {:?}), want {want:?} (exit {code})", out.status.code());
             wrong.push(name);
         }
         let _ = std::fs::remove_dir_all(&tmp);
