@@ -1,8 +1,14 @@
 name: release
-# A tag v* builds the five binaries action.yml downloads and attaches them to a DRAFT release: it is published by hand.
+# A tag v*, or "Run workflow" with a version, builds the five binaries action.yml downloads and attaches them to a DRAFT
+# release (the tag is created when the draft is published by hand).
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Version to release, for example v0.1.0
+        required: true
 permissions:
   contents: write
 jobs:
@@ -53,5 +59,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd assets && sha256sum cfnrs-* > SHA256SUMS && cat SHA256SUMS
-          gh release create "${{ github.ref_name }}" --repo "${{ github.repository }}" --draft \
-            --title "CFN-Fast-RS ${{ github.ref_name }}" --generate-notes cfnrs-* SHA256SUMS
+          tag="${{ inputs.tag || github.ref_name }}"
+          gh release create "$tag" --repo "${{ github.repository }}" --target "${{ github.sha }}" --draft \
+            --title "CFN-Fast-RS $tag" --generate-notes cfnrs-* SHA256SUMS
