@@ -1,0 +1,26 @@
+Parameters:
+  P:
+    Type: String
+Conditions:
+  C: !Equals [!Ref P, x]
+Resources:
+  Plan:
+    Type: AWS::Backup::BackupPlan
+    Properties:
+      BackupPlan:
+        BackupPlanName: n
+        BackupPlanRule:
+          - {RuleName: a, TargetBackupVault: v, Lifecycle: ""}
+          - {RuleName: b, TargetBackupVault: v, Lifecycle: [1]}
+          - {RuleName: c, TargetBackupVault: v, Lifecycle: 5}
+          - {RuleName: d, TargetBackupVault: v, Lifecycle: true}
+          - {RuleName: e, TargetBackupVault: v, Lifecycle: null}
+          - {RuleName: f, TargetBackupVault: v, Lifecycle: 1.5}
+          - {RuleName: g, TargetBackupVault: v, Lifecycle: !Ref AWS::Region}
+          - {RuleName: h, TargetBackupVault: v, Lifecycle: !Ref P}
+          - {RuleName: i, TargetBackupVault: v, Lifecycle: !If [C, "", {DeleteAfterDays: 1, MoveToColdStorageAfterDays: 2}]}
+          - RuleName: j
+            TargetBackupVault: v
+            Lifecycle: {DeleteAfterDays: 10, MoveToColdStorageAfterDays: 5}
+            CopyActions:
+              - {DestinationBackupVaultArn: x, Lifecycle: "s"}

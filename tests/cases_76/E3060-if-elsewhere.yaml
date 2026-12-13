@@ -1,0 +1,21 @@
+Parameters:
+  P:
+    Type: String
+Conditions:
+  C: !Equals [!Ref P, x]
+Resources:
+  S1:
+    Type: AWS::EC2::Subnet
+    Properties: {VpcId: vpc-1, CidrBlock: 10.0.0.0/24}
+  S2:
+    Type: AWS::EC2::Subnet
+    Properties: {VpcId: vpc-1, CidrBlock: 10.0.0.0/24, AvailabilityZone: !Select [!GetAZs {"Fn::GetAtt": {"Fn::If": []}}]}
+  S3:
+    Type: AWS::EC2::Subnet
+    Properties: {VpcId: vpc-1, CidrBlock: 10.0.0.0/25, AvailabilityZone: !If [C, us-east-1a, us-east-1b]}
+  S4:
+    Type: AWS::EC2::Subnet
+    Properties: {VpcId: vpc-1, CidrBlock: 10.0.1.0/24, Tags: [{Key: k, Value: !If [C, a, b]}]}
+  S5:
+    Type: AWS::EC2::Subnet
+    Properties: {VpcId: vpc-1, CidrBlock: 10.0.1.0/26}

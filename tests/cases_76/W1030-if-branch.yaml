@@ -1,0 +1,24 @@
+Parameters:
+  Source:
+    Type: String
+  P:
+    Type: String
+Conditions:
+  UseIpv4: !Equals [!Ref Source, ipv4]
+  UseNothing: !Equals [!Ref Missing, ipv4]
+  NotEast: !Equals [!Ref AWS::Region, us-west-2]
+  Never: !And [!Equals [!Ref P, a], !Equals [!Ref P, b]]
+Resources:
+  Sg:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: d
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 1, ToPort: 2, CidrIp: !If [UseIpv4, !Ref AWS::Region, 10.0.0.0/8]}
+        - {IpProtocol: tcp, FromPort: 1, ToPort: 2, CidrIp: !If [NotEast, !Ref AWS::Region, 10.0.0.0/8]}
+        - {IpProtocol: tcp, FromPort: 1, ToPort: 2, CidrIp: !If [Never, !Ref AWS::Region, 10.0.0.0/8]}
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: {}
+      ManagedPolicyArns: !If [UseIpv4, [!Ref AWS::Region], []]

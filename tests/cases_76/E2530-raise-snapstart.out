@@ -1,0 +1,21 @@
+7:37:7:47:E1101:Exception "'str_node' object has no attribute 'get'" raised while validating 'cfnLint'
+7:124:7:133:E3012:'abc' is not of type 'object'
+7:50:7:54:W2533:Properties ['Runtime'] missing for zip file deployment at Resources/G1/Properties
+8:37:8:47:E1101:Exception "'list' object has no attribute 'get'" raised while validating 'cfnLint'
+8:124:8:133:E3012:[1] is not of type 'object'
+8:50:8:54:W2533:Properties ['Runtime'] missing for zip file deployment at Resources/G2/Properties
+9:37:9:47:E1101:Exception "'bool' object has no attribute 'get'" raised while validating 'cfnLint'
+9:145:9:154:E3012:True is not of type 'object'
+10:145:10:154:E3012:'' is not of type 'object'
+11:37:11:47:E1101:Exception "'str_node' object has no attribute 'get'" raised while validating 'cfnLint'
+11:164:11:167:E3012:'abc' is not of type 'object'
+12:145:12:154:E1020:{'Ref': 'P'} is not of type 'object'
+13:37:13:47:E1101:Exception "'int' object has no attribute 'get'" raised while validating 'cfnLint'
+13:145:13:154:E3012:5 is not of type 'object'
+14:57:14:147:E1101:Exception "'str_node' object has no attribute 'get'" raised while validating 'cfnLint'
+14:132:14:141:E3012:'abc' is not of type 'object'
+15:145:15:154:E1020:{'Ref': 'AWS::Region'} is not of type 'object'
+15:145:15:154:W1030:{'Ref': 'AWS::Region'} is not of type 'object' when 'Ref' is resolved
+16:38:16:48:E1101:Exception "'list' object has no attribute 'get'" raised while validating 'cfnLint'
+16:172:16:175:E3012:[1] is not of type 'object'
+16:158:16:166:E3012:0 is not of type 'object'

@@ -1,0 +1,11 @@
+1:1:1:2:E0002:Unknown exception while processing rule W8001: 'list index out of range'
+9:18:9:23:E1151:'vpc-1' is not a 'AWS::EC2::VPC.Id' with pattern '^vpc-(([0-9A-Fa-f]{8})|([0-9A-Fa-f]{17}))$'
+12:83:12:121:E1017:{'Fn::GetAZs': {'Fn::GetAtt': {'Fn::If': []}}} is not of type 'integer'
+12:56:12:72:E1017:expected minimum item count: 2, found: 1
+12:18:12:23:E1151:'vpc-1' is not a 'AWS::EC2::VPC.Id' with pattern '^vpc-(([0-9A-Fa-f]{8})|([0-9A-Fa-f]{17}))$'
+12:5:12:15:E3060:'10.0.0.0/24' overlaps with '10.0.0.0/24'
+15:18:15:23:E1151:'vpc-1' is not a 'AWS::EC2::VPC.Id' with pattern '^vpc-(([0-9A-Fa-f]{8})|([0-9A-Fa-f]{17}))$'
+15:5:15:15:E3060:'10.0.0.0/25' overlaps with '10.0.0.0/24'
+18:18:18:23:E1151:'vpc-1' is not a 'AWS::EC2::VPC.Id' with pattern '^vpc-(([0-9A-Fa-f]{8})|([0-9A-Fa-f]{17}))$'
+21:18:21:23:E1151:'vpc-1' is not a 'AWS::EC2::VPC.Id' with pattern '^vpc-(([0-9A-Fa-f]{8})|([0-9A-Fa-f]{17}))$'
+21:5:21:15:E3060:'10.0.1.0/26' overlaps with '10.0.1.0/24'

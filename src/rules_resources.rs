@@ -85,7 +85,7 @@ pub fn prepare(template: &Node) {
     let ids = |c: Option<Node>, key: &str| -> Vec<String> { c.and_then(|c| c.get(key).cloned()).map(|l| l.items().iter().filter_map(str_of).collect()).unwrap_or_default() };
     let mandatory = ids(config(template), "mandatory_checks");
     let ignores: Vec<(Node, Vec<String>)> = template.get("Resources").map(Node::entries).unwrap_or_default().iter()
-        .filter(|(_, v)| v.is_map())
+        .filter(|(_, v)| v.is_map() && crate::rules_misc::has_type(v))
         .filter_map(|(k, v)| config(v).and_then(|c| c.get("ignore_checks").cloned()).map(|l| (k.clone(), l.items().iter().filter_map(str_of).collect::<Vec<_>>())))
         .filter(|(_, l)| !l.is_empty())
         .collect();
@@ -567,14 +567,18 @@ fn str_of(n: &Node) -> Option<String> {
 fn e3006<'t>(inst: Inst<'t>) -> Vec<VError<'t>> {
     let Some(entry) = get(inst.node, "Type") else { return Vec::new() };
     let Some(t) = str_of(&entry.1) else { return Vec::new() };
-    if get(inst.node, "Condition").is_some_and(|(_, c)| str_of(c).is_some()) && facts().region_conditions {
-        return Vec::new();
-    }
+    // `build_scenerios_on_region`: [True, False] for a name that is no condition (reported, rut 15-E3006); a condition
+    // on `AWS::Region` alone is decided for us-east-1 (`region_pin`); anything else is left silent
+    let cond = get(inst.node, "Condition").and_then(|(_, c)| str_of(c)).filter(|c| conditions().is_none_or(|k| k.contains(c)));
+    let cond = cond.filter(|_| facts().region_conditions);
     if t.starts_with("Custom::") || t.ends_with("::MODULE") {
         return Vec::new();
     }
     let mut out = Vec::new();
     for region in facts().regions.unwrap_or_default() {
+        if let Some(c) = &cond && (region != "us-east-1" || region_pin(c, true) != Some(true)) {
+            continue;
+        }
         if !crate::providers::has_type_now(&region, &t) {
             let mut e = VError::new(format!("Resource type {} does not exist in {}", crate::load::py_repr(&t), crate::load::py_repr(&region)));
             e.path.push_back(Seg::Key(entry));

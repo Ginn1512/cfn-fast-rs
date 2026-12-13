@@ -1,0 +1,20 @@
+Parameters:
+  P:
+    Type: String
+Conditions:
+  C: !Equals [!Ref P, x]
+Resources:
+  F1: {Type: AWS::Lambda::Function, Properties: abc}
+  F2: {Type: AWS::Lambda::Function, Properties: [1]}
+  F3: {Type: AWS::Lambda::Function, Properties: 5}
+  F4: {Type: AWS::Lambda::Function, Properties: null}
+  F5: {Type: AWS::Lambda::Function, Properties: !Ref AWS::Region}
+  F6: {Type: AWS::Lambda::Function, Properties: !Ref P}
+  F7: {Type: AWS::Lambda::Function, Properties: !If [C, abc, {Code: {ZipFile: x}, Role: r, Runtime: python3.12, Handler: h}]}
+  F8: {Type: AWS::Lambda::Function, Properties: []}
+  F9: {Type: AWS::Lambda::Function, Properties: !Ref AWS::StackName}
+  F10: {Type: AWS::Lambda::Function, Properties: !Ref AWS::NotificationARNs}
+  F11: {Type: AWS::Lambda::Function, Properties: !GetAZs ''}
+  F12: {Type: AWS::Lambda::Function, Properties: true}
+  F13: {Type: AWS::Lambda::Function, Properties: !Sub abc}
+  F14: {Type: AWS::Lambda::Function, Properties: !Join ['', [a, b]]}

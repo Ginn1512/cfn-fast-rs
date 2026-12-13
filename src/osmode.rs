@@ -111,6 +111,16 @@ pub fn text(s: &str) -> std::borrow::Cow<'_, str> {
     if windows() && s.contains('\n') { s.replace('\n', "\r\n").into() } else { s.into() }
 }
 
+/// Whether cfn-lint loads rule `a` after rule `b` on the chosen system (a `cfnLint` keyword runs its rules in that
+/// order and stops at the first one that raises).
+pub fn loads_after(a: &str, b: &str) -> bool {
+    let order = order();
+    match (order.iter().position(|r| *r == a), order.iter().position(|r| *r == b)) {
+        (Some(x), Some(y)) => x > y,
+        _ => false,
+    }
+}
+
 /// Put the `E0002` findings (among themselves, in their own places) in the order cfn-lint ran their rules.
 pub fn order_e0002(out: &mut Vec<Finding>) {
     let at: Vec<usize> = (0..out.len()).filter(|&i| out[i].rule == "E0002").collect();

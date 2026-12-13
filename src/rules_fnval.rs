@@ -166,16 +166,24 @@ pub fn fn_ref<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, mut ba
         && matches!(ctx.path[ctx.path.len() - 2], Seg::Key((k, _)) if k.as_str() == Some("Fn::Select"))
         && matches!(ctx.path[ctx.path.len() - 1], Seg::Index(0))
         && !ctx.path[..ctx.path.len() - 2].iter().any(|p| matches!(p, Seg::Key((k, _)) if k.as_str().is_some_and(|k| k.starts_with("Fn::") || k == "Ref")));
-    // the `Ref` is itself a branch of an `Fn::If` whose condition compares only `AWS::Region`: reported when the
-    // branch can hold in `us-east-1` (pc-3030 lo/004147)
+    // the `Ref` is itself a branch of an `Fn::If`, or an item of a list that is one: reported when the condition
+    // compares only `AWS::Region` and the branch can hold in `us-east-1` (pc-3030 lo/004147), or compares neither
+    // `AWS::Region` nor this name: `Conditions.satisfiable` finds no parameter and keeps the value without solving,
+    // even for a branch W1028 calls unreachable (rut 13/14-W1030, tests/cases_76/W1030-if-branch)
     let n = ctx.path.len();
-    let if_branch = n >= 2 && !ctx.path[..n - 2].iter().any(|p| matches!(p, Seg::Key((k, _)) if k.as_str().is_some_and(|k| k.starts_with("Fn::") || k == "Ref")))
-        && match (&ctx.path[n - 2], &ctx.path[n - 1]) {
-            (Seg::Key((k, item)), Seg::Index(i @ (1 | 2))) if k.as_str() == Some("Fn::If") => {
-                item.items().first().and_then(|c| c.as_str()).and_then(|c| crate::rules_resources::region_pin(c, *i == 1)) == Some(true)
-            }
-            _ => false,
-        };
+    let fn_key = |p: &Seg| matches!(p, Seg::Key((k, _)) if k.as_str().is_some_and(|k| k.starts_with("Fn::") || k == "Ref"));
+    let branch = |j: usize| match (ctx.path.get(j), ctx.path.get(j + 1)) {
+        (Some(Seg::Key((k, item))), Some(Seg::Index(i @ (1 | 2)))) if k.as_str() == Some("Fn::If") && !ctx.path[..j].iter().any(fn_key) => {
+            item.items().first().and_then(|c| c.as_str()).map(|c| (c, *i == 1))
+        }
+        _ => None,
+    };
+    let at = if n >= 2 { branch(n - 2) } else { None }
+        .or_else(|| if n >= 3 && matches!(ctx.path[n - 1], Seg::Index(_)) { branch(n - 3) } else { None });
+    let if_branch = at.is_some_and(|(c, b)| {
+        crate::rules_resources::region_pin(c, b) == Some(true)
+            || crate::rules_resources::condition_refs(c).is_some_and(|refs| !refs.iter().any(|r| r == name || r == "AWS::Region"))
+    });
     if !select_index && !if_branch && ctx.path.iter().any(|p| matches!(p, Seg::Key((k, _)) if k.as_str().is_some_and(|k| k.starts_with("Fn::") || k == "Ref"))) {
         return base;
     }
@@ -725,7 +733,7 @@ fn path_conditions(t: &Node, path: &[Seg]) -> Result<Vec<(String, [bool; 2])>, O
 
 /// W1001 (`RelationshipConditions`): a Ref, Fn::GetAtt or Fn::Sub (graph edges out of Resources and Outputs) to a
 /// resource with a `Condition` that the conditions on the way to the reference do not imply. Silent where cfn-lint
-/// would raise (resources that are not mappings or have a non-string Type, Outputs not a mapping, names holding
+/// would raise (resources that are not mappings or have a non-string Type, names holding
 /// `Output-`) and where a condition is not ported (`rules_resources::implies`).
 fn w1001(t: &Node, out: &mut Vec<Finding>) {
     use crate::graph::{child, find_parameter, kstr, sval, truthy};
@@ -735,7 +743,12 @@ fn w1001(t: &Node, out: &mut Vec<Finding>) {
     let Some(resources) = t.get("Resources").filter(|r| r.is_map()) else { return };
     // an edge to a resource the graph has no node for raises (`rules_raise::w1001` prints the E0002)
     let mut raised = Vec::new();
-    if t.get("Outputs").is_some_and(|o| !o.is_map()) || crate::rules_raise::w1001(t, &mut raised).is_some() && !raised.is_empty() {
+    // `Outputs` that is no mapping adds no node (`_add_outputs` returns): the rule still runs (rut 09-W1001); its own
+    // `Ref`s and `GetAtt`s would start bare "Nones/<i>/..." paths, not ported: silent only then
+    fn edges_in(n: &Node) -> bool {
+        n.entries().iter().any(|(k, v)| matches!(k.as_str(), Some("Ref" | "Fn::GetAtt" | "Fn::Sub")) || edges_in(v)) || n.items().iter().any(edges_in)
+    }
+    if t.get("Outputs").is_some_and(|o| !o.is_map() && edges_in(o)) || crate::rules_raise::w1001(t, &mut raised).is_some() && !raised.is_empty() {
         return;
     }
     // a resource whose `Type` is not a string gets no node: the edges out of it create a bare one, whose `type` is
@@ -853,7 +866,7 @@ fn w1001(t: &Node, out: &mut Vec<Finding>) {
             }
         } };
         let Some(rc) = child(resources, &to).and_then(|r| r.get("Condition")).and_then(sval) else { continue };
-        if path[0] == "Resources" && !nones && crate::graph::child(resources, &path[1]).and_then(|r| r.get("Metadata")).and_then(|m| m.get("cfn-lint")).and_then(|c| c.get("config")).and_then(|c| c.get("ignore_checks")).is_some_and(|l| l.items().iter().any(|x| x.as_str() == Some("W1001"))) {
+        if path[0] == "Resources" && !nones && crate::graph::child(resources, &path[1]).filter(|r| crate::rules_misc::has_type(r)).and_then(|r| r.get("Metadata")).and_then(|m| m.get("cfn-lint")).and_then(|c| c.get("config")).and_then(|c| c.get("ignore_checks")).is_some_and(|l| l.items().iter().any(|x| x.as_str() == Some("W1001"))) {
             continue;
         }
         let always = if names.iter().any(|n| n == rc) { crate::conditions::always_true(rc) } else { Some(false) };
@@ -1098,7 +1111,7 @@ fn directive_drops(t: &Node, rule: &str, path: &[crate::rules_sections::Step]) -
     let resources = t.get("Resources").map(Node::entries).unwrap_or_default();
     let ignoring: Vec<&Node> = resources
         .iter()
-        .filter(|(_, r)| r.is_map() && config(r).and_then(|c| c.get("ignore_checks").cloned()).is_some_and(|l| l.items().iter().any(|x| x.as_str() == Some(rule))))
+        .filter(|(_, r)| r.is_map() && crate::rules_misc::has_type(r) && config(r).and_then(|c| c.get("ignore_checks").cloned()).is_some_and(|l| l.items().iter().any(|x| x.as_str() == Some(rule))))
         .map(|(k, _)| k)
         .collect();
     if ignoring.is_empty() || config(t).and_then(|c| c.get("mandatory_checks").cloned()).is_some_and(|m| m.items().iter().filter_map(Node::as_str).any(|p| rule.starts_with(p))) {
@@ -1280,11 +1293,11 @@ mod tests {
 
     #[test]
     fn ref_resolved() {
-        // tests/fnval/a.out: cfn-lint 1.61.0 (-f parseable, snip40). Left silent: 50:7, a `Ref`
-        // inside `Fn::If` (the conditions drop values and the error lands on the property)
-        let mut want: Vec<String> = include_str!("../tests/fnval/a.out").lines().filter(|l| l.contains(":W1030:") && !l.starts_with("a.yaml:50:")).map(|l| l.replacen("a.yaml:", "", 1).replacen(":W1030:", ":", 1)).collect();
+        // tests/fnval/a.out: cfn-lint 1.61.0 (-f parseable, snip40), every W1030 line (50:7, a `Ref`
+        // in an `Fn::If` branch whose condition compares no parameter of it, is reported since rut 13/14-W1030)
+        let mut want: Vec<String> = include_str!("../tests/fnval/a.out").lines().filter(|l| l.contains(":W1030:")).map(|l| l.replacen("a.yaml:", "", 1).replacen(":W1030:", ":", 1)).collect();
         want.sort();
-        assert_eq!(want.len(), 4);
+        assert_eq!(want.len(), 5);
         assert_eq!(lint(include_str!("../tests/fnval/a.yaml"), "W1030"), want);
     }
 

@@ -1,0 +1,7 @@
+2:3:2:26:E8004:expected minimum item count: 3, found: 1
+2:3:2:26:E8004:expected minimum item count: 2, found: 1
+2:3:2:26:W8001:Condition isPrimaryAndProdOrStage not used
+9:5:9:14:E3015:'isPrimary' is not one of ['isPrimaryAndProdOrStage', 'InEast', 'NotEast', 'NotInEast', 'EastOrWest']
+10:5:10:9:E3006:Resource type 'arn:aws:iam::123456789012:role/x' does not exist in 'us-east-1'
+13:5:13:9:E3006:Resource type 'AWS::SNS::Topicx' does not exist in 'us-east-1'
+22:5:22:9:E3006:Resource type 'AWS::SNS::Topicz' does not exist in 'us-east-1'

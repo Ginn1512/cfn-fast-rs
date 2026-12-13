@@ -98,7 +98,7 @@ fn fill<'t>(cases: &[(Vec<Option<String>>, Vec<Part>)], inst: Inst<'t>, e: &VErr
 /// `instance.get(...)` in a rule's `message` raised (the instance is not a mapping): the `cfnLint` keyword reports
 /// the exception instead. An instance resolved from a function (`ctx.path` ends at a mapping, the instance is not
 /// one) is a Python `str` or `list`; one from the template keeps its loader class (pc_70: `Properties: {Ref: AWS::Region}`).
-fn no_get(inst: Inst, ctx: &Ctx) -> String {
+pub(crate) fn no_get(inst: Inst, ctx: &Ctx) -> String {
     let resolved = matches!(ctx.path.last(), Some(Seg::Key(kv)) if kv.1.is_map());
     let name = match inst.py() {
         Py::Str(_) if resolved => "str",

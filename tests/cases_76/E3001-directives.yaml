@@ -1,0 +1,16 @@
+Resources:
+  NoType:
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks: [E3001]
+  NullType:
+    Type: null
+    Metadata: {cfn-lint: {config: {ignore_checks: [E3012, E3001]}}}
+  Typed:
+    Type: AWS::SNS::Topic
+    Properties: {TopicName: [1]}
+    Metadata: {cfn-lint: {config: {ignore_checks: [E3012]}}}
+  Typed2:
+    Type: AWS::SNS::Topic
+    Properties: {TopicName: [1]}
