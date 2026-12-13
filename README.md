@@ -9,6 +9,11 @@ else in your pipeline changes, except that it finishes in a fraction of the time
 
 Package `cfn-fast-rs`, command `cfnrs`. Matches cfn-lint **1.61.0**.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/bench-dark.svg">
+  <img alt="cfnrs against cfn-lint 1.61.0: 0.57 s vs 30.3 s on 300 AWS sample templates, 13.6 MB vs 122 MB peak memory, 4.1 MB vs 166 MB installed" src="docs/bench-light.svg" width="760">
+</picture>
+
 | | cfn-lint 1.61.0 | cfnrs | |
 |---|---|---|---|
 | install | 166 MB (Python + packages) | **4.1 MB**, one file, no runtime | 40× smaller |
@@ -20,14 +25,25 @@ Package `cfn-fast-rs`, command `cfnrs`. Matches cfn-lint **1.61.0**.
 Same 4-vCPU Linux machine, median of several runs, cfn-lint with bytecode precompiled. On the 300 real templates both
 print the same 1,131 lines in the same order. Reproduce with `python3 scripts/bench.py -- <command>`.
 
+<img alt="cfn-lint and cfnrs print the same three findings for the Explode macro example; cfn-lint takes 0.871 s, cfnrs 0.009 s" src="docs/terminal.svg" width="720">
+
+The `Explode` macro example of aws-cloudformation-templates, run once with each tool on the same machine.
+
 ## Install
 
+Prebuilt binaries for Linux (x86_64, aarch64; static), macOS (Apple silicon, Intel) and Windows are attached to each
+[release](https://github.com/Ginn1512/cfn-fast-rs/releases), with `SHA256SUMS`. One file, nothing else to install:
+
 ```bash
-cargo install --git https://github.com/Ginn1512/cfn-fast-rs --locked   # Rust 1.88 or newer
+curl -fsSLo cfnrs https://github.com/Ginn1512/cfn-fast-rs/releases/download/v0.1.0/cfnrs-x86_64-unknown-linux-musl
+chmod +x cfnrs && ./cfnrs --version
 ```
 
-Prebuilt binaries for Linux (x86_64, aarch64), macOS (Apple silicon, Intel) and Windows are attached to each
-[release](https://github.com/Ginn1512/cfn-fast-rs/releases).
+Or build it (Rust 1.88 or newer):
+
+```bash
+cargo install --git https://github.com/Ginn1512/cfn-fast-rs --tag v0.1.0 --locked
+```
 
 ## Use
 
@@ -77,7 +93,7 @@ command line: 27/29 flags, 6/6 output formats
   of the fixture run (`scripts/compare.py`): 1,110 of 1,110 lines, same order, on all three systems.
 - **Millions of broken templates.** `scripts/mutate.py` and a condition generator break templates in one place each;
   cfn-lint judged every variant on Linux, on Windows and on ARM machines: over 3 million so far. cfnrs prints **no line
-  cfn-lint does not** on any of them. It still misses about 0.2 % of cfn-lint's lines on these deliberately broken
+  cfn-lint does not** on any of them. It still misses about 0.1 % of cfn-lint's lines on these deliberately broken
   templates (mostly exotic `Fn::If`, `AWS::LanguageExtensions` and SAM shapes); each one becomes a test when fixed.
 - **Templates written by a language model** (about 2,000, run through cfn-lint): no extra line.
 - **The operating system matters, and is reproduced.** cfn-lint's output differs by system: the order of `E0002` lines
@@ -94,7 +110,7 @@ Full table: [LEDGER.md](LEDGER.md). What was learned by taking cfn-lint apart, a
   implemented; the resource schemas of cfn-lint 1.61.0 are built in.
 - A SARIF report with two or more rules lists them in order of first appearance; cfn-lint lists them in the order of a
   Python `set`, which changes from run to run.
-- On templates broken on purpose, about 0.2 % of cfn-lint's lines are not reported yet (see above). Never an extra one.
+- On templates broken on purpose, about 0.1 % of cfn-lint's lines are not reported yet (see above). Never an extra one.
 
 ## Extra checks (`--extra-rules`)
 
