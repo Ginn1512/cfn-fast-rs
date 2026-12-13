@@ -1,0 +1,34 @@
+name: action
+# Checks the GitHub Action on every system: the released tag downloads and runs, and the action in this commit passes
+# patterns to cfnrs unexpanded (tests/action/bad.yaml sits at the top level, where bash's own "**" would miss it).
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  action:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Released action, clean template
+        uses: Ginn1512/cfn-fast-rs@v0.1.0
+        with:
+          args: tests/action/sub/ok.yaml
+      - name: This action, clean templates only
+        uses: ./
+        with:
+          args: "tests/action/sub/*.yaml"
+      - name: This action, a pattern that must reach the top-level bad template
+        id: bad
+        continue-on-error: true
+        uses: ./
+        with:
+          args: "tests/action/**/*.yaml"
+      - name: The bad template must have failed the step
+        shell: bash
+        run: test "${{ steps.bad.outcome }}" = failure
