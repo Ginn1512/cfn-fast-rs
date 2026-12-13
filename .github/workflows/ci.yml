@@ -15,6 +15,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - name: Test
+        # the test cases hold what cfn-lint printed on Linux; the compare job checks each system's own behaviour
+        env:
+          CFNRS_CFN_LINT_OS: linux
         run: cargo test --release --no-fail-fast
       - name: Lint the cfn-lint fixtures
         shell: bash

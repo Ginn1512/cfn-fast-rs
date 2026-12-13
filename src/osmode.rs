@@ -70,6 +70,16 @@ pub fn e1001_after_e3724() -> bool {
 /// Take `--cfn-lint-os linux|windows|macos` (or `=`) out of the arguments (not past `--`); the last one wins.
 pub fn take_flag(argv: &mut Vec<String>) -> Result<(), String> {
     const FLAG: &str = "--cfn-lint-os";
+    // `CFNRS_CFN_LINT_OS=linux|windows|macos` sets the same default for every run (the flag still wins): the test suite
+    // compares with outputs cfn-lint printed on Linux, so CI runs it with `linux` on every system
+    if let Ok(v) = std::env::var("CFNRS_CFN_LINT_OS") {
+        match v.as_str() {
+            "linux" => OS.store(0, Ordering::Relaxed),
+            "windows" => OS.store(1, Ordering::Relaxed),
+            "macos" => OS.store(2, Ordering::Relaxed),
+            _ => return Err(format!("CFNRS_CFN_LINT_OS: invalid choice: '{v}' (choose from 'linux', 'windows', 'macos')")),
+        }
+    }
     let mut i = 0;
     while i < argv.len() && argv[i] != "--" {
         let value = if argv[i] == FLAG {

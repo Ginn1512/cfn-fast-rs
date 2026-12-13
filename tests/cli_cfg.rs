@@ -69,6 +69,10 @@ fn config_files_and_flags_match_cfn_lint() {
         let args = shell_split(&std::fs::read_to_string(case.join("args")).unwrap());
         let mut cmd = Command::new(env!("CARGO_BIN_EXE_cfnrs"));
         cmd.args(&args).current_dir(tmp.join("work")).env_clear().env("PATH", "/usr/bin:/bin").env("HOME", tmp.join("home"));
+        // the system whose cfn-lint output the cases hold (CI: `linux` on every runner)
+        if let Ok(os) = std::env::var("CFNRS_CFN_LINT_OS") {
+            cmd.env("CFNRS_CFN_LINT_OS", os);
+        }
         for l in std::fs::read_to_string(case.join("env")).unwrap_or_default().lines() {
             let (k, v) = l.split_once('=').unwrap();
             cmd.env(k, v);
@@ -77,7 +81,9 @@ fn config_files_and_flags_match_cfn_lint() {
         child.stdin.take().unwrap().write_all(&std::fs::read(case.join("stdin")).unwrap_or_default()).unwrap();
         let out = child.wait_with_output().unwrap();
         let cwd = tmp.join("work").to_string_lossy().into_owned();
-        let got = String::from_utf8_lossy(&out.stdout).replace(&cwd, "@CWD@");
+        // macOS: the temporary directory `/var/...` is a link to `/private/var/...`, which `getcwd` returns
+        let real = std::fs::canonicalize(tmp.join("work")).map(|p| p.to_string_lossy().into_owned()).unwrap_or_else(|_| cwd.clone());
+        let got = String::from_utf8_lossy(&out.stdout).replace(&real, "@CWD@").replace(&cwd, "@CWD@");
         let want = std::fs::read_to_string(case.join("out")).unwrap();
         let code: i32 = std::fs::read_to_string(case.join("code")).unwrap().trim().parse().unwrap();
         let err = String::from_utf8_lossy(&out.stderr);
