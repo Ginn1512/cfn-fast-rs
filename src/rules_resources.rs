@@ -221,7 +221,9 @@ fn formula(v: &Node, template: &Node, atoms: &mut Vec<(String, String)>, depth: 
                 let parameter = template.get("Parameters").and_then(|p| last(p, &r));
                 let ok = match parameter {
                     Some(d) => d.is_map() && (allowed || d.get("AllowedValues").is_none()),
-                    None => ["AWS::AccountId", "AWS::NoValue", "AWS::StackId", "AWS::StackName", "AWS::NotificationARNs", "AWS::Region", "AWS::Partition", "AWS::URLSuffix"].contains(&r.as_ref()),
+                    // a name that is no parameter is still an `EqualParameter` (only the `Ref` key is read): a free
+                    // symbol like a parameter without `AllowedValues` (rut 13/14-W1030)
+                    None => true,
                 };
                 (k == "Ref" && ok).then(|| r.to_string())
             };
