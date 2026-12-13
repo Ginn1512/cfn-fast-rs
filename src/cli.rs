@@ -800,7 +800,10 @@ fn load_file_layers(args: &Args) -> Result<Layer, String> {
     if cli_only && let Some(p) = &project {
         let node = read_config(p).ok().flatten();
         let keys: Vec<String> = ["append_rules", "output_file"].iter().filter(|k| node.as_ref().is_some_and(|n| n.get(k).is_some())).map(|k| format!("'{k}'")).collect();
-        return Err(format!("{} cannot be set in {}; set it with a CLI flag, --config-file, or ~/.cfnlintrc", keys.join(", "), p.display()));
+        // `Path.cwd() / name`: the separator is the one of the system cfn-lint runs on (`--cfn-lint-os`), not of the host
+        let sep = if crate::osmode::windows() { "\\" } else { "/" };
+        let shown = format!("{}{sep}{}", cwd.display(), p.file_name().map(|n| n.to_string_lossy()).unwrap_or_default());
+        return Err(format!("{} cannot be set in {}; set it with a CLI flag, --config-file, or ~/.cfnlintrc", keys.join(", "), shown));
     }
     Ok(merge_layers(user_layer, project_layer))
 }
