@@ -16,7 +16,9 @@ fn impossible_yaml_timestamps_fail_the_template_like_pyyaml() {
         std::fs::write(&f, format!("Resources:\n  T:\n    Type: AWS::SNS::Topic\n    Properties:\n      TopicName: {value}\n")).expect("write");
         let out = Command::new(env!("CARGO_BIN_EXE_cfnrs")).args(["-f", "parseable"]).arg(&f).output().expect("cfnrs runs");
         let text = String::from_utf8_lossy(&out.stdout);
-        let got = text.lines().filter(|l| l.contains(":E0000:")).map(|l| l.split_once(':').map_or(l, |x| x.1)).collect::<Vec<_>>().join("\n");
+        // drop the file name as printed (a Windows path holds a drive colon, so not at the first `:`)
+        let shown = format!("{}:", f.display());
+        let got = text.lines().filter(|l| l.contains(":E0000:")).map(|l| l.strip_prefix(shown.as_str()).unwrap_or(l)).collect::<Vec<_>>().join("\n");
         assert_eq!(got, want, "{value}");
         n += 1;
     }

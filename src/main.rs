@@ -45,6 +45,16 @@ mod transform;
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
+    // the schema walk recurses deeply on nested templates: the main thread's stack is 8 MB on Linux but 1 MB on Windows
+    // (a stack overflow there, 0xC00000FD, on tests/nesting/n5-s3-ifs-243.yaml): run on a thread with the same 8 MB
+    // as the workers everywhere
+    match std::thread::Builder::new().stack_size(8 << 20).spawn(run) {
+        Ok(t) => t.join().unwrap_or(ExitCode::from(101)),
+        Err(_) => run(),
+    }
+}
+
+fn run() -> ExitCode {
     let mut argv: Vec<String> = std::env::args().skip(1).collect();
     // `--python-hash-seed N`: the PYTHONHASHSEED whose set order the messages follow (E3019); default 0
     match pyhash::take_flag(&mut argv) {

@@ -82,7 +82,8 @@ fn config_files_and_flags_match_cfn_lint() {
         let out = child.wait_with_output().unwrap();
         let cwd = tmp.join("work").to_string_lossy().into_owned();
         // macOS: the temporary directory `/var/...` is a link to `/private/var/...`, which `getcwd` returns
-        let real = std::fs::canonicalize(tmp.join("work")).map(|p| p.to_string_lossy().into_owned()).unwrap_or_else(|_| cwd.clone());
+        // (Windows: `canonicalize` adds `\\?\` and gives the long name where the temp path has `RUNNER~1`)
+        let real = std::fs::canonicalize(tmp.join("work")).map(|p| p.to_string_lossy().trim_start_matches(r"\\?\").to_string()).unwrap_or_else(|_| cwd.clone());
         let got = String::from_utf8_lossy(&out.stdout).replace(&real, "@CWD@").replace(&cwd, "@CWD@");
         let want = std::fs::read_to_string(case.join("out")).unwrap();
         let code: i32 = std::fs::read_to_string(case.join("code")).unwrap().trim().parse().unwrap();

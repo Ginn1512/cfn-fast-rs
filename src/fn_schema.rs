@@ -262,7 +262,8 @@ fn find_in_map<'t>(entry: &'t (Node, Node)) -> Vec<VError<'t>> {
         _ if lang => match n.entries() {
             // only an object or list with no function anywhere inside: a string argument fails `Fn::ToJsonString`'s own
             // schema (pc-205 lo/010171), a nested function may resolve to nothing (pc-213 lo/010896 `Fn::Split`)
-            [(k, v)] if k.as_str() == Some("Fn::ToJsonString") && (v.is_map() || v.is_seq()) && !has_function(v) => {
+            // (an empty list or mapping fails `minItems`/`minProperties` first, E1031, and is no key: pc-3108 lo/005811)
+            [(k, v)] if k.as_str() == Some("Fn::ToJsonString") && (v.is_map() && !v.entries().is_empty() || v.is_seq() && !v.items().is_empty()) && !has_function(v) => {
                 Some(crate::transform::json_compact(v))
             }
             [(k, v)] if k.as_str() == Some("Fn::Sub") => sub_literal(v),
