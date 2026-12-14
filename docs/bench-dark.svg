@@ -1,30 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="342" viewBox="0 0 760 342" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" role="img" aria-labelledby="t">
-<title id="t">cfnrs against cfn-lint 1.61.0: 30.3 s vs 0.57 s on 300 templates, 122 MB vs 13.6 MB peak memory, 166 MB vs 4.1 MB installed. Lower is better.</title>
-<text x="0" y="18" font-size="16" font-weight="600" fill="#efefef">cfnrs vs cfn-lint 1.61.0</text>
+<title id="t">cfnrs against cfn-lint 1.63.0: 19.0 s vs 0.32 s on 300 templates, 126 MB vs 13.5 MB peak memory, 126 MB vs 4.2 MB installed. Lower is better.</title>
+<text x="0" y="18" font-size="16" font-weight="600" fill="#efefef">cfnrs vs cfn-lint 1.63.0</text>
 <text x="0" y="36" font-size="12.5" fill="#9c9c9c">Same output, line for line. Lower is better. Same 4-vCPU Linux machine, median of several runs.</text>
 <text x="0" y="62" font-size="12.5" font-weight="600" fill="#9c9c9c">Lint 300 AWS sample templates</text>
 <text x="122" y="85" font-size="13" font-weight="600" text-anchor="end" fill="#efefef">cfnrs</text>
-<path d="M132,72h6.0831683168316815a4,4 0 0 1 4,4v10a4,4 0 0 1 -4,4h-6.0831683168316815z" fill="#338ced"/>
-<text x="150.0831683168317" y="85" font-size="13" font-weight="600" fill="#efefef">0.57 s<tspan fill="#9c9c9c" font-weight="400">  ·  53× faster</tspan></text>
+<path d="M132,72h5.027368421052632a4,4 0 0 1 4,4v10a4,4 0 0 1 -4,4h-5.027368421052632z" fill="#338ced"/>
+<text x="149.02736842105264" y="85" font-size="13" font-weight="600" fill="#efefef">0.32 s<tspan fill="#9c9c9c" font-weight="400">  ·  59× faster</tspan></text>
 <text x="122" y="111" font-size="13" text-anchor="end" fill="#efefef">cfn-lint</text>
 <path d="M132,98h532.0a4,4 0 0 1 4,4v10a4,4 0 0 1 -4,4h-532.0z" fill="#5e5e5e"/>
-<text x="676.0" y="111" font-size="13" fill="#efefef">30.3 s<tspan fill="#9c9c9c" font-weight="400"></tspan></text>
+<text x="676.0" y="111" font-size="13" fill="#efefef">19 s<tspan fill="#9c9c9c" font-weight="400"></tspan></text>
 <line x1="132" y1="68" x2="132" y2="120" stroke="#474747"/>
-<text x="0" y="154" font-size="12.5" font-weight="600" fill="#9c9c9c">Peak memory, one 58 KB template</text>
+<text x="0" y="154" font-size="12.5" font-weight="600" fill="#9c9c9c">Peak memory, one 28 KB template</text>
 <text x="122" y="177" font-size="13" font-weight="600" text-anchor="end" fill="#efefef">cfnrs</text>
-<path d="M132,164h55.75081967213114a4,4 0 0 1 4,4v10a4,4 0 0 1 -4,4h-55.75081967213114z" fill="#338ced"/>
-<text x="199.75081967213114" y="177" font-size="13" font-weight="600" fill="#efefef">13.6 MB<tspan fill="#9c9c9c" font-weight="400">  ·  9× less memory</tspan></text>
+<path d="M132,164h53.42857142857143a4,4 0 0 1 4,4v10a4,4 0 0 1 -4,4h-53.42857142857143z" fill="#338ced"/>
+<text x="197.42857142857144" y="177" font-size="13" font-weight="600" fill="#efefef">13.5 MB<tspan fill="#9c9c9c" font-weight="400">  ·  9× less memory</tspan></text>
 <text x="122" y="203" font-size="13" text-anchor="end" fill="#efefef">cfn-lint</text>
 <path d="M132,190h532.0a4,4 0 0 1 4,4v10a4,4 0 0 1 -4,4h-532.0z" fill="#5e5e5e"/>
-<text x="676.0" y="203" font-size="13" fill="#efefef">122 MB<tspan fill="#9c9c9c" font-weight="400"></tspan></text>
+<text x="676.0" y="203" font-size="13" fill="#efefef">126 MB<tspan fill="#9c9c9c" font-weight="400"></tspan></text>
 <line x1="132" y1="160" x2="132" y2="212" stroke="#474747"/>
 <text x="0" y="246" font-size="12.5" font-weight="600" fill="#9c9c9c">Installed size</text>
 <text x="122" y="269" font-size="13" font-weight="600" text-anchor="end" fill="#efefef">cfnrs</text>
-<path d="M132,256h9.238554216867469a4,4 0 0 1 4,4v10a4,4 0 0 1 -4,4h-9.238554216867469z" fill="#338ced"/>
-<text x="153.23855421686747" y="269" font-size="13" font-weight="600" fill="#efefef">4.1 MB<tspan fill="#9c9c9c" font-weight="400">  ·  40× smaller</tspan></text>
+<path d="M132,256h13.866666666666667a4,4 0 0 1 4,4v10a4,4 0 0 1 -4,4h-13.866666666666667z" fill="#338ced"/>
+<text x="157.86666666666667" y="269" font-size="13" font-weight="600" fill="#efefef">4.2 MB<tspan fill="#9c9c9c" font-weight="400">  ·  30× smaller</tspan></text>
 <text x="122" y="295" font-size="13" text-anchor="end" fill="#efefef">cfn-lint</text>
 <path d="M132,282h532.0a4,4 0 0 1 4,4v10a4,4 0 0 1 -4,4h-532.0z" fill="#5e5e5e"/>
-<text x="676.0" y="295" font-size="13" fill="#efefef">166 MB<tspan fill="#9c9c9c" font-weight="400"></tspan></text>
+<text x="676.0" y="295" font-size="13" fill="#efefef">126 MB<tspan fill="#9c9c9c" font-weight="400"></tspan></text>
 <line x1="132" y1="252" x2="132" y2="304" stroke="#474747"/>
 <text x="0" y="338" font-size="11.5" fill="#9c9c9c">Reproduce: python3 scripts/bench.py -- &lt;command&gt;</text>
 </svg>

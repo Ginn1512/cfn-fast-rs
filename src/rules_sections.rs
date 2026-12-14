@@ -801,7 +801,11 @@ fn i2530(t: &Node, out: &mut Vec<Finding>) {
         return;
     }
     let Some((rk, _)) = section_any(t, "Resources") else { return };
-    for (name, r) in of_type(t, "AWS::Lambda::Function") {
+    // cfn-lint 1.63 also reads `AWS::Serverless::Function` (as written, Globals folded in)
+    let mut fns = of_type(t, "AWS::Lambda::Function");
+    fns.extend(of_type(t, "AWS::Serverless::Function"));
+    fns.sort_by_key(|(k, _)| (k.start.line, k.start.col));
+    for (name, r) in fns {
         let Some((pk, props)) = prop(r, "Properties").filter(|(_, p)| p.is_map()) else { continue };
         let runtime = prop(props, "Runtime").map(|(_, v)| v);
         let snap = prop(props, "SnapStart").map(|(_, v)| v);

@@ -358,7 +358,11 @@ fn iter_errors<'t>(b: &Bulk, schema: &Json, inst: Inst<'t>, ctx: &Ctx<'t>) -> Ve
     // E3724 (cfn-lint 1.63 `GlobalsTransform._iter_errors`): errors that already carry a rule (function validators met
     // inside `Globals`) keep it and follow; only the rule's own schema errors compete for the best match
     let (own, foreign): (Vec<VError>, Vec<VError>) = if b.custom.as_deref() == Some("E3724") {
-        errs.into_iter().partition(|e| e.rule.is_none())
+        // the errors cfn-lint creates with `rule=self` or stamps (`err.rule = self`): Fn::Length, Fn::ToJsonString, the
+        // dynamic references, the GetAtt/Ref formats, W1028, the resolved-value rules, E8007; a `Ref` to an unknown
+        // name has none (mut/007781: E3724 `'KhongCo' is not one of []`)
+        const STAMPED: [&str; 20] = ["E1030", "E1031", "E1050", "E1051", "E1052", "E1027", "W1051", "W1053", "W1054", "E1040", "E1041", "W1028", "W1030", "W1031", "W1032", "W1033", "W1034", "W1035", "W1036", "E8007"];
+        errs.into_iter().partition(|e| e.rule.is_none_or(|r| !STAMPED.contains(&r)))
     } else {
         // cfn-lint 1.63 `CfnLintJsonSchema._iter_errors`: warnings and informational findings of other rules (W1028 for
         // an unreachable branch...) are not this rule's finding and leave the best match
