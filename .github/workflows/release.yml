@@ -1,9 +1,8 @@
 name: release
-# A tag v*, or "Run workflow" with a version, builds the five binaries action.yml downloads and attaches them to a DRAFT
-# release (the tag is created when the draft is published by hand).
+# "Run workflow" with a version builds the five binaries action.yml downloads and attaches them to a DRAFT release; the
+# tag is created when the draft is published by hand. (No trigger on tag pushes: publishing creates the tag, and a run
+# started by it would add a second draft of a version already released.)
 on:
-  push:
-    tags: ["v*"]
   workflow_dispatch:
     inputs:
       tag:
@@ -62,7 +61,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd assets && sha256sum cfnrs-* > SHA256SUMS && cat SHA256SUMS
-          tag="${{ inputs.tag || github.ref_name }}"
+          tag="${{ inputs.tag }}"
           # a draft of the same version from an earlier run is replaced; a published release is never touched
           if [ "$(gh release view "$tag" --repo "${{ github.repository }}" --json isDraft --jq .isDraft 2>/dev/null)" = "true" ]; then
             gh release delete "$tag" --repo "${{ github.repository }}" --yes
