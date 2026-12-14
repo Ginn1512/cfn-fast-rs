@@ -842,13 +842,14 @@ fn e3027<'t>(s: &str) -> Vec<VError<'t>> {
         if cron.is_empty() {
             return one(format!("{} is not of type 'string'", repr(cron)));
         }
-        let items: Vec<&str> = cron.split(' ').collect();
+        // cfn-lint 1.63: `str.split()` (any run of whitespace), one trailing comma dropped per field
+        let items: Vec<&str> = cron.split(|c: char| c.is_whitespace() || ('\x1c'..='\x1f').contains(&c)).filter(|x| !x.is_empty()).map(|x| x.strip_suffix(',').unwrap_or(x)).collect();
+        let Some(first) = items.first() else { return Vec::new() }; // `items[0]` raises there: not ported
         if items.len() != 6 {
-            return one(format!("{} is not of length 6. (Minutes Hours Day-of-month Month Day-of-week Year)", repr(items[0])));
+            return one(format!("{} is not of length 6. (Minutes Hours Day-of-month Month Day-of-week Year)", repr(first)));
         }
         if items[2] != "?" && items[4] != "?" {
-            let first: String = cron.chars().take(1).collect();
-            return one(format!("{} specifies both Day-of-month and Day-of-week. (Minutes Hours Day-of-month Month Day-of-week Year)", repr(&first)));
+            return one(format!("{} specifies both Day-of-month and Day-of-week. (Minutes Hours Day-of-month Month Day-of-week Year)", repr(cron)));
         }
         Vec::new()
     } else {
@@ -1197,7 +1198,7 @@ fn batch<'t>(id: &str, inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
             _ => Vec::new(),
         }),
         "E3716" => tpl(&|t| match (&t.regions, inst.as_str()) {
-            (Some(regions), Some(s)) if regions.iter().all(|r| r == "us-east-1") && s.chars().count() > 188 => err(format!("{} is longer than 188 in 'us-east-1'", repr(s)), None),
+            (Some(regions), Some(s)) if regions.iter().all(|r| r == "us-east-1") && s.chars().count() > 204 => err(format!("{} is longer than 204 in 'us-east-1'", repr(s)), None),
             _ => Vec::new(),
         }),
         "W1011" => tpl(&|t| {

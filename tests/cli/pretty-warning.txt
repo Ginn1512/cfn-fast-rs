@@ -32,4 +32,4 @@ templates/quickstart/iam.json
 211:4:              W3005     'rInstanceOpsRole' dependency already enforced by a 'Ref' at 'Resources/rInstanceOpsProfile/Properties/Roles/0'
 324:4:              W3005     'rReadOnlyAdminRole' dependency already enforced by a 'Ref' at 'Resources/rReadOnlyAdminProfile/Properties/Roles/0'
 
-Cfn-lint scanned 2 templates against 308 rules and found 1 errors, 25 warnings, and 0 informational violations
+Cfn-lint scanned 2 templates against 311 rules and found 1 errors, 25 warnings, and 0 informational violations

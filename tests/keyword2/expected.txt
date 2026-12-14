@@ -30,7 +30,7 @@ s1.yaml:17:7:17:25:E3031:'rate()' does not match '^(rate\\(.+\\)|cron\\(.+\\))?$
 s1.yaml:21:7:21:25:E3027:'a' is not of type 'integer'
 s1.yaml:25:7:25:25:E3027:'5' has to be of format rate(Value Unit)
 s1.yaml:29:7:29:25:E3027:'x' has to be of format rate(Value Unit)
-s1.yaml:37:7:37:25:E3027:'0' specifies both Day-of-month and Day-of-week. (Minutes Hours Day-of-month Month Day-of-week Year)
+s1.yaml:37:7:37:25:E3027:'0 12 * * 1 *' specifies both Day-of-month and Day-of-week. (Minutes Hours Day-of-month Month Day-of-week Year)
 s1.yaml:41:7:41:25:E3027:'0' is not of length 6. (Minutes Hours Day-of-month Month Day-of-week Year)
 s1.yaml:45:7:45:25:E3027:'' is not of type 'string'
 s1.yaml:45:7:45:25:E3031:'cron()' does not match '^(rate\\(.+\\)|cron\\(.+\\))?$'

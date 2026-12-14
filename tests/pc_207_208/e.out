@@ -1,2 +1,6 @@
 e.yaml:2:3:2:12:W8003:['a', 'yes'] will always return False
 e.yaml:3:3:3:7:W8003:['yes', '{{resolve:ssm:x}}'] will always return False
+e.yaml:17:7:17:31:W1028:['Fn::If', 1] is not reachable. When setting condition 'isC2' to True
+e.yaml:18:43:18:50:W1028:['Fn::If', 1] is not reachable. When setting condition 'isC2' to True
+e.yaml:8:7:8:31:W1028:['Fn::If', 1] is not reachable. When setting condition 'isCluster' to True
+e.yaml:9:48:9:55:W1028:['Fn::If', 1] is not reachable. When setting condition 'isCluster' to True

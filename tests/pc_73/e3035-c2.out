@@ -1,6 +1,6 @@
 1:269:1:278:E1019:'Missing' is not valid under any of the given schemas
 1:224:1:233:E1019:'Missing' is not valid under any of the given schemas
-1:269:1:278:E3035:'Missing' is not one of ['PolicyList', 'TestLambdaFunction', 'TestLambdaFunctionRole', 'ServerlessDeploymentApplication', 'TestLambdaFunctionDeploymentGroup', 'CodeDeployServiceRole', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
 1:269:1:278:E3035:'Missing' does not match '^TestLambdaFunction.+'
-1:224:1:233:E3036:'Missing' is not one of ['PolicyList', 'TestLambdaFunction', 'TestLambdaFunctionRole', 'ServerlessDeploymentApplication', 'TestLambdaFunctionDeploymentGroup', 'CodeDeployServiceRole', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
 1:224:1:233:E3036:'Missing' does not match '^TestLambdaFunction.+'
+1:224:1:233:E3036:'Missing' is not one of ['PolicyList', 'TestLambdaFunction', 'TestLambdaFunctionRole', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+1:269:1:278:E3035:'Missing' is not one of ['PolicyList', 'TestLambdaFunction', 'TestLambdaFunctionRole', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']

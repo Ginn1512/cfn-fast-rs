@@ -1,4 +1,4 @@
-"""Compare cfnrs with cfn-lint 1.61.0, line by line, on every template under corpus/templates.
+"""Compare cfnrs with cfn-lint 1.63.0, line by line, on every template under corpus/templates.
 
 Usage: python scripts/compare.py <path to cfnrs>   (cfn-lint must be on PATH)
 Prints matching lines, lines only cfn-lint printed ("missing") and lines only cfnrs printed ("extra"), per rule,

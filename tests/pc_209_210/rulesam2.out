@@ -2,5 +2,5 @@ rulesam2.yaml:5:3:5:14:E2001:'Type' is a required property
 rulesam2.yaml:6:5:6:11:E2001:'Fn::If' is not one of ['AllowedPattern', 'AllowedValues', 'ConstraintDescription', 'Default', 'Description', 'MaxLength', 'MinLength', 'NoEcho', 'Type']
 rulesam2.yaml:6:5:6:11:E2001:Additional properties are not allowed ('Fn::If' was unexpected)
 rulesam2.yaml:11:9:11:15:E1020:'Environment' is not valid under any of the given schemas
-rulesam2.yaml:11:9:11:15:E1701:'Environment' is not one of ['VpcId', 'W', 'F', 'FRole', 'ServerlessDeploymentApplication', 'FDeploymentGroup', 'CodeDeployServiceRole', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+rulesam2.yaml:11:9:11:15:E1701:'Environment' is not one of ['VpcId', 'W', 'F', 'FRole', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
 rulesam2.yaml:11:9:11:15:E1701:'Environment' does not match '^F.+'

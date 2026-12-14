@@ -1,1 +1,1 @@
-12:5:12:14:E3005:'vpc-zzz' is not one of ['Fn', 'FnRole', 'ServerlessDeploymentApplication', 'FnDeploymentGroup', 'CodeDeployServiceRole']
+12:5:12:14:E3005:'vpc-zzz' is not one of ['Fn', 'FnRole']

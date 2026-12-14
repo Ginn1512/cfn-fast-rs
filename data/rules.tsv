@@ -151,11 +151,11 @@ E3635	Validate Neptune DB instance class	Validates the instance types for Neptun
 E3636	Validate CodeBuild projects using S3 also have Location	When using 'S3' for 'Type' then you must also specify 'Location'	
 E3638	Validate DynamoDB BillingMode pay per request configuration	When 'BillingMode' is 'PAY_PER_REQUEST' 'ProvisionedThroughput' values must be 0	
 E3639	When BillingMode is Provisioned you must specify ProvisionedThroughput	When 'BillingMode' is 'Provisioned' 'ProvisionedThroughput' is required	
-E3640	Validate SageMaker processing instance types based on region	Validates the SageMaker processing instance types based on region and data gathered from the pricing APIs	
+E3640	Validate SageMaker processing instance types based on region	Validates the SageMaker processing instance types based on region and data gathered from the SageMaker and pricing APIs	
 E3641	Validate GameLift Fleet EC2 instance type	Validates the GameLift Fleet EC2 instance types based on region and data gathered from the pricing APIs	
-E3642	Validate SageMaker hosting instance types based on region	Validates the SageMaker hosting/inference instance types based on region and data gathered from the pricing APIs	
-E3643	Validate SageMaker transform instance types based on region	Validates the SageMaker transform instance types based on region and data gathered from the pricing APIs	
-E3644	Validate SageMaker cluster instance types based on region	Validates the SageMaker cluster instance types based on region and data gathered from the pricing APIs	
+E3642	Validate SageMaker hosting instance types based on region	Validates the SageMaker hosting/inference instance types based on region and data gathered from the SageMaker and pricing APIs	
+E3643	Validate SageMaker transform instance types based on region	Validates the SageMaker transform instance types based on region and data gathered from the SageMaker and pricing APIs	
+E3644	Validate SageMaker cluster instance types based on region	Validates the SageMaker cluster instance types based on region and data gathered from the SageMaker and pricing APIs	
 E3647	Validate ElastiCache cluster cache node type	Validates the ElastiCache instance types based on region and data gathered from the pricing APIs	
 E3652	Validate Elasticsearch domain cluster instance	Validates the Elasticsearch instance types based on region and data gathered from the pricing APIs	
 E3653	Validate OpenSearch domain cluster instance type	Validates the OpenSearch instance types based on region and data gathered from the pricing APIs	
@@ -209,7 +209,7 @@ E3712	TargetTrackingScaling policy requires ASG MaxSize greater than MinSize	Whe
 E3713	Validate Fargate ECS services use supported log drivers	When using an ECS service with 'LaunchType' of 'FARGATE' the referenced task definition containers must use a supported log driver ('awslogs', 'splunk', or 'awsfirelens'). Other log drivers like 'json-file' or 'syslog' are not supported on Fargate.	AmazonECS/latest/developerguide/using_awslogs.html
 E3714	Validate LaunchTemplate SecurityGroup and Subnet are in the same VPC	When a LaunchTemplate references SecurityGroups via 'SecurityGroupIds' and Subnets via 'NetworkInterfaces', the SecurityGroup's VpcId must match the Subnet's VpcId	AWSEC2/latest/UserGuide/ec2-launch-templates.html
 E3715	VirtualName must use ephemeral device format when Ebs is absent	When specifying VirtualName without Ebs in a block device mapping, the value must match 'ephemeralN' (N=0-23) or the deployment will fail.	AWSEC2/latest/UserGuide/block-device-mapping-concepts.html
-E3716	Validate Lambda layer ARN length based on region	Validates the Lambda layer ARN length based on region. Max length is 176 + len(partition) + len(region).	lambda/latest/dg/chapter-layers.html
+E3716	Validate Lambda layer ARN length based on region	Validates the Lambda layer ARN length based on region. Max length is 192 + len(partition) + len(region), which allows layer versions up to 19 digits.	lambda/latest/dg/chapter-layers.html
 E3717	Validate Lambda function Timeout based on CapacityProviderConfig	The maximum Timeout of 1800 seconds only applies to functions without CapacityProviderConfig. Functions using Lambda Managed Instances (CapacityProviderConfig) can specify a Timeout up to 5400 seconds.	lambda/latest/dg/configuration-timeout.html
 E3718	Validate API Gateway Authorizer TTL based on type	AuthorizerResultTtlInSeconds maximum of 3600 only applies to TOKEN and REQUEST authorizers.	apigateway/latest/api/API_CreateAuthorizer.html
 E3719	Validate RDS BackupRetentionPeriod configuration	BackupRetentionPeriod is not allowed when DBClusterIdentifier is specified. For standalone non-Aurora instances the maximum is 35.	AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.html
@@ -219,6 +219,8 @@ E3722	Cookies Forward must be a valid enum when CachePolicyId is absent	When a C
 E3723	ResourcePath must start with / when method settings are configured	When an API Gateway MethodSettings entry includes actual setting properties (LoggingLevel, MetricsEnabled, etc.), the ResourcePath must match the pattern '^/.*$'.	aws-properties-apigateway-stage-methodsetting.html
 E3724	Validate Globals section and IgnoreGlobals entries	The Globals section is only valid in SAM templates. Check that the Serverless transform is declared, validate the Globals section structure, and verify that IgnoreGlobals entries reference valid global property names.	serverless-application-model/latest/developerguide/sam-specification-template-anatomy-globals.html
 E3725	Validate FSx file system StorageCapacity based on FileSystemType	The allowed StorageCapacity range depends on the FileSystemType. Windows file systems allow 32 to 65536 GiB and OpenZFS 64 to 524288 GiB. Lustre has a minimum of 1200 GiB and ONTAP a minimum of 1024 GiB, with no static maximum (the ceiling is an adjustable, account level quota).	aws-resource-fsx-filesystem.html#cfn-fsx-filesystem-storagecapacity
+E3732	Prefix list entries exceed MaxEntries	Check that the number of literal Entries in an AWS::EC2::PrefixList does not exceed the literal MaxEntries. CloudFormation rejects the resource at create time when the entries exceed the maximum.	AWSCloudFormation/latest/TemplateReference/aws-resource-ec2-prefixlist.html
+E3733	ConfigurationEndPoint is only available on clustered replication groups	Fn::GetAtt returns a value for ConfigurationEndPoint only when the replication group is clustered. A cluster mode disabled replication group does not have this attribute, so Fn::GetAtt fails at deploy time. Use PrimaryEndPoint or ReadEndPoint instead.	aws-resource-elasticache-replicationgroup.html
 E4001	Metadata Interface have appropriate properties	Metadata Interface properties are properly configured	aws-resource-cloudformation-interface.html
 E4002	Validate the configuration of the Metadata section	Validates that Metadata section is an object and has no null values	metadata-section-structure.html
 E5001	Check that Modules resources are valid	Check that Modules resources are valid	
@@ -230,15 +232,16 @@ E6010	Output limit not exceeded	Check the number of Outputs in the template is l
 E6011	Check property names in Outputs	Validate property names are property configured in Outputs	outputs-section-structure.html
 E6101	Validate that outputs values are a string	Make sure that output values have a type of string	outputs-section-structure.html
 E6102	Validate that output exports have values of strings	Make sure output exports have a value of type string	outputs-section-structure.html
+E6103	Validate that output export names are unique	Make sure no two outputs in the same template export the same name, which CloudFormation rejects at CreateStack	outputs-section-structure.html
 E7001	Mappings are appropriately configured	Check if Mappings are properly configured	mappings-section-structure.html
 E7002	Check property names in Mappings	Validate property names are property configured in Mappings	mappings-section-structure.html
 E7010	Max number of properties for Mappings	Check the number of Mappings in the template is less than the upper limit	cloudformation-limits.html
 E8001	Conditions have appropriate properties	Check if Conditions are properly configured	conditions-section-structure.html
 E8002	Check if the referenced Conditions are defined	Making sure the used conditions are actually defined in the Conditions section	conditions-section-structure.html
 E8003	Check Fn::Equals structure for validity	Check Fn::Equals is a list of two elements	intrinsic-function-reference-conditions.html#intrinsic-function-reference-conditions-equals
-E8004	Check Fn::And structure for validity	Check Fn::And is a list of two elements	intrinsic-function-reference-conditions.html#intrinsic-function-reference-conditions-and
+E8004	Check Fn::And structure for validity	Check Fn::And is a list of two to ten elements	intrinsic-function-reference-conditions.html#intrinsic-function-reference-conditions-and
 E8005	Check Fn::Not structure for validity	Check Fn::Not is a list of one element	intrinsic-function-reference-conditions.html#intrinsic-function-reference-conditions-not
-E8006	Check Fn::Or structure for validity	Check Fn::Or is a list of two elements	intrinsic-function-reference-conditions.html#intrinsic-function-reference-conditions-or
+E8006	Check Fn::Or structure for validity	Check Fn::Or is a list of two to ten elements	intrinsic-function-reference-conditions.html#intrinsic-function-reference-conditions-or
 E8007	Check Condition structure for validity	Check Condition has a value of another condition	intrinsic-function-reference-conditions.html#intrinsic-function-reference-conditions-and
 I1002	Validate approaching the template size limit	Check the size of the template is approaching the upper limit	cloudformation-limits.html
 I1003	Validate if we are approaching the max size of a description	Check if the size of the template description is approaching the upper limit	cloudformation-limits.html
@@ -312,7 +315,7 @@ W3693	Validate Aurora DB cluster configuration for ignored properties	When creat
 W3694	SNS Subscription Endpoint should match Protocol	When an SNS Subscription Protocol is 'sqs', the Endpoint should reference an SQS Queue. When Protocol is 'lambda', the Endpoint should reference a Lambda Function.	aws-resource-sns-subscription.html
 W3696	Resource type is from a service that is sunsetting	Checks if a resource type belongs to an AWS service that is in the sunset phase and will be shut down	general/latest/gr/sunset_services.html
 W3697	Resource type is from a service in maintenance mode	Checks if a resource type belongs to an AWS service that is in maintenance mode with no new features	general/latest/gr/maintenance_services.html
-W3698	VirtualName is ignored when Ebs is specified	When both VirtualName and Ebs are specified in a block device mapping, VirtualName is silently ignored by EC2. Remove VirtualName or Ebs.	AWSEC2/latest/UserGuide/block-device-mapping-concepts.html
+W3698	Lower precedence block device mapping properties are ignored	EC2 uses the first of 'Ebs', 'VirtualName' and 'NoDevice' that a block device mapping specifies and silently ignores the others. Remove the properties that have no effect.	AWSEC2/latest/UserGuide/block-device-mapping-concepts.html
 W3699	ReplicaMode is ignored for non-Oracle/Db2 engines	When ReplicaMode is specified with engines other than Oracle or Db2, the value is silently ignored. Remove ReplicaMode or use an engine that supports it.	AmazonRDS/latest/UserGuide/oracle-read-replicas.html
 W3700	Non-standard Domain values are converted to vpc	When Domain is specified with a value other than 'standard' or 'vpc', the value is silently converted to 'vpc'. Use 'vpc' explicitly to avoid confusion.	aws-resource-ec2-eip.html
 W3701	SSM Parameter Name should not use /aws/ or /ssm/ prefix	SSM parameter names starting with /aws/ or /ssm/ (or aws/ssm without a leading slash) are reserved. While some AWS services can create parameters in this namespace, most users cannot.	systems-manager/latest/userguide/sysman-paramstore-su-create.html

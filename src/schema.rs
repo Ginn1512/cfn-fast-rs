@@ -1505,10 +1505,11 @@ impl<'s, 'h> Validator<'s, 'h> {
             match k {
                 // E3010 (`rules/jsonschema/MaxProperties.py`); nearing the limit is I3010, not reported by default
                 "maxProperties" => {
-                    return match count_obj() {
+                    // cfn-lint 1.63: "has N properties, more than the limit of M" (N after the SAM transform)
+                    return match count_obj().and_then(|_| crate::rules_resources::resource_count(inst.node)) {
                         Some(n) if n as f64 > num(v) => {
                             let path: Vec<String> = ctx.path.iter().map(|p| p.py().str()).collect();
-                            msg(format!("{} has more than {} properties", py_repr(&path.join("/")), jrepr(v)))
+                            msg(format!("{} has {n} properties, more than the limit of {}", py_repr(&path.join("/")), jrepr(v)))
                         }
                         _ => none(),
                     };
@@ -2060,7 +2061,13 @@ impl<'s, 'h> Validator<'s, 'h> {
         c.path.push(Seg::Key(entry));
         let mut out = Vec::new();
         for (i, item) in items.iter().enumerate().skip(1) {
-            out.extend(crate::rules_fnval::if_unreachable(&name, i, entry, ctx));
+            // cfn-lint 1.63: a branch that can never be chosen is reported (W1028) and not validated further
+            if let Some(e) = crate::rules_fnval::if_unreachable(&name, i, entry, ctx) {
+                if crate::rules_fnval::reported("W1028") {
+                    out.push(e);
+                }
+                continue;
+            }
             for mut e in self.descend(inst.child(item), s, &c, Some(Seg::Index(i)), None, None) {
                 e.path.push_front(Seg::Key(entry));
                 out.push(e);

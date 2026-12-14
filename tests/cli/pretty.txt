@@ -18,4 +18,4 @@ templates/bad/resources_circular_dependency_2.yaml
 37:3:               E3004     Circular Dependencies for resource Resource8. Circular dependency with [Resource9]
 42:3:               E3004     Circular Dependencies for resource Resource9. Circular dependency with [Resource]
 
-Cfn-lint scanned 2 templates against 308 rules and found 12 errors, 0 warnings, and 0 informational violations
+Cfn-lint scanned 2 templates against 311 rules and found 12 errors, 0 warnings, and 0 informational violations

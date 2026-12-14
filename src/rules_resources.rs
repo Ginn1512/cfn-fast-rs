@@ -26,6 +26,21 @@ pub fn reported(rule: &str) -> bool {
 
 const REGION: &str = "us-east-1";
 
+thread_local! {
+    /// `cfn.has_serverless_transform()` of the template being linted (set by [`prepare`]).
+    static SAM: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// cfn-lint 1.63 E3010 counts `Resources` after the SAM transform (`post_sam_transform_resource_count`) when the
+/// template has it; that count is not ported, so `None` there when a serverless resource is listed.
+pub fn resource_count(resources: &Node) -> Option<usize> {
+    let serverless = |(_, v): &(Node, Node)| matches!(v.get("Type").filter(|_| v.is_map()).map(py), Some(Py::Str(t)) if t.starts_with("AWS::Serverless::"));
+    if SAM.with(|c| c.get()) && resources.entries().iter().any(serverless) {
+        return None;
+    }
+    Some(resources.entries().len())
+}
+
 /// What the rules need from the whole template, set by [`prepare`] before the walk.
 #[derive(Clone, Default)]
 struct Facts {
@@ -81,6 +96,8 @@ fn mentions_key(n: &Node, key: &str) -> bool {
 
 /// Read the template-wide facts. Called once per template, before E1001 walks it.
 pub fn prepare(template: &Node) {
+    let sam = template.get("Transform").is_some_and(|x| if x.is_seq() { x.items().iter().any(|n| n.as_str() == Some("AWS::Serverless-2016-10-31")) } else { x.as_str() == Some("AWS::Serverless-2016-10-31") });
+    SAM.with(|c| c.set(sam));
     let config = |n: &Node| -> Option<Node> { n.get("Metadata").and_then(|m| m.get("cfn-lint")).and_then(|c| c.get("config")).cloned() };
     let ids = |c: Option<Node>, key: &str| -> Vec<String> { c.and_then(|c| c.get(key).cloned()).map(|l| l.items().iter().filter_map(str_of).collect()).unwrap_or_default() };
     let mandatory = ids(config(template), "mandatory_checks");
@@ -636,6 +653,13 @@ fn e3002<'t>(inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
     if !inst.node.is_map() {
         return Vec::new();
     }
+    // cfn-lint 1.63: a resource whose own condition can never be true is skipped (`conditions.evolve` raises
+    // `Unsatisfiable`; CloudFormation never evaluates its properties). 1.61 validated it without the pin.
+    if let Some(Py::Str(c)) = get(inst.node, "Condition").map(|(_, v)| py(v))
+        && satisfiable(&[(c.into_owned(), true)]) == Some(false)
+    {
+        return Vec::new();
+    }
     let Some(t) = get(inst.node, "Type").and_then(|(_, v)| str_of(v)) else { return Vec::new() };
     let entry: &'t (Node, Node) = get(inst.node, "Properties").unwrap_or(absent());
     let properties = &entry.1;
@@ -741,9 +765,11 @@ mod tests {
         // `_build_cnf`: the Equals take every allowed value, so one holds; '5' is outside the list (False)
         assert_eq!(implies(&s(&[("Two", false)]), "Three"), Some(true));
         assert_eq!(implies(&s(&[]), "Five"), Some(false));
-        // context solver: the cover takes every Equals of N (no False for '5'); a non-string item (-1) never matches
+        // context solver (cfn-lint 1.63 `_add_value_constraints`): N takes one of its AllowedValues, so Two or Three
+        // holds; a parameter with a non-string item (-1) gets no such constraint
         assert_eq!(satisfiable(&s(&[("Two", false), ("Three", false), ("Five", false)])), Some(false));
-        assert_eq!(satisfiable(&s(&[("Two", false), ("Three", false)])), Some(true));
+        assert_eq!(satisfiable(&s(&[("Two", false), ("Three", false)])), Some(false));
+        assert_eq!(satisfiable(&s(&[("Two", true), ("Five", true)])), Some(false));
         assert_eq!(satisfiable(&s(&[("Dlq", false)])), Some(true));
         assert_eq!(condition_refs("Peer"), Some(vec!["R".to_string()]));
     }

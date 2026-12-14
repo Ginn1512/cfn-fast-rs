@@ -26,8 +26,6 @@
 46:31:46:41:E3003:'Key' is a required property
 46:43:46:60:W1028:['Fn::If', 2] is not reachable. When setting condition 'IsDev' to False. Where existing status for condition 'IsProd' is False
 55:13:56:11:W1028:['Fn::If', 1] is not reachable. When setting condition 'IsDev' to True. Where existing status for condition 'Both' is True
-55:15:55:26:E3715:'/dev/sdh' is not a valid ephemeral device name. Expected format is 'ephemeralN' where N is 0-23
-55:15:56:11:E3003:'DeviceName' is a required property
 57:15:57:26:E3715:{'Fn::If': ['IsProd', '/dev/sdj', 'ephemeral4']} is not a valid ephemeral device name. Expected format is 'ephemeralN' where N is 0-23
 57:51:57:61:W1028:['Fn::If', 2] is not reachable. When setting condition 'IsProd' to False. Where existing status for condition 'IsDev' is False and condition 'Both' is True
 65:7:65:20:E3032:expected maximum item count: 1, found: 2
