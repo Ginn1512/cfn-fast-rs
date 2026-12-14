@@ -762,6 +762,9 @@ impl CBuild {
     }
 }
 
+/// An Equals of one reference: its variable and the values of the reference that make it true.
+type Member = (i32, Vec<String>);
+
 /// `Conditions.create_from_instance` of the context for the condition `names` (none where cfn-lint's context starts
 /// empty) and the parameters' `allowed_values` (`None`: not a list, not ported).
 fn build_context(template: &Node, names: &[String], allowed: Option<&CtxAllowed>) -> Option<Context> {
@@ -795,7 +798,7 @@ fn build_context(template: &Node, names: &[String], allowed: Option<&CtxAllowed>
     // (and a Fn::FindInMap keyed by a `Ref`, through that `Ref`) are constrained together: the values that make the
     // same Equals true share one variable, at most one is true, at least one for a parameter with AllowedValues
     let var = |b: &CBuild, key: &str| b.eqs.iter().find(|(x, _)| x.key == key).map_or(1, |(_, v)| *v);
-    let mut by_ref: Vec<(String, Vec<(i32, Vec<String>)>)> = Vec::new();
+    let mut by_ref: Vec<(String, Vec<Member>)> = Vec::new();
     for x in &distinct {
         let (Some(l), Some(r)) = (&x.left, &x.right) else { continue };
         let v = var(&b, &x.key);

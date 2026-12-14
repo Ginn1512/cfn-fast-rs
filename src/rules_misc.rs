@@ -351,6 +351,9 @@ fn last_entry<'a>(n: &'a Node, key: &str) -> Option<&'a (Node, Node)> {
     n.entries().iter().rev().find(|(k, _)| kstr(k).is_some() && sval(k) == Some(key))
 }
 
+/// An output exporting a name: its key, the `Name` key, its `Condition`.
+type ExportUse<'a> = (&'a Node, &'a Node, Option<&'a Node>);
+
 /// E6103 (`ExportUnique`, cfn-lint 1.63): two outputs export the same `Export.Name` and can exist together (no
 /// `Condition`, the same one, or conditions the template solver lets both be true). `None` (silent) where the solver
 /// is not ported for a pair of conditions.
@@ -364,7 +367,7 @@ fn e6103(t: &Node, out: &mut Vec<Finding>) -> Option<()> {
             None => names.push((k, v)),
         }
     }
-    let mut exports: Vec<(String, Vec<(&Node, &Node, Option<&Node>)>)> = Vec::new();
+    let mut exports: Vec<(String, Vec<ExportUse>)> = Vec::new();
     for (k, v) in names {
         if !v.is_map() {
             continue;
