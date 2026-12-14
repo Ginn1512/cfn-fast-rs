@@ -35,14 +35,14 @@ Prebuilt binaries for Linux (x86_64, aarch64; static), macOS (Apple silicon, Int
 [release](https://github.com/Ginn1512/cfn-fast-rs/releases), with `SHA256SUMS`. One file, nothing else to install:
 
 ```bash
-curl -fsSLo cfnrs https://github.com/Ginn1512/cfn-fast-rs/releases/download/v0.1.0/cfnrs-x86_64-unknown-linux-musl
+curl -fsSLo cfnrs https://github.com/Ginn1512/cfn-fast-rs/releases/download/v0.1.1/cfnrs-x86_64-unknown-linux-musl
 chmod +x cfnrs && ./cfnrs --version
 ```
 
 Or build it (Rust 1.88 or newer):
 
 ```bash
-cargo install --git https://github.com/Ginn1512/cfn-fast-rs --tag v0.1.0 --locked
+cargo install --git https://github.com/Ginn1512/cfn-fast-rs --tag v0.1.1 --locked
 ```
 
 ## Use
@@ -58,7 +58,7 @@ cfnrs -f sarif -o results.sarif templates/      # default, quiet, parseable, pre
 **GitHub Actions**
 
 ```yaml
-- uses: Ginn1512/cfn-fast-rs@v0.1.0
+- uses: Ginn1512/cfn-fast-rs@v0.1.1
   with:
     args: "templates/**/*.yaml"
 ```
@@ -67,7 +67,7 @@ cfnrs -f sarif -o results.sarif templates/      # default, quiet, parseable, pre
 
 ```yaml
 - repo: https://github.com/Ginn1512/cfn-fast-rs
-  rev: v0.1.0
+  rev: v0.1.1
   hooks:
     - id: cfnrs
 ```
