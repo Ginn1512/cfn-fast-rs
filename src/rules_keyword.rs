@@ -14,7 +14,7 @@ use std::sync::OnceLock;
 pub const PROVEN: &[&str] = &["E1150", "E1151", "E1152", "E1153", "E1154", "E1155", "E1156", "E1157", "E1158", "E1159", "E1160", "E1161", "E1162", "E1164", "E1165", "E2001", "E2533", "E3013", "E3023", "E3035", "E3036", "E3687", "W2531", "W2533", "W3002", "W3011", "W3045"];
 /// Ported, reported only with `CFNRS_UNPROVEN` until they are exact on every yardstick, or when
 /// `data/keyword-rules-gate.tsv` (written by `scripts/dump_keyword_rules.py gate`) has them `on`.
-pub const UNPROVEN: &[&str] = &["E2002", "E3503", "E3673", "E3701", "E3060", "E3064", "E3053", "E3057", "E3697", "E3027", "E2531", "E3005", "E3038", "E3056", "E3066", "E3041", "E3061", "E3504", "E3700", "E3716", "W1011", "W2002", "W3010", "W3671", "W3698", "W3699", "W3700", "W3704", "W3705", "W3037", "W2511", "E3514", "I3510", "W3701", "W2506", "W3660", "W2530", "E3059", "E3702", "E3703", "W4001", "E3049"];
+pub const UNPROVEN: &[&str] = &["E3732", "E2002", "E3503", "E3673", "E3701", "E3060", "E3064", "E3053", "E3057", "E3697", "E3027", "E2531", "E3005", "E3038", "E3056", "E3066", "E3041", "E3061", "E3504", "E3700", "E3716", "W1011", "W2002", "W3010", "W3671", "W3698", "W3699", "W3700", "W3704", "W3705", "W3037", "W2511", "E3514", "I3510", "W3701", "W2506", "W3660", "W2530", "E3059", "E3702", "E3703", "W4001", "E3049"];
 
 static GATE: &str = include_str!("../data/keyword-rules-gate.tsv");
 
@@ -588,13 +588,21 @@ fn e3005<'t>(inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
             Some(Seg::Key((k, _))) => str_of(k),
             _ => None,
         };
-        if let Some(i) = own.and_then(|o| names.iter().position(|n| *n == o)) {
+        if let Some(i) = own.as_deref().and_then(|o| names.iter().position(|n| *n == o)) {
             names.remove(i);
         }
         if !names.contains(&name) {
-            // cfn-lint lists the resources of the template SAM generated (roles, stages, deployments…): not built here
+            // with the serverless transform `context.resources` also holds what SAM would generate (roles, stages…)
+            let mut names: Vec<String> = names.iter().map(|n| n.to_string()).collect();
             if t.sam && all.iter().any(|(_, ty, _)| ty.starts_with("AWS::Serverless::")) {
-                return Vec::new();
+                let Some(mut ctx_names) = crate::fn_schema::context_resources() else { return Vec::new() };
+                if let Some(i) = own.as_deref().and_then(|o| ctx_names.iter().position(|n| n == o)) {
+                    ctx_names.remove(i);
+                }
+                if ctx_names.iter().any(|n| n == name) {
+                    return Vec::new();
+                }
+                names = ctx_names;
             }
             let list = names.iter().map(|n| repr(n)).collect::<Vec<_>>().join(", ");
             return err(format!("{} is not one of [{list}]", repr(name)), None);
@@ -767,6 +775,28 @@ thread_local! {
 type Seen = (&'static str, String, String, (u32, u32));
 
 /// `ipaddress.ip_network(s)` for IPv4 (strict: no host bits), as (address, prefix length).
+/// E3732 (`PrefixListMaxEntries`, cfn-lint 1.63): more literal `Entries` than a literal `MaxEntries`.
+fn e3732<'t>(inst: Inst<'t>) -> Vec<VError<'t>> {
+    if !inst.node.is_map() {
+        return Vec::new();
+    }
+    let Some(entries) = last(inst.node, "Entries").filter(|(_, e)| e.is_seq()) else { return Vec::new() };
+    let max: i128 = match last(inst.node, "MaxEntries").map(|(_, m)| py(m)) {
+        Some(Py::Int(i)) => i,
+        // `str.isdigit()` then `int()`: ASCII digits here (other Unicode digits are not ported: silent)
+        Some(Py::Str(s)) if !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()) => match s.parse() {
+            Ok(n) => n,
+            Err(_) => return Vec::new(),
+        },
+        _ => return Vec::new(),
+    };
+    let n = entries.1.items().len() as i128;
+    if n > max {
+        return err(format!("'Entries' has {n} entries which exceeds 'MaxEntries' of {max}"), Some(entries));
+    }
+    Vec::new()
+}
+
 fn ipv4_network(s: &str) -> Option<(u32, u32)> {
     let (addr, prefix) = s.split_once('/').unwrap_or((s, "32"));
     let len: u32 = if !prefix.is_empty() && prefix.bytes().all(|b| b.is_ascii_digit()) { prefix.parse().ok().filter(|l| *l <= 32)? } else { return None };
@@ -1225,6 +1255,7 @@ fn batch<'t>(id: &str, inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
         "E3503" => e3503(inst),
         "E3673" => e3673(inst, ctx),
         "E3060" => e3060(inst, ctx),
+        "E3732" => e3732(inst),
         "E3053" => e3053(inst),
         "E3697" => e3697(inst),
         "E3027" => inst.as_str().map(e3027).unwrap_or_default(),
@@ -1282,6 +1313,7 @@ fn batch_ids(keyword: &str) -> Vec<&'static str> {
         ("E3053", &["Resources/AWS::ECS::TaskDefinition/Properties"]),
         ("E3057", &["Resources/AWS::CloudFront::Distribution/Properties/DistributionConfig"]),
         ("E3060", &["Resources/AWS::EC2::Subnet/Properties"]),
+        ("E3732", &["Resources/AWS::EC2::PrefixList/Properties"]),
         ("E3064", &["Resources/AWS::EC2::VPCEndpoint/Properties"]),
         ("E3673", &["Resources/AWS::EC2::Instance/Properties"]),
         ("E3701", &["Resources/AWS::CodePipeline::Pipeline/Properties/Stages/*/Actions/*/InputArtifacts/*/Name", "Resources/AWS::CodePipeline::Pipeline/Properties/Stages/*/Actions/*/OutputArtifacts/*/Name"]),

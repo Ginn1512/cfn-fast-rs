@@ -879,6 +879,11 @@ pub fn targets_known() -> bool {
     TARGETS.with(|t| t.borrow().is_some())
 }
 
+/// `context.resources` in its order: the typed resources, then the ones SAM would generate (`None`: not read).
+pub fn context_resources() -> Option<Vec<String>> {
+    TARGETS.with(|t| t.borrow().as_ref().map(|t| t.resources.clone()))
+}
+
 pub fn cfn_lint<'t>(keyword: &str, inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
     if TARGETS.with(|t| t.borrow().is_none()) {
         return Vec::new();
@@ -2007,9 +2012,10 @@ mod tests {
         // the exception of `Fn::Sub` of a number included (10/12). `${Nope.Arn}` (line 69) is the `Fn::GetAtt` check
         // of `Sub._validate_string`.
         for (y, out) in [(include_str!("../tests/fn19/az1.yaml"), include_str!("../tests/fn19/az1.out")), (include_str!("../tests/fn19/sub1.yaml"), include_str!("../tests/fn19/sub1.out")), (include_str!("../tests/fn19/ref2.yaml"), include_str!("../tests/fn19/ref2.out"))] {
-            let mut want: Vec<String> = out.lines().map(|l| l.splitn(6, ':').collect::<Vec<_>>()).map(|p| format!("{}:{}:{}:{}:{}:{}", p[4], p[0], p[1], p[2], p[3], p[5])).collect();
+            let rules = ["E1015", "E1017", "E1019", "E1020", "E1021", "E1022"];
+            let mut want: Vec<String> = out.lines().map(|l| l.splitn(6, ':').collect::<Vec<_>>()).filter(|p| rules.contains(&p[4])).map(|p| format!("{}:{}:{}:{}:{}:{}", p[4], p[0], p[1], p[2], p[3], p[5])).collect();
             want.sort();
-            let mut got: Vec<String> = ["E1015", "E1017", "E1019", "E1020", "E1021", "E1022"].iter().flat_map(|r| lint(y, r).into_iter().map(move |l| format!("{r}:{l}"))).collect();
+            let mut got: Vec<String> = rules.iter().flat_map(|r| lint(y, r).into_iter().map(move |l| format!("{r}:{l}"))).collect();
             got.sort();
             assert_eq!(got, want);
         }

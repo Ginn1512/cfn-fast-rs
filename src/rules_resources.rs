@@ -124,7 +124,6 @@ pub fn prepare(template: &Node) {
     let region_conditions = template.get("Conditions").is_some_and(|c| mentions(c, &["AWS::Region", "AWS::Partition"]));
     let conditions = match template.get("Conditions") {
         None => Some(Vec::new()),
-        Some(c) if c.is_map() && allowed_values_raise(template) => Some(Vec::new()),
         Some(c) if c.is_map() => Some(c.entries().iter().filter_map(|(k, _)| if let Py::Str(s) = py(k) { Some(s.to_string()) } else { None }).collect()),
         Some(_) => None,
     };
@@ -137,32 +136,6 @@ pub fn prepare(template: &Node) {
     FACTS.with(|f| *f.borrow_mut() = Facts { off, regions, region_conditions, conditions, iformulas, iatoms, plain });
 }
 
-/// `Conditions.create_from_instance` ends with `p_v.allowed_values.copy()` for every context parameter with a truthy
-/// `AllowedValues`; a scalar there (a non-list, non-SSM type keeps it as written) raises `AttributeError`, and the
-/// context then starts with no conditions at all (every condition name "is not one of []").
-fn allowed_values_raise(template: &Node) -> bool {
-    let Some(parameters) = template.get("Parameters").filter(|p| p.is_map()) else { return false };
-    let mut last: Vec<(String, &Node)> = Vec::new();
-    for (k, v) in parameters.entries() {
-        let k = py(k).repr();
-        last.retain(|(n, _)| *n != k);
-        last.push((k, v));
-    }
-    last.iter().any(|(_, v)| {
-        let Some(Py::Str(t)) = v.get("Type").filter(|_| v.is_map()).map(py) else { return false };
-        if t == "CommaDelimitedList" || t.starts_with("List<") || t.starts_with("AWS::SSM::Parameter::") {
-            return false;
-        }
-        match v.get("AllowedValues").map(py) {
-            Some(Py::Str(s)) => !s.is_empty(),
-            Some(Py::Int(i)) => i != 0,
-            Some(Py::Float(f)) => f != 0.0,
-            Some(Py::Bool(b)) => b,
-            Some(Py::BigInt(_) | Py::Date(..) | Py::DateTime(_)) => true,
-            _ => false,
-        }
-    })
-}
 
 /// The last definition of `name` in a mapping, as a Python dict keeps it.
 fn last<'a>(map: &'a Node, name: &str) -> Option<&'a Node> {
@@ -203,8 +176,9 @@ fn context_allowed(template: &Node) -> Option<Vec<(String, Vec<Option<String>>)>
             continue;
         }
         let Some(list) = v.get("AllowedValues") else { continue };
+        // cfn-lint 1.63 `_allowed_values_by_ref` reads list `AllowedValues` only (1.61 raised on a scalar)
         if !list.is_seq() {
-            return None;
+            continue;
         }
         out.push((name.to_string(), list.items().iter().map(|n| if let Py::Str(s) = py(n) { Some(s.to_string()) } else { None }).collect()));
         if list.items().is_empty() {

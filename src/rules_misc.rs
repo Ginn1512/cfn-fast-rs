@@ -13,7 +13,7 @@ use std::cell::RefCell;
 /// Rules proven on every yardstick.
 pub const PROVEN: &[&str] = &["W2501", "E3007", "E5001", "E1032", "E3022", "E0002"];
 /// Ported, reported only with `CFNRS_UNPROVEN`.
-pub const UNPROVEN: &[&str] = &[];
+pub const UNPROVEN: &[&str] = &["E6103"];
 
 fn reported(rule: &str) -> bool {
     PROVEN.contains(&rule) || (crate::rules::unproven() && UNPROVEN.contains(&rule))
@@ -346,6 +346,74 @@ fn dedup(found: Vec<Finding>, out: &mut Vec<Finding>) {
 
 type Check = fn(&Node, &mut Vec<Finding>) -> Option<()>;
 
+/// The value of `key` in a mapping as Python's dict keeps it (the last one written), with its entry.
+fn last_entry<'a>(n: &'a Node, key: &str) -> Option<&'a (Node, Node)> {
+    n.entries().iter().rev().find(|(k, _)| kstr(k).is_some() && sval(k) == Some(key))
+}
+
+/// E6103 (`ExportUnique`, cfn-lint 1.63): two outputs export the same `Export.Name` and can exist together (no
+/// `Condition`, the same one, or conditions the template solver lets both be true). `None` (silent) where the solver
+/// is not ported for a pair of conditions.
+fn e6103(t: &Node, out: &mut Vec<Finding>) -> Option<()> {
+    let Some(outputs) = t.get("Outputs").filter(|o| o.is_map()) else { return Some(()) };
+    // `outputs.items()`: each name once, where first written, with its last value
+    let mut names: Vec<(&Node, &Node)> = Vec::new();
+    for (k, v) in outputs.entries() {
+        match names.iter_mut().find(|(n, _)| py(n).repr() == py(k).repr()) {
+            Some(e) => e.1 = v,
+            None => names.push((k, v)),
+        }
+    }
+    let mut exports: Vec<(String, Vec<(&Node, &Node, Option<&Node>)>)> = Vec::new();
+    for (k, v) in names {
+        if !v.is_map() {
+            continue;
+        }
+        let Some((_, export)) = last_entry(v, "Export").filter(|(_, e)| e.is_map()) else { continue };
+        let Some(name_entry) = last_entry(export, "Name") else { continue };
+        let Py::Str(name) = py(&name_entry.1) else { continue };
+        let cond = last_entry(v, "Condition").map(|(_, c)| c);
+        let item = (k, &name_entry.0, cond);
+        match exports.iter_mut().find(|(n, _)| *n == name) {
+            Some((_, l)) => l.push(item),
+            None => exports.push((name.to_string(), vec![item])),
+        }
+    }
+    let together = |a: Option<&Node>, b: Option<&Node>| -> Option<bool> {
+        let (Some(Py::Str(x)), Some(Py::Str(y))) = (a.map(py), b.map(py)) else { return Some(true) };
+        if x == y {
+            return Some(true);
+        }
+        if !crate::conditions::built(&x)? || !crate::conditions::built(&y)? {
+            return None;
+        }
+        crate::conditions::tpl_sat(&[(x.to_string(), true), (y.to_string(), true)])
+    };
+    let mut found = Vec::new();
+    for (name, entries) in &exports {
+        if entries.len() < 2 {
+            continue;
+        }
+        for (k, key, cond) in entries {
+            let mut dups: Vec<String> = Vec::new();
+            for (other, _, oc) in entries {
+                if py(other).repr() != py(k).repr() && together(*cond, *oc)? {
+                    dups.push(py(other).str().to_string());
+                }
+            }
+            if dups.is_empty() {
+                continue;
+            }
+            dups.sort();
+            let list = dups.iter().map(|d| crate::load::py_repr(d)).collect::<Vec<_>>().join(", ");
+            let message = format!("Export name {} is also used by output(s) [{list}]. Export names must be unique within a template", crate::load::py_repr(name));
+            found.push(finding("E6103", key, message));
+        }
+    }
+    out.extend(found);
+    Some(())
+}
+
 /// Run the rules of this module that are on. `template` is the template as written, `t` the one the rules run on.
 pub fn run(template: &Node, t: &Node, out: &mut Vec<Finding>) {
     prepare(t);
@@ -353,7 +421,7 @@ pub fn run(template: &Node, t: &Node, out: &mut Vec<Finding>) {
     let mut checks: Vec<(&str, &Node, Check)> = vec![("E1032", template, e1032 as Check)];
     let mut raises = !off;
     if !off {
-        checks.extend([("W2501", t, w2501 as Check), ("E3007", t, e3007 as Check), ("E5001", t, e5001 as Check), ("E3022", t, crate::rules_solo::e3022 as Check), ("E0002", t, crate::rules_solo::e0002_parameters as Check)]);
+        checks.extend([("W2501", t, w2501 as Check), ("E3007", t, e3007 as Check), ("E5001", t, e5001 as Check), ("E3022", t, crate::rules_solo::e3022 as Check), ("E0002", t, crate::rules_solo::e0002_parameters as Check), ("E6103", t, e6103 as Check)]);
     } else if template.get("Transform").is_some_and(|x| mentions(x, "AWS::Serverless")) && !has_key(template, "<<") {
         // E1032 reads the template before any transform, so the SAM transform does not switch it off; the raises of
         // E1029 and W1001 read the transformed template, which keeps a resource that is not a mapping as it was

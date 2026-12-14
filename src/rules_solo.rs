@@ -174,26 +174,9 @@ pub(crate) fn raised(rule: &str, what: String) -> Finding {
     Finding { path: None, parent: None, rule: "E0002", message, start: at, end: crate::load::Pos { line: 1, col: 2 } }
 }
 
-/// E0002 for a template whose `Parameters` is not a mapping: W2001 and W2501 call `.keys()` on it and E3007 tests a
-/// name against it. cfn-lint 1.61.0 crashes outright when a Transform is present, so those templates are left alone.
-pub fn e0002_parameters(t: &Node, out: &mut Vec<Finding>) -> Option<()> {
-    if t.get("Transform").is_some() {
-        return Some(());
-    }
-    let p = t.get("Parameters").filter(|p| !p.is_map())?;
-    let ty = type_name(p);
-    // W2001 raises earlier on an empty `Fn::Sub: []` (rules::w2001 prints that one)
-    let mut subs = Vec::new();
-    t.deep("Fn::Sub", &mut subs);
-    let sub_raises = subs.iter().any(|s| s.is_seq() && s.items().is_empty());
-    for rule in ["W2001", "W2501"] {
-        if !(rule == "W2001" && sub_raises) {
-            out.push(raised(rule, format!("'{ty}' object has no attribute 'keys'")));
-        }
-    }
-    if !p.is_seq() && p.as_str().is_none() && !crate::rules_misc::resources(t).is_empty() {
-        out.push(raised("E3007", format!("argument of type '{ty}' is not iterable")));
-    }
+/// E0002 for a template whose `Parameters` is not a mapping: cfn-lint 1.61 crashed in W2001, W2501 and E3007 (`.keys()`
+/// on it, a name tested against it); 1.63 reads it through `get_parameters()`, an empty mapping then: nothing raises.
+pub fn e0002_parameters(_t: &Node, _out: &mut Vec<Finding>) -> Option<()> {
     Some(())
 }
 
@@ -236,16 +219,10 @@ mod tests {
             let _ = super::e0002_parameters(&t, &mut out);
             out.iter().map(|f| f.message.clone()).collect::<Vec<_>>()
         };
-        // cfn-lint 1.61.0 (snip26/p_1.yaml, p_2.yaml)
-        assert_eq!(
-            run("Parameters: 5\nResources:\n  Db:\n    Type: AWS::SNS::Topic\n"),
-            [
-                "Unknown exception while processing rule W2001: \"'int' object has no attribute 'keys'\"",
-                "Unknown exception while processing rule W2501: \"'int' object has no attribute 'keys'\"",
-                "Unknown exception while processing rule E3007: \"argument of type 'int' is not iterable\"",
-            ]
-        );
-        assert_eq!(run("Parameters: [a]\nResources:\n  Db:\n    Type: AWS::SNS::Topic\n").len(), 2);
+        // cfn-lint 1.63.0 reads `Parameters` through `get_parameters()` (an empty mapping when it is not one): W2001,
+        // W2501 and E3007 no longer raise (only E1029's `.items()` does, reported elsewhere)
+        assert!(run("Parameters: 5\nResources:\n  Db:\n    Type: AWS::SNS::Topic\n").is_empty());
+        assert!(run("Parameters: [a]\nResources:\n  Db:\n    Type: AWS::SNS::Topic\n").is_empty());
         assert!(run("Parameters: {}\nResources: {}\n").is_empty());
         assert!(run("Transform: X\nParameters: 5\n").is_empty());
     }
