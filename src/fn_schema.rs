@@ -1679,18 +1679,8 @@ pub fn getatt_unresolvable<'t>(schema: &Json, inst: Inst<'t>) -> Vec<VError<'t>>
         _ => return Vec::new(),
     };
     let value = sam_getatt(&t, value);
-    // `GetAttFormat.validate` reads `context.resources[resource]` before anything else: a resource the template
-    // lacks raises KeyError where the place has a `format` (Linux lot 3022 lo/003511: SNS `Topic: !GetAtt Missing.Arn`)
-    if let (Some(Json::Str(fmt)), [Some(resource), Some(_)]) = (schema.get("format"), value.as_slice())
-        && !fmt.is_empty()
-        && reported("E1040")
-        && !t.resources.contains(resource)
-    {
-        let mut e = VError::new(format!("Exception {} raised while validating 'fn_getatt'", py_repr(&py_repr(resource))));
-        e.keyword = Some("fn_getatt".into());
-        e.rule = Some("E1010");
-        return vec![e];
-    }
+    // cfn-lint 1.63 `GetAttFormat.validate` returns on a resource the template lacks (1.61 raised KeyError there:
+    // Linux lot 3022 lo/003511, SNS `Topic: !GetAtt Missing.Arn`)
     getatt_format(&t, schema, &value)
 }
 

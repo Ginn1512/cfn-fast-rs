@@ -355,7 +355,16 @@ fn iter_errors<'t>(b: &Bulk, schema: &Json, inst: Inst<'t>, ctx: &Ctx<'t>) -> Ve
             })
             .collect();
     }
-    best_match(errs)
+    // E3724 (cfn-lint 1.63 `GlobalsTransform._iter_errors`): errors that already carry a rule (function validators met
+    // inside `Globals`) keep it and follow; only the rule's own schema errors compete for the best match
+    let (own, foreign): (Vec<VError>, Vec<VError>) = if b.custom.as_deref() == Some("E3724") {
+        errs.into_iter().partition(|e| e.rule.is_none())
+    } else {
+        // cfn-lint 1.63 `CfnLintJsonSchema._iter_errors`: warnings and informational findings of other rules (W1028 for
+        // an unreachable branch...) are not this rule's finding and leave the best match
+        (errs.into_iter().filter(|e| e.rule.is_none_or(|r| r.starts_with('E'))).collect(), Vec::new())
+    };
+    best_match(own)
         .map(|mut e| {
             e.message = message(b, inst, &e, ctx);
             e.context.clear();
@@ -363,6 +372,7 @@ fn iter_errors<'t>(b: &Bulk, schema: &Json, inst: Inst<'t>, ctx: &Ctx<'t>) -> Ve
             e
         })
         .into_iter()
+        .chain(foreign)
         .collect()
 }
 

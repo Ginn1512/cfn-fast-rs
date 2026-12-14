@@ -525,6 +525,23 @@ fn repr(s: &str) -> String {
 }
 
 /// Shape "a mapping holds `when` and `ignored`": the value of `ignored` has no effect (W3698, W3704).
+/// W3698 (cfn-lint 1.63 `VirtualNameEphemeral`, only on `AWS::EC2::Instance` and launch templates): of `Ebs`,
+/// `VirtualName` and `NoDevice` EC2 uses the first a mapping gives; each later one is "ignored when" the first. The
+/// condition scenarios of an `Fn::If` value are not ported (silent).
+fn w3698<'t>(inst: Inst<'t>) -> Vec<VError<'t>> {
+    const PRECEDENCE: [&str; 3] = ["Ebs", "VirtualName", "NoDevice"];
+    if !inst.is_map() {
+        return Vec::new();
+    }
+    // a null value is dropped by `evolve_from_instance` (cfn-lint 1.63, PC lot 205 lo/021903 `"Ebs": null`)
+    let present: Vec<(&str, &'t (Node, Node))> = PRECEDENCE.iter().filter_map(|k| last(inst.node, k).filter(|(_, v)| !matches!(py(v), Py::None)).map(|e| (*k, e))).collect();
+    if present.iter().any(|(_, (_, v))| v.entries().iter().any(|(k, _)| k.as_str() == Some("Fn::If"))) {
+        return Vec::new();
+    }
+    let Some((first, _)) = present.first() else { return Vec::new() };
+    present.iter().skip(1).flat_map(|(k, at)| err(format!("'{k}' is ignored when '{first}' is specified"), Some(*at))).collect()
+}
+
 fn both<'t>(inst: Inst<'t>, when: &str, ignored: &'static str, message: &str) -> Vec<VError<'t>> {
     match (inst.is_map(), last(inst.node, when), last(inst.node, ignored)) {
         (true, Some(_), Some(at)) => err(message.to_string(), Some(at)),
@@ -1203,7 +1220,7 @@ fn e3700<'t>(inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
 fn batch<'t>(id: &str, inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
     let tpl = |f: &dyn Fn(&Tpl) -> Vec<VError<'t>>| TPL.with(|t| f(&t.borrow()));
     match id {
-        "W3698" => both(inst, "Ebs", "VirtualName", "'VirtualName' is ignored when 'Ebs' is specified"),
+        "W3698" => w3698(inst),
         "W3704" => both(inst, "CachePolicyId", "ForwardedValues", "'ForwardedValues' is ignored when 'CachePolicyId' is specified"),
         "W3671" => ignored_by(inst, "VolumeType", "Iops", |v| ["gp2", "st1", "sc1", "standard"].contains(&v)),
         "W3699" => ignored_by(inst, "Engine", "ReplicaMode", |v| !["oracle", "custom-oracle", "db2"].iter().any(|e| v.starts_with(e))),
@@ -1335,7 +1352,7 @@ fn batch_ids(keyword: &str) -> Vec<&'static str> {
             "Resources/AWS::ElasticLoadBalancing::LoadBalancer/Properties/AvailabilityZones/*", "Resources/AWS::ElasticLoadBalancingV2::TargetGroup/Properties/Targets/*/AvailabilityZone", "Resources/AWS::EMR::Cluster/Properties/Instances/Placement/AvailabilityZone",
             "Resources/AWS::Glue::Connection/Properties/ConnectionInput/PhysicalConnectionRequirements/AvailabilityZone", "Resources/AWS::OpsWorks::Instance/Properties/AvailabilityZone", "Resources/AWS::RDS::DBCluster/Properties/AvailabilityZones/*", "Resources/AWS::RDS::DBInstance/Properties/AvailabilityZone",
         ]),
-        ("W3698", &BLOCK_DEVICES),
+        ("W3698", &[BLOCK_DEVICES[0], BLOCK_DEVICES[1]]),
         ("W3699", &["Resources/AWS::RDS::DBInstance/Properties"]),
         ("W3700", &["Resources/AWS::EC2::EIP/Properties/Domain"]),
         ("W3704", &["Resources/AWS::CloudFront::Distribution/Properties/DistributionConfig/DefaultCacheBehavior", "Resources/AWS::CloudFront::Distribution/Properties/DistributionConfig/CacheBehaviors/*"]),
