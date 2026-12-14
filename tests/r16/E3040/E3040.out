@@ -11,7 +11,6 @@ E3040.yaml:14:7:14:10:E3040:Read only properties are not allowed ('Num')
 E3040.yaml:19:24:19:25:E3040:Read only properties are not allowed ('Ro')
 E3040.yaml:19:27:19:44:W1028:['Fn::If', 2] is not reachable. When setting condition 'IsProd' to False from current status True
 E3040.yaml:21:26:21:28:E3040:Read only properties are not allowed ('In')
-E3040.yaml:21:35:21:37:E3040:Read only properties are not allowed ('In')
 E3040.yaml:21:34:21:41:W1028:['Fn::If', 2] is not reachable. When setting condition 'IsProd' to False from current status True
 E3040.yaml:22:27:22:28:E3040:Read only properties are not allowed ('N')
 E3040.yaml:22:35:22:52:W1028:['Fn::If', 2] is not reachable. When setting condition 'IsProd' to False from current status True

@@ -157,7 +157,7 @@ struct Bulk {
     /// `_clean_error` that writes the rule's own errors' messages with `message(None, err)`.
     clean_msg: bool,
     /// `validate` that rewrites the errors of a `false` schema: message template, new validator name.
-    on_false: Option<(Vec<Part>, Option<String>)>,
+    on_false: Option<(Vec<Part>, Option<String>, bool)>,
     /// I3013's `validate`: the schema by resource type (none: no error).
     by_type: Option<Vec<(String, usize)>>,
     /// `instance["Engine"] = instance["Engine"].lower()` before validating (see `rules_bulk2::lowered`).
@@ -225,7 +225,7 @@ fn data() -> &'static Data {
                 let clean_msg = matches!(r.get("clean_msg"), Some(Json::Bool(true)));
                 let on_false = r.get("on_false").map(|f| {
                     let parts = f.get("parts").map(|p| template_parts(p.items())).unwrap_or_default();
-                    (parts, f.get("validator").and_then(Json::as_str).map(str::to_string))
+                    (parts, f.get("validator").and_then(Json::as_str).map(str::to_string), matches!(f.get("skip_functions"), Some(Json::Bool(true))))
                 });
                 let only_types = r.get("only_types").map(|l| l.items().iter().filter_map(Json::as_str).map(str::to_string).collect());
                 let by_type = r.get("by_type").map(|m| m.entries().iter().map(|(k, v)| (k.clone(), index(v))).collect());
@@ -355,7 +355,20 @@ fn iter_errors<'t>(b: &Bulk, schema: &Json, inst: Inst<'t>, ctx: &Ctx<'t>) -> Ve
             })
             .collect();
     }
-    best_match(errs)
+    // E3724 (cfn-lint 1.63 `GlobalsTransform._iter_errors`): errors that already carry a rule (function validators met
+    // inside `Globals`) keep it and follow; only the rule's own schema errors compete for the best match
+    let (own, foreign): (Vec<VError>, Vec<VError>) = if b.custom.as_deref() == Some("E3724") {
+        // the errors cfn-lint creates with `rule=self` or stamps (`err.rule = self`): Fn::Length, Fn::ToJsonString, the
+        // dynamic references, the GetAtt/Ref formats, W1028, the resolved-value rules, E8007; a `Ref` to an unknown
+        // name has none (mut/007781: E3724 `'KhongCo' is not one of []`)
+        const STAMPED: [&str; 20] = ["E1030", "E1031", "E1050", "E1051", "E1052", "E1027", "W1051", "W1053", "W1054", "E1040", "E1041", "W1028", "W1030", "W1031", "W1032", "W1033", "W1034", "W1035", "W1036", "E8007"];
+        errs.into_iter().partition(|e| e.rule.is_none_or(|r| !STAMPED.contains(&r)))
+    } else {
+        // cfn-lint 1.63 `CfnLintJsonSchema._iter_errors`: warnings and informational findings of other rules (W1028 for
+        // an unreachable branch...) are not this rule's finding and leave the best match
+        (errs.into_iter().filter(|e| e.rule.is_none_or(|r| r.starts_with('E'))).collect(), Vec::new())
+    };
+    best_match(own)
         .map(|mut e| {
             e.message = message(b, inst, &e, ctx);
             e.context.clear();
@@ -363,6 +376,7 @@ fn iter_errors<'t>(b: &Bulk, schema: &Json, inst: Inst<'t>, ctx: &Ctx<'t>) -> Ve
             e
         })
         .into_iter()
+        .chain(foreign)
         .collect()
 }
 
@@ -414,7 +428,7 @@ pub fn cfn_lint<'t>(keyword: &str, inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<
         };
         match &b.schemas {
             Schemas::One(i) => {
-                let c = Ctx { validate_dynamic_references: false, add_cfn_lint_keyword: false, unresolvable: true, swaps: ctx.swaps | crate::schema::SWAP_PLAIN_TYPE, functions, ..ctx.clone() };
+                let c = Ctx { validate_dynamic_references: false, add_cfn_lint_keyword: false, unresolvable: true, swaps: ctx.swaps | crate::schema::SWAP_PLAIN_TYPE, functions: functions.clone(), ..ctx.clone() };
                 let schema = schema(by_type.unwrap_or(*i));
                 errs = match &b.custom {
                     Some(custom) => crate::rules_bulk2::validate(custom, b.rule.id, schema, inst, &c, ctx, &|s, i, c| iter_errors(b, s, i, c)),
@@ -437,7 +451,14 @@ pub fn cfn_lint<'t>(keyword: &str, inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<
             }
         }
         for mut e in errs {
-            if let (Some((parts, validator)), Some("")) = (&b.on_false, e.keyword.as_deref()) {
+            if let (Some((parts, validator, skip_functions)), Some("")) = (&b.on_false, e.keyword.as_deref()) {
+                // cfn-lint 1.63 (E3683): a forbidden property set by an intrinsic function stays silent
+                if *skip_functions
+                    && let Some(Seg::Key((_, v))) = e.path.back()
+                    && crate::schema::is_function(&Inst::of(v)).is_some_and(|(k, _)| functions.contains(&k))
+                {
+                    continue;
+                }
                 e.message = render(parts, inst, &e).unwrap_or_else(|| no_get(inst, ctx));
                 if validator.is_some() {
                     e.keyword = validator.clone();

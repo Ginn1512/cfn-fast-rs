@@ -380,7 +380,7 @@ mod tests {
     #[test]
     fn every_block_decodes_and_every_schema_parses() {
         let ix = index();
-        assert_eq!((ix.regions.len(), ix.types.len()), (45, 1944));
+        assert_eq!((ix.regions.len(), ix.types.len()), (45, 1999));
         let mut last = HashMap::new();
         for id in 0..*pack().first.last().unwrap() {
             let s = parse_json(&schema_text(id, &mut last).unwrap()).unwrap();

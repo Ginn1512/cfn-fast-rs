@@ -1,6 +1,6 @@
 46:7:46:14:E1040:{'Fn::GetAtt': ['SgVpc', 'GroupName']} with formats ['AWS::EC2::SecurityGroup.Name'] does not match destination format of 'AWS::EC2::SecurityGroup.Id'
 56:7:56:14:E1041:{'Ref': 'SgNoVpc'} with formats ['AWS::EC2::SecurityGroup.Name'] does not match destination format of 'AWS::EC2::SecurityGroup.Id'
-66:7:66:14:E1041:{'Ref': 'Role'} does not match destination format of 'AWS::EC2::SecurityGroup.Id'
+66:7:66:14:E1041:{'Ref': 'Role'} with formats ['AWS::IAM::Role.Name'] does not match destination format of 'AWS::EC2::SecurityGroup.Id'
 76:29:76:46:E1040:{'Fn::GetAtt': ['Queue', 'Arn']} with formats ['AWS::SQS::Queue.Arn'] does not match destination format of 'AWS::EC2::SecurityGroup.Id'
 81:7:81:14:E1040:{'Fn::GetAtt': ['Role', 'Arn']} with formats ['AWS::IAM::Role.Arn'] does not match destination format of 'AWS::EC2::SecurityGroup.Id'
 87:7:87:14:E1040:{'Fn::GetAtt': ['SgVpc', 'VpcId']} with formats ['AWS::EC2::VPC.Id'] does not match destination format of 'AWS::EC2::SecurityGroup.Id'

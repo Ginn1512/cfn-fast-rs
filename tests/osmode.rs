@@ -1,7 +1,9 @@
 //! `--cfn-lint-os linux|windows|macos` (default: the system cfnrs runs on): cfn-lint prints its E0002 lines in the order it
 //! loaded the rules (an unsorted `os.walk`: NTFS name order on Windows, the filesystem's order on Linux) and Python
 //! writes `\r\n` to text streams on Windows. tests/osmode/<x>.windows.out is cfn-lint 1.61.0 run on the Windows PC
-//! (PC lot 207), <x>.linux.out the same cfn-lint run on Linux (PYTHONHASHSEED=0).
+//! (PC lot 207), <x>.linux.out the same cfn-lint run on Linux (PYTHONHASHSEED=0). Answers moved to cfn-lint 1.63.0, which
+//! no longer raises in W2001/W2501 (lines dropped from both); w4/w5 (two raises each) have a 1.63.0 Linux answer and a
+//! Windows one from the NTFS order generator (scripts/thu_tu_luat.py), not yet run on the Windows PC.
 use std::process::Command;
 
 fn run(os: &str, file: &str) -> Vec<u8> {
@@ -13,7 +15,7 @@ fn run(os: &str, file: &str) -> Vec<u8> {
 fn e0002_order_and_line_ends_follow_the_system() {
     let dir = format!("{}/tests/osmode", env!("CARGO_MANIFEST_DIR"));
     let mut differ = 0;
-    for i in 0..4 {
+    for i in 0..6 {
         let file = format!("w{i}.json");
         let linux = std::fs::read_to_string(format!("{dir}/w{i}.linux.out")).unwrap();
         let windows = std::fs::read_to_string(format!("{dir}/w{i}.windows.out")).unwrap();
@@ -22,7 +24,7 @@ fn e0002_order_and_line_ends_follow_the_system() {
         let w = String::from_utf8(run("windows", &file)).unwrap();
         assert_eq!(w, windows.replace('\n', "\r\n"), "{file} windows");
     }
-    assert!(differ >= 3, "{differ}");
+    assert!(differ >= 2, "{differ}");
 }
 
 #[test]

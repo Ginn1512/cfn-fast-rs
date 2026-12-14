@@ -2,4 +2,4 @@ args: -m W -i W -f pretty templates/good/generic.yaml
 stdin: 
 code: 0
 ---
-Cfn-lint scanned 1 templates against 308 rules and found 0 errors, 0 warnings, and 0 informational violations
+Cfn-lint scanned 1 templates against 311 rules and found 0 errors, 0 warnings, and 0 informational violations

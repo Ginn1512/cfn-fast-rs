@@ -14,7 +14,7 @@ use std::sync::OnceLock;
 pub const PROVEN: &[&str] = &["E1150", "E1151", "E1152", "E1153", "E1154", "E1155", "E1156", "E1157", "E1158", "E1159", "E1160", "E1161", "E1162", "E1164", "E1165", "E2001", "E2533", "E3013", "E3023", "E3035", "E3036", "E3687", "W2531", "W2533", "W3002", "W3011", "W3045"];
 /// Ported, reported only with `CFNRS_UNPROVEN` until they are exact on every yardstick, or when
 /// `data/keyword-rules-gate.tsv` (written by `scripts/dump_keyword_rules.py gate`) has them `on`.
-pub const UNPROVEN: &[&str] = &["E2002", "E3503", "E3673", "E3701", "E3060", "E3064", "E3053", "E3057", "E3697", "E3027", "E2531", "E3005", "E3038", "E3056", "E3066", "E3041", "E3061", "E3504", "E3700", "E3716", "W1011", "W2002", "W3010", "W3671", "W3698", "W3699", "W3700", "W3704", "W3705", "W3037", "W2511", "E3514", "I3510", "W3701", "W2506", "W3660", "W2530", "E3059", "E3702", "E3703", "W4001", "E3049"];
+pub const UNPROVEN: &[&str] = &["E3732", "E2002", "E3503", "E3673", "E3701", "E3060", "E3064", "E3053", "E3057", "E3697", "E3027", "E2531", "E3005", "E3038", "E3056", "E3066", "E3041", "E3061", "E3504", "E3700", "E3716", "W1011", "W2002", "W3010", "W3671", "W3698", "W3699", "W3700", "W3704", "W3705", "W3037", "W2511", "E3514", "I3510", "W3701", "W2506", "W3660", "W2530", "E3059", "E3702", "E3703", "W4001", "E3049"];
 
 static GATE: &str = include_str!("../data/keyword-rules-gate.tsv");
 
@@ -525,6 +525,34 @@ fn repr(s: &str) -> String {
 }
 
 /// Shape "a mapping holds `when` and `ignored`": the value of `ignored` has no effect (W3698, W3704).
+/// W3698 (cfn-lint 1.63 `VirtualNameEphemeral`, only on `AWS::EC2::Instance` and launch templates): of `Ebs`,
+/// `VirtualName` and `NoDevice` EC2 uses the first a mapping gives; each later one is "ignored when" the first. The
+/// condition scenarios of an `Fn::If` value are not ported (silent).
+fn w3698<'t>(inst: Inst<'t>) -> Vec<VError<'t>> {
+    const PRECEDENCE: [&str; 3] = ["Ebs", "VirtualName", "NoDevice"];
+    if !inst.is_map() {
+        return Vec::new();
+    }
+    // a null value is dropped by `evolve_from_instance` (cfn-lint 1.63, PC lot 205 lo/021903 `"Ebs": null`)
+    let present: Vec<(&str, &'t (Node, Node))> = PRECEDENCE.iter().filter_map(|k| last(inst.node, k).filter(|(_, v)| !matches!(py(v), Py::None)).map(|e| (*k, e))).collect();
+    // a key is in every scenario unless an `Fn::If` branch can drop it (`AWS::NoValue`, null): those are not ported
+    fn may_vanish(v: &Node) -> bool {
+        if matches!(py(v), Py::None) {
+            return true;
+        }
+        match v.entries() {
+            [(k, r)] if k.as_str() == Some("Ref") => r.as_str() == Some("AWS::NoValue"),
+            [(k, args)] if k.as_str() == Some("Fn::If") => !args.is_seq() || args.items().len() != 3 || args.items()[1..].iter().any(may_vanish),
+            _ => false,
+        }
+    }
+    if present.iter().any(|(_, (_, v))| v.entries().iter().any(|(k, _)| k.as_str() == Some("Fn::If")) && may_vanish(v)) {
+        return Vec::new();
+    }
+    let Some((first, _)) = present.first() else { return Vec::new() };
+    present.iter().skip(1).flat_map(|(k, at)| err(format!("'{k}' is ignored when '{first}' is specified"), Some(*at))).collect()
+}
+
 fn both<'t>(inst: Inst<'t>, when: &str, ignored: &'static str, message: &str) -> Vec<VError<'t>> {
     match (inst.is_map(), last(inst.node, when), last(inst.node, ignored)) {
         (true, Some(_), Some(at)) => err(message.to_string(), Some(at)),
@@ -588,13 +616,21 @@ fn e3005<'t>(inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
             Some(Seg::Key((k, _))) => str_of(k),
             _ => None,
         };
-        if let Some(i) = own.and_then(|o| names.iter().position(|n| *n == o)) {
+        if let Some(i) = own.as_deref().and_then(|o| names.iter().position(|n| *n == o)) {
             names.remove(i);
         }
         if !names.contains(&name) {
-            // cfn-lint lists the resources of the template SAM generated (roles, stages, deployments…): not built here
+            // with the serverless transform `context.resources` also holds what SAM would generate (roles, stages…)
+            let mut names: Vec<String> = names.iter().map(|n| n.to_string()).collect();
             if t.sam && all.iter().any(|(_, ty, _)| ty.starts_with("AWS::Serverless::")) {
-                return Vec::new();
+                let Some(mut ctx_names) = crate::fn_schema::context_resources() else { return Vec::new() };
+                if let Some(i) = own.as_deref().and_then(|o| ctx_names.iter().position(|n| n == o)) {
+                    ctx_names.remove(i);
+                }
+                if ctx_names.iter().any(|n| n == name) {
+                    return Vec::new();
+                }
+                names = ctx_names;
             }
             let list = names.iter().map(|n| repr(n)).collect::<Vec<_>>().join(", ");
             return err(format!("{} is not one of [{list}]", repr(name)), None);
@@ -767,6 +803,28 @@ thread_local! {
 type Seen = (&'static str, String, String, (u32, u32));
 
 /// `ipaddress.ip_network(s)` for IPv4 (strict: no host bits), as (address, prefix length).
+/// E3732 (`PrefixListMaxEntries`, cfn-lint 1.63): more literal `Entries` than a literal `MaxEntries`.
+fn e3732<'t>(inst: Inst<'t>) -> Vec<VError<'t>> {
+    if !inst.node.is_map() {
+        return Vec::new();
+    }
+    let Some(entries) = last(inst.node, "Entries").filter(|(_, e)| e.is_seq()) else { return Vec::new() };
+    let max: i128 = match last(inst.node, "MaxEntries").map(|(_, m)| py(m)) {
+        Some(Py::Int(i)) => i,
+        // `str.isdigit()` then `int()`: ASCII digits here (other Unicode digits are not ported: silent)
+        Some(Py::Str(s)) if !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()) => match s.parse() {
+            Ok(n) => n,
+            Err(_) => return Vec::new(),
+        },
+        _ => return Vec::new(),
+    };
+    let n = entries.1.items().len() as i128;
+    if n > max {
+        return err(format!("'Entries' has {n} entries which exceeds 'MaxEntries' of {max}"), Some(entries));
+    }
+    Vec::new()
+}
+
 fn ipv4_network(s: &str) -> Option<(u32, u32)> {
     let (addr, prefix) = s.split_once('/').unwrap_or((s, "32"));
     let len: u32 = if !prefix.is_empty() && prefix.bytes().all(|b| b.is_ascii_digit()) { prefix.parse().ok().filter(|l| *l <= 32)? } else { return None };
@@ -842,13 +900,14 @@ fn e3027<'t>(s: &str) -> Vec<VError<'t>> {
         if cron.is_empty() {
             return one(format!("{} is not of type 'string'", repr(cron)));
         }
-        let items: Vec<&str> = cron.split(' ').collect();
+        // cfn-lint 1.63: `str.split()` (any run of whitespace), one trailing comma dropped per field
+        let items: Vec<&str> = cron.split(|c: char| c.is_whitespace() || ('\x1c'..='\x1f').contains(&c)).filter(|x| !x.is_empty()).map(|x| x.strip_suffix(',').unwrap_or(x)).collect();
+        let Some(first) = items.first() else { return Vec::new() }; // `items[0]` raises there: not ported
         if items.len() != 6 {
-            return one(format!("{} is not of length 6. (Minutes Hours Day-of-month Month Day-of-week Year)", repr(items[0])));
+            return one(format!("{} is not of length 6. (Minutes Hours Day-of-month Month Day-of-week Year)", repr(first)));
         }
         if items[2] != "?" && items[4] != "?" {
-            let first: String = cron.chars().take(1).collect();
-            return one(format!("{} specifies both Day-of-month and Day-of-week. (Minutes Hours Day-of-month Month Day-of-week Year)", repr(&first)));
+            return one(format!("{} specifies both Day-of-month and Day-of-week. (Minutes Hours Day-of-month Month Day-of-week Year)", repr(cron)));
         }
         Vec::new()
     } else {
@@ -1172,7 +1231,7 @@ fn e3700<'t>(inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
 fn batch<'t>(id: &str, inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
     let tpl = |f: &dyn Fn(&Tpl) -> Vec<VError<'t>>| TPL.with(|t| f(&t.borrow()));
     match id {
-        "W3698" => both(inst, "Ebs", "VirtualName", "'VirtualName' is ignored when 'Ebs' is specified"),
+        "W3698" => w3698(inst),
         "W3704" => both(inst, "CachePolicyId", "ForwardedValues", "'ForwardedValues' is ignored when 'CachePolicyId' is specified"),
         "W3671" => ignored_by(inst, "VolumeType", "Iops", |v| ["gp2", "st1", "sc1", "standard"].contains(&v)),
         "W3699" => ignored_by(inst, "Engine", "ReplicaMode", |v| !["oracle", "custom-oracle", "db2"].iter().any(|e| v.starts_with(e))),
@@ -1197,7 +1256,7 @@ fn batch<'t>(id: &str, inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
             _ => Vec::new(),
         }),
         "E3716" => tpl(&|t| match (&t.regions, inst.as_str()) {
-            (Some(regions), Some(s)) if regions.iter().all(|r| r == "us-east-1") && s.chars().count() > 188 => err(format!("{} is longer than 188 in 'us-east-1'", repr(s)), None),
+            (Some(regions), Some(s)) if regions.iter().all(|r| r == "us-east-1") && s.chars().count() > 204 => err(format!("{} is longer than 204 in 'us-east-1'", repr(s)), None),
             _ => Vec::new(),
         }),
         "W1011" => tpl(&|t| {
@@ -1224,6 +1283,7 @@ fn batch<'t>(id: &str, inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
         "E3503" => e3503(inst),
         "E3673" => e3673(inst, ctx),
         "E3060" => e3060(inst, ctx),
+        "E3732" => e3732(inst),
         "E3053" => e3053(inst),
         "E3697" => e3697(inst),
         "E3027" => inst.as_str().map(e3027).unwrap_or_default(),
@@ -1281,6 +1341,7 @@ fn batch_ids(keyword: &str) -> Vec<&'static str> {
         ("E3053", &["Resources/AWS::ECS::TaskDefinition/Properties"]),
         ("E3057", &["Resources/AWS::CloudFront::Distribution/Properties/DistributionConfig"]),
         ("E3060", &["Resources/AWS::EC2::Subnet/Properties"]),
+        ("E3732", &["Resources/AWS::EC2::PrefixList/Properties"]),
         ("E3064", &["Resources/AWS::EC2::VPCEndpoint/Properties"]),
         ("E3673", &["Resources/AWS::EC2::Instance/Properties"]),
         ("E3701", &["Resources/AWS::CodePipeline::Pipeline/Properties/Stages/*/Actions/*/InputArtifacts/*/Name", "Resources/AWS::CodePipeline::Pipeline/Properties/Stages/*/Actions/*/OutputArtifacts/*/Name"]),
@@ -1302,7 +1363,7 @@ fn batch_ids(keyword: &str) -> Vec<&'static str> {
             "Resources/AWS::ElasticLoadBalancing::LoadBalancer/Properties/AvailabilityZones/*", "Resources/AWS::ElasticLoadBalancingV2::TargetGroup/Properties/Targets/*/AvailabilityZone", "Resources/AWS::EMR::Cluster/Properties/Instances/Placement/AvailabilityZone",
             "Resources/AWS::Glue::Connection/Properties/ConnectionInput/PhysicalConnectionRequirements/AvailabilityZone", "Resources/AWS::OpsWorks::Instance/Properties/AvailabilityZone", "Resources/AWS::RDS::DBCluster/Properties/AvailabilityZones/*", "Resources/AWS::RDS::DBInstance/Properties/AvailabilityZone",
         ]),
-        ("W3698", &BLOCK_DEVICES),
+        ("W3698", &[BLOCK_DEVICES[0], BLOCK_DEVICES[1]]),
         ("W3699", &["Resources/AWS::RDS::DBInstance/Properties"]),
         ("W3700", &["Resources/AWS::EC2::EIP/Properties/Domain"]),
         ("W3704", &["Resources/AWS::CloudFront::Distribution/Properties/DistributionConfig/DefaultCacheBehavior", "Resources/AWS::CloudFront::Distribution/Properties/DistributionConfig/CacheBehaviors/*"]),

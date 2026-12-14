@@ -12,3 +12,4 @@
 53:7:53:17:E1019:Exception "a bytes-like object is required, not 'int'" raised while validating 'fn_sub'
 65:34:65:35:E1020:'A' is not one of ['Subnets', 'B1', 'B2', 'B3', 'B4', 'I5', 'B6', 'B7', 'B8', 'B9', 'B10', 'B11', 'B12', 'B13', 'B14', 'B15', 'B16', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
 69:7:69:17:E1019:'Nope' is not one of ['B1', 'B2', 'B3', 'B4', 'I5', 'B6', 'B7', 'B8', 'B9', 'B10', 'B11', 'B12', 'B13', 'B14', 'B15', 'B16']
+57:7:57:17:W1019:Parameter 'b-c' not used in 'Fn::Sub'

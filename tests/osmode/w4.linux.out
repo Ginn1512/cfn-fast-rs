@@ -1,0 +1,6 @@
+w4.json:1:1:1:2:E0002:Unknown exception while processing rule E1029: "'str_node' object has no attribute 'get'"
+w4.json:1:1:1:2:E0002:Unknown exception while processing rule W1001: "'type'"
+w4.json:1:1056:1:1065:E1019:'DBCredential' is not one of ['DBUser', 'myDB', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+w4.json:1:724:1:738:E1051:Dynamic reference 'resolve:secretsmanager:a:SecretString:b' to secrets manager can only be used in resource properties
+w4.json:1:828:1:839:E3005:'DBCredential' is not one of []
+w4.json:1:828:1:839:W3005:'DBCredential' dependency already enforced by a 'Ref' at 'Resources/myDB/Properties/MasterUserPassword'

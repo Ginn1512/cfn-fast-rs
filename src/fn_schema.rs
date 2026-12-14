@@ -363,20 +363,6 @@ fn typed(section: Option<&Node>) -> Option<Vec<(String, String)>> {
     Some(out)
 }
 
-/// Python truthiness of a template value.
-fn truthy(n: &Node) -> bool {
-    match py(n) {
-        Py::None => false,
-        Py::Bool(b) => b,
-        Py::Int(i) => i != 0,
-        Py::Float(f) => f != 0.0,
-        Py::Str(s) => !s.is_empty(),
-        Py::List(l) => !l.is_empty(),
-        Py::Dict(d) => !d.is_empty(),
-        _ => true,
-    }
-}
-
 /// `_inject_sam_implicit_resources`: the resources SAM would generate, appended when their name is free. `None` (left
 /// silent) when a name would need Python's `str` of a non-string key.
 fn sam_implicit(section: Option<&Node>, out: &mut Vec<(String, String)>) -> Option<()> {
@@ -409,12 +395,15 @@ fn sam_implicit(section: Option<&Node>, out: &mut Vec<(String, String)>) -> Opti
             if has("FunctionUrlConfig") {
                 inject(out, format!("{id}Url"), "AWS::Lambda::Url");
             }
-            // `props.get("DeploymentPreference", {})`: an absent one is `{}`, whose `Enabled` defaults to true
-            let dp = get("DeploymentPreference");
-            if dp.as_ref().is_none_or(|d| d.is_map() && last(d, "Enabled").is_none_or(|e| truthy(&e))) {
+            // cfn-lint 1.63: CodeDeploy resources only for a `DeploymentPreference` mapping whose `Enabled` is absent
+            // or exactly `true` (`dp.get("Enabled", True) is True`); 1.61 also took an absent one
+            let dp = get("DeploymentPreference").filter(Node::is_map);
+            if let Some(d) = &dp
+                && last(d, "Enabled").is_none_or(|e| matches!(py(&e), Py::Bool(true)))
+            {
                 inject(out, "ServerlessDeploymentApplication".into(), "AWS::CodeDeploy::Application");
                 inject(out, format!("{id}DeploymentGroup"), "AWS::CodeDeploy::DeploymentGroup");
-                if dp.as_ref().is_none_or(|d| last(d, "Role").is_none()) {
+                if last(d, "Role").is_none() {
                     inject(out, "CodeDeployServiceRole".into(), "AWS::IAM::Role");
                 }
             }
@@ -890,6 +879,11 @@ pub fn targets_known() -> bool {
     TARGETS.with(|t| t.borrow().is_some())
 }
 
+/// `context.resources` in its order: the typed resources, then the ones SAM would generate (`None`: not read).
+pub fn context_resources() -> Option<Vec<String>> {
+    TARGETS.with(|t| t.borrow().as_ref().map(|t| t.resources.clone()))
+}
+
 pub fn cfn_lint<'t>(keyword: &str, inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
     if TARGETS.with(|t| t.borrow().is_none()) {
         return Vec::new();
@@ -898,7 +892,7 @@ pub fn cfn_lint<'t>(keyword: &str, inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<
     // (W1030 too: a `Ref` resolved inside `AWS::CloudFormation::Init`, pc-205 lo/001200 `config: {Ref: AWS::Region}`)
     let only_fn = |errs: Vec<VError<'t>>| -> Vec<VError<'t>> {
         errs.into_iter()
-            .filter(|e| e.rule.is_some_and(|r| reported(r) || (r == "E1051" && crate::rules_res2::reported(r)) || (matches!(r, "W1030" | "W1020") && crate::rules_fnval::reported(r))))
+            .filter(|e| e.rule.is_some_and(|r| reported(r) || (r == "E1051" && crate::rules_res2::reported(r)) || (matches!(r, "W1030" | "W1020" | "W1019") && crate::rules_fnval::reported(r))))
             .collect()
     };
     let text = match keyword {
@@ -1028,7 +1022,7 @@ pub fn ref_fn<'t>(hooks: &dyn Hooks, inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VErro
         if e.keyword.as_deref() != Some("ref") {
             e.keyword = Some("ref".into());
             // `fix_errors` only renames the validator: W6001 and W1020 (`rule=self`) keep their id
-            if !matches!(e.rule, Some("W6001" | "W1020")) {
+            if !matches!(e.rule, Some("W6001" | "W1020" | "W1019")) {
                 e.rule = Some("E1020");
             }
             e.context.clear();
@@ -1189,7 +1183,7 @@ pub fn base_fn<'t>(hooks: &dyn Hooks, keyword: &str, types: &[String], inst: Ins
             // E1031 names its own error (`err.rule = self`): the outer function keeps it (lo/008053); so does W6001 (`rule=self`)
             // and every dynamic reference rule (`_clean_errors`, `rule=self`: E1050 and its children; pc-207 lo/003980)
             // W1020 too (`rule=self`): `{"Fn::Join": ["", [{"Fn::Sub": "z"}]]}` prints it (cfn-lint 1.61.0)
-            if !matches!(e.rule, Some("E1031" | "E1030" | "W6001" | "E1050" | "E1027" | "E1051" | "W1051" | "E1052" | "W1053" | "W1020")) {
+            if !matches!(e.rule, Some("E1031" | "E1030" | "W6001" | "E1050" | "E1027" | "E1051" | "W1051" | "E1052" | "W1053" | "W1020" | "W1019")) {
                 e.rule = FUNCTION_RULES.iter().find(|(k, _)| *k == keyword).map(|(_, r)| *r);
             }
         }
@@ -1685,18 +1679,8 @@ pub fn getatt_unresolvable<'t>(schema: &Json, inst: Inst<'t>) -> Vec<VError<'t>>
         _ => return Vec::new(),
     };
     let value = sam_getatt(&t, value);
-    // `GetAttFormat.validate` reads `context.resources[resource]` before anything else: a resource the template
-    // lacks raises KeyError where the place has a `format` (Linux lot 3022 lo/003511: SNS `Topic: !GetAtt Missing.Arn`)
-    if let (Some(Json::Str(fmt)), [Some(resource), Some(_)]) = (schema.get("format"), value.as_slice())
-        && !fmt.is_empty()
-        && reported("E1040")
-        && !t.resources.contains(resource)
-    {
-        let mut e = VError::new(format!("Exception {} raised while validating 'fn_getatt'", py_repr(&py_repr(resource))));
-        e.keyword = Some("fn_getatt".into());
-        e.rule = Some("E1010");
-        return vec![e];
-    }
+    // cfn-lint 1.63 `GetAttFormat.validate` returns on a resource the template lacks (1.61 raised KeyError there:
+    // Linux lot 3022 lo/003511, SNS `Topic: !GetAtt Missing.Arn`)
     getatt_format(&t, schema, &value)
 }
 
@@ -2018,9 +2002,10 @@ mod tests {
         // the exception of `Fn::Sub` of a number included (10/12). `${Nope.Arn}` (line 69) is the `Fn::GetAtt` check
         // of `Sub._validate_string`.
         for (y, out) in [(include_str!("../tests/fn19/az1.yaml"), include_str!("../tests/fn19/az1.out")), (include_str!("../tests/fn19/sub1.yaml"), include_str!("../tests/fn19/sub1.out")), (include_str!("../tests/fn19/ref2.yaml"), include_str!("../tests/fn19/ref2.out"))] {
-            let mut want: Vec<String> = out.lines().map(|l| l.splitn(6, ':').collect::<Vec<_>>()).map(|p| format!("{}:{}:{}:{}:{}:{}", p[4], p[0], p[1], p[2], p[3], p[5])).collect();
+            let rules = ["E1015", "E1017", "E1019", "E1020", "E1021", "E1022"];
+            let mut want: Vec<String> = out.lines().map(|l| l.splitn(6, ':').collect::<Vec<_>>()).filter(|p| rules.contains(&p[4])).map(|p| format!("{}:{}:{}:{}:{}:{}", p[4], p[0], p[1], p[2], p[3], p[5])).collect();
             want.sort();
-            let mut got: Vec<String> = ["E1015", "E1017", "E1019", "E1020", "E1021", "E1022"].iter().flat_map(|r| lint(y, r).into_iter().map(move |l| format!("{r}:{l}"))).collect();
+            let mut got: Vec<String> = rules.iter().flat_map(|r| lint(y, r).into_iter().map(move |l| format!("{r}:{l}"))).collect();
             got.sort();
             assert_eq!(got, want);
         }

@@ -1,0 +1,17 @@
+w5.json:1:1:1:2:E0002:Unknown exception while processing rule E1029: "'str_node' object has no attribute 'get'"
+w5.json:1:1:1:2:E0002:Unknown exception while processing rule W1001: "'type'"
+w5.json:1:744:1:749:E1017:'ENI' is not one of ['EIP1', 'EIP2', 'Association1', 'Association2']
+w5.json:1:1039:1:1044:E1017:'ENI' is not one of ['EIP1', 'EIP2', 'Association1', 'Association2']
+w5.json:1:672:1:677:E1020:'ENI' is not one of ['Subnet', 'EIP1', 'EIP2', 'Association1', 'Association2', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+w5.json:1:967:1:972:E1020:'ENI' is not one of ['Subnet', 'EIP1', 'EIP2', 'Association1', 'Association2', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+w5.json:1:1083:1:1088:E3001:'${AWS::Region}' is not of type 'object'
+w5.json:1:1083:1:1088:E3001:Exception "'str_node' object has no attribute 'get'" raised while validating 'cfnLint'
+w5.json:1:560:1:565:E3005:'ENI' is not one of ['EIP1', 'EIP2', 'Association2']
+w5.json:1:855:1:860:E3005:'ENI' is not one of ['EIP1', 'EIP2', 'Association1']
+w5.json:1:176:1:184:W2001:Parameter Subnet not used.
+w5.json:1:560:1:565:W3005:'ENI' dependency already enforced by a 'Ref' at 'Resources/Association1/Properties/NetworkInterfaceId'
+w5.json:1:560:1:565:W3005:'ENI' dependency already enforced by a 'GetAtt' at 'Resources/Association1/Properties/PrivateIpAddress/Fn::Select/1'
+w5.json:1:567:1:573:W3005:'EIP1' dependency already enforced by a 'GetAtt' at 'Resources/Association1/Properties/AllocationId'
+w5.json:1:855:1:860:W3005:'ENI' dependency already enforced by a 'Ref' at 'Resources/Association2/Properties/NetworkInterfaceId'
+w5.json:1:855:1:860:W3005:'ENI' dependency already enforced by a 'GetAtt' at 'Resources/Association2/Properties/PrivateIpAddress/Fn::Select/1'
+w5.json:1:862:1:868:W3005:'EIP2' dependency already enforced by a 'GetAtt' at 'Resources/Association2/Properties/AllocationId'

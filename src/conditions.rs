@@ -612,6 +612,66 @@ struct CEq {
     key: String,
     left: Option<String>,
     right: Option<String>,
+    /// `_find_in_map_true_values`: the `Ref` a `Fn::FindInMap` right side is keyed by and the values that make it true
+    fim: Option<(String, Vec<String>)>,
+}
+
+/// `equals_string` (cfn-lint 1.63): what CloudFormation compares in `Fn::Equals`; a boolean is `true`/`false`.
+fn equals_string(n: &Node) -> Option<String> {
+    match py(n) {
+        Py::Bool(b) => Some(if b { "true" } else { "false" }.into()),
+        _ => py_text(n),
+    }
+}
+
+/// A mapping cfn-lint 1.63 reads as written (`_is_literal_map`): no `Fn::Transform`, every key a string.
+fn literal_map(n: &Node) -> bool {
+    n.is_map() && n.entries().iter().all(|(k, _)| matches!(py(k), Py::Str(s) if s != "Fn::Transform"))
+}
+
+/// `_find_in_map_true_values`: for a `Fn::FindInMap` with one key a `Ref` and the other static, the `Ref`'s hash and
+/// the `Ref` values whose lookup returns `value`.
+fn find_in_map_true(args: &Node, mappings: Option<&Node>, value: &str) -> Option<(String, Vec<String>)> {
+    let mappings = mappings.filter(|m| m.is_map())?;
+    if last(mappings, "Fn::Transform").is_some() || !args.is_seq() {
+        return None;
+    }
+    let [map_name, top, second] = args.items() else { return None };
+    let Py::Str(map_name) = py(map_name) else { return None };
+    let mapping = last(mappings, &map_name).filter(|m| literal_map(m))?;
+    let ref_name = |n: &Node| match is_function(n) {
+        Some((k, v)) if k == "Ref" => if let Py::Str(s) = py(v) { Some(s.into_owned()) } else { None },
+        _ => None,
+    };
+    let mut lookups: Vec<(String, &Node)> = Vec::new();
+    let r = if let (Some(r), Py::Str(second)) = (ref_name(top), py(second)) {
+        for k in keys(mapping) {
+            let entry = last(mapping, &k)?;
+            if !literal_map(entry) {
+                return None;
+            }
+            if let Some(v) = last(entry, &second) {
+                lookups.push((k, v));
+            }
+        }
+        r
+    } else if let (Some(r), Py::Str(top)) = (ref_name(second), py(top)) {
+        let entry = last(mapping, &top).filter(|e| literal_map(e))?;
+        for k in keys(entry) {
+            lookups.push((k.clone(), last(entry, &k)?));
+        }
+        r
+    } else {
+        return None;
+    };
+    let mut out = Vec::new();
+    for (k, v) in lookups {
+        let Py::Str(v) = py(v) else { return None };
+        if v == value {
+            out.push(k);
+        }
+    }
+    Some((hk_ref(&r), out))
 }
 
 /// `_sorted` (the `cmp_to_key` order the context sorts an Equals by).
@@ -657,7 +717,7 @@ impl CBuild {
     }
 
     /// `Condition.create_from_instance`; `None` where it raises `ValueError` (the Equals met are put in `found`).
-    fn node(&mut self, v: &Node, found: &mut Vec<CEq>) -> Option<E> {
+    fn node(&mut self, v: &Node, found: &mut Vec<CEq>, maps: Option<&Node>) -> Option<E> {
         let (k, args) = is_function(v)?;
         match k.as_str() {
             "Fn::And" | "Fn::Or" | "Fn::Not" | "Fn::Equals" if !args.is_seq() => None,
@@ -668,15 +728,23 @@ impl CBuild {
                 }
                 let (a, b) = if cmp(b, a) < 0 { (b, a) } else { (a, b) };
                 let key = format!("[{},{}]", hk(a), hk(b));
-                let left = (!a.is_map() && !matches!(py(a), Py::None)).then(|| py_text(a).unwrap_or_default());
+                let left = (!a.is_map() && !matches!(py(a), Py::None)).then(|| equals_string(a).unwrap_or_default());
+                // cfn-lint 1.63 folds a static Fn::Equals (two scalars, compared as `equals_string`) to a constant
+                if let (Some(l), false, false) = (&left, b.is_map(), matches!(py(b), Py::None)) {
+                    return Some(if *l == equals_string(b).unwrap_or_default() { E::T } else { E::F });
+                }
                 let right = b.is_map().then(|| hk(b));
-                found.push(CEq { key: key.clone(), left: left.clone(), right: right.clone() });
-                Some(E::V(self.eq_var(CEq { key, left, right })))
+                let fim = match (&left, is_function(b)) {
+                    (Some(l), Some((k, args))) if k == "Fn::FindInMap" && matches!(py(a), Py::Str(_)) => find_in_map_true(args, maps, l),
+                    _ => None,
+                };
+                found.push(CEq { key: key.clone(), left: left.clone(), right: right.clone(), fim: fim.clone() });
+                Some(E::V(self.eq_var(CEq { key, left, right, fim })))
             }
             "Fn::And" | "Fn::Or" | "Fn::Not" => {
                 let mut cs = Vec::new();
                 for c in args.items() {
-                    cs.push(self.node(c, found)?);
+                    cs.push(self.node(c, found, maps)?);
                 }
                 match k.as_str() {
                     "Fn::And" => Some(E::And(cs)),
@@ -694,12 +762,16 @@ impl CBuild {
     }
 }
 
+/// An Equals of one reference: its variable and the values of the reference that make it true.
+type Member = (i32, Vec<String>);
+
 /// `Conditions.create_from_instance` of the context for the condition `names` (none where cfn-lint's context starts
 /// empty) and the parameters' `allowed_values` (`None`: not a list, not ported).
 fn build_context(template: &Node, names: &[String], allowed: Option<&CtxAllowed>) -> Option<Context> {
     let allowed = allowed?;
     let mut b = CBuild { cnf: Cnf::new(), syms: HashMap::new(), eqs: Vec::new() };
     let conds = template.get("Conditions").filter(|c| c.is_map());
+    let maps = template.get("Mappings");
     let mut distinct: Vec<CEq> = Vec::new();
     let mut out = Vec::new();
     for name in names {
@@ -708,11 +780,11 @@ fn build_context(template: &Node, names: &[String], allowed: Option<&CtxAllowed>
     }
     for (name, s) in &out {
         let mut found = Vec::new();
-        let e = match conds.and_then(|c| last(c, name)).and_then(|v| b.node(v, &mut found)) {
+        let e = match conds.and_then(|c| last(c, name)).and_then(|v| b.node(v, &mut found, maps)) {
             Some(e) => e,
             None => {
                 found.clear();
-                E::V(b.eq_var(CEq { key: "[None,None]".into(), left: None, right: None }))
+                E::V(b.eq_var(CEq { key: "[None,None]".into(), left: None, right: None, fim: None }))
             }
         };
         b.cnf.equiv(*s, &e);
@@ -722,29 +794,57 @@ fn build_context(template: &Node, names: &[String], allowed: Option<&CtxAllowed>
             }
         }
     }
+    // cfn-lint 1.63 `_add_value_constraints`: the Fn::Equals that compare one single-valued reference with strings
+    // (and a Fn::FindInMap keyed by a `Ref`, through that `Ref`) are constrained together: the values that make the
+    // same Equals true share one variable, at most one is true, at least one for a parameter with AllowedValues
     let var = |b: &CBuild, key: &str| b.eqs.iter().find(|(x, _)| x.key == key).map_or(1, |(_, v)| *v);
-    for (i, x) in distinct.iter().enumerate() {
+    let mut by_ref: Vec<(String, Vec<Member>)> = Vec::new();
+    for x in &distinct {
         let (Some(l), Some(r)) = (&x.left, &x.right) else { continue };
-        for y in &distinct[..i] {
-            if y.right.as_ref() == Some(r) && y.left.as_ref().is_some_and(|m| m != l) {
-                let (u, w) = (var(&b, &x.key), var(&b, &y.key));
-                b.cnf.clause(vec![-u, -w]);
+        let v = var(&b, &x.key);
+        let mut entries = vec![(r.clone(), vec![l.clone()])];
+        if let Some(f) = &x.fim {
+            entries.push(f.clone());
+        }
+        for (h, values) in entries {
+            match by_ref.iter_mut().find(|(r, _)| *r == h) {
+                Some((_, m)) => m.push((v, values)),
+                None => by_ref.push((h, vec![(v, values)])),
             }
         }
     }
-    for (p, values) in allowed {
-        let h = hk_ref(p);
-        let mut left = values.clone();
-        let mut ors: Vec<i32> = Vec::new();
-        for x in distinct.iter().filter(|x| x.right.as_deref() == Some(h.as_str())) {
-            let Some(l) = &x.left else { continue };
-            ors.push(var(&b, &x.key));
-            if let Some(k) = left.iter().position(|v| v.as_ref() == Some(l)) {
-                left.remove(k);
+    for (h, members) in by_ref {
+        let allowed: Option<Vec<String>> = allowed
+            .iter()
+            .rev()
+            .find(|(p, _)| hk_ref(p) == h)
+            .and_then(|(_, vs)| vs.iter().cloned().collect::<Option<Vec<String>>>())
+            .filter(|vs| !vs.is_empty());
+        let mut domain: Vec<String> = match &allowed {
+            Some(vs) => vs.clone(),
+            None => members.iter().flat_map(|(_, vs)| vs.iter().cloned()).collect(),
+        };
+        domain.sort();
+        domain.dedup();
+        let mut classes: Vec<Vec<usize>> = Vec::new();
+        for value in &domain {
+            let sig: Vec<usize> = (0..members.len()).filter(|&n| members[n].1.contains(value)).collect();
+            if !classes.contains(&sig) {
+                classes.push(sig);
             }
         }
-        if left.is_empty() && !ors.is_empty() {
-            b.cnf.clause(ors);
+        let cvars: Vec<i32> = classes.iter().map(|_| b.cnf.var()).collect();
+        for i in 0..cvars.len() {
+            for j in 0..i {
+                b.cnf.clause(vec![-cvars[i], -cvars[j]]);
+            }
+        }
+        if allowed.is_some() {
+            b.cnf.clause(cvars.clone());
+        }
+        for (n, (e, _)) in members.iter().enumerate() {
+            let own: Vec<E> = classes.iter().zip(&cvars).filter(|(sig, _)| sig.contains(&n)).map(|(_, v)| E::V(*v)).collect();
+            b.cnf.equiv(*e, &E::Or(own));
         }
     }
     Some(Context { cnf: b.cnf, names: out })

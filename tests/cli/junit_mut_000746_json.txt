@@ -3,8 +3,8 @@ stdin:
 code: 6
 ---
 <?xml version="1.0" ?>
-<testsuites disabled="0" errors="0" failures="5" tests="330" time="0.0">
-	<testsuite disabled="0" errors="0" failures="5" name="CloudFormation Lint" skipped="22" tests="330" time="0">
+<testsuites disabled="0" errors="0" failures="5" tests="333" time="0.0">
+	<testsuite disabled="0" errors="0" failures="5" name="CloudFormation Lint" skipped="22" tests="333" time="0">
 		<testcase name="E4002 Validate the configuration of the Metadata section" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/metadata-section-structure.html"/>
 		<testcase name="W4005 Validate cfnlint configuration in the Metadata" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-cloudformation-interface.html"/>
 		<testcase name="I4010 Template or architecture-relevant resource has no Context block">
@@ -73,6 +73,7 @@ code: 6
 		<testcase name="I6010 Output limit">
 			<skipped type="skipped" message="Ignored rule"/>
 		</testcase>
+		<testcase name="E6103 Validate that output export names are unique" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/outputs-section-structure.html"/>
 		<testcase name="E6102 Validate that output exports have values of strings" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/outputs-section-structure.html"/>
 		<testcase name="E6010 Output limit not exceeded" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/cloudformation-limits.html"/>
 		<testcase name="I6011 Output name limit">
@@ -157,12 +158,13 @@ code: 6
 		<testcase name="E3064 Validate unique PrivateDnsEnabled per service per VPC" url="https://docs.aws.amazon.com/vpc/latest/privatelink/manage-dns-names.html"/>
 		<testcase name="E3714 Validate LaunchTemplate SecurityGroup and Subnet are in the same VPC" url="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-launch-templates.html"/>
 		<testcase name="W3687 Validate that ports aren't specified for certain protocols"/>
-		<testcase name="W3698 VirtualName is ignored when Ebs is specified" url="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/block-device-mapping-concepts.html"/>
+		<testcase name="W3698 Lower precedence block device mapping properties are ignored" url="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/block-device-mapping-concepts.html"/>
 		<testcase name="W3672 Validate block device mappings that are only checked at launch" url="https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"/>
 		<testcase name="E3059 Validate subnet CIDRs are within the CIDRs of the VPC" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-subnet.html"/>
 		<testcase name="E3022 Resource SubnetRouteTableAssociation Properties" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-subnet-route-table-assoc.html"/>
 		<testcase name="W3671 Iops is ignored for certain EBS volume types" url="https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html"/>
 		<testcase name="W3700 Non-standard Domain values are converted to vpc" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-eip.html"/>
+		<testcase name="E3732 Prefix list entries exceed MaxEntries" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-ec2-prefixlist.html"/>
 		<testcase name="E3688 Validate that to and from ports are both -1"/>
 		<testcase name="E3671 Validate block device mapping configuration"/>
 		<testcase name="W3703 VPNGateway Type should be ipsec.1" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-vpngateway.html"/>
@@ -211,6 +213,7 @@ code: 6
 		<testcase name="E3708 API Gateway Method AuthorizationType must match Authorizer Type" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-apigateway-method.html"/>
 		<testcase name="E3617 Validate ManagedBlockchain instance type"/>
 		<testcase name="E3704 Validate TransitEncryptionEnabled is set when using Valkey engine" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-elasticache-replicationgroup.html#cfn-elasticache-replicationgroup-transitencryptionenabled"/>
+		<testcase name="E3733 ConfigurationEndPoint is only available on clustered replication groups" url="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-elasticache-replicationgroup.html"/>
 		<testcase name="E3026 Check Elastic Cache Redis Cluster settings" url="https://github.com/aws-cloudformation/cfn-lint"/>
 		<testcase name="E3695 Validate Elasticache Cluster Engine and Engine Version" url="https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/supported-engine-versions.html"/>
 		<testcase name="E3647 Validate ElastiCache cluster cache node type"/>

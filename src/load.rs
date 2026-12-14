@@ -267,7 +267,10 @@ impl Loader {
                 };
                 (Node { kind: Kind::Seq(items), start, end: close }, anchor, tag)
             }
-            EventData::MappingStart { anchor, tag, .. } => {
+            EventData::MappingStart { anchor, tag, style, .. } => {
+                // a single-pair mapping in a flow sequence (`[a: b]`) starts on a zero-width KEY token; PyYAML ends it
+                // where the next token (`,` or `]`) starts, libyaml-safer where that token ends
+                let pair = matches!(style, libyaml_safer::MappingStyle::Flow) && start == end;
                 let mut entries: Vec<(Node, Node)> = Vec::new();
                 let mut duplicates: Vec<Problem> = Vec::new();
                 // PyYAML's flatten_mapping: entries of `<<` values (a mapping or a list of them, the later ones
@@ -277,7 +280,7 @@ impl Loader {
                 let close = loop {
                     let e = self.next()?;
                     if matches!(e.data, EventData::MappingEnd) {
-                        break pos(&e.end_mark);
+                        break pos(if pair { &e.start_mark } else { &e.end_mark });
                     }
                     let key = self.node(e, false)?;
                     let e = self.next()?;

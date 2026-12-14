@@ -121,9 +121,10 @@ fn items_error(n: &Node) -> String {
     format!("'{}' object has no attribute 'items'", type_name(n))
 }
 
-/// W7001: `maptree[-1][0]` on an empty `Fn::FindInMap` list, then `.items()` on a `Mappings` that is not a mapping.
+/// W7001: `maptree[-1][0]` on an empty `Fn::FindInMap` list. cfn-lint 1.63 returns first on a `Mappings` that is not a
+/// mapping (1.61 then raised on its `.items()`).
 fn w7001_raise(pre: &Node, t: &Node) -> Option<String> {
-    let m = t.get("Mappings").filter(|m| crate::rules_misc::truthy(m))?;
+    let m = t.get("Mappings").filter(|m| m.is_map() && crate::rules_misc::truthy(m))?;
     if m.is_map() && m.entries().len() == 1 && m.entries()[0].0.as_str() == Some("Fn::Transform") {
         return None;
     }
@@ -138,7 +139,7 @@ fn w7001_raise(pre: &Node, t: &Node) -> Option<String> {
             }
         }
     }
-    (!m.is_map()).then(|| items_error(m))
+    None
 }
 
 /// W8001, in the order the original reads: an empty `Fn::If` list, `Outputs.items()`, `"Condition" in output`, `Conditions.items()`.
@@ -221,7 +222,7 @@ mod tests {
     #[test]
     fn w7001_w8001_e2015_raises() {
         assert_eq!(lint(&format!("Mappings:\n  M: {{a: {{b: c}}}}\n{OK}    Properties:\n      DisplayName: !FindInMap []\n")), ["W7001: 'list index out of range'"]);
-        assert_eq!(lint(&format!("Mappings: ami\n{OK}")), ["W7001: \"'str_node' object has no attribute 'items'\""]);
+        assert!(lint(&format!("Mappings: ami\n{OK}")).is_empty()); // cfn-lint 1.63: no raise on a scalar Mappings
         assert_eq!(lint(&format!("Conditions:\n  C: {{Fn::Equals: [a, b]}}\nOutputs:\n{OK}")), ["W8001: \"'NoneType' object has no attribute 'items'\""]);
         assert_eq!(lint(&format!("Conditions:\n  C: {{Fn::Equals: [a, b]}}\n{OK}    Properties:\n      DisplayName: !If []\n")), ["W8001: 'list index out of range'"]);
         assert_eq!(lint(&format!("Conditions: true\n{OK}")), ["W8001: \"'bool' object has no attribute 'items'\""]);

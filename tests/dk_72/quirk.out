@@ -1,6 +1,4 @@
 6:3:6:7:W8003:[{'Ref': 'B'}, {'Ref': 'B'}] will always return True or False
-14:15:14:24:E8005:['x'] is not one of ['Same', 'BIsX', 'AX', 'AY', 'AZ', 'NotAX', 'Cyc1', 'Cyc2', 'Bad']
-14:15:14:24:E8005:['x'] is not of type 'string'
 17:49:17:58:E3005:'R1' will not exist when condition 'AX' is False and when condition 'NotAX' is True
 17:97:17:104:W1001:Ref to resource 'R1' that may not be available when condition 'AX' is False and when condition 'AY' is True and when condition 'NotAX' is True at Resources/R2/Properties/TopicName/Fn::If/1
 17:49:17:58:W3005:'R1' dependency already enforced by a 'Ref' at 'Resources/R2/Properties/TopicName/Fn::If/1'
@@ -8,3 +6,7 @@
 19:48:19:57:W3005:'R3' dependency already enforced by a 'Ref' at 'Resources/R4/Properties/TopicName'
 20:59:20:61:W3005:'R1' dependency already enforced by a 'Ref' at 'Resources/R5/Properties/TopicName/Fn::If/2'
 20:63:20:65:W3005:'R4' dependency already enforced by a 'Ref' at 'Resources/R5/Properties/TopicName/Fn::If/1'
+14:15:14:24:E8007:['x'] is not of type 'string'
+14:15:14:24:E8007:['x'] is not one of ['Same', 'BIsX', 'AX', 'AY', 'AZ', 'NotAX', 'Cyc1', 'Cyc2', 'Bad']
+17:106:17:126:W1028:['Fn::If', 2] is not reachable. When setting condition 'AY' to False. Where existing status for condition 'NotAX' is True
+17:151:17:152:W1028:['Fn::If', 1] is not reachable. When setting condition 'AZ' to True. Where existing status for condition 'NotAX' is True

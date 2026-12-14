@@ -1,39 +1,5 @@
 args: -f json -t templates/good/functions/get_stack_output.yaml
 stdin:
-code: 2
+code: 0
 ---
-[
-    {
-        "Filename": "templates/good/functions/get_stack_output.yaml",
-        "Id": "0bcbeb68-bb3f-5944-e021-eef10554a9f0",
-        "Level": "Error",
-        "Location": {
-            "End": {
-                "ColumnNumber": 1,
-                "LineNumber": 124
-            },
-            "Path": [
-                "Resources",
-                "Topic11",
-                "Properties",
-                "DisplayName",
-                "Fn::Select",
-                1,
-                "Fn::Split",
-                1
-            ],
-            "Start": {
-                "ColumnNumber": 17,
-                "LineNumber": 121
-            }
-        },
-        "Message": "{'Fn::GetStackOutput': {'StackName': 'producer-stack', 'OutputName': 'TopicNames'}} is not of type 'string'",
-        "ParentId": null,
-        "Rule": {
-            "Description": "Making sure the Select function is properly configured",
-            "Id": "E1017",
-            "ShortDescription": "Select validation of parameters",
-            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-select.html"
-        }
-    }
-]
+[]

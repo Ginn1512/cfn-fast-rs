@@ -1,6 +1,6 @@
 ---
 name: Output differs from cfn-lint
-about: cfnrs prints something cfn-lint 1.61.0 does not, misses a line, or differs in message, position, order or exit code
+about: cfnrs prints something cfn-lint 1.63.0 does not, misses a line, or differs in message, position, order or exit code
 labels: difference
 ---
 
@@ -24,7 +24,7 @@ cfnrs -f parseable template.yaml
 
 ```
 
-**cfn-lint 1.61.0 output** (`cfn-lint -f parseable template.yaml`):
+**cfn-lint 1.63.0 output** (`cfn-lint -f parseable template.yaml`):
 
 ```
 

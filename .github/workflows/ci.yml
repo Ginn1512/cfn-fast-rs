@@ -26,7 +26,7 @@ jobs:
           ./target/release/cfnrs -f parseable corpus/templates/good/generic.yaml && echo "generic.yaml: no findings"
           ./target/release/cfnrs -f parseable corpus/templates/bad/generic.yaml | head -20 || true
   compare:
-    # cfn-lint 1.61.0 itself on the same runner: every line of cfnrs is checked against the real thing on each system
+    # cfn-lint 1.63.0 itself on the same runner: every line of cfnrs is checked against the real thing on each system
     strategy:
       fail-fast: false
       matrix:
@@ -38,7 +38,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - run: pip install cfn-lint==1.61.0
+      - run: pip install cfn-lint==1.63.0
       - run: cargo build --release
       - name: Compare with cfn-lint
         shell: bash

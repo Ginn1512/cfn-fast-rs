@@ -18,7 +18,7 @@ use crate::schema::{Ctx, Inst, Json, Py, Seg, VError, Validator, is_function, py
 use std::collections::HashSet;
 
 /// Ported, off by default until 0 extra on every corpus (see `rules::unproven`).
-pub const UNPROVEN: [&str; 0] = [];
+pub const UNPROVEN: [&str; 1] = ["W1019"];
 /// 0 extra on the fixtures, the public templates, the mutants and the run with every rule on (cfn-lint 1.61.0).
 pub const PROVEN: [&str; 21] = ["E1050", "W2030", "W6001", "E1027", "W1100", "W1101", "W1051", "W1031", "W1020", "W8003", "W1030", "W1032", "W1033", "W1034", "W1035", "W1036", "I1022", "W1053", "W1054", "W1001", "W1028"];
 
@@ -96,7 +96,7 @@ pub fn fn_sub<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, base: 
             return r;
         }
     }
-    if !base.is_empty() || !reported("W1020") || !crate::fn_schema::targets_known() || SAM.with(std::cell::Cell::get) {
+    if !base.is_empty() || !(reported("W1020") || reported("W1019")) || !crate::fn_schema::targets_known() {
         return base;
     }
     // inside another function (`Fn::Join`, `Fn::Base64`, `Ref`...) W1020 keeps its id: `fix_errors` only renames the
@@ -111,12 +111,40 @@ pub fn fn_sub<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, base: 
         _ => (&entry.1, None),
     };
     let Some(Py::Str(text)) = Some(py(string)) else { return base };
-    if has_variable(&text) {
-        return base;
-    }
     // the variable map: a function there is checked by E1019 first; left silent
     if map.is_some_and(|m| !m.is_map() || is_function(&Inst::of(m)).is_some()) {
         return base;
+    }
+    // the two-item form's findings name no node of the mapping (`[1, key, 'Fn::Sub']`, `[0, 'Fn::Sub']`): they sit
+    // on the key above it; under a list item (`Fn::Join`...) where they land is not ported, left silent
+    if map.is_some() && !matches!(ctx.path.last(), Some(Seg::Key(_))) {
+        return base;
+    }
+    let mut out = Vec::new();
+    // W1019 (`SubParametersUsed`, cfn-lint 1.63 hands it the whole value): each key of the map that no `${...}` of the
+    // string names; its path `[1, key, 'Fn::Sub']` names no node of the mapping, so it sits on the key above
+    if let Some(m) = map
+        && reported("W1019")
+        && w1031_quiet(v, s, inst, ctx, entry) == Some(true)
+    {
+        let used = sub_variables(&text);
+        let mut seen: Vec<String> = Vec::new();
+        for (k, _) in m.entries() {
+            let shown = py(k).repr();
+            if seen.contains(&shown) {
+                continue;
+            }
+            seen.push(shown.clone());
+            if !matches!(py(k), Py::Str(ref x) if used.iter().any(|u| u == x.as_ref())) {
+                let mut e = VError::new(format!("Parameter {shown} not used in 'Fn::Sub'"));
+                e.keyword = Some("fn_sub".into());
+                e.rule = Some("W1019");
+                out.push(e);
+            }
+        }
+    }
+    if !reported("W1020") || SAM.with(std::cell::Cell::get) || has_variable(&text) {
+        return out;
     }
     if constrains(s) {
         let node = Node { kind: Kind::Scalar { value: text.to_string(), plain: false }, start: entry.1.start, end: entry.1.end };
@@ -127,14 +155,86 @@ pub fn fn_sub<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, base: 
         // pc-205 lo/004273: cfn-lint prints W1020 alone)
         let errs = v.descend(Inst::of(&node), s, &c, None, None, None);
         if errs.iter().any(|e| !e.message.starts_with("This code may only work with 'package'")) {
-            return base;
+            return out;
         }
     }
     let mut e = VError::new("'Fn::Sub' isn't needed because there are no variables");
-    e.path.push_back(Seg::Key(entry));
+    // cfn-lint 1.63 hands the whole `Fn::Sub` value to W1020: the two-item form's path `[0, 'Fn::Sub']` names no
+    // node of the mapping, so the finding sits on the key above it
+    if map.is_none() {
+        e.path.push_back(Seg::Key(entry));
+    }
     e.keyword = Some("fn_sub".into());
     e.rule = Some("W1020");
-    vec![e]
+    out.push(e);
+    out
+}
+
+/// Whether `BaseFn.resolve` (W1031) reports nothing for this `Fn::Sub`, so that its child rules run: `None` where
+/// that is not known (the same limits as [`resolved`]).
+fn w1031_quiet<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, entry: &'t (Node, Node)) -> Option<bool> {
+    if !constrains(s) {
+        return Some(true);
+    }
+    if ctx.path.iter().any(|p| matches!(p, Seg::Key((k, _)) if k.as_str().is_some_and(|k| k.starts_with("Fn::") || k == "Ref" || k == "Condition"))) {
+        return None;
+    }
+    if ctx.path.len() > 1 && let Seg::Key((_, item)) = &ctx.path[1] && item.get("Condition").is_some() {
+        return None;
+    }
+    let values = crate::resolve::value(inst.node)?;
+    let c = Ctx { strict_types: false, ..ctx.clone() };
+    let mut quiet = true;
+    for value in &values {
+        let errs = v.descend(Inst::of(&value.node), s, &c, Some(Seg::Key(entry)), None, None);
+        if errs.iter().any(|e| e.unknown || e.message.starts_with("This code may only work with 'package'")) || value.from_parameters {
+            return None;
+        }
+        if errs.is_empty() {
+            return Some(true);
+        }
+        quiet = false;
+    }
+    Some(quiet)
+}
+
+/// Python's `\s` on a `str`.
+fn py_space(c: char) -> bool {
+    c.is_whitespace() || ('\x1c'..='\x1f').contains(&c)
+}
+
+/// `re.findall(REGEX_SUB_PARAMETERS, s)` with `REGEX_SUB_PARAMETERS = r"\${\s*([^!\s].*?)\s*}"`.
+fn sub_variables(s: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut at = 0;
+    while let Some(i) = s[at..].find("${").map(|i| at + i) {
+        let mut k = i + 2;
+        while let Some(c) = s[k..].chars().next().filter(|c| py_space(*c)) {
+            k += c.len_utf8();
+        }
+        let found = s[k..].chars().next().filter(|c| *c != '!' && !py_space(*c)).and_then(|c| {
+            let mut m = k + c.len_utf8();
+            loop {
+                let mut w = m;
+                while let Some(x) = s[w..].chars().next().filter(|x| py_space(*x)) {
+                    w += x.len_utf8();
+                }
+                if s[w..].starts_with('}') {
+                    return Some((m, w + 1));
+                }
+                let next = s[m..].chars().next().filter(|x| *x != '\n')?;
+                m += next.len_utf8();
+            }
+        });
+        match found {
+            Some((m, end)) => {
+                out.push(s[k..m].to_string());
+                at = end;
+            }
+            None => at = i + 1,
+        }
+    }
+    out
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -915,10 +1015,8 @@ fn w1001(t: &Node, out: &mut Vec<Finding>) {
 /// be reached under the facts pinned on the way (the resource's `Condition` for `Properties`, the output's for
 /// `Value`, enclosing `Fn::If` branches; a pin that would be unsatisfiable is not taken, as cfn-lint falls back to the
 /// unpinned context). The message lists those pins as cfn-lint's `Unsatisfiable` does. None where unsure.
+/// The finding is built whether or not W1028 is reported: cfn-lint 1.63 does not descend into such a branch.
 pub fn if_unreachable<'t>(name: &str, i: usize, entry: &'t (Node, Node), ctx: &Ctx<'t>) -> Option<VError<'t>> {
-    if !reported("W1028") {
-        return None;
-    }
     let names = crate::rules_resources::conditions()?;
     if !names.iter().any(|n| n == name) {
         return None;
@@ -1318,10 +1416,11 @@ mod tests {
     fn sub_unneeded() {
         let y = "Conditions:\n  J: !Equals [!Sub \"abc\", abc]\nResources:\n  Q:\n    Type: AWS::SQS::Queue\n    Properties:\n      QueueName: !Sub \"${!abc}\"\n      DelaySeconds: !Sub \"5\"\n      Tags:\n        - Key: !Sub \"k\"\n          Value: v\n      KmsMasterKeyId: !Sub [\"abc\", {}]\n      RedrivePolicy:\n        Fn::Sub:\n          - \"a${!b}\"\n          - {x: 1}\nOutputs:\n  O:\n    Value: !Sub [\"plain\", {a: b}]\n";
         let w = "'Fn::Sub' isn't needed because there are no variables";
-        // KmsMasterKeyId: 'abc' fails the key pattern, so cfn-lint reports W1031 (not ported) and no W1020
+        // KmsMasterKeyId: 'abc' fails the key pattern, so cfn-lint reports W1031 (not ported) and no W1020; the two-item
+        // form sits on the key above (13:7, cfn-lint 1.63 hands W1020 the whole value)
         // cfn-lint also reports 2:3 (an item of a condition's Fn::Equals): this engine does not reach that `Fn::Sub`
         // yet (missed, not extra). 19:5 is an output Value, reached since E6001 opens `Outputs/*`.
-        let want: Vec<String> = ["14:9:14:16", "19:5:19:10", "7:7:7:16", "8:7:8:19", "10:11:10:14"].iter().map(|p| format!("{p}:{w}")).collect();
+        let want: Vec<String> = ["13:7:13:20", "19:5:19:10", "7:7:7:16", "8:7:8:19", "10:11:10:14"].iter().map(|p| format!("{p}:{w}")).collect();
         let mut want = want;
         want.sort();
         assert_eq!(lint(y, "W1020"), want);

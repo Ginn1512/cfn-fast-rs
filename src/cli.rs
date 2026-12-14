@@ -8,7 +8,7 @@ use std::io::{IsTerminal, Read, Write};
 
 const HELP: &str = include_str!("../data/help.txt");
 // The one deliberate difference from cfn-lint's output: cfnrs says what it is, and which cfn-lint it reproduces.
-const VERSION: &str = concat!("cfnrs ", env!("CARGO_PKG_VERSION"), " (answers as cfn-lint 1.61.0)");
+const VERSION: &str = concat!("cfnrs ", env!("CARGO_PKG_VERSION"), " (answers as cfn-lint 1.63.0)");
 
 #[derive(Clone, Copy, PartialEq)]
 enum N {

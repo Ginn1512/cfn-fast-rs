@@ -3,8 +3,8 @@ stdin:
 code: 2
 ---
 <?xml version="1.0" ?>
-<testsuites disabled="0" errors="0" failures="0" tests="330" time="0.0">
-	<testsuite disabled="0" errors="0" failures="0" name="CloudFormation Lint" skipped="330" tests="330" time="0">
+<testsuites disabled="0" errors="0" failures="0" tests="333" time="0.0">
+	<testsuite disabled="0" errors="0" failures="0" name="CloudFormation Lint" skipped="333" tests="333" time="0">
 		<testcase name="E4002 Validate the configuration of the Metadata section">
 			<skipped type="skipped" message="Ignored rule"/>
 		</testcase>
@@ -141,6 +141,9 @@ code: 2
 			<skipped type="skipped" message="Ignored rule"/>
 		</testcase>
 		<testcase name="I6010 Output limit">
+			<skipped type="skipped" message="Ignored rule"/>
+		</testcase>
+		<testcase name="E6103 Validate that output export names are unique">
 			<skipped type="skipped" message="Ignored rule"/>
 		</testcase>
 		<testcase name="E6102 Validate that output exports have values of strings">
@@ -347,7 +350,7 @@ code: 2
 		<testcase name="W3687 Validate that ports aren't specified for certain protocols">
 			<skipped type="skipped" message="Ignored rule"/>
 		</testcase>
-		<testcase name="W3698 VirtualName is ignored when Ebs is specified">
+		<testcase name="W3698 Lower precedence block device mapping properties are ignored">
 			<skipped type="skipped" message="Ignored rule"/>
 		</testcase>
 		<testcase name="W3672 Validate block device mappings that are only checked at launch">
@@ -363,6 +366,9 @@ code: 2
 			<skipped type="skipped" message="Ignored rule"/>
 		</testcase>
 		<testcase name="W3700 Non-standard Domain values are converted to vpc">
+			<skipped type="skipped" message="Ignored rule"/>
+		</testcase>
+		<testcase name="E3732 Prefix list entries exceed MaxEntries">
 			<skipped type="skipped" message="Ignored rule"/>
 		</testcase>
 		<testcase name="E3688 Validate that to and from ports are both -1">
@@ -507,6 +513,9 @@ code: 2
 			<skipped type="skipped" message="Ignored rule"/>
 		</testcase>
 		<testcase name="E3704 Validate TransitEncryptionEnabled is set when using Valkey engine">
+			<skipped type="skipped" message="Ignored rule"/>
+		</testcase>
+		<testcase name="E3733 ConfigurationEndPoint is only available on clustered replication groups">
 			<skipped type="skipped" message="Ignored rule"/>
 		</testcase>
 		<testcase name="E3026 Check Elastic Cache Redis Cluster settings">

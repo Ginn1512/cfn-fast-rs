@@ -318,7 +318,10 @@ impl<'t> Walk<'t> {
         path.pop();
     }
 
-    fn condition(&mut self, v: &'t Node, path: &[Seg<'t>], rule: &'static str) {
+    fn condition(&mut self, v: &'t Node, path: &[Seg<'t>], _rule: &'static str) {
+        // cfn-lint 1.63 `Condition.validate` stamps its errors with E8007 before the enclosing Fn::And/Or/Not or the
+        // Conditions section rule can rewrite them (1.61 reported them as E8004/E8005/E8006/E8001)
+        let rule = "E8007";
         if condition_function(v).is_some() || self.handed_off(v, path) {
             return;
         }
@@ -733,9 +736,9 @@ fn rules_bool_item<'t>(t: &'t Node, item: &'t Node, path: &[Seg<'t>], rule: &'st
                 }
                 let list: Vec<String> = names.iter().map(|n| crate::load::py_repr(n)).collect();
                 let mut e = crate::schema::VError::new(format!("{} is not one of [{}]", crate::load::py_repr(&name), list.join(", ")));
-                e.rule = Some(rule);
+                e.rule = Some("E8007");
                 e.path.push_back(Seg::Key(&item.entries()[0]));
-                crate::rules_schema::convert_as(&e, path, t, rule, out);
+                crate::rules_schema::convert_as(&e, path, t, "E8007", out);
                 return;
             }
             _ => format!("{} is not of type 'boolean'", py(item).repr()),
