@@ -535,7 +535,18 @@ fn w3698<'t>(inst: Inst<'t>) -> Vec<VError<'t>> {
     }
     // a null value is dropped by `evolve_from_instance` (cfn-lint 1.63, PC lot 205 lo/021903 `"Ebs": null`)
     let present: Vec<(&str, &'t (Node, Node))> = PRECEDENCE.iter().filter_map(|k| last(inst.node, k).filter(|(_, v)| !matches!(py(v), Py::None)).map(|e| (*k, e))).collect();
-    if present.iter().any(|(_, (_, v))| v.entries().iter().any(|(k, _)| k.as_str() == Some("Fn::If"))) {
+    // a key is in every scenario unless an `Fn::If` branch can drop it (`AWS::NoValue`, null): those are not ported
+    fn may_vanish(v: &Node) -> bool {
+        if matches!(py(v), Py::None) {
+            return true;
+        }
+        match v.entries() {
+            [(k, r)] if k.as_str() == Some("Ref") => r.as_str() == Some("AWS::NoValue"),
+            [(k, args)] if k.as_str() == Some("Fn::If") => !args.is_seq() || args.items().len() != 3 || args.items()[1..].iter().any(may_vanish),
+            _ => false,
+        }
+    }
+    if present.iter().any(|(_, (_, v))| v.entries().iter().any(|(k, _)| k.as_str() == Some("Fn::If")) && may_vanish(v)) {
         return Vec::new();
     }
     let Some((first, _)) = present.first() else { return Vec::new() };
