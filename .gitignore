@@ -1,2 +1,4 @@
 target/
 corpus-eco/
+__pycache__/
+*.pyc
