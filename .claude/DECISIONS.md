@@ -3,6 +3,8 @@
 - 15/12: "Còn lại toàn bộ mọi thứ pro giúp mình nhé. Phải thật hiệu quả." Claude phải tự dùng mọi skill và giác
   quan (xem ảnh, xem khung video, nghe, chạy thử, đọc log CI) mà không đợi anh bảo. Đăng crates.io, Marketplace
   và bài ra mắt vẫn do anh bấm; Claude chuẩn bị sẵn.
+- 15/12: "Không lo hạn mức." Đừng tiết kiệm hạn mức Claude bằng cách làm ẩu: đọc đủ, kiểm đủ, dùng agent khi
+  cần. Luật 11/12 "tiết kiệm token là luật số 1" hết hiệu lực. Máy vẫn làm việc nặng lặp lại vì nhanh hơn.
 - 15/12: Mỗi dự án một phiên. CFN-Fast-RS chỉ làm trên repo này; repo này là nguồn sự thật duy nhất.
 - 14/12: Bước nào anh phải bấm thì đưa sẵn chữ cho từng ô. Claude tự làm mọi thứ không cần tài khoản anh.
 - 13/12: Ra bản ngay, sau đó mỗi tuần một bản. Anh tự đăng bài ra mắt bằng tài khoản anh.
@@ -10,7 +12,7 @@
 - 13/12: Không bao giờ để mất tài nguyên miễn phí (PC, Oracle, Kaggle, Drive).
 - 12/12: Tên CFN-Fast-RS, gói cfn-fast-rs, lệnh cfnrs. README giữ thước "hơn mọi mặt": dung lượng cài,
   khởi động, bộ nhớ đỉnh, tốc độ với 1 tệp, nhiều tệp và một template 1 MB, số luật khớp, dòng thừa, dòng sót.
-- 11/12: Tiết kiệm token là luật số 1: máy làm việc nặng, không đọc lại tệp dài.
+- ~~11/12: Tiết kiệm token là luật số 1: máy làm việc nặng, không đọc lại tệp dài.~~ Thay bằng điều 15/12 dưới.
 - 09/12: Chạy cả trên macOS. Hướng phân phối: PyPI wheel, npm, Docker; máy tự theo mỗi bản cfn-lint mới.
 - 08/12: Cho cài wheel trong lồng, dùng PC và GPU; cho dùng `aws cloudformation validate-template` trong lồng để so.
 - 07/12: Viết lại cfn-lint bằng Rust. Khớp tối đa, không sót, 0 dòng thừa, cách REA, cùng thư viện libyaml.

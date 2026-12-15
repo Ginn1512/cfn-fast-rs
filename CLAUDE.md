@@ -51,7 +51,9 @@ The one rule: its output is cfn-lint 1.63.0's output (same lines, order, exit co
 - When a step needs the maintainer (publish a release, a token, an account, a public post), add it to
   "Chờ anh" in STATE.md with ready-to-paste text for every field, tell them once, and carry on with the next
   item that does not need them. Never stop and wait; never say you will do something you cannot.
-- Save tokens: read files in parts, give heavy repeated work to scripts and machines.
+- Do not worry about Claude usage limits (maintainer, 15/12: "Không lo hạn mức"). Never cut a read, a check
+  or a test short to save tokens; the old 11/12 rule "saving tokens is rule number 1" no longer holds. Still give
+  heavy repeated work to scripts and machines, because that is faster.
 - Never stop or restart a long run (mutation batches, PC or Oracle jobs) without first checking its status.
 
 ## Hard rules
