@@ -1,0 +1,5 @@
+list.json:7:6:7:16:W1019:Parameter 'A' not used in 'Fn::Sub'
+list.json:7:6:7:16:W1019:Parameter 'B' not used in 'Fn::Sub'
+list.json:7:6:7:16:W1020:'Fn::Sub' isn't needed because there are no variables
+list.json:33:7:33:14:W1019:Parameter 'Q' not used in 'Fn::Sub'
+list.json:33:7:33:14:W1020:'Fn::Sub' isn't needed because there are no variables

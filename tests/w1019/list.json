@@ -1,0 +1,46 @@
+{
+ "Resources": {
+  "B": {
+   "Type": "AWS::S3::Bucket",
+   "Properties": {
+    "BucketName": {
+     "Fn::Join": [
+      "",
+      [
+       {
+        "Fn::Sub": [
+         "abc",
+         {
+          "A": "x"
+         }
+        ]
+       },
+       {
+        "Fn::Sub": [
+         "${A}",
+         {
+          "A": "x",
+          "B": "y"
+         }
+        ]
+       }
+      ]
+     ]
+    },
+    "Tags": [
+     {
+      "Key": "k",
+      "Value": {
+       "Fn::Sub": [
+        "v",
+        {
+         "Q": "1"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ }
+}
