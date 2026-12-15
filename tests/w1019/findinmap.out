@@ -1,0 +1,4 @@
+findinmap.json:1:261:1:304:E7001:'{"To":"Json","String":"Function"}' does not match any of the regexes: '^[a-zA-Z0-9]+$'
+findinmap.json:1:461:1:476:W1019:Parameter 'Other' not used in 'Fn::Sub'
+findinmap.json:1:433:1:445:W3696:Resource type 'AWS::AppMesh::Mesh' is from a service that will be shut down on 2026-09-30. Plan to migrate to an alternative
+findinmap.json:1:698:1:710:W3696:Resource type 'AWS::AppMesh::Mesh' is from a service that will be shut down on 2026-09-30. Plan to migrate to an alternative

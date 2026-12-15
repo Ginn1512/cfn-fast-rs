@@ -18,9 +18,9 @@ use crate::schema::{Ctx, Inst, Json, Py, Seg, VError, Validator, is_function, py
 use std::collections::HashSet;
 
 /// Ported, off by default until 0 extra on every corpus (see `rules::unproven`).
-pub const UNPROVEN: [&str; 1] = ["W1019"];
+pub const UNPROVEN: [&str; 0] = [];
 /// 0 extra on the fixtures, the public templates, the mutants and the run with every rule on (cfn-lint 1.61.0).
-pub const PROVEN: [&str; 21] = ["E1050", "W2030", "W6001", "E1027", "W1100", "W1101", "W1051", "W1031", "W1020", "W8003", "W1030", "W1032", "W1033", "W1034", "W1035", "W1036", "I1022", "W1053", "W1054", "W1001", "W1028"];
+pub const PROVEN: [&str; 22] = ["W1019", "E1050", "W2030", "W6001", "E1027", "W1100", "W1101", "W1051", "W1031", "W1020", "W8003", "W1030", "W1032", "W1033", "W1034", "W1035", "W1036", "I1022", "W1053", "W1054", "W1001", "W1028"];
 
 pub fn reported(rule: &str) -> bool {
     PROVEN.contains(&rule) || (crate::rules::unproven() && UNPROVEN.contains(&rule))
@@ -116,10 +116,21 @@ pub fn fn_sub<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, base: 
         return base;
     }
     // the two-item form's findings name no node of the mapping (`[1, key, 'Fn::Sub']`, `[0, 'Fn::Sub']`): they sit
-    // on the key above it; under a list item (`Fn::Join`...) where they land is not ported, left silent
-    if map.is_some() && !matches!(ctx.path.last(), Some(Seg::Key(_))) {
+    // on the key above it; under a list item (`Fn::Join`, `Fn::FindInMap`...) on the last key of the path (pc-209
+    // lo/012754: `"Fn::FindInMap"`), given as `path_override` (read once the error's own path is not empty)
+    let above: Option<Box<[Seg<'t>]>> = match ctx.path.iter().rposition(|p| matches!(p, Seg::Key(_))) {
+        Some(j) if map.is_some() && j + 1 < ctx.path.len() => Some(ctx.path[..=j].to_vec().into_boxed_slice()),
+        _ => None,
+    };
+    if map.is_some() && !matches!(ctx.path.last(), Some(Seg::Key(_))) && above.is_none() {
         return base;
     }
+    let place = |e: &mut VError<'t>| {
+        if let Some(a) = &above {
+            e.path.push_back(Seg::Index(1));
+            e.path_override = Some(a.clone());
+        }
+    };
     let mut out = Vec::new();
     // W1019 (`SubParametersUsed`, cfn-lint 1.63 hands it the whole value): each key of the map that no `${...}` of the
     // string names; its path `[1, key, 'Fn::Sub']` names no node of the mapping, so it sits on the key above
@@ -139,6 +150,7 @@ pub fn fn_sub<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, base: 
                 let mut e = VError::new(format!("Parameter {shown} not used in 'Fn::Sub'"));
                 e.keyword = Some("fn_sub".into());
                 e.rule = Some("W1019");
+                place(&mut e);
                 out.push(e);
             }
         }
@@ -166,6 +178,7 @@ pub fn fn_sub<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, base: 
     }
     e.keyword = Some("fn_sub".into());
     e.rule = Some("W1020");
+    place(&mut e);
     out.push(e);
     out
 }
@@ -1424,6 +1437,20 @@ mod tests {
         let mut want = want;
         want.sort();
         assert_eq!(lint(y, "W1020"), want);
+    }
+
+    #[test]
+    fn sub_two_items_under_a_list() {
+        // tests/w1019/*.out: cfn-lint 1.63.0 (-f parseable). The two-item form's findings sit on the last key of the
+        // path: `"Fn::Join"` above a list, `"Value"` of a tag; findinmap: a mutant of pc-209 (lo/012754), `Fn::Sub` as a
+        // `Fn::FindInMap` key under `AWS::LanguageExtensions` lands on `"Fn::FindInMap"`
+        for (y, out) in [(include_str!("../tests/w1019/list.json"), include_str!("../tests/w1019/list.out")), (include_str!("../tests/w1019/findinmap.json"), include_str!("../tests/w1019/findinmap.out"))] {
+            for rule in ["W1019", "W1020"] {
+                let mut want: Vec<String> = out.lines().map(|l| l.splitn(7, ':').collect::<Vec<_>>()).filter(|p| p[5] == rule).map(|p| format!("{}:{}:{}:{}:{}", p[1], p[2], p[3], p[4], p[6])).collect();
+                want.sort();
+                assert_eq!(lint(y, rule), want, "{rule}");
+            }
+        }
     }
 
     #[test]
