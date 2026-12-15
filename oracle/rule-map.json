@@ -1,0 +1,4254 @@
+[
+ {
+  "file": "rules/metadata/CfnLint.py",
+  "class": "CfnLint",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 19,
+  "id": "W4005",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/metadata/Configuration.py",
+  "class": "Configuration",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 17,
+  "id": "E4002",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/metadata/ContextMissing.py",
+  "class": "ContextMissing",
+  "bases": [
+   "ContextRuleMixin",
+   "CloudFormationLintRule"
+  ],
+  "lines": 85,
+  "id": "I4010",
+  "methods": [
+   "__init__",
+   "match",
+   "_significant_resources",
+   "_extra_low_value_types",
+   "_resource_aggregate"
+  ]
+ },
+ {
+  "file": "rules/metadata/ContextMissingWhy.py",
+  "class": "ContextMissingWhy",
+  "bases": [
+   "ContextRuleMixin",
+   "CloudFormationLintRule"
+  ],
+  "lines": 39,
+  "id": "W4011",
+  "methods": [
+   "match"
+  ]
+ },
+ {
+  "file": "rules/metadata/ContextSchemaViolation.py",
+  "class": "ContextSchemaViolation",
+  "bases": [
+   "ContextRuleMixin",
+   "CloudFormationLintRule"
+  ],
+  "lines": 40,
+  "id": "W4012",
+  "methods": [
+   "match",
+   "_schema_matches"
+  ]
+ },
+ {
+  "file": "rules/metadata/InterfaceConfiguration.py",
+  "class": "InterfaceConfiguration",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 17,
+  "id": "E4001",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/metadata/InterfaceParameterExists.py",
+  "class": "InterfaceParameterExists",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 23,
+  "id": "W4001",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/conditions/And.py",
+  "class": "And",
+  "bases": [
+   "BaseFn"
+  ],
+  "lines": 26,
+  "id": "E8004",
+  "methods": [
+   "message",
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/conditions/Condition.py",
+  "class": "Condition",
+  "bases": [
+   "BaseFn"
+  ],
+  "lines": 44,
+  "id": "E8007",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/conditions/Configuration.py",
+  "class": "Configuration",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 48,
+  "id": "E8001",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/conditions/Equals.py",
+  "class": "Equals",
+  "bases": [
+   "BaseFn"
+  ],
+  "lines": 34,
+  "id": "E8003",
+  "methods": [
+   "__init__",
+   "fn_equals"
+  ]
+ },
+ {
+  "file": "rules/conditions/EqualsIsUseful.py",
+  "class": "EqualsIsUseful",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 54,
+  "id": "W8003",
+  "methods": [
+   "equals_is_useful"
+  ]
+ },
+ {
+  "file": "rules/conditions/Exists.py",
+  "class": "Exists",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 19,
+  "id": "E8002",
+  "methods": [
+   "cfncondition"
+  ]
+ },
+ {
+  "file": "rules/conditions/Not.py",
+  "class": "Not",
+  "bases": [
+   "BaseFn"
+  ],
+  "lines": 26,
+  "id": "E8005",
+  "methods": [
+   "message",
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/conditions/Or.py",
+  "class": "Or",
+  "bases": [
+   "BaseFn"
+  ],
+  "lines": 26,
+  "id": "E8006",
+  "methods": [
+   "message",
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/conditions/Used.py",
+  "class": "Used",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 51,
+  "id": "W8001",
+  "methods": [
+   "match"
+  ]
+ },
+ {
+  "file": "rules/transforms/Configuration.py",
+  "class": "Configuration",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 20,
+  "id": "E1005",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/parameter_files/Configuration.py",
+  "class": "Configuration",
+  "bases": [
+   "BaseJsonSchema"
+  ],
+  "lines": 9,
+  "id": "E0200",
+  "methods": []
+ },
+ {
+  "file": "rules/parameters/AllowedPattern.py",
+  "class": "AllowedPattern",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 30,
+  "id": "I2003",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/parameters/ApproachingMaxLength.py",
+  "class": "ApproachingMaxLength",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 11,
+  "id": "I2011",
+  "methods": []
+ },
+ {
+  "file": "rules/parameters/ApproachingMaxProperties.py",
+  "class": "LimitNumber",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 10,
+  "id": "I2010",
+  "methods": []
+ },
+ {
+  "file": "rules/parameters/Configuration.py",
+  "class": "Configuration",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 61,
+  "id": "E2001",
+  "methods": [
+   "__init__",
+   "_pattern_properties",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/parameters/Default.py",
+  "class": "Default",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 148,
+  "id": "E2015",
+  "methods": [
+   "check_allowed_pattern",
+   "check_min_value",
+   "check_max_value",
+   "check_allowed_values",
+   "check_min_length",
+   "check_max_length",
+   "match_default_value",
+   "is_list",
+   "match"
+  ]
+ },
+ {
+  "file": "rules/parameters/DynamicReferenceSecret.py",
+  "class": "DynamicReferenceSecret",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 46,
+  "id": "W1011",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/parameters/Enum.py",
+  "class": "Enum",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 27,
+  "id": "W2030",
+  "methods": [
+   "enum",
+   "enumCaseInsensitive"
+  ]
+ },
+ {
+  "file": "rules/parameters/MaxProperties.py",
+  "class": "LimitNumber",
+  "bases": [
+   "ParentMaxProperties"
+  ],
+  "lines": 13,
+  "id": "E2010",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/parameters/NoEcho.py",
+  "class": "NoEcho",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 40,
+  "id": "W2010",
+  "methods": [
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/parameters/NumberRange.py",
+  "class": "NumberRange",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 16,
+  "id": "W3034",
+  "methods": [
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/parameters/Pattern.py",
+  "class": "Pattern",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 8,
+  "id": "E2003",
+  "methods": []
+ },
+ {
+  "file": "rules/parameters/PropertyNames.py",
+  "class": "PropertyNames",
+  "bases": [
+   "ParentPropertyNames"
+  ],
+  "lines": 15,
+  "id": "E2011",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/parameters/Types.py",
+  "class": "Types",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 56,
+  "id": "E2002",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/parameters/UnsupportedParameterType.py",
+  "class": "UnsupportedParameterType",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 46,
+  "id": "W2002",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/parameters/Used.py",
+  "class": "Used",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 44,
+  "id": "W2001",
+  "methods": [
+   "match"
+  ]
+ },
+ {
+  "file": "rules/parameters/ValuePattern.py",
+  "class": "ValuePattern",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 22,
+  "id": "W2031",
+  "methods": [
+   "pattern"
+  ]
+ },
+ {
+  "file": "rules/templates/ApproachingLimitDescription.py",
+  "class": "ApproachingLimitDescription",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 23,
+  "id": "I1003",
+  "methods": [
+   "__init__",
+   "maxLength"
+  ]
+ },
+ {
+  "file": "rules/templates/ApproachingLimitSize.py",
+  "class": "LimitSize",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 33,
+  "id": "I1002",
+  "methods": [
+   "match"
+  ]
+ },
+ {
+  "file": "rules/templates/Description.py",
+  "class": "Description",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 22,
+  "id": "E1004",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/templates/LimitDescription.py",
+  "class": "LimitDescription",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 33,
+  "id": "E1003",
+  "methods": [
+   "__init__",
+   "maxLength"
+  ]
+ },
+ {
+  "file": "rules/templates/LimitSize.py",
+  "class": "LimitSize",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 29,
+  "id": "E1002",
+  "methods": [
+   "match"
+  ]
+ },
+ {
+  "file": "rules/outputs/ApproachingMaxLength.py",
+  "class": "ApproachingMaxLength",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 10,
+  "id": "I6011",
+  "methods": []
+ },
+ {
+  "file": "rules/outputs/ApproachingMaxProperties.py",
+  "class": "ApproachingLimitNumber",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 10,
+  "id": "I6010",
+  "methods": []
+ },
+ {
+  "file": "rules/outputs/Condition.py",
+  "class": "Condition",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 26,
+  "id": "E6005",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/outputs/Configuration.py",
+  "class": "Configuration",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 53,
+  "id": "E6001",
+  "methods": [
+   "__init__",
+   "_pattern_properties",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/outputs/Export.py",
+  "class": "Export",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 25,
+  "id": "E6102",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/outputs/ExportUnique.py",
+  "class": "ExportUnique",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 75,
+  "id": "E6103",
+  "methods": [
+   "_conditions_can_both_be_true",
+   "match"
+  ]
+ },
+ {
+  "file": "rules/outputs/ImportValue.py",
+  "class": "ImportValue",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 26,
+  "id": "W6001",
+  "methods": [
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/outputs/MaxLength.py",
+  "class": "PropertyNames",
+  "bases": [
+   "ParentPropertyNames"
+  ],
+  "lines": 11,
+  "id": "E6011",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/outputs/MaxProperties.py",
+  "class": "MaxProperties",
+  "bases": [
+   "ParentMaxProperties"
+  ],
+  "lines": 13,
+  "id": "E6010",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/outputs/Required.py",
+  "class": "Required",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 8,
+  "id": "E6002",
+  "methods": []
+ },
+ {
+  "file": "rules/outputs/Type.py",
+  "class": "Type",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 8,
+  "id": "E6003",
+  "methods": []
+ },
+ {
+  "file": "rules/outputs/Value.py",
+  "class": "Value",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 58,
+  "id": "E6101",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/formats/AcmCertificateArn.py",
+  "class": "AcmCertificateArn",
+  "bases": [
+   "FormatKeyword"
+  ],
+  "lines": 12,
+  "id": "E1159",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/formats/Format.py",
+  "class": "Format",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 33,
+  "id": "E1103",
+  "methods": [
+   "format"
+  ]
+ },
+ {
+  "file": "rules/formats/IamRoleArn.py",
+  "class": "IamRoleArn",
+  "bases": [
+   "FormatKeyword"
+  ],
+  "lines": 12,
+  "id": "E1156",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/formats/IamRoleName.py",
+  "class": "IamRoleName",
+  "bases": [
+   "FormatKeyword"
+  ],
+  "lines": 21,
+  "id": "E1165",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/formats/ImageId.py",
+  "class": "ImageId",
+  "bases": [
+   "FormatKeyword"
+  ],
+  "lines": 32,
+  "id": "E1152",
+  "methods": [
+   "__init__",
+   "format"
+  ]
+ },
+ {
+  "file": "rules/formats/KmsAliasName.py",
+  "class": "KmsAliasName",
+  "bases": [
+   "FormatKeyword"
+  ],
+  "lines": 12,
+  "id": "E1164",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/formats/KmsKeyArn.py",
+  "class": "KmsKeyArn",
+  "bases": [
+   "FormatKeyword"
+  ],
+  "lines": 12,
+  "id": "E1157",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/formats/KmsKeyId.py",
+  "class": "KmsKeyId",
+  "bases": [
+   "FormatKeyword"
+  ],
+  "lines": 18,
+  "id": "E1162",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/formats/LambdaFunctionArn.py",
+  "class": "LambdaFunctionArn",
+  "bases": [
+   "FormatKeyword"
+  ],
+  "lines": 12,
+  "id": "E1160",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/formats/LogGroupName.py",
+  "class": "LogGroupName",
+  "bases": [
+   "FormatKeyword"
+  ],
+  "lines": 11,
+  "id": "E1155",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/formats/S3BucketName.py",
+  "class": "S3BucketName",
+  "bases": [
+   "FormatKeyword"
+  ],
+  "lines": 28,
+  "id": "E1161",
+  "methods": [
+   "__init__",
+   "format"
+  ]
+ },
+ {
+  "file": "rules/formats/SecurityGroupId.py",
+  "class": "SecurityGroupId",
+  "bases": [
+   "FormatKeyword"
+  ],
+  "lines": 15,
+  "id": "E1150",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/formats/SecurityGroupName.py",
+  "class": "SecurityGroupName",
+  "bases": [
+   "FormatKeyword"
+  ],
+  "lines": 12,
+  "id": "E1153",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/formats/SnsTopicArn.py",
+  "class": "SnsTopicArn",
+  "bases": [
+   "FormatKeyword"
+  ],
+  "lines": 12,
+  "id": "E1158",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/formats/SubnetId.py",
+  "class": "SubnetId",
+  "bases": [
+   "FormatKeyword"
+  ],
+  "lines": 12,
+  "id": "E1154",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/formats/VpcId.py",
+  "class": "VpcId",
+  "bases": [
+   "FormatKeyword"
+  ],
+  "lines": 12,
+  "id": "E1151",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/rules/Assert.py",
+  "class": "Assert",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 27,
+  "id": "E1701",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/rules/Configuration.py",
+  "class": "Configuration",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 63,
+  "id": "E1700",
+  "methods": [
+   "__init__",
+   "_additional_properties",
+   "_pattern_properties",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/rules/RuleCondition.py",
+  "class": "RuleCondition",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 27,
+  "id": "E1702",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/errors/config.py",
+  "class": "ConfigError",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 6,
+  "id": "E0003",
+  "methods": []
+ },
+ {
+  "file": "rules/errors/parse.py",
+  "class": "ParseError",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 8,
+  "id": "E0000",
+  "methods": []
+ },
+ {
+  "file": "rules/errors/rule.py",
+  "class": "RuleError",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 8,
+  "id": "E0002",
+  "methods": []
+ },
+ {
+  "file": "rules/errors/transform.py",
+  "class": "TransformError",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 8,
+  "id": "E0001",
+  "methods": []
+ },
+ {
+  "file": "rules/resources/ApproachingMaxLength.py",
+  "class": "ApproachingMaxLength",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 11,
+  "id": "I3012",
+  "methods": []
+ },
+ {
+  "file": "rules/resources/ApproachingMaxProperties.py",
+  "class": "ApproachingMaxProperties",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 10,
+  "id": "I3010",
+  "methods": []
+ },
+ {
+  "file": "rules/resources/BothUpdateReplacePolicyDeletionPolicyNeeded.py",
+  "class": "UpdateReplacePolicyDeletionPolicy",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 38,
+  "id": "W3011",
+  "methods": [
+   "__init__",
+   "message",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/CfnInit.py",
+  "class": "CfnInit",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 28,
+  "id": "E3009",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/CircularDependency.py",
+  "class": "CircularDependency",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 129,
+  "id": "E3004",
+  "methods": [
+   "_dependency_graph",
+   "match"
+  ]
+ },
+ {
+  "file": "rules/resources/Condition.py",
+  "class": "Condition",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 26,
+  "id": "E3015",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/Configuration.py",
+  "class": "ServerlessAdditionalProperties",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 18,
+  "id": "W3001",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/Configuration.py",
+  "class": "Configuration",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 77,
+  "id": "E3001",
+  "methods": [
+   "__init__",
+   "_pattern_properties",
+   "_is_serverless_additional_property",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/CreationPolicy.py",
+  "class": "CreationPolicy",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 96,
+  "id": "E3055",
+  "methods": [
+   "__init__",
+   "_get_schema",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/DeletionPolicy.py",
+  "class": "DeletionPolicy",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 39,
+  "id": "E3035",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/DependsOn.py",
+  "class": "DependsOn",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 55,
+  "id": "E3005",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/DependsOnObsolete.py",
+  "class": "DependsOnObsolete",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 37,
+  "id": "W3005",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/GlobalsTransform.py",
+  "class": "GlobalsTransform",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 165,
+  "id": "E3724",
+  "methods": [
+   "__init__",
+   "message",
+   "_iter_errors",
+   "validate",
+   "match"
+  ]
+ },
+ {
+  "file": "rules/resources/HardCodedArnProperties.py",
+  "class": "HardCodedArnProperties",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 121,
+  "id": "I3042",
+  "methods": [
+   "__init__",
+   "_match_values",
+   "match_values",
+   "match"
+  ]
+ },
+ {
+  "file": "rules/resources/Lifecycle.py",
+  "class": "ResourceLifecycle",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 70,
+  "id": "E3710",
+  "methods": [
+   "__init__",
+   "lifecycle"
+  ]
+ },
+ {
+  "file": "rules/resources/LifecycleMaintenance.py",
+  "class": "ResourceLifecycleMaintenance",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 11,
+  "id": "W3697",
+  "methods": []
+ },
+ {
+  "file": "rules/resources/LifecycleSunset.py",
+  "class": "ResourceLifecycleSunset",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 9,
+  "id": "W3696",
+  "methods": []
+ },
+ {
+  "file": "rules/resources/MaxProperties.py",
+  "class": "MaxProperties",
+  "bases": [
+   "ParentMaxProperties"
+  ],
+  "lines": 32,
+  "id": "E3010",
+  "methods": [
+   "__init__",
+   "_over_limit_message",
+   "_count_properties"
+  ]
+ },
+ {
+  "file": "rules/resources/Metadata.py",
+  "class": "Metadata",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 61,
+  "id": "E3028",
+  "methods": [
+   "__init__",
+   "_properties",
+   "_additional_properties",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/Modules.py",
+  "class": "Modules",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 70,
+  "id": "E5001",
+  "methods": [
+   "match",
+   "check_policy",
+   "check_tags",
+   "check_metadata_keys"
+  ]
+ },
+ {
+  "file": "rules/resources/PreviousGenerationInstanceType.py",
+  "class": "PreviousGenerationInstanceType",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 90,
+  "id": "I3100",
+  "methods": [
+   "match",
+   "__is_previous_generation_instance_type"
+  ]
+ },
+ {
+  "file": "rules/resources/PrimaryIdentifiers.py",
+  "class": "PrimaryIdentifiers",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 164,
+  "id": "E3019",
+  "methods": [
+   "__init__",
+   "_merge_conditions",
+   "_validate_resource_type_uniqueness",
+   "match"
+  ]
+ },
+ {
+  "file": "rules/resources/PropertyNames.py",
+  "class": "MaxLength",
+  "bases": [
+   "ParentPropertyNames"
+  ],
+  "lines": 13,
+  "id": "E3011",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/ResourceType.py",
+  "class": "ResourceType",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 43,
+  "id": "E3006",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/RetentionPeriodOnResourceTypesWithAutoExpiringContent.py",
+  "class": "RetentionPeriodOnResourceTypesWithAutoExpiringContent",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 126,
+  "id": "I3013",
+  "methods": [
+   "__init__",
+   "message",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/ServerlessTransform.py",
+  "class": "ServerlessTransform",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 30,
+  "id": "E3038",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/ServerlessTransformAttributes.py",
+  "class": "ServerlessTransformAttributes",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 32,
+  "id": "E3066",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/UniqueNames.py",
+  "class": "UniqueNames",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 19,
+  "id": "E3007",
+  "methods": [
+   "match"
+  ]
+ },
+ {
+  "file": "rules/resources/UpdateReplacePolicy.py",
+  "class": "UpdateReplacePolicy",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 38,
+  "id": "E3036",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/UpdateReplacePolicyDeletionPolicyOnStatefulResourceTypes.py",
+  "class": "UpdateReplacePolicyDeletionPolicyOnStatefulResourceTypes",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 44,
+  "id": "I3011",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/redshift/ClusterNodeTypeEnum.py",
+  "class": "ClusterNodeTypeEnum",
+  "bases": [
+   "CfnLintJsonSchemaRegional"
+  ],
+  "lines": 17,
+  "id": "E3667",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/cloudformation/NestedStackParameters.py",
+  "class": "NestedStackParameters",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 193,
+  "id": "E3043",
+  "methods": [
+   "__init__",
+   "_get_template_parameters",
+   "_compare_objects",
+   "_is_local_path",
+   "_validate_nested_parameters",
+   "match"
+  ]
+ },
+ {
+  "file": "rules/resources/ectwo/BlockDeviceMappingVirtualName.py",
+  "class": "BlockDeviceMappingVirtualName",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 30,
+  "id": "E3715",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/ectwo/Ebs.py",
+  "class": "Ebs",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 41,
+  "id": "E3671",
+  "methods": [
+   "__init__",
+   "message",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/ectwo/EbsIopsAdjusted.py",
+  "class": "EbsIopsAdjusted",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 27,
+  "id": "W3673",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/ectwo/EbsIopsIgnored.py",
+  "class": "EbsIopsIgnored",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 39,
+  "id": "W3671",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/ectwo/EbsWarning.py",
+  "class": "EbsWarning",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 33,
+  "id": "W3672",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/ectwo/EipDomain.py",
+  "class": "EipDomain",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 29,
+  "id": "W3700",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/ectwo/InstanceImageId.py",
+  "class": "InstanceImageId",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 120,
+  "id": "E3673",
+  "methods": [
+   "__init__",
+   "_get_related_launch_template",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/ectwo/InstanceInstanceTypeEnum.py",
+  "class": "InstanceInstanceTypeEnum",
+  "bases": [
+   "CfnLintJsonSchemaRegional"
+  ],
+  "lines": 23,
+  "id": "E3628",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/ectwo/LaunchTemplateSubnetSecurityGroupVpc.py",
+  "class": "LaunchTemplateSubnetSecurityGroupVpc",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 33,
+  "id": "E3714",
+  "methods": [
+   "__init__",
+   "message",
+   "_clean_error"
+  ]
+ },
+ {
+  "file": "rules/resources/ectwo/PrefixListMaxEntries.py",
+  "class": "PrefixListMaxEntries",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 47,
+  "id": "E3732",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/ectwo/PrivateIpWithNetworkInterface.py",
+  "class": "PrivateIpWithNetworkInterface",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 20,
+  "id": "E3674",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/ectwo/RouteTableAssociation.py",
+  "class": "RouteTableAssociation",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 97,
+  "id": "E3022",
+  "methods": [
+   "__init__",
+   "initialize",
+   "get_values",
+   "check_values",
+   "match"
+  ]
+ },
+ {
+  "file": "rules/resources/ectwo/SecurityGroupAllToAndFromPorts.py",
+  "class": "SecurityGroupAllToAndFromPorts",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 27,
+  "id": "E3688",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/ectwo/SecurityGroupProtocolsAndPortsExclusive.py",
+  "class": "SecurityGroupProtocolsAndPortsExclusive",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 28,
+  "id": "W3687",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/ectwo/SecurityGroupProtocolsAndPortsInclusive.py",
+  "class": "SecurityGroupProtocolsAndPortsInclusive",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 28,
+  "id": "E3687",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/ectwo/VirtualNameEphemeral.py",
+  "class": "VirtualNameIgnored",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 57,
+  "id": "W3698",
+  "methods": [
+   "__init__",
+   "_is_required_xor",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/ectwo/VpcEndpointPrivateDnsDuplicate.py",
+  "class": "VpcEndpointPrivateDnsDuplicate",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 112,
+  "id": "E3064",
+  "methods": [
+   "__init__",
+   "initialize",
+   "_resolve_key",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/ectwo/VpcSubnetCidr.py",
+  "class": "VpcSubnetCidr",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 187,
+  "id": "E3059",
+  "methods": [
+   "__init__",
+   "_validate_subnets",
+   "_create_network",
+   "_resources_via_vpc_id",
+   "_get_vpc_cidrs",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/ectwo/VpcSubnetOverlap.py",
+  "class": "VpcSubnetOverlap",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 110,
+  "id": "E3060",
+  "methods": [
+   "__init__",
+   "initialize",
+   "_validate_subnets",
+   "_create_network",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/ectwo/VpnGatewayType.py",
+  "class": "VpnGatewayType",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 21,
+  "id": "W3703",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/sns/SubscriptionEndpointProtocol.py",
+  "class": "SubscriptionEndpointProtocol",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 22,
+  "id": "W3694",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/dynamodb/AttributeMismatch.py",
+  "class": "AttributeMismatch",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 114,
+  "id": "E3039",
+  "methods": [
+   "__init__",
+   "_get_key_schema_attributes",
+   "_get_attribute_secondary",
+   "check_property_set",
+   "check",
+   "match_resource_properties"
+  ]
+ },
+ {
+  "file": "rules/resources/dynamodb/TableBillingModeExclusive.py",
+  "class": "TableBillingModeExclusive",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 20,
+  "id": "E3638",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/dynamodb/TableBillingModeProvisioned.py",
+  "class": "TableBillingModeProvisioned",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 19,
+  "id": "E3639",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/cloudwatch/AlarmPeriod.py",
+  "class": "AlarmPeriod",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 17,
+  "id": "E3615",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/ecs/FargateCpuMemory.py",
+  "class": "FargateCpuMemory",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 27,
+  "id": "E3047",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/ecs/FargateDeploymentSchedulingStrategy.py",
+  "class": "FargateDeploymentSchedulingStrategy",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 21,
+  "id": "E3044",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/ecs/LogConfiguration.py",
+  "class": "LogConfiguration",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 42,
+  "id": "E3046",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/ecs/ServiceDynamicPorts.py",
+  "class": "ServiceDynamicPorts",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 227,
+  "id": "E3049",
+  "methods": [
+   "__init__",
+   "_filter_resource_name",
+   "_get_service_lb_containers",
+   "_get_service_properties",
+   "_health_check_port_defaults_to_traffic_port",
+   "_get_target_group_properties",
+   "_get_task_containers",
+   "_filter_port_mappings",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/ecs/ServiceFargate.py",
+  "class": "ServiceFargate",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 35,
+  "id": "E3054",
+  "methods": [
+   "__init__",
+   "message",
+   "_clean_error"
+  ]
+ },
+ {
+  "file": "rules/resources/ecs/ServiceFargateLogDriver.py",
+  "class": "ServiceFargateLogDriver",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 38,
+  "id": "E3713",
+  "methods": [
+   "__init__",
+   "message",
+   "_clean_error"
+  ]
+ },
+ {
+  "file": "rules/resources/ecs/ServiceNetworkConfiguration.py",
+  "class": "ServiceNetworkConfiguration",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 18,
+  "id": "E3052",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/ecs/TaskDefinitionAwsVpc.py",
+  "class": "TaskDefinitionAwsVpc",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 62,
+  "id": "E3053",
+  "methods": [
+   "__init__",
+   "_get_port_mappings",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/ecs/TaskDefinitionEssentialContainer.py",
+  "class": "TaskDefinitionEssentialContainer",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 27,
+  "id": "E3042",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/ecs/TaskFargateProperties.py",
+  "class": "TaskFargateProperties",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 30,
+  "id": "E3048",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/sagemaker/ClusterInstanceTypeEnum.py",
+  "class": "ClusterInstanceTypeEnum",
+  "bases": [
+   "CfnLintJsonSchemaRegional"
+  ],
+  "lines": 20,
+  "id": "E3644",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/sagemaker/HostingInstanceTypeEnum.py",
+  "class": "HostingInstanceTypeEnum",
+  "bases": [
+   "CfnLintJsonSchemaRegional"
+  ],
+  "lines": 19,
+  "id": "E3642",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/sagemaker/ProcessingInstanceTypeEnum.py",
+  "class": "ProcessingInstanceTypeEnum",
+  "bases": [
+   "CfnLintJsonSchemaRegional"
+  ],
+  "lines": 23,
+  "id": "E3640",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/sagemaker/TransformInstanceTypeEnum.py",
+  "class": "TransformInstanceTypeEnum",
+  "bases": [
+   "CfnLintJsonSchemaRegional"
+  ],
+  "lines": 19,
+  "id": "E3643",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/sqs/QueueDLQ.py",
+  "class": "QueueDLQ",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 48,
+  "id": "E3502",
+  "methods": [
+   "__init__",
+   "message",
+   "_iter_errors"
+  ]
+ },
+ {
+  "file": "rules/resources/sqs/QueueProperties.py",
+  "class": "QueueProperties",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 34,
+  "id": "E3501",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/fsx/FileSystemStorageCapacity.py",
+  "class": "FileSystemStorageCapacity",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 26,
+  "id": "E3725",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/appstream/FleetInstanceTypeEnum.py",
+  "class": "FleetInstanceTypeEnum",
+  "bases": [
+   "CfnLintJsonSchemaRegional"
+  ],
+  "lines": 17,
+  "id": "E3621",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/certificatemanager/DomainValidationOptions.py",
+  "class": "DomainValidationOptions",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 47,
+  "id": "E3503",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/elb/Certificate.py",
+  "class": "Certificate",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 20,
+  "id": "E3679",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/elasticloadbalancingv2/ListenerCertificate.py",
+  "class": "ListenerCertificate",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 21,
+  "id": "E3676",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/elasticloadbalancingv2/ListenerRuleTargetGroupProtocol.py",
+  "class": "ListenerRuleTargetGroupProtocol",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 33,
+  "id": "E3711",
+  "methods": [
+   "__init__",
+   "message",
+   "_clean_error"
+  ]
+ },
+ {
+  "file": "rules/resources/elasticloadbalancingv2/LoadBalancerApplicationSubnets.py",
+  "class": "LoadBalancerApplicationSubnets",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 17,
+  "id": "E3680",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/elasticloadbalancingv2/TargetGroupHealthCheckProtocolRestrictions.py",
+  "class": "TargetGroupHealthCheckProtocolRestrictions",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 32,
+  "id": "E3684",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/elasticloadbalancingv2/TargetGroupProtocolRestrictions.py",
+  "class": "TargetGroupProtocolRestrictions",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 37,
+  "id": "E3683",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/elasticloadbalancingv2/TargetGroupTargetTypeRestrictions.py",
+  "class": "TargetGroupTargetTypeRestrictions",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 32,
+  "id": "E3681",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/stepfunctions/StateMachineDefinition.py",
+  "class": "StateMachineDefinition",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 308,
+  "id": "E3601",
+  "methods": [
+   "__init__",
+   "_fix_message",
+   "_convert_schema_to_jsonata",
+   "_add_state_level_jsonata",
+   "_clean_schema",
+   "_validate_start_at",
+   "_validate_step",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/codebuild/ProjectS3Location.py",
+  "class": "ProjectS3Location",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 20,
+  "id": "E3636",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/amazonmq/BrokerInstanceTypeEnum.py",
+  "class": "BrokerInstanceTypeEnum",
+  "bases": [
+   "CfnLintJsonSchemaRegional"
+  ],
+  "lines": 17,
+  "id": "E3670",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/apigateway/AuthorizerTtl.py",
+  "class": "AuthorizerTtl",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 30,
+  "id": "E3718",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/apigateway/MethodAuthorizerRestApi.py",
+  "class": "MethodAuthorizerRestApi",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 22,
+  "id": "E3699",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/apigateway/MethodAuthorizerType.py",
+  "class": "MethodAuthorizerType",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 22,
+  "id": "E3708",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/apigateway/RestApiMixingDefinitions.py",
+  "class": "RestApiMixingDefinitions",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 54,
+  "id": "W3660",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/apigateway/RestApiOpenApi.py",
+  "class": "RestApiOpenApi",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 21,
+  "id": "E3660",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/apigateway/StageDeploymentRestApi.py",
+  "class": "StageDeploymentRestApi",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 22,
+  "id": "E3698",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/apigateway/StageMethodSettingsIgnored.py",
+  "class": "StageMethodSettingsIgnored",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 35,
+  "id": "W3705",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/apigateway/StageMethodSettingsResourcePath.py",
+  "class": "StageMethodSettingsResourcePath",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 24,
+  "id": "E3723",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/managedblockchain/NodeNodeConfigurationInstanceTypeEnum.py",
+  "class": "NodeNodeConfigurationInstanceTypeEnum",
+  "bases": [
+   "CfnLintJsonSchemaRegional"
+  ],
+  "lines": 19,
+  "id": "E3617",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/elasticache/CacheClusterCacheNodeTypeEnum.py",
+  "class": "CacheClusterCacheNodeTypeEnum",
+  "bases": [
+   "CfnLintJsonSchemaRegional"
+  ],
+  "lines": 19,
+  "id": "E3647",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/elasticache/CacheClusterEngine.py",
+  "class": "CacheClusterEngine",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 18,
+  "id": "E3695",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/elasticache/CacheClusterFailover.py",
+  "class": "CacheClusterFailover",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 163,
+  "id": "E3026",
+  "methods": [
+   "__init__",
+   "is_cluster_enabled",
+   "_test_cluster_settings",
+   "test_cluster_settings",
+   "_check_ref",
+   "match_resource_properties"
+  ]
+ },
+ {
+  "file": "rules/resources/elasticache/ReplicationGroupConfigurationEndPoint.py",
+  "class": "ReplicationGroupConfigurationEndPoint",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 155,
+  "id": "E3733",
+  "methods": [
+   "__init__",
+   "_is_cluster_enabled",
+   "match_resource_properties"
+  ]
+ },
+ {
+  "file": "rules/resources/elasticache/ReplicationGroupValkeyTransitEncryption.py",
+  "class": "ReplicationGroupValkeyTransitEncryption",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 18,
+  "id": "E3704",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/events/RuleScheduleExpression.py",
+  "class": "RuleScheduleExpression",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 105,
+  "id": "E3027",
+  "methods": [
+   "initialize",
+   "validate",
+   "_check_rate",
+   "_check_cron"
+  ]
+ },
+ {
+  "file": "rules/resources/rds/DbClusterAurora.py",
+  "class": "DbClusterAurora",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 34,
+  "id": "E3693",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/rds/DbClusterAuroraWarning.py",
+  "class": "DbClusterAuroraWarning",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 31,
+  "id": "W3693",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/rds/DbClusterEngineVersion.py",
+  "class": "DbClusterEngineVersion",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 16,
+  "id": "E3690",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/rds/DbClusterEngineVersionDeprecated.py",
+  "class": "DbClusterEngineVersionDeprecated",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 27,
+  "id": "W3690",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/rds/DbClusterInstanceClassEnum.py",
+  "class": "DbClusterInstanceClassEnum",
+  "bases": [
+   "CfnLintJsonSchemaRegional"
+  ],
+  "lines": 29,
+  "id": "E3694",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/rds/DbClusterMonitoring.py",
+  "class": "DbClusterMonitoring",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 25,
+  "id": "E3689",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/rds/DbClusterMultiAz.py",
+  "class": "DbClusterMultiAz",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 50,
+  "id": "E3692",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/rds/DbClusterServerlessExclusive.py",
+  "class": "DbClusterServerlessExclusive",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 31,
+  "id": "E3686",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/rds/DbClusterSnapshotIdentifier.py",
+  "class": "DbClusterSnapshotIdentifier",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 20,
+  "id": "W3688",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/rds/DbClusterSourceDBClusterIdentifier.py",
+  "class": "DbClusterSourceDBClusterIdentifier",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 23,
+  "id": "W3689",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/rds/DbInstanceAuroraExclusive.py",
+  "class": "DbInstanceAuroraExclusive",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 47,
+  "id": "E3682",
+  "methods": [
+   "__init__",
+   "message",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/rds/DbInstanceBackupRetentionPeriod.py",
+  "class": "DbInstanceBackupRetentionPeriod",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 34,
+  "id": "E3719",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/rds/DbInstanceClusterEngine.py",
+  "class": "DbInstanceClusterEngine",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 23,
+  "id": "E3707",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/rds/DbInstanceClusterStorageEncrypted.py",
+  "class": "DbInstanceClusterStorageEncrypted",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 23,
+  "id": "E3709",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/rds/DbInstanceDbInstanceClassEnum.py",
+  "class": "DbInstanceDbInstanceClassEnum",
+  "bases": [
+   "CfnLintJsonSchemaRegional"
+  ],
+  "lines": 34,
+  "id": "E3025",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/rds/DbInstanceDbInstanceClassWithEngine.py",
+  "class": "DbInstanceDbInstanceClassWithEngine",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 36,
+  "id": "E3062",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/rds/DbInstanceEngineVersion.py",
+  "class": "DbInstanceEngineVersion",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 27,
+  "id": "E3691",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/rds/DbInstanceEngineVersionDeprecated.py",
+  "class": "DbInstanceEngineVersionDeprecated",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 27,
+  "id": "W3691",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/rds/DbInstanceKmsKeyStorageEncrypted.py",
+  "class": "DbInstanceKmsKeyStorageEncrypted",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 24,
+  "id": "E3720",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/rds/DbInstanceReplicaMode.py",
+  "class": "DbInstanceReplicaMode",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 23,
+  "id": "E3721",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/rds/DbInstanceReplicaModeIgnored.py",
+  "class": "DbInstanceReplicaModeIgnored",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 39,
+  "id": "W3699",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/autoscaling/AutoScalingGroupHealthCheckType.py",
+  "class": "AutoScalingGroupHealthCheckType",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 33,
+  "id": "E3056",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/autoscaling/AutoScalingMinMaxSize.py",
+  "class": "AutoScalingMinMaxSize",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 22,
+  "id": "E3706",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/autoscaling/ScalingPolicyTargetTrackingAsg.py",
+  "class": "ScalingPolicyTargetTrackingAsg",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 34,
+  "id": "E3712",
+  "methods": [
+   "__init__",
+   "message",
+   "_clean_error"
+  ]
+ },
+ {
+  "file": "rules/resources/neptune/DBInstanceDBInstanceClassEnum.py",
+  "class": "DBInstanceDBInstanceClassEnum",
+  "bases": [
+   "CfnLintJsonSchemaRegional"
+  ],
+  "lines": 17,
+  "id": "E3635",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/iam/IdentityPolicy.py",
+  "class": "IdentityPolicy",
+  "bases": [
+   "Policy"
+  ],
+  "lines": 29,
+  "id": "E3510",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/iam/Permissions.py",
+  "class": "Permissions",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 88,
+  "id": "W3037",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/iam/PolicyVersion.py",
+  "class": "PolicyVersion",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 24,
+  "id": "W2511",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/iam/RefWithPath.py",
+  "class": "RefWithPath",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 50,
+  "id": "E3050",
+  "methods": [
+   "__init__",
+   "check_ref",
+   "match_resource_properties"
+  ]
+ },
+ {
+  "file": "rules/resources/iam/ResourceEcrPolicy.py",
+  "class": "ResourceEcrPolicy",
+  "bases": [
+   "Policy"
+  ],
+  "lines": 19,
+  "id": "E3513",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/iam/ResourcePolicy.py",
+  "class": "ResourcePolicy",
+  "bases": [
+   "Policy"
+  ],
+  "lines": 37,
+  "id": "E3512",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/iam/ResourcePolicyResourceArn.py",
+  "class": "ResourcePolicyResourceArn",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 37,
+  "id": "E3514",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/iam/StatementResources.py",
+  "class": "StatementResources",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 98,
+  "id": "I3510",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/iam/TrustPolicy.py",
+  "class": "TrustPolicy",
+  "bases": [
+   "Policy"
+  ],
+  "lines": 21,
+  "id": "E3530",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/properties/AnyOf.py",
+  "class": "AnyOf",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 12,
+  "id": "E3017",
+  "methods": []
+ },
+ {
+  "file": "rules/resources/properties/ArrayLength.py",
+  "class": "ArrayLength",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 11,
+  "id": "E3032",
+  "methods": []
+ },
+ {
+  "file": "rules/resources/properties/AvailabilityZone.py",
+  "class": "AvailabilityZone",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 60,
+  "id": "W3010",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/properties/DependentExcluded.py",
+  "class": "DependentExcluded",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 12,
+  "id": "E3020",
+  "methods": []
+ },
+ {
+  "file": "rules/resources/properties/DependentRequired.py",
+  "class": "DependentRequired",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 14,
+  "id": "E3021",
+  "methods": []
+ },
+ {
+  "file": "rules/resources/properties/Enum.py",
+  "class": "Enum",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 35,
+  "id": "E3030",
+  "methods": [
+   "enum",
+   "enumCaseInsensitive"
+  ]
+ },
+ {
+  "file": "rules/resources/properties/ImageId.py",
+  "class": "ImageId",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 45,
+  "id": "W2506",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/properties/MaxUniqueItems.py",
+  "class": "MaxUniqueItems",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 11,
+  "id": "E3065",
+  "methods": []
+ },
+ {
+  "file": "rules/resources/properties/NumberRange.py",
+  "class": "NumberRange",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 66,
+  "id": "E3034",
+  "methods": [
+   "__init__",
+   "minimum",
+   "maximum",
+   "exclusiveMaximum",
+   "exclusiveMinimum"
+  ]
+ },
+ {
+  "file": "rules/resources/properties/OneOf.py",
+  "class": "OneOf",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 12,
+  "id": "E3018",
+  "methods": []
+ },
+ {
+  "file": "rules/resources/properties/Password.py",
+  "class": "Password",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 87,
+  "id": "W2501",
+  "methods": [
+   "match"
+  ]
+ },
+ {
+  "file": "rules/resources/properties/Pattern.py",
+  "class": "Pattern",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 58,
+  "id": "E3031",
+  "methods": [
+   "__init__",
+   "_is_exception",
+   "pattern"
+  ]
+ },
+ {
+  "file": "rules/resources/properties/PrefixItems.py",
+  "class": "PrefixItems",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 8,
+  "id": "E3008",
+  "methods": []
+ },
+ {
+  "file": "rules/resources/properties/Properties.py",
+  "class": "Properties",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 131,
+  "id": "E3002",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/properties/PropertiesTemplated.py",
+  "class": "PropertiesTemplated",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 34,
+  "id": "W3002",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/properties/ReadOnly.py",
+  "class": "ReadOnly",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 35,
+  "id": "E3040",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/properties/Required.py",
+  "class": "Required",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 8,
+  "id": "E3003",
+  "methods": []
+ },
+ {
+  "file": "rules/resources/properties/RequiredOr.py",
+  "class": "RequiredOr",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 6,
+  "id": "E3058",
+  "methods": []
+ },
+ {
+  "file": "rules/resources/properties/RequiredXor.py",
+  "class": "RequiredXor",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 11,
+  "id": "E3014",
+  "methods": []
+ },
+ {
+  "file": "rules/resources/properties/StringLength.py",
+  "class": "StringLength",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 127,
+  "id": "E3033",
+  "methods": [
+   "_serialize_date",
+   "_fix_sub_string",
+   "_remove_functions",
+   "_non_string_max_length",
+   "_non_string_min_length",
+   "maxLength",
+   "minLength"
+  ]
+ },
+ {
+  "file": "rules/resources/properties/Tagging.py",
+  "class": "Tagging",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 30,
+  "id": "E3024",
+  "methods": [
+   "__init__",
+   "tagging"
+  ]
+ },
+ {
+  "file": "rules/resources/properties/Type.py",
+  "class": "Type",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 64,
+  "id": "E3012",
+  "methods": [
+   "__init__",
+   "type"
+  ]
+ },
+ {
+  "file": "rules/resources/properties/UniqueItems.py",
+  "class": "UniqueItems",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 27,
+  "id": "E3037",
+  "methods": [
+   "uniqueItems"
+  ]
+ },
+ {
+  "file": "rules/resources/properties/UniqueItemsAllowed.py",
+  "class": "UniqueItemsAllowed",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 17,
+  "id": "I3037",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/gamelift/FleetEc2InstanceTypeEnum.py",
+  "class": "FleetEc2InstanceTypeEnum",
+  "bases": [
+   "CfnLintJsonSchemaRegional"
+  ],
+  "lines": 17,
+  "id": "E3641",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/opensearch/DomainClusterConfigInstanceTypeEnum.py",
+  "class": "DomainClusterConfigInstanceTypeEnum",
+  "bases": [
+   "CfnLintJsonSchemaRegional"
+  ],
+  "lines": 19,
+  "id": "E3653",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/docdb/DBInstanceClassEnum.py",
+  "class": "DBInstanceClassEnum",
+  "bases": [
+   "CfnLintJsonSchemaRegional"
+  ],
+  "lines": 17,
+  "id": "E3620",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/cloudfront/Aliases.py",
+  "class": "Aliases",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 43,
+  "id": "E3013",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/cloudfront/DistributionCacheBehaviorForwardEnum.py",
+  "class": "DistributionCacheBehaviorForwardEnum",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 25,
+  "id": "E3722",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/cloudfront/DistributionCacheBehaviorForwardedValuesIgnored.py",
+  "class": "DistributionCacheBehaviorForwardedValuesIgnored",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 35,
+  "id": "W3704",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/cloudfront/DistributionTargetOriginId.py",
+  "class": "DistributionTargetOriginId",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 55,
+  "id": "E3057",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/dax/ClusterNodeTypeEnum.py",
+  "class": "ClusterNodeTypeEnum",
+  "bases": [
+   "CfnLintJsonSchemaRegional"
+  ],
+  "lines": 17,
+  "id": "E3672",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/lmbd/DeprecatedRuntimeCreate.py",
+  "class": "DeprecatedRuntimeCreate",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 43,
+  "id": "E2531",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/lmbd/DeprecatedRuntimeEol.py",
+  "class": "DeprecatedRuntimeEol",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 49,
+  "id": "W2531",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/lmbd/DeprecatedRuntimeUpdate.py",
+  "class": "DeprecatedRuntimeUpdate",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 40,
+  "id": "E2533",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/lmbd/EventSourceMappingEventSourceArnSqsExclusive.py",
+  "class": "EventSourceMappingEventSourceArnSqsExclusive",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 21,
+  "id": "E3634",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/lmbd/EventSourceMappingEventSourceArnStreamInclusive.py",
+  "class": "EventSourceMappingEventSourceArnStreamInclusive",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 22,
+  "id": "E3633",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/lmbd/EventSourceMappingSqsFifoBatchSize.py",
+  "class": "EventSourceMappingSqsFifoBatchSize",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 23,
+  "id": "E3705",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/lmbd/EventSourceMappingToSqsTimeout.py",
+  "class": "EventSourceMappingToSqsTimeout",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 36,
+  "id": "E3505",
+  "methods": [
+   "__init__",
+   "message",
+   "_clean_error"
+  ]
+ },
+ {
+  "file": "rules/resources/lmbd/EventsLogGroupName.py",
+  "class": "EventsLogGroupName",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 161,
+  "id": "E2529",
+  "methods": [
+   "check_events_subscription_duplicated",
+   "__get_limit_exceeding_path",
+   "__get_log_group_name_list",
+   "__get_condition",
+   "match"
+  ]
+ },
+ {
+  "file": "rules/resources/lmbd/FunctionCapacityProviderTimeout.py",
+  "class": "FunctionCapacityProviderTimeout",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 31,
+  "id": "E3717",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/lmbd/FunctionEnvironmentKeys.py",
+  "class": "FunctionEnvironmentKeys",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 36,
+  "id": "E3663",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/lmbd/FunctionEnvironmentSize.py",
+  "class": "FunctionEnvironmentSize",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 56,
+  "id": "E3697",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/lmbd/FunctionLayerArnLength.py",
+  "class": "FunctionLayerArnLength",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 35,
+  "id": "E3716",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/lmbd/FunctionLogLevelLogFormat.py",
+  "class": "FunctionLogLevelLogFormat",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 26,
+  "id": "E3696",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/lmbd/FunctionPackageTypeImageExclusions.py",
+  "class": "FunctionPackageTypeImageExclusions",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 26,
+  "id": "E3685",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/lmbd/FunctionZipfileRuntimeEnum.py",
+  "class": "FunctionZipfileRuntimeEnum",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 23,
+  "id": "E3677",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/lmbd/FunctionZipfileRuntimeExists.py",
+  "class": "FunctionZipfileRuntimeExists",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 20,
+  "id": "E3678",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/lmbd/LambdaFunctionAwsLayer.py",
+  "class": "LambdaFunctionAwsLayer",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 21,
+  "id": "W3702",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/lmbd/PermissionPrincipal.py",
+  "class": "PermissionPrincipal",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 61,
+  "id": "W3664",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/lmbd/PermissionSourceAccount.py",
+  "class": "PermissionSourceAccount",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 19,
+  "id": "W3663",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/lmbd/SnapStart.py",
+  "class": "SnapStart",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 83,
+  "id": "W2530",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/lmbd/SnapStartEnabled.py",
+  "class": "SnapStartEnabled",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 24,
+  "id": "I2530",
+  "methods": [
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/lmbd/SnapStartSupported.py",
+  "class": "SnapStartSupported",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 119,
+  "id": "E2530",
+  "methods": [
+   "__init__",
+   "_is_runtime_valid",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/lmbd/ZipPackageRequiredProperties.py",
+  "class": "ZipPackageRequiredProperties",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 177,
+  "id": "W2533",
+  "methods": [
+   "_check_lambda_function",
+   "_check_serverless_function",
+   "match"
+  ]
+ },
+ {
+  "file": "rules/resources/backup/BackupPlanLifecycleRule.py",
+  "class": "BackupPlanLifecycleRule",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 41,
+  "id": "E3504",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/ssm/Document.py",
+  "class": "Document",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 90,
+  "id": "E3051",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/ssm/ParameterNamePrefix.py",
+  "class": "ParameterNamePrefix",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 29,
+  "id": "W3701",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/s3/AccessControlObsolete.py",
+  "class": "AccessControlObsolete",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 35,
+  "id": "W3045",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/s3/AccessControlOwnership.py",
+  "class": "AccessControlOwnership",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 34,
+  "id": "E3045",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/s3/BucketTieringConfiguration.py",
+  "class": "BucketTieringConfiguration",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 56,
+  "id": "E3061",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/guardduty/DetectorExclusiveProperties.py",
+  "class": "DetectorExclusiveProperties",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 27,
+  "id": "E3063",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/updatepolicy/Configuration.py",
+  "class": "Configuration",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 51,
+  "id": "E3016",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/codepipeline/PipelineActionConfiguration.py",
+  "class": "PipelineActionConfiguration",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 60,
+  "id": "E3703",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/codepipeline/PipelineArtifactCounts.py",
+  "class": "PipelineArtifactCounts",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 181,
+  "id": "E3702",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/codepipeline/PipelineArtifactNames.py",
+  "class": "PipelineArtifactNames",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 97,
+  "id": "E3701",
+  "methods": [
+   "__init__",
+   "initialize",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/codepipeline/PipelineFirstStageHasSource.py",
+  "class": "PipelineFirstStageHasSource",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 68,
+  "id": "E3700",
+  "methods": [
+   "__init__",
+   "_is_first_stage",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/elasticsearch/DomainClusterConfigInstanceTypeEnum.py",
+  "class": "DomainClusterConfigInstanceTypeEnum",
+  "bases": [
+   "CfnLintJsonSchemaRegional"
+  ],
+  "lines": 19,
+  "id": "E3652",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/route53/HealthCheckHealthCheckConfigTypeInclusive.py",
+  "class": "HealthCheckHealthCheckConfigTypeInclusive",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 23,
+  "id": "E3661",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/route53/RecordSet.py",
+  "class": "RecordSet",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 21,
+  "id": "E3023",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/resources/route53/RecordSetAlias.py",
+  "class": "RecordSetAlias",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 25,
+  "id": "E3029",
+  "methods": [
+   "__init__",
+   "message"
+  ]
+ },
+ {
+  "file": "rules/resources/route53/RecordSetName.py",
+  "class": "RecordSetName",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 45,
+  "id": "E3041",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/resources/emr/ClusterInstanceTypeConfigInstanceTypeEnum.py",
+  "class": "ClusterInstanceTypeConfigInstanceTypeEnum",
+  "bases": [
+   "CfnLintJsonSchemaRegional"
+  ],
+  "lines": 26,
+  "id": "E3675",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/aws_cli/UsingAlias.py",
+  "class": "UsingAlias",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 38,
+  "id": "W1101",
+  "methods": [
+   "match"
+  ]
+ },
+ {
+  "file": "rules/aws_cli/UsingMerge.py",
+  "class": "UsingMerge",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 34,
+  "id": "W1100",
+  "methods": [
+   "_nested_obj",
+   "match"
+  ]
+ },
+ {
+  "file": "rules/mappings/ApproachingMaxLength.py",
+  "class": "ApproachingMaxLength",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 10,
+  "id": "I7002",
+  "methods": []
+ },
+ {
+  "file": "rules/mappings/ApproachingMaxProperties.py",
+  "class": "ApproachingMaxProperties",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 10,
+  "id": "I7010",
+  "methods": []
+ },
+ {
+  "file": "rules/mappings/Configuration.py",
+  "class": "Configuration",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 40,
+  "id": "E7001",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/mappings/MaxLength.py",
+  "class": "PropertyNames",
+  "bases": [
+   "ParentPropertyNames"
+  ],
+  "lines": 11,
+  "id": "E7002",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/mappings/MaxProperties.py",
+  "class": "MaxProperties",
+  "bases": [
+   "ParentMaxProperties"
+  ],
+  "lines": 13,
+  "id": "E7010",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/mappings/Used.py",
+  "class": "Used",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 51,
+  "id": "W7001",
+  "methods": [
+   "match"
+  ]
+ },
+ {
+  "file": "rules/functions/Base64.py",
+  "class": "Base64",
+  "bases": [
+   "BaseFn"
+  ],
+  "lines": 16,
+  "id": "E1021",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/functions/Cidr.py",
+  "class": "Cidr",
+  "bases": [
+   "BaseFn"
+  ],
+  "lines": 16,
+  "id": "E1024",
+  "methods": [
+   "__init__"
+  ]
+ },
+ {
+  "file": "rules/functions/DynamicReference.py",
+  "class": "DynamicReference",
+  "bases": [
+   "BaseFn"
+  ],
+  "lines": 67,
+  "id": "E1050",
+  "methods": [
+   "__init__",
+   "_clean_errors",
+   "dynamicReference"
+  ]
+ },
+ {
+  "file": "rules/functions/DynamicReferenceSecretsManagerArn.py",
+  "class": "DynamicReferenceSecretsManagerArn",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 49,
+  "id": "W1051",
+  "methods": [
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/functions/DynamicReferenceSecretsManagerPath.py",
+  "class": "DynamicReferenceSecretsManagerPath",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 31,
+  "id": "E1051",
+  "methods": [
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/functions/DynamicReferenceSecureString.py",
+  "class": "DynamicReferenceSecureString",
+  "bases": [
+   "BaseFn"
+  ],
+  "lines": 38,
+  "id": "E1027",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/functions/DynamicReferenceSpaces.py",
+  "class": "DynamicReferenceSpaces",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 19,
+  "id": "W1053",
+  "methods": [
+   "dynamicReferenceSpaces"
+  ]
+ },
+ {
+  "file": "rules/functions/DynamicReferenceSsmPath.py",
+  "class": "DynamicReferenceSsmPath",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 28,
+  "id": "E1052",
+  "methods": [
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/functions/FindInMap.py",
+  "class": "FindInMap",
+  "bases": [
+   "BaseFn"
+  ],
+  "lines": 55,
+  "id": "E1011",
+  "methods": [
+   "__init__",
+   "resolve"
+  ]
+ },
+ {
+  "file": "rules/functions/FindInMapResolved.py",
+  "class": "FindInMapResolved",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 8,
+  "id": "W1034",
+  "methods": []
+ },
+ {
+  "file": "rules/functions/ForEach.py",
+  "class": "ForEach",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 39,
+  "id": "E1032",
+  "methods": [
+   "validate_transform_is_declared",
+   "match"
+  ]
+ },
+ {
+  "file": "rules/functions/GetAtt.py",
+  "class": "GetAtt",
+  "bases": [
+   "BaseFn"
+  ],
+  "lines": 211,
+  "id": "E1010",
+  "methods": [
+   "__init__",
+   "_resolve_getatt",
+   "_run_format_rule",
+   "_resolve_sam_getatt",
+   "fn_getatt"
+  ]
+ },
+ {
+  "file": "rules/functions/GetAttFormat.py",
+  "class": "GetAttFormat",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 78,
+  "id": "E1040",
+  "methods": [
+   "__init__",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/functions/GetAz.py",
+  "class": "GetAz",
+  "bases": [
+   "BaseFn"
+  ],
+  "lines": 23,
+  "id": "E1015",
+  "methods": [
+   "__init__",
+   "schema"
+  ]
+ },
+ {
+  "file": "rules/functions/GetAzResolved.py",
+  "class": "FindInMapResolved",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 8,
+  "id": "W1036",
+  "methods": []
+ },
+ {
+  "file": "rules/functions/GetStackOutput.py",
+  "class": "GetStackOutput",
+  "bases": [
+   "BaseFn"
+  ],
+  "lines": 19,
+  "id": "E1033",
+  "methods": [
+   "__init__",
+   "fn_getstackoutput"
+  ]
+ },
+ {
+  "file": "rules/functions/If.py",
+  "class": "If",
+  "bases": [
+   "BaseFn"
+  ],
+  "lines": 103,
+  "id": "E1028",
+  "methods": [
+   "__init__",
+   "fn_if"
+  ]
+ },
+ {
+  "file": "rules/functions/IfUnsatisfiable.py",
+  "class": "IfUnsatisfiable",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 6,
+  "id": "W1028",
+  "methods": []
+ },
+ {
+  "file": "rules/functions/ImportValue.py",
+  "class": "ImportValue",
+  "bases": [
+   "BaseFn"
+  ],
+  "lines": 30,
+  "id": "E1016",
+  "methods": [
+   "__init__",
+   "fn_importvalue"
+  ]
+ },
+ {
+  "file": "rules/functions/Join.py",
+  "class": "Join",
+  "bases": [
+   "BaseFn"
+  ],
+  "lines": 36,
+  "id": "E1022",
+  "methods": [
+   "__init__",
+   "fn_join"
+  ]
+ },
+ {
+  "file": "rules/functions/JoinResolved.py",
+  "class": "JoinResolved",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 6,
+  "id": "W1032",
+  "methods": []
+ },
+ {
+  "file": "rules/functions/Length.py",
+  "class": "Length",
+  "bases": [
+   "BaseFn"
+  ],
+  "lines": 30,
+  "id": "E1030",
+  "methods": [
+   "__init__",
+   "fn_length"
+  ]
+ },
+ {
+  "file": "rules/functions/RawPseudoParameter.py",
+  "class": "RawPseudoParameter",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 21,
+  "id": "W1054",
+  "methods": [
+   "rawPseudoParameter"
+  ]
+ },
+ {
+  "file": "rules/functions/Ref.py",
+  "class": "Ref",
+  "bases": [
+   "BaseFn"
+  ],
+  "lines": 111,
+  "id": "E1020",
+  "methods": [
+   "__init__",
+   "ref"
+  ]
+ },
+ {
+  "file": "rules/functions/RefFormat.py",
+  "class": "RefFormat",
+  "bases": [
+   "CfnLintKeyword"
+  ],
+  "lines": 81,
+  "id": "E1041",
+  "methods": [
+   "__init__",
+   "_filter_schema",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/functions/RefResolved.py",
+  "class": "RefResolved",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 6,
+  "id": "W1030",
+  "methods": []
+ },
+ {
+  "file": "rules/functions/RelationshipConditions.py",
+  "class": "RelationshipConditions",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 55,
+  "id": "W1001",
+  "methods": [
+   "match"
+  ]
+ },
+ {
+  "file": "rules/functions/Select.py",
+  "class": "Select",
+  "bases": [
+   "BaseFn"
+  ],
+  "lines": 37,
+  "id": "E1017",
+  "methods": [
+   "__init__",
+   "schema"
+  ]
+ },
+ {
+  "file": "rules/functions/SelectResolved.py",
+  "class": "SelectResolved",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 8,
+  "id": "W1035",
+  "methods": []
+ },
+ {
+  "file": "rules/functions/Split.py",
+  "class": "Split",
+  "bases": [
+   "BaseFn"
+  ],
+  "lines": 31,
+  "id": "E1018",
+  "methods": [
+   "__init__",
+   "fn_split"
+  ]
+ },
+ {
+  "file": "rules/functions/SplitResolved.py",
+  "class": "SplitResolved",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 8,
+  "id": "W1033",
+  "methods": []
+ },
+ {
+  "file": "rules/functions/Sub.py",
+  "class": "Sub",
+  "bases": [
+   "BaseFn"
+  ],
+  "lines": 130,
+  "id": "E1019",
+  "methods": [
+   "__init__",
+   "_clean_error_sub",
+   "_validate_string",
+   "_is_sam_stage_ref",
+   "fn_sub"
+  ]
+ },
+ {
+  "file": "rules/functions/SubNeeded.py",
+  "class": "SubNeeded",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 188,
+  "id": "E1029",
+  "methods": [
+   "__init__",
+   "_match_values",
+   "match_values",
+   "_api_exceptions",
+   "_variable_custom_excluded",
+   "_validate_step_functions",
+   "_parent_key",
+   "_is_macro_parameter",
+   "match"
+  ]
+ },
+ {
+  "file": "rules/functions/SubNotJoin.py",
+  "class": "SubNotJoin",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 49,
+  "id": "I1022",
+  "methods": [
+   "_check_element",
+   "_check_elements",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/functions/SubParametersUsed.py",
+  "class": "SubParametersUsed",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 21,
+  "id": "W1019",
+  "methods": [
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/functions/SubResolved.py",
+  "class": "SubResolved",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 6,
+  "id": "W1031",
+  "methods": []
+ },
+ {
+  "file": "rules/functions/SubUnneeded.py",
+  "class": "SubUnneeded",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 24,
+  "id": "W1020",
+  "methods": [
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/functions/ToJsonString.py",
+  "class": "ToJsonString",
+  "bases": [
+   "BaseFn"
+  ],
+  "lines": 34,
+  "id": "E1031",
+  "methods": [
+   "__init__",
+   "fn_tojsonstring"
+  ]
+ },
+ {
+  "file": "rules/functions/ToJsonStringResolved.py",
+  "class": "ToJsonStringResolved",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 8,
+  "id": "W1040",
+  "methods": []
+ },
+ {
+  "file": "rules/deployment_files/Configuration.py",
+  "class": "Configuration",
+  "bases": [
+   "BaseJsonSchema"
+  ],
+  "lines": 20,
+  "id": "E0100",
+  "methods": [
+   "validate_deployment_file"
+  ]
+ },
+ {
+  "file": "rules/deployment_files/Parameters.py",
+  "class": "Parameters",
+  "bases": [
+   "CfnLintJsonSchema"
+  ],
+  "lines": 87,
+  "id": "E2900",
+  "methods": [
+   "__init__",
+   "_is_type_a_list",
+   "_build_schema",
+   "validate"
+  ]
+ },
+ {
+  "file": "rules/jsonschema/CfnLint.py",
+  "class": "CfnLint",
+  "bases": [
+   "CloudFormationLintRule"
+  ],
+  "lines": 28,
+  "id": "E1101",
+  "methods": [
+   "cfnLint"
+  ]
+ },
+ {
+  "file": "rules/jsonschema/JsonSchema.py",
+  "class": "JsonSchema",
+  "bases": [
+   "BaseJsonSchema"
+  ],
+  "lines": 73,
+  "id": "E1001",
+  "methods": [
+   "__init__",
+   "schema",
+   "match"
+  ]
+ }
+]
