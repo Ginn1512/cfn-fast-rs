@@ -1,0 +1,17 @@
+Resources:
+  RG:
+    Type: AWS::ElastiCache::ReplicationGroup
+    Properties:
+      ReplicationGroupDescription: d
+      CacheNodeType: cache.t3.micro
+      Engine: redis
+  Q:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !GetAtt RG.ConfigurationEndPoint.Address
+Outputs:
+  A:
+    Value: !GetAtt [RG, ConfigurationEndPoint.Port]
+  B:
+    Value:
+      Fn::GetAtt: RG.ConfigurationEndPoint.Address

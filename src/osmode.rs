@@ -5,7 +5,7 @@
 //!   an unsorted `os.walk`. On Windows (NTFS) that is the upper-cased name order; on Linux the directory order of the
 //!   filesystem (ext4 hashes names with a per-filesystem seed, so it can differ between machines: the order kept here
 //!   is the one of cfn-lint 1.63.0 installed by pip on the reference Linux machine). The three rules with
-//!   `match_resource_properties` (E3039, E3026, E3050) run in a second pass after every other rule.
+//!   `match_resource_properties` (E3039, E3026, E3050, E3733) run in a second pass after every other rule.
 //! * line ends: Python writes `\r\n` for `\n` to a text stream on Windows (stdout and `--output-file`).
 //!
 //! On macOS (APFS, the default case-insensitive volume) a directory lists its names in B-tree key order: the 22 low
@@ -130,7 +130,7 @@ pub fn order_e0002(out: &mut Vec<Finding>) {
     let order = order();
     let key = |f: &Finding| {
         let id = f.message.strip_prefix("Unknown exception while processing rule ").and_then(|r| r.split(':').next()).unwrap_or("");
-        let second = ["E3039", "E3026", "E3050"].contains(&id);
+        let second = ["E3039", "E3026", "E3050", "E3733"].contains(&id);
         (usize::from(second), order.iter().position(|r| *r == id).unwrap_or(usize::MAX))
     };
     let mut all: Vec<Option<Finding>> = out.drain(..).map(Some).collect();

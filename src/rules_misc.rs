@@ -11,7 +11,7 @@ use crate::schema::{Py, py};
 use std::cell::RefCell;
 
 /// Rules proven on every yardstick.
-pub const PROVEN: &[&str] = &["W2501", "E3007", "E5001", "E1032", "E3022", "E0002"];
+pub const PROVEN: &[&str] = &["W2501", "E3007", "E5001", "E1032", "E3022", "E0002", "E3733"];
 /// Ported, reported only with `CFNRS_UNPROVEN`.
 pub const UNPROVEN: &[&str] = &["E6103"];
 
@@ -417,6 +417,141 @@ fn e6103(t: &Node, out: &mut Vec<Finding>) -> Option<()> {
     Some(())
 }
 
+/// Python's `int(str)` for E3733: surrounding whitespace, a sign, digits with single underscores between them.
+fn py_int(s: &str) -> Option<i128> {
+    let t = s.trim();
+    let body = t.strip_prefix(['+', '-']).unwrap_or(t);
+    if body.is_empty() || body.starts_with('_') || body.ends_with('_') || body.contains("__") || !body.chars().all(|c| c.is_ascii_digit() || c == '_') {
+        return None;
+    }
+    t.replace('_', "").parse().ok()
+}
+
+/// `ReplicationGroupConfigurationEndPoint._is_cluster_enabled`: `Some(true)` enabled, `Some(false)` provably
+/// disabled, `None` undetermined.
+fn cluster_enabled(p: &Node) -> Option<bool> {
+    if !p.is_map() {
+        return None;
+    }
+    let get = |k: &str| last_entry(p, k).map(|(_, v)| v).filter(|v| !matches!(py(v), Py::None));
+    if let Some(m) = get("ClusterMode") {
+        return match py(m) {
+            Py::Str(s) if s == "enabled" => Some(true),
+            Py::Str(s) if s == "disabled" => Some(false),
+            _ => None,
+        };
+    }
+    if get("SnapshotName").is_some() || get("SnapshotArns").is_some() || get("GlobalReplicationGroupId").is_some() {
+        return None;
+    }
+    if let Some(n) = get("NumNodeGroups") {
+        let more = match py(n) {
+            Py::Str(s) => py_int(&s)? > 1,
+            Py::Bool(_) => return None,
+            Py::Int(i) => i > 1,
+            Py::BigInt(b) => !b.starts_with('-'),
+            Py::Float(f) => f > 1.0,
+            _ => return None,
+        };
+        if more {
+            return Some(true);
+        }
+    }
+    if let Some(n) = get("NodeGroupConfiguration") {
+        if !n.is_seq() {
+            return None;
+        }
+        if n.items().len() > 1 {
+            return Some(true);
+        }
+    }
+    if let Some(g) = get("CacheParameterGroupName") {
+        let Py::Str(name) = py(g) else { return None };
+        let name = name.to_lowercase();
+        if name.ends_with(".cluster.on") {
+            return Some(true);
+        }
+        return if name.starts_with("default.") { Some(false) } else { None };
+    }
+    Some(false)
+}
+
+/// `schema::location` for a [`search`] path: where it points, falling back to the nearest key that has a position.
+fn step_location(n: &Node, path: &[Step]) -> Option<(Pos, Pos)> {
+    let (first, rest) = path.split_first()?;
+    let entry = match first {
+        Step::Key(k) => n.entries().iter().find(|(x, _)| std::ptr::eq(x, *k)),
+        Step::Index(_) => None,
+    };
+    let child = match first {
+        Step::Key(_) => entry.map(|(_, v)| v),
+        Step::Index(i) => n.items().get(*i),
+    };
+    if !rest.is_empty()
+        && let Some(found) = child.and_then(|c| step_location(c, rest))
+    {
+        return Some(found);
+    }
+    entry.and_then(crate::schema::key_position)
+}
+
+/// E3733 (`ReplicationGroupConfigurationEndPoint`, cfn-lint 1.63): a `Fn::GetAtt` of `ConfigurationEndPoint.*` on an
+/// `AWS::ElastiCache::ReplicationGroup` that is cluster mode disabled in every scenario of its `Fn::If` conditions.
+/// The finding sits on the `Fn::GetAtt` key. `None` (silent) where the scenarios are not followed here.
+fn e3733(t: &Node, out: &mut Vec<Finding>) -> Option<()> {
+    let mut getatts = Vec::new();
+    search(t, "Fn::GetAtt", &mut Vec::new(), &mut getatts);
+    for (name, res) in resources(t) {
+        let Some(Py::Str(ty)) = res.get("Type").map(py) else { continue };
+        if ty != "AWS::ElastiCache::ReplicationGroup" {
+            continue;
+        }
+        let Some((_, props)) = last_entry(res, "Properties").filter(|(_, v)| v.is_map()) else { continue };
+        // `get_value_from_scenario` raises on a malformed `Fn::If` (its `len()`): the exception loses the resource and
+        // leaves one E0002 line (pc-74 p002493: `{"Fn::If": 99999999999}` beside a well-formed one)
+        let scenarios = crate::rules_e3019::scenarios_of(t, props)?;
+        let raised = scenarios.iter().find_map(|sc| crate::rules_res2::scenario_raise(props, sc.first().map(|(n, b)| (n.as_str(), *b))));
+        if let Some(e) = raised {
+            let f = Finding { path: None, parent: None, rule: "E0002", message: format!("Unknown exception while processing rule E3733: {}", crate::load::py_repr(&e)), start: Pos { line: 1, col: 1 }, end: Pos { line: 1, col: 2 } };
+            if !out.iter().any(|o| o.rule == f.rule && o.message == f.message) {
+                out.push(f);
+            }
+            continue;
+        }
+        let Some(resolved) = crate::rules_e3019::objects_of(t, props) else { continue };
+        if resolved.iter().any(|o| cluster_enabled(o) != Some(false)) {
+            continue;
+        }
+        let id = py(name).repr();
+        for (path, value) in &getatts {
+            if path.first().is_some_and(|s| s.is("Globals")) {
+                continue;
+            }
+            let (resource, attribute) = match &value.kind {
+                Kind::Scalar { .. } => {
+                    let Py::Str(v) = py(value) else { continue };
+                    let Some((r, a)) = v.split_once('.') else { continue };
+                    (crate::load::py_repr(r), a.to_string())
+                }
+                Kind::Seq(items) if items.len() == 2 => {
+                    let Py::Str(a) = py(&items[1]) else { continue };
+                    (py(&items[0]).repr(), a.to_string())
+                }
+                _ => continue,
+            };
+            if resource != id || !attribute.starts_with("ConfigurationEndPoint.") {
+                continue;
+            }
+            // `get_location_yaml`: a short form (`!GetAtt x.y`) has no `Fn::GetAtt` key of its own, so the finding
+            // falls back to the nearest key above that has a position (`QueueName:`)
+            let Some((start, end)) = step_location(t, path) else { continue };
+            let message = format!("'{}.{attribute}' is not available on a cluster mode disabled replication group. 'ConfigurationEndPoint' is only returned when the replication group is clustered. Use 'PrimaryEndPoint' or 'ReadEndPoint' instead.", py(name).str());
+            out.push(Finding { path: Some(path_of(path)), parent: None, rule: "E3733", message, start, end });
+        }
+    }
+    Some(())
+}
+
 /// Run the rules of this module that are on. `template` is the template as written, `t` the one the rules run on.
 pub fn run(template: &Node, t: &Node, out: &mut Vec<Finding>) {
     prepare(t);
@@ -424,7 +559,7 @@ pub fn run(template: &Node, t: &Node, out: &mut Vec<Finding>) {
     let mut checks: Vec<(&str, &Node, Check)> = vec![("E1032", template, e1032 as Check)];
     let mut raises = !off;
     if !off {
-        checks.extend([("W2501", t, w2501 as Check), ("E3007", t, e3007 as Check), ("E5001", t, e5001 as Check), ("E3022", t, crate::rules_solo::e3022 as Check), ("E0002", t, crate::rules_solo::e0002_parameters as Check), ("E6103", t, e6103 as Check)]);
+        checks.extend([("W2501", t, w2501 as Check), ("E3007", t, e3007 as Check), ("E5001", t, e5001 as Check), ("E3022", t, crate::rules_solo::e3022 as Check), ("E0002", t, crate::rules_solo::e0002_parameters as Check), ("E6103", t, e6103 as Check), ("E3733", t, e3733 as Check)]);
     } else if template.get("Transform").is_some_and(|x| mentions(x, "AWS::Serverless")) && !has_key(template, "<<") {
         // E1032 reads the template before any transform, so the SAM transform does not switch it off; the raises of
         // E1029 and W1001 read the transformed template, which keeps a resource that is not a mapping as it was
