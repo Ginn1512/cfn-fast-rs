@@ -1,0 +1,313 @@
+{
+ "Parameters": {
+  "Env": {
+   "Type": "String"
+  }
+ },
+ "Conditions": {
+  "IsProd": {
+   "Fn::Equals": [
+    {
+     "Ref": "Env"
+    },
+    "prod"
+   ]
+  }
+ },
+ "Resources": {
+  "RG1": {
+   "Type": "AWS::ElastiCache::ReplicationGroup",
+   "Properties": {
+    "ReplicationGroupDescription": "d",
+    "CacheNodeType": "cache.t3.micro",
+    "Engine": "redis"
+   }
+  },
+  "RG2": {
+   "Type": "AWS::ElastiCache::ReplicationGroup",
+   "Properties": {
+    "ReplicationGroupDescription": "d",
+    "CacheNodeType": "cache.t3.micro",
+    "Engine": "redis",
+    "NumNodeGroups": "2"
+   }
+  },
+  "RG3": {
+   "Type": "AWS::ElastiCache::ReplicationGroup",
+   "Properties": {
+    "ReplicationGroupDescription": "d",
+    "CacheNodeType": "cache.t3.micro",
+    "Engine": "redis",
+    "ClusterMode": "enabled"
+   }
+  },
+  "RG4": {
+   "Type": "AWS::ElastiCache::ReplicationGroup",
+   "Properties": {
+    "ReplicationGroupDescription": "d",
+    "CacheNodeType": "cache.t3.micro",
+    "Engine": "redis",
+    "CacheParameterGroupName": "default.redis7"
+   }
+  },
+  "RG5": {
+   "Type": "AWS::ElastiCache::ReplicationGroup",
+   "Properties": {
+    "ReplicationGroupDescription": "d",
+    "CacheNodeType": "cache.t3.micro",
+    "Engine": "redis",
+    "NumNodeGroups": {
+     "Fn::If": [
+      "IsProd",
+      3,
+      1
+     ]
+    }
+   }
+  },
+  "RG6": {
+   "Type": "AWS::ElastiCache::ReplicationGroup",
+   "Properties": {
+    "ReplicationGroupDescription": "d",
+    "CacheNodeType": "cache.t3.micro",
+    "Engine": "redis",
+    "CacheParameterGroupName": {
+     "Fn::If": [
+      "IsProd",
+      "default.a",
+      "default.b"
+     ]
+    }
+   }
+  },
+  "RG7": {
+   "Type": "AWS::ElastiCache::ReplicationGroup",
+   "Properties": {
+    "ReplicationGroupDescription": "d",
+    "CacheNodeType": "cache.t3.micro",
+    "Engine": "redis",
+    "CacheParameterGroupName": "mine"
+   }
+  },
+  "RG8": {
+   "Type": "AWS::ElastiCache::ReplicationGroup",
+   "Properties": {
+    "ReplicationGroupDescription": "d",
+    "CacheNodeType": "cache.t3.micro",
+    "Engine": "redis",
+    "NumNodeGroups": " 1_0 "
+   }
+  },
+  "RG9": {
+   "Type": "AWS::ElastiCache::ReplicationGroup",
+   "Properties": {
+    "ReplicationGroupDescription": "d",
+    "CacheNodeType": "cache.t3.micro",
+    "Engine": "redis",
+    "NodeGroupConfiguration": [
+     {
+      "ReplicaCount": 1
+     }
+    ]
+   }
+  },
+  "RG10": {
+   "Type": "AWS::ElastiCache::ReplicationGroup",
+   "Properties": {
+    "ReplicationGroupDescription": "d",
+    "CacheNodeType": "cache.t3.micro",
+    "Engine": "redis",
+    "SnapshotName": "s"
+   }
+  },
+  "RG11": {
+   "Type": "AWS::ElastiCache::ReplicationGroup",
+   "Properties": {
+    "ReplicationGroupDescription": "d",
+    "CacheNodeType": "cache.t3.micro",
+    "Engine": "redis",
+    "ClusterMode": "compatible"
+   }
+  },
+  "RG12": {
+   "Type": "AWS::ElastiCache::ReplicationGroup",
+   "Properties": {
+    "ReplicationGroupDescription": "d",
+    "CacheNodeType": "cache.t3.micro",
+    "Engine": "redis",
+    "CacheParameterGroupName": "Default.Redis7.Cluster.On"
+   }
+  }
+ },
+ "Outputs": {
+  "O0a": {
+   "Value": {
+    "Fn::GetAtt": "RG1.ConfigurationEndPoint.Address"
+   }
+  },
+  "O0b": {
+   "Value": {
+    "Fn::GetAtt": [
+     "RG1",
+     "ConfigurationEndPoint.Port"
+    ]
+   }
+  },
+  "O1a": {
+   "Value": {
+    "Fn::GetAtt": "RG2.ConfigurationEndPoint.Address"
+   }
+  },
+  "O1b": {
+   "Value": {
+    "Fn::GetAtt": [
+     "RG2",
+     "ConfigurationEndPoint.Port"
+    ]
+   }
+  },
+  "O2a": {
+   "Value": {
+    "Fn::GetAtt": "RG3.ConfigurationEndPoint.Address"
+   }
+  },
+  "O2b": {
+   "Value": {
+    "Fn::GetAtt": [
+     "RG3",
+     "ConfigurationEndPoint.Port"
+    ]
+   }
+  },
+  "O3a": {
+   "Value": {
+    "Fn::GetAtt": "RG4.ConfigurationEndPoint.Address"
+   }
+  },
+  "O3b": {
+   "Value": {
+    "Fn::GetAtt": [
+     "RG4",
+     "ConfigurationEndPoint.Port"
+    ]
+   }
+  },
+  "O4a": {
+   "Value": {
+    "Fn::GetAtt": "RG5.ConfigurationEndPoint.Address"
+   }
+  },
+  "O4b": {
+   "Value": {
+    "Fn::GetAtt": [
+     "RG5",
+     "ConfigurationEndPoint.Port"
+    ]
+   }
+  },
+  "O5a": {
+   "Value": {
+    "Fn::GetAtt": "RG6.ConfigurationEndPoint.Address"
+   }
+  },
+  "O5b": {
+   "Value": {
+    "Fn::GetAtt": [
+     "RG6",
+     "ConfigurationEndPoint.Port"
+    ]
+   }
+  },
+  "O6a": {
+   "Value": {
+    "Fn::GetAtt": "RG7.ConfigurationEndPoint.Address"
+   }
+  },
+  "O6b": {
+   "Value": {
+    "Fn::GetAtt": [
+     "RG7",
+     "ConfigurationEndPoint.Port"
+    ]
+   }
+  },
+  "O7a": {
+   "Value": {
+    "Fn::GetAtt": "RG8.ConfigurationEndPoint.Address"
+   }
+  },
+  "O7b": {
+   "Value": {
+    "Fn::GetAtt": [
+     "RG8",
+     "ConfigurationEndPoint.Port"
+    ]
+   }
+  },
+  "O8a": {
+   "Value": {
+    "Fn::GetAtt": "RG9.ConfigurationEndPoint.Address"
+   }
+  },
+  "O8b": {
+   "Value": {
+    "Fn::GetAtt": [
+     "RG9",
+     "ConfigurationEndPoint.Port"
+    ]
+   }
+  },
+  "O9a": {
+   "Value": {
+    "Fn::GetAtt": "RG10.ConfigurationEndPoint.Address"
+   }
+  },
+  "O9b": {
+   "Value": {
+    "Fn::GetAtt": [
+     "RG10",
+     "ConfigurationEndPoint.Port"
+    ]
+   }
+  },
+  "O10a": {
+   "Value": {
+    "Fn::GetAtt": "RG11.ConfigurationEndPoint.Address"
+   }
+  },
+  "O10b": {
+   "Value": {
+    "Fn::GetAtt": [
+     "RG11",
+     "ConfigurationEndPoint.Port"
+    ]
+   }
+  },
+  "O11a": {
+   "Value": {
+    "Fn::GetAtt": "RG12.ConfigurationEndPoint.Address"
+   }
+  },
+  "O11b": {
+   "Value": {
+    "Fn::GetAtt": [
+     "RG12",
+     "ConfigurationEndPoint.Port"
+    ]
+   }
+  },
+  "Ox": {
+   "Value": {
+    "Fn::GetAtt": [
+     "RG1",
+     "ConfigurationEndPoint"
+    ]
+   }
+  },
+  "Oy": {
+   "Value": {
+    "Fn::Sub": "${RG1.ConfigurationEndPoint.Address}"
+   }
+  }
+ }
+}

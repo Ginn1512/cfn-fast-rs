@@ -156,7 +156,7 @@ type Steps = Vec<Result<&'static str, usize>>;
 /// whose value has no `len()` (a number, a bool, null), a three-key mapping (`if_values[0]` is a `KeyError: 0`), or a
 /// well-formed one with no scenario (`None.get`). Mirrors its walk: top-level values, lists, and the branch the scenario
 /// picks; mappings of other shapes are taken as they are.
-fn scenario_raise(obj: &Node, sc: Option<(&str, bool)>) -> Option<String> {
+pub(crate) fn scenario_raise(obj: &Node, sc: Option<(&str, bool)>) -> Option<String> {
     fn value(v: &Node, sc: Option<(&str, bool)>) -> Option<String> {
         match &v.kind {
             Kind::Seq(items) => items.iter().find_map(|i| value(i, sc)),

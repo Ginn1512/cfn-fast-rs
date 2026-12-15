@@ -314,6 +314,12 @@ fn build_scenarios(pins: &[(String, bool)], free: &[String], names: &Names) -> O
     Some(out)
 }
 
+/// `get_conditions_scenarios_from_object([o])` for another rule (E3733): the scenarios, `None` where not followed here.
+pub(crate) fn scenarios_of(t: &Node, o: &Node) -> Option<Vec<Pins>> {
+    let names = names_of(t)?;
+    build_scenarios(&[], &object_conditions(o).ok()?, &names)
+}
+
 /// `get_object_without_conditions(obj, property_names)` for another rule (E3039): the object of each scenario, `None`
 /// where the scenarios are not followed here.
 pub(crate) fn objects_of(t: &Node, o: &Node) -> Option<Vec<Node>> {
