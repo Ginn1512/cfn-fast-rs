@@ -1,0 +1,1338 @@
+{
+ "tool": "cfn-lint 1.63.0",
+ "source": "cfn-lint --list-rules",
+ "rules": [
+  {
+   "id": "E0000",
+   "short": "Parsing error found when parsing the template"
+  },
+  {
+   "id": "E0001",
+   "short": "Error found when transforming the template"
+  },
+  {
+   "id": "E0002",
+   "short": "Error processing rule on the template"
+  },
+  {
+   "id": "E0003",
+   "short": "Error with cfn-lint configuration"
+  },
+  {
+   "id": "E0100",
+   "short": "Validate deployment file configuration"
+  },
+  {
+   "id": "E0200",
+   "short": "Validate parameter file configuration"
+  },
+  {
+   "id": "E1001",
+   "short": "Basic CloudFormation Template Configuration"
+  },
+  {
+   "id": "E1002",
+   "short": "Validate if a template size is too large"
+  },
+  {
+   "id": "E1003",
+   "short": "Validate the max size of a description"
+  },
+  {
+   "id": "E1004",
+   "short": "Template description can only be a string"
+  },
+  {
+   "id": "E1005",
+   "short": "Validate Transform configuration"
+  },
+  {
+   "id": "E1010",
+   "short": "GetAtt validation of parameters"
+  },
+  {
+   "id": "E1011",
+   "short": "FindInMap validation of configuration"
+  },
+  {
+   "id": "E1015",
+   "short": "GetAz validation of parameters"
+  },
+  {
+   "id": "E1016",
+   "short": "ImportValue validation of parameters"
+  },
+  {
+   "id": "E1017",
+   "short": "Select validation of parameters"
+  },
+  {
+   "id": "E1018",
+   "short": "Split validation of parameters"
+  },
+  {
+   "id": "E1019",
+   "short": "Sub validation of parameters"
+  },
+  {
+   "id": "E1020",
+   "short": "Ref validation of value"
+  },
+  {
+   "id": "E1021",
+   "short": "Base64 validation of parameters"
+  },
+  {
+   "id": "E1022",
+   "short": "Join validation of parameters"
+  },
+  {
+   "id": "E1024",
+   "short": "Cidr validation of parameters"
+  },
+  {
+   "id": "E1027",
+   "short": "Check dynamic references secure strings are in supported locations"
+  },
+  {
+   "id": "E1028",
+   "short": "Check Fn::If structure for validity"
+  },
+  {
+   "id": "E1029",
+   "short": "Sub is required if a variable is used in a string"
+  },
+  {
+   "id": "E1030",
+   "short": "Length validation of parameters"
+  },
+  {
+   "id": "E1031",
+   "short": "ToJsonString validation of parameters"
+  },
+  {
+   "id": "E1032",
+   "short": "Validates ForEach functions"
+  },
+  {
+   "id": "E1033",
+   "short": "GetStackOutput validation of parameters"
+  },
+  {
+   "id": "E1040",
+   "short": "Check if GetAtt matches destination format"
+  },
+  {
+   "id": "E1041",
+   "short": "Check if Ref matches destination format"
+  },
+  {
+   "id": "E1050",
+   "short": "Validate the structure of a dynamic reference"
+  },
+  {
+   "id": "E1051",
+   "short": "Validate dynamic references to secrets manager are only in resource properties"
+  },
+  {
+   "id": "E1052",
+   "short": "Validate dynamic references to SSM are in a valid location"
+  },
+  {
+   "id": "E1101",
+   "short": "Validate an item against additional checks"
+  },
+  {
+   "id": "E1103",
+   "short": "Validate the format of a value"
+  },
+  {
+   "id": "E1150",
+   "short": "Validate security group format"
+  },
+  {
+   "id": "E1151",
+   "short": "Validate VPC id format"
+  },
+  {
+   "id": "E1152",
+   "short": "Validate AMI id format"
+  },
+  {
+   "id": "E1153",
+   "short": "Validate security group name"
+  },
+  {
+   "id": "E1154",
+   "short": "Validate VPC subnet id format"
+  },
+  {
+   "id": "E1155",
+   "short": "Validate CloudWatch logs group name"
+  },
+  {
+   "id": "E1156",
+   "short": "Validate IAM role ARN format"
+  },
+  {
+   "id": "E1157",
+   "short": "Validate KMS key ARN format"
+  },
+  {
+   "id": "E1158",
+   "short": "Validate SNS topic ARN format"
+  },
+  {
+   "id": "E1159",
+   "short": "Validate ACM certificate ARN format"
+  },
+  {
+   "id": "E1160",
+   "short": "Validate Lambda function ARN format"
+  },
+  {
+   "id": "E1161",
+   "short": "Validate S3 bucket name format"
+  },
+  {
+   "id": "E1162",
+   "short": "Validate KMS key ID format"
+  },
+  {
+   "id": "E1164",
+   "short": "Validate KMS alias name format"
+  },
+  {
+   "id": "E1165",
+   "short": "Validate IAM role name format"
+  },
+  {
+   "id": "E1700",
+   "short": "Rules have the appropriate configuration"
+  },
+  {
+   "id": "E1701",
+   "short": "Validate the configuration of Assertions"
+  },
+  {
+   "id": "E1702",
+   "short": "Validate the configuration of Rules RuleCondition"
+  },
+  {
+   "id": "E2001",
+   "short": "Parameters have appropriate properties"
+  },
+  {
+   "id": "E2002",
+   "short": "Parameters have appropriate type"
+  },
+  {
+   "id": "E2003",
+   "short": "Parameters have appropriate names"
+  },
+  {
+   "id": "E2010",
+   "short": "Parameter limit not exceeded"
+  },
+  {
+   "id": "E2011",
+   "short": "Validate the name for a parameter"
+  },
+  {
+   "id": "E2015",
+   "short": "Default value is within parameter constraints"
+  },
+  {
+   "id": "E2529",
+   "short": "Check for SubscriptionFilters have beyond 5 attachments to a CloudWatch Log Group"
+  },
+  {
+   "id": "E2530",
+   "short": "SnapStart supports the configured runtime"
+  },
+  {
+   "id": "E2531",
+   "short": "Validate if lambda runtime is deprecated"
+  },
+  {
+   "id": "E2533",
+   "short": "Check if Lambda Function Runtimes are updatable"
+  },
+  {
+   "id": "E2900",
+   "short": "Validate deployment file parameters are valid against template parameters"
+  },
+  {
+   "id": "E3001",
+   "short": "Basic CloudFormation Resource Check"
+  },
+  {
+   "id": "E3002",
+   "short": "Resource properties are invalid"
+  },
+  {
+   "id": "E3003",
+   "short": "Required Resource properties are missing"
+  },
+  {
+   "id": "E3004",
+   "short": "Resource dependencies are not circular"
+  },
+  {
+   "id": "E3005",
+   "short": "Check DependsOn values for Resources"
+  },
+  {
+   "id": "E3006",
+   "short": "Validate the CloudFormation resource type"
+  },
+  {
+   "id": "E3007",
+   "short": "Unique resource and parameter names"
+  },
+  {
+   "id": "E3008",
+   "short": "Validate an array in order"
+  },
+  {
+   "id": "E3009",
+   "short": "Check CloudFormation init configuration"
+  },
+  {
+   "id": "E3010",
+   "short": "Resource limit not exceeded"
+  },
+  {
+   "id": "E3011",
+   "short": "Check property names in Resources"
+  },
+  {
+   "id": "E3012",
+   "short": "Check resource properties values"
+  },
+  {
+   "id": "E3013",
+   "short": "CloudFront Aliases"
+  },
+  {
+   "id": "E3014",
+   "short": "Validate only one of a set of required properties are specified"
+  },
+  {
+   "id": "E3015",
+   "short": "Validate the resource condition is valid"
+  },
+  {
+   "id": "E3016",
+   "short": "Check the configuration of a resources UpdatePolicy"
+  },
+  {
+   "id": "E3017",
+   "short": "Check Properties that need at least one of a list of properties"
+  },
+  {
+   "id": "E3018",
+   "short": "Check Properties that need only one of a list of properties"
+  },
+  {
+   "id": "E3019",
+   "short": "Validate that all resources have unique primary identifiers"
+  },
+  {
+   "id": "E3020",
+   "short": "Validate that when a property is specified another property should be excluded"
+  },
+  {
+   "id": "E3021",
+   "short": "Validate that when a property is specified that other properties should be included"
+  },
+  {
+   "id": "E3022",
+   "short": "Resource SubnetRouteTableAssociation Properties"
+  },
+  {
+   "id": "E3023",
+   "short": "Validate Route53 RecordSets"
+  },
+  {
+   "id": "E3024",
+   "short": "Validate tag configuration"
+  },
+  {
+   "id": "E3025",
+   "short": "Validates RDS DB Instance Class"
+  },
+  {
+   "id": "E3026",
+   "short": "Check Elastic Cache Redis Cluster settings"
+  },
+  {
+   "id": "E3027",
+   "short": "Validate AWS Event ScheduleExpression format"
+  },
+  {
+   "id": "E3028",
+   "short": "Validate the metadata section of a resource"
+  },
+  {
+   "id": "E3029",
+   "short": "Validate Route53 record set aliases"
+  },
+  {
+   "id": "E3030",
+   "short": "Check if properties have a valid value"
+  },
+  {
+   "id": "E3031",
+   "short": "Check if property values adhere to a specific pattern"
+  },
+  {
+   "id": "E3032",
+   "short": "Check if a array has between min and max number of values specified"
+  },
+  {
+   "id": "E3033",
+   "short": "Check if a string has between min and max number of values specified"
+  },
+  {
+   "id": "E3034",
+   "short": "Check if a number is between min and max"
+  },
+  {
+   "id": "E3035",
+   "short": "Check DeletionPolicy values for Resources"
+  },
+  {
+   "id": "E3036",
+   "short": "Check UpdateReplacePolicy values for Resources"
+  },
+  {
+   "id": "E3037",
+   "short": "Check if a list has duplicate values"
+  },
+  {
+   "id": "E3038",
+   "short": "Check if Serverless Resources have Serverless Transform"
+  },
+  {
+   "id": "E3039",
+   "short": "AttributeDefinitions / KeySchemas mismatch"
+  },
+  {
+   "id": "E3040",
+   "short": "Validate we aren't configuring read only properties"
+  },
+  {
+   "id": "E3041",
+   "short": "RecordSet HostedZoneName is a superdomain of or equal to Name"
+  },
+  {
+   "id": "E3042",
+   "short": "Validate at least one essential container is specified"
+  },
+  {
+   "id": "E3043",
+   "short": "Validate parameters for in a nested stack"
+  },
+  {
+   "id": "E3044",
+   "short": "ECS service using FARGATE or EXTERNAL can only use SchedulingStrategy of REPLICA"
+  },
+  {
+   "id": "E3045",
+   "short": "Validate AccessControl are set with OwnershipControls"
+  },
+  {
+   "id": "E3046",
+   "short": "Validate ECS task logging configuration for awslogs"
+  },
+  {
+   "id": "E3047",
+   "short": "Validate ECS Fargate tasks have the right combination of CPU and memory"
+  },
+  {
+   "id": "E3048",
+   "short": "Validate ECS Fargate tasks have required properties and values"
+  },
+  {
+   "id": "E3049",
+   "short": "Validate ECS tasks with dynamic host port have traffic-port ELB target groups"
+  },
+  {
+   "id": "E3050",
+   "short": "Check if REFing to a IAM resource with path set"
+  },
+  {
+   "id": "E3051",
+   "short": "Validate the structure of a SSM document"
+  },
+  {
+   "id": "E3052",
+   "short": "Validate ECS service requires NetworkConfiguration"
+  },
+  {
+   "id": "E3053",
+   "short": "Validate ECS task definition is has correct values for 'HostPort'"
+  },
+  {
+   "id": "E3054",
+   "short": "Validate ECS service using Fargate uses TaskDefinition that allows Fargate"
+  },
+  {
+   "id": "E3055",
+   "short": "Check CreationPolicy values for Resources"
+  },
+  {
+   "id": "E3056",
+   "short": "EC2 health check type cannot be combined with other types"
+  },
+  {
+   "id": "E3057",
+   "short": "Validate that CloudFront TargetOriginId is a specified Origin"
+  },
+  {
+   "id": "E3058",
+   "short": "Validate at least one of the properties are required"
+  },
+  {
+   "id": "E3059",
+   "short": "Validate subnet CIDRs are within the CIDRs of the VPC"
+  },
+  {
+   "id": "E3060",
+   "short": "Validate subnet CIDRs do not overlap with other subnets"
+  },
+  {
+   "id": "E3061",
+   "short": "Validate the days for tierings in IntelligentTieringConfigurations"
+  },
+  {
+   "id": "E3062",
+   "short": "Validates RDS DB Instance Class based on Engine and EngineVersion"
+  },
+  {
+   "id": "E3063",
+   "short": "Validate GuardDuty Detector property exclusivity"
+  },
+  {
+   "id": "E3064",
+   "short": "Validate unique PrivateDnsEnabled per service per VPC"
+  },
+  {
+   "id": "E3065",
+   "short": "Check if a list has more unique values than allowed"
+  },
+  {
+   "id": "E3066",
+   "short": "SAM resource attributes require the Serverless Transform"
+  },
+  {
+   "id": "E3501",
+   "short": "Validate SQS queue properties are valid"
+  },
+  {
+   "id": "E3502",
+   "short": "Validate SQS DLQ queues are the same type"
+  },
+  {
+   "id": "E3503",
+   "short": "ValidationDomain is superdomain of DomainName"
+  },
+  {
+   "id": "E3504",
+   "short": "Check minimum 90 period is met between BackupPlan cold and delete"
+  },
+  {
+   "id": "E3505",
+   "short": "Validate SQS 'VisibilityTimeout' is greater than a function's 'Timeout'"
+  },
+  {
+   "id": "E3510",
+   "short": "Validate identity based IAM polices"
+  },
+  {
+   "id": "E3512",
+   "short": "Validate resource based IAM polices"
+  },
+  {
+   "id": "E3513",
+   "short": "Validate ECR repository policy"
+  },
+  {
+   "id": "E3514",
+   "short": "Validate IAM resource policy resource ARNs"
+  },
+  {
+   "id": "E3530",
+   "short": "Validate IAM trust polices"
+  },
+  {
+   "id": "E3601",
+   "short": "Validate the structure of a StateMachine definition"
+  },
+  {
+   "id": "E3615",
+   "short": "Validate the period is a valid value"
+  },
+  {
+   "id": "E3617",
+   "short": "Validate ManagedBlockchain instance type"
+  },
+  {
+   "id": "E3620",
+   "short": "Validate a DocDB DB Instance class"
+  },
+  {
+   "id": "E3621",
+   "short": "Validate the instance types for AppStream Fleet"
+  },
+  {
+   "id": "E3628",
+   "short": "Validate EC2 instance types based on region"
+  },
+  {
+   "id": "E3633",
+   "short": "Validate Lambda event source mapping StartingPosition is used correctly"
+  },
+  {
+   "id": "E3634",
+   "short": "Validate Lambda event source mapping starting position is used with SQS"
+  },
+  {
+   "id": "E3635",
+   "short": "Validate Neptune DB instance class"
+  },
+  {
+   "id": "E3636",
+   "short": "Validate CodeBuild projects using S3 also have Location"
+  },
+  {
+   "id": "E3638",
+   "short": "Validate DynamoDB BillingMode pay per request configuration"
+  },
+  {
+   "id": "E3639",
+   "short": "When BillingMode is Provisioned you must specify ProvisionedThroughput"
+  },
+  {
+   "id": "E3640",
+   "short": "Validate SageMaker processing instance types based on region"
+  },
+  {
+   "id": "E3641",
+   "short": "Validate GameLift Fleet EC2 instance type"
+  },
+  {
+   "id": "E3642",
+   "short": "Validate SageMaker hosting instance types based on region"
+  },
+  {
+   "id": "E3643",
+   "short": "Validate SageMaker transform instance types based on region"
+  },
+  {
+   "id": "E3644",
+   "short": "Validate SageMaker cluster instance types based on region"
+  },
+  {
+   "id": "E3647",
+   "short": "Validate ElastiCache cluster cache node type"
+  },
+  {
+   "id": "E3652",
+   "short": "Validate Elasticsearch domain cluster instance"
+  },
+  {
+   "id": "E3653",
+   "short": "Validate OpenSearch domain cluster instance type"
+  },
+  {
+   "id": "E3660",
+   "short": "RestApi requires a name when not using an OpenAPI specification"
+  },
+  {
+   "id": "E3661",
+   "short": "Validate Route53 health check has AlarmIdentifier when using CloudWatch"
+  },
+  {
+   "id": "E3663",
+   "short": "Validate Lambda environment variable names aren't reserved"
+  },
+  {
+   "id": "E3667",
+   "short": "Validate RedShift cluster node type"
+  },
+  {
+   "id": "E3670",
+   "short": "Validate the instance types for an AmazonMQ Broker"
+  },
+  {
+   "id": "E3671",
+   "short": "Validate block device mapping configuration"
+  },
+  {
+   "id": "E3672",
+   "short": "Validate the cluster node type for a DAX Cluster"
+  },
+  {
+   "id": "E3673",
+   "short": "Validate if an ImageId is required"
+  },
+  {
+   "id": "E3674",
+   "short": "Primary cannoy be True when PrivateIpAddress is specified"
+  },
+  {
+   "id": "E3675",
+   "short": "Validate EMR cluster instance type"
+  },
+  {
+   "id": "E3676",
+   "short": "Validate ELBv2 protocols that require certificates have a certificate specified"
+  },
+  {
+   "id": "E3677",
+   "short": "Validate Lambda using ZipFile requires an allowable runtime"
+  },
+  {
+   "id": "E3678",
+   "short": "Using the ZipFile attribute requires a runtime to be specified"
+  },
+  {
+   "id": "E3679",
+   "short": "Validate ELB protocols that require certificates have a certificate specified"
+  },
+  {
+   "id": "E3680",
+   "short": "Application load balancers require at least 2 subnets"
+  },
+  {
+   "id": "E3681",
+   "short": "Validate target group target type property restrictions"
+  },
+  {
+   "id": "E3682",
+   "short": "Validate when using Aurora certain properies aren't required"
+  },
+  {
+   "id": "E3683",
+   "short": "Validate target group protocol property restrictions"
+  },
+  {
+   "id": "E3684",
+   "short": "Validate target group health check protocol property restrictions"
+  },
+  {
+   "id": "E3685",
+   "short": "Container image functions cannot use Handler, Runtime, or Layers"
+  },
+  {
+   "id": "E3686",
+   "short": "Validate allowed properties when using a serverless RDS DB cluster"
+  },
+  {
+   "id": "E3687",
+   "short": "Validate to and from ports based on the protocol"
+  },
+  {
+   "id": "E3688",
+   "short": "Validate that to and from ports are both -1"
+  },
+  {
+   "id": "E3689",
+   "short": "Validate MonitoringInterval and MonitoringRoleArn are used together"
+  },
+  {
+   "id": "E3690",
+   "short": "Validate DB Cluster Engine and Engine Version"
+  },
+  {
+   "id": "E3691",
+   "short": "Validate DB Instance Engine and Engine Version"
+  },
+  {
+   "id": "E3692",
+   "short": "Validate Multi-AZ DB cluster configuration"
+  },
+  {
+   "id": "E3693",
+   "short": "Validate Aurora DB cluster configuration"
+  },
+  {
+   "id": "E3694",
+   "short": "Validates RDS DB Cluster instance class"
+  },
+  {
+   "id": "E3695",
+   "short": "Validate Elasticache Cluster Engine and Engine Version"
+  },
+  {
+   "id": "E3696",
+   "short": "LogLevel is not supported when LogFormat is set to Text"
+  },
+  {
+   "id": "E3697",
+   "short": "Validate Lambda environment variables do not exceed 4 KB"
+  },
+  {
+   "id": "E3698",
+   "short": "API Gateway Stage and Deployment must use the same RestApi"
+  },
+  {
+   "id": "E3699",
+   "short": "API Gateway Method and Authorizer must use the same RestApi"
+  },
+  {
+   "id": "E3700",
+   "short": "Validate CodePipeline Source actions are only in the first stage"
+  },
+  {
+   "id": "E3701",
+   "short": "Validate input and output artifact names are used properly"
+  },
+  {
+   "id": "E3702",
+   "short": "Validate the number of input and output artifacts in a CodePipeline"
+  },
+  {
+   "id": "E3703",
+   "short": "Validate the configuration of a pipeline action"
+  },
+  {
+   "id": "E3704",
+   "short": "Validate TransitEncryptionEnabled is set when using Valkey engine"
+  },
+  {
+   "id": "E3705",
+   "short": "Validate SQS FIFO queue EventSourceMapping BatchSize is at most 10"
+  },
+  {
+   "id": "E3706",
+   "short": "MaxSize must be greater than or equal to MinSize"
+  },
+  {
+   "id": "E3707",
+   "short": "Validate RDS DBInstance Engine matches DBCluster Engine"
+  },
+  {
+   "id": "E3708",
+   "short": "API Gateway Method AuthorizationType must match Authorizer Type"
+  },
+  {
+   "id": "E3709",
+   "short": "Validate RDS DBInstance StorageEncrypted matches DBCluster"
+  },
+  {
+   "id": "E3710",
+   "short": "Resource type is from a service that has been shut down"
+  },
+  {
+   "id": "E3711",
+   "short": "Validate ListenerRule target group protocol is not GENEVE"
+  },
+  {
+   "id": "E3712",
+   "short": "TargetTrackingScaling policy requires ASG MaxSize greater than MinSize"
+  },
+  {
+   "id": "E3713",
+   "short": "Validate Fargate ECS services use supported log drivers"
+  },
+  {
+   "id": "E3714",
+   "short": "Validate LaunchTemplate SecurityGroup and Subnet are in the same VPC"
+  },
+  {
+   "id": "E3715",
+   "short": "VirtualName must use ephemeral device format when Ebs is absent"
+  },
+  {
+   "id": "E3716",
+   "short": "Validate Lambda layer ARN length based on region"
+  },
+  {
+   "id": "E3717",
+   "short": "Validate Lambda function Timeout based on CapacityProviderConfig"
+  },
+  {
+   "id": "E3718",
+   "short": "Validate API Gateway Authorizer TTL based on type"
+  },
+  {
+   "id": "E3719",
+   "short": "Validate RDS BackupRetentionPeriod configuration"
+  },
+  {
+   "id": "E3720",
+   "short": "Validate StorageEncrypted is set when KmsKeyId is specified"
+  },
+  {
+   "id": "E3721",
+   "short": "Validate ReplicaMode value for Oracle and Db2 engines"
+  },
+  {
+   "id": "E3722",
+   "short": "Cookies Forward must be a valid enum when CachePolicyId is absent"
+  },
+  {
+   "id": "E3723",
+   "short": "ResourcePath must start with / when method settings are configured"
+  },
+  {
+   "id": "E3724",
+   "short": "Validate Globals section and IgnoreGlobals entries"
+  },
+  {
+   "id": "E3725",
+   "short": "Validate FSx file system StorageCapacity based on FileSystemType"
+  },
+  {
+   "id": "E3732",
+   "short": "Prefix list entries exceed MaxEntries"
+  },
+  {
+   "id": "E3733",
+   "short": "ConfigurationEndPoint is only available on clustered replication groups"
+  },
+  {
+   "id": "E4001",
+   "short": "Metadata Interface have appropriate properties"
+  },
+  {
+   "id": "E4002",
+   "short": "Validate the configuration of the Metadata section"
+  },
+  {
+   "id": "E5001",
+   "short": "Check that Modules resources are valid"
+  },
+  {
+   "id": "E6001",
+   "short": "Check the properties of Outputs"
+  },
+  {
+   "id": "E6002",
+   "short": "Outputs have required properties"
+  },
+  {
+   "id": "E6003",
+   "short": "Check the type of Outputs"
+  },
+  {
+   "id": "E6005",
+   "short": "Validate the Output condition is valid"
+  },
+  {
+   "id": "E6010",
+   "short": "Output limit not exceeded"
+  },
+  {
+   "id": "E6011",
+   "short": "Check property names in Outputs"
+  },
+  {
+   "id": "E6101",
+   "short": "Validate that outputs values are a string"
+  },
+  {
+   "id": "E6102",
+   "short": "Validate that output exports have values of strings"
+  },
+  {
+   "id": "E6103",
+   "short": "Validate that output export names are unique"
+  },
+  {
+   "id": "E7001",
+   "short": "Mappings are appropriately configured"
+  },
+  {
+   "id": "E7002",
+   "short": "Check property names in Mappings"
+  },
+  {
+   "id": "E7010",
+   "short": "Max number of properties for Mappings"
+  },
+  {
+   "id": "E8001",
+   "short": "Conditions have appropriate properties"
+  },
+  {
+   "id": "E8002",
+   "short": "Check if the referenced Conditions are defined"
+  },
+  {
+   "id": "E8003",
+   "short": "Check Fn::Equals structure for validity"
+  },
+  {
+   "id": "E8004",
+   "short": "Check Fn::And structure for validity"
+  },
+  {
+   "id": "E8005",
+   "short": "Check Fn::Not structure for validity"
+  },
+  {
+   "id": "E8006",
+   "short": "Check Fn::Or structure for validity"
+  },
+  {
+   "id": "E8007",
+   "short": "Check Condition structure for validity"
+  },
+  {
+   "id": "I1002",
+   "short": "Validate approaching the template size limit"
+  },
+  {
+   "id": "I1003",
+   "short": "Validate if we are approaching the max size of a description"
+  },
+  {
+   "id": "I1022",
+   "short": "Use Sub instead of Join"
+  },
+  {
+   "id": "I2003",
+   "short": "Validate AllowedPattern is a valid regexs"
+  },
+  {
+   "id": "I2010",
+   "short": "Parameter limit"
+  },
+  {
+   "id": "I2011",
+   "short": "Parameter name limit"
+  },
+  {
+   "id": "I2530",
+   "short": "Validate that SnapStart is configured for >= Java11 runtimes"
+  },
+  {
+   "id": "I3010",
+   "short": "Resource limit"
+  },
+  {
+   "id": "I3011",
+   "short": "Check stateful resources have a set UpdateReplacePolicy/DeletionPolicy"
+  },
+  {
+   "id": "I3012",
+   "short": "Resource name limit"
+  },
+  {
+   "id": "I3013",
+   "short": "Check resources with auto expiring content have explicit retention period"
+  },
+  {
+   "id": "I3037",
+   "short": "Check if a list that allows duplicates has any duplicates"
+  },
+  {
+   "id": "I3042",
+   "short": "ARNs should use correctly placed Pseudo Parameters"
+  },
+  {
+   "id": "I3100",
+   "short": "Checks for legacy instance type generations"
+  },
+  {
+   "id": "I3510",
+   "short": "Validate statement resources match the actions"
+  },
+  {
+   "id": "I4010",
+   "short": "Template or architecture-relevant resource has no Context block"
+  },
+  {
+   "id": "I6010",
+   "short": "Output limit"
+  },
+  {
+   "id": "I6011",
+   "short": "Output name limit"
+  },
+  {
+   "id": "I7002",
+   "short": "Mapping name limit"
+  },
+  {
+   "id": "I7010",
+   "short": "Mapping limit"
+  },
+  {
+   "id": "W1001",
+   "short": "Ref/GetAtt to resource that is available when conditions are applied"
+  },
+  {
+   "id": "W1011",
+   "short": "Instead of REFing a parameter for a secret use a dynamic reference"
+  },
+  {
+   "id": "W1019",
+   "short": "Validate that parameters to a Fn::Sub are used"
+  },
+  {
+   "id": "W1020",
+   "short": "Sub isn't needed if it doesn't have a variable defined"
+  },
+  {
+   "id": "W1028",
+   "short": "Check Fn::If has a path that cannot be reached"
+  },
+  {
+   "id": "W1030",
+   "short": "Validate the values that come from a Ref function"
+  },
+  {
+   "id": "W1031",
+   "short": "Validate the values that come from a Fn::Sub function"
+  },
+  {
+   "id": "W1032",
+   "short": "Validate the values that come from a Fn::Join function"
+  },
+  {
+   "id": "W1033",
+   "short": "Validate the values that come from a Fn::Split function"
+  },
+  {
+   "id": "W1034",
+   "short": "Validate the values that come from a Fn::FindInMap function"
+  },
+  {
+   "id": "W1035",
+   "short": "Validate the values that come from a Fn::Select function"
+  },
+  {
+   "id": "W1036",
+   "short": "Validate the values that come from a Fn::GetAZs function"
+  },
+  {
+   "id": "W1040",
+   "short": "Validate the values that come from a Fn::ToJsonString function"
+  },
+  {
+   "id": "W1051",
+   "short": "Validate dynamic references to secrets manager are not used when a secrets manager ARN was expected"
+  },
+  {
+   "id": "W1053",
+   "short": "Dynamic references should not contain spaces"
+  },
+  {
+   "id": "W1054",
+   "short": "Pseudo-parameter string found without Ref"
+  },
+  {
+   "id": "W1100",
+   "short": "Validate if the template is using YAML merge"
+  },
+  {
+   "id": "W1101",
+   "short": "Validate if the template is using YAML aliases"
+  },
+  {
+   "id": "W2001",
+   "short": "Check if Parameters are Used"
+  },
+  {
+   "id": "W2002",
+   "short": "Parameter type is not officially supported by CloudFormation"
+  },
+  {
+   "id": "W2010",
+   "short": "NoEcho parameters are not masked when used in Metadata and Outputs"
+  },
+  {
+   "id": "W2030",
+   "short": "Check if parameters have a valid value"
+  },
+  {
+   "id": "W2031",
+   "short": "Check if parameters have a valid value based on an allowed pattern"
+  },
+  {
+   "id": "W2501",
+   "short": "Check if Password Properties are correctly configured"
+  },
+  {
+   "id": "W2506",
+   "short": "Check if ImageId Parameters have the correct type"
+  },
+  {
+   "id": "W2511",
+   "short": "Check IAM Resource Policies syntax"
+  },
+  {
+   "id": "W2530",
+   "short": "Validate that SnapStart is properly configured"
+  },
+  {
+   "id": "W2531",
+   "short": "Check if EOL Lambda Function Runtimes are used"
+  },
+  {
+   "id": "W2533",
+   "short": "Check required properties for Lambda if the deployment package is a .zip file"
+  },
+  {
+   "id": "W3001",
+   "short": "SAM resource-level properties are ignored"
+  },
+  {
+   "id": "W3002",
+   "short": "Warn when properties are configured to only work with the package command"
+  },
+  {
+   "id": "W3005",
+   "short": "Check obsolete DependsOn configuration for Resources"
+  },
+  {
+   "id": "W3010",
+   "short": "Availability zone properties should not be hardcoded"
+  },
+  {
+   "id": "W3011",
+   "short": "Check resources with UpdateReplacePolicy/DeletionPolicy have both"
+  },
+  {
+   "id": "W3034",
+   "short": "Check if parameter values are between min and max"
+  },
+  {
+   "id": "W3037",
+   "short": "Check IAM Permission configuration"
+  },
+  {
+   "id": "W3045",
+   "short": "Controlling access to an S3 bucket should be done with bucket policies"
+  },
+  {
+   "id": "W3660",
+   "short": "Validate if multiple resources are modifying a Rest API definition"
+  },
+  {
+   "id": "W3663",
+   "short": "Validate SourceAccount is required property"
+  },
+  {
+   "id": "W3664",
+   "short": "Validate Lambda permission Principal matches SourceArn resource type"
+  },
+  {
+   "id": "W3671",
+   "short": "Iops is ignored for certain EBS volume types"
+  },
+  {
+   "id": "W3672",
+   "short": "Validate block device mappings that are only checked at launch"
+  },
+  {
+   "id": "W3673",
+   "short": "Iops below the gp3 baseline is raised rather than rejected"
+  },
+  {
+   "id": "W3687",
+   "short": "Validate that ports aren't specified for certain protocols"
+  },
+  {
+   "id": "W3688",
+   "short": "When restoring DBCluster certain properties are ignored"
+  },
+  {
+   "id": "W3689",
+   "short": "When using a source DB certain properties are ignored"
+  },
+  {
+   "id": "W3690",
+   "short": "Validate DB Cluster Engine Version is not deprecated"
+  },
+  {
+   "id": "W3691",
+   "short": "Validate DB Instance Engine Version is not deprecated"
+  },
+  {
+   "id": "W3693",
+   "short": "Validate Aurora DB cluster configuration for ignored properties"
+  },
+  {
+   "id": "W3694",
+   "short": "SNS Subscription Endpoint should match Protocol"
+  },
+  {
+   "id": "W3696",
+   "short": "Resource type is from a service that is sunsetting"
+  },
+  {
+   "id": "W3697",
+   "short": "Resource type is from a service in maintenance mode"
+  },
+  {
+   "id": "W3698",
+   "short": "Lower precedence block device mapping properties are ignored"
+  },
+  {
+   "id": "W3699",
+   "short": "ReplicaMode is ignored for non-Oracle/Db2 engines"
+  },
+  {
+   "id": "W3700",
+   "short": "Non-standard Domain values are converted to vpc"
+  },
+  {
+   "id": "W3701",
+   "short": "SSM Parameter Name should not use /aws/ or /ssm/ prefix"
+  },
+  {
+   "id": "W3702",
+   "short": "awslayer ARN format may not be available"
+  },
+  {
+   "id": "W3703",
+   "short": "VPNGateway Type should be ipsec.1"
+  },
+  {
+   "id": "W3704",
+   "short": "ForwardedValues is ignored when CachePolicyId is specified"
+  },
+  {
+   "id": "W3705",
+   "short": "MethodSettings entry is ignored without any setting properties"
+  },
+  {
+   "id": "W4001",
+   "short": "Metadata Interface parameters exist"
+  },
+  {
+   "id": "W4005",
+   "short": "Validate cfnlint configuration in the Metadata"
+  },
+  {
+   "id": "W4011",
+   "short": "Context block has no 'why'"
+  },
+  {
+   "id": "W4012",
+   "short": "Context field does not match the schema"
+  },
+  {
+   "id": "W6001",
+   "short": "Check Outputs using ImportValue"
+  },
+  {
+   "id": "W7001",
+   "short": "Check if Mappings are Used"
+  },
+  {
+   "id": "W8001",
+   "short": "Check if Conditions are Used"
+  },
+  {
+   "id": "W8003",
+   "short": "Fn::Equals will always return true or false"
+  }
+ ]
+}

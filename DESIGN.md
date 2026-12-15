@@ -1,7 +1,7 @@
 # Design notes: what cfn-lint is made of, and how cfnrs is built to beat it
 
-Every number here was measured on cfn-lint 1.61.0 (4-vCPU Linux container, bytecode precompiled) or read from its
-source with `ast`. The rule inventory is in `oracle/rule-map.json`.
+Every number here was measured on cfn-lint 1.61.0, when the design was made (4-vCPU Linux container, bytecode
+precompiled), or read from its source with `ast`; cfnrs now follows cfn-lint 1.63.0. The rule inventory is in `oracle/rule-map.json`.
 
 ## What the original is made of
 
@@ -55,9 +55,10 @@ Roughly 70% of start-up is importing two general-purpose libraries for two narro
 ## Known debts
 
 - An alias is copied, not shared. A template that leans on aliases up to the cap peaks near 36 MB. Sharing nodes fixes it.
-- `AWS::LanguageExtensions` (`Fn::ForEach`) and SAM transforms are not expanded: 4 missed findings today.
-- 191 rules never fire on the fixture corpus. They need original cases, produced by running cfn-lint on new templates
-  (public template repositories, then targeted mutations of valid templates).
+- `AWS::LanguageExtensions` (`Fn::ForEach`) and SAM transforms are not fully expanded: they account for much of the
+  0.1 % of cfn-lint's lines still missed on deliberately broken templates.
+- 191 rules never fired on the fixture corpus at first. Single-rule cases (`corpus/cases`), public templates and
+  mutations brought that down to 15 rules without an original case (`LEDGER.md`).
 
 ## Method, borrowed
 

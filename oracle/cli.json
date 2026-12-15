@@ -1,0 +1,6 @@
+{"tool": "cfn-lint 1.61.0", "source": "cfn-lint --help",
+ "flags": ["--help", "--template", "--ignore-bad-template", "--ignore-templates", "--deployment-files", "--parameters", "--parameter-files",
+           "--format", "--list-rules", "--regions", "--ignore-checks", "--include-checks", "--mandatory-checks", "--include-experimental",
+           "--configure-rule", "--config-file", "--custom-rules", "--version", "--output-file", "--merge-configs", "--non-zero-exit-code",
+           "--debug", "--info", "--list-templates", "--append-rules", "--override-spec", "--build-graph", "--registry-schemas", "--update-specs"],
+ "formats": ["quiet", "parseable", "json", "junit", "pretty", "sarif"]}

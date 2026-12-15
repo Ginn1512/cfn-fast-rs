@@ -87,15 +87,17 @@ command line: 27/29 flags, 6/6 output formats
 ```
 <!-- ledger:end -->
 
-- **cfn-lint's own fixtures** (`corpus/`), every rule: identical, as the block above says. The 15 rules without an
-  original case cannot fire in 1.63.0; `corpus/cases/README.md` shows why, from cfn-lint's own code.
+- **cfn-lint's own fixtures** (`corpus/`), every rule: identical, as the block above says. 15 rules have no original
+  case yet. Ten of them could not fire in cfn-lint 1.61.0 (`corpus/cases/README.md` shows why, from cfn-lint's own code)
+  and appear in no 1.63.0 run either. Five are new or changed in 1.63.0 and wait for a case: E3716, E3732, E3733, E6103,
+  and W1019 (matched on 22 of 22 lines of the broken templates below, with its own tests in `tests/w1019`).
 - **Every pull request, on Linux, Windows and macOS**: CI installs cfn-lint 1.63.0 on each runner and compares every line
   of the fixture run (`scripts/compare.py`): 1,110 of 1,110 lines, same order, on all three systems.
-- **Millions of broken templates.** `scripts/mutate.py` and a condition generator break templates in one place each;
-  cfn-lint judged every variant on Linux, on Windows and on ARM machines: over 3 million so far. cfnrs prints **no line
-  cfn-lint does not** on any of them. It still misses about 0.1 % of cfn-lint's lines on these deliberately broken
+- **Over a million broken templates.** `scripts/mutate.py` and a condition generator break templates in one place each,
+  and cfn-lint judges every variant: cfn-lint 1.61.0 judged about 1.67 million on Linux, Windows and ARM machines,
+  cfn-lint 1.63.0 about 250,000 so far (1.29 million lines). cfnrs prints **no line cfn-lint does not** on any of them. It still misses about 0.1 % of cfn-lint's lines on these deliberately broken
   templates (mostly exotic `Fn::If`, `AWS::LanguageExtensions` and SAM shapes); each one becomes a test when fixed.
-- **Templates written by a language model** (about 2,000, run through cfn-lint): no extra line.
+- **Templates written by a language model** (about 1,900, run through cfn-lint 1.61.0): no extra line.
 - **The operating system matters, and is reproduced.** cfn-lint's output differs by system: the order of `E0002` lines
   follows the order the filesystem lists its rule files (NTFS on Windows, ext4 hashing on Linux, APFS name hashing on
   macOS), Windows prints `\r\n` and `\` in paths, and `glob` folds case there. cfnrs follows the system it runs on;
@@ -136,6 +138,7 @@ error line instead of stopping the whole run; the exit code then also carries 32
 ```bash
 cargo build --release
 cargo test --release
+bash scripts/fetch_eco.sh                                # the 315 public templates of the real-world check (pinned commit)
 python3 scripts/ledger.py --write                        # compare with cfn-lint's recorded output, regenerate LEDGER.md
 python3 scripts/compare.py target/release/cfnrs          # compare with an installed cfn-lint 1.63.0, line by line
 ```

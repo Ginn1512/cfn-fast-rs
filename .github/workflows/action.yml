@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Released action, clean template
-        uses: Ginn1512/cfn-fast-rs@v0.1.0
+        uses: Ginn1512/cfn-fast-rs@v0.2.0
         with:
           args: tests/action/sub/ok.yaml
       - name: This action, clean templates only
