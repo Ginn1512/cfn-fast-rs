@@ -3,7 +3,11 @@ name: action
 # patterns to cfnrs unexpanded (tests/action/bad.yaml sits at the top level, where bash's own "**" would miss it).
 on:
   push:
+    branches: [main]
   pull_request:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
@@ -13,10 +17,11 @@ jobs:
       matrix:
         os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Released action, clean template
-        uses: Ginn1512/cfn-fast-rs@v0.2.0
+        uses: Ginn1512/cfn-fast-rs@v0.2.1
         with:
           args: tests/action/sub/ok.yaml
       - name: This action, clean templates only
