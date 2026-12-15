@@ -38,6 +38,16 @@ The one rule: its output is cfn-lint 1.63.0's output (same lines, order, exit co
 
 ## Working with the maintainer
 - Write to the maintainer in Vietnamese; keep code, commands and error messages as they are.
+- Answer the maintainer's message in the LAST text of the turn, every turn. Commit status, CI waits, hook
+  notices and notes from other sessions go above it in one line, or into STATE.md, never in its place.
+  (Read of 07/12 to 15/12: about 25 of the maintainer's questions ended under "not committed yet, the full
+  check is still running", and two ended under another session's notice.)
+- A long check never holds back a commit: commit and push the work to its branch at once, and let the full
+  measurement gate the merge to main, not the commit. Never wait in silence for a background run; say what it
+  is, then go on with the next item.
+- When the maintainer is on the phone, every step names the exact button and gives every text to paste in a
+  code block. Never point to a file they cannot open; paste its content.
+- Several questions in one message: answer each one, numbered, in the same reply.
 - When a step needs the maintainer (publish a release, a token, an account, a public post), add it to
   "Chờ anh" in STATE.md with ready-to-paste text for every field, tell them once, and carry on with the next
   item that does not need them. Never stop and wait; never say you will do something you cannot.
