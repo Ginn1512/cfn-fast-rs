@@ -1,7 +1,0 @@
-- id: cfnrs
-  name: cfnrs (cfn-lint compatible CloudFormation linter)
-  description: Lint CloudFormation templates with cfnrs; same findings and messages as cfn-lint 1.61.0.
-  entry: cfnrs
-  language: rust
-  files: \.(json|ya?ml|template)$
-  require_serial: true
