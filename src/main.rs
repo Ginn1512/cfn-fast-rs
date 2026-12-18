@@ -6,6 +6,7 @@ mod dot;
 mod fn_schema;
 mod osmode;
 mod rules_extra;
+mod hints;
 mod gather;
 mod format;
 mod formats;
@@ -71,6 +72,7 @@ fn run() -> ExitCode {
     // `--cfn-lint-os linux|windows|macos`: print as cfn-lint does on that system (default: the one cfnrs runs on)
     osmode::take_keep_going(&mut argv);
     rules_extra::take_flag(&mut argv);
+    hints::take_flag(&mut argv);
     if let Err(e) = osmode::take_flag(&mut argv) {
         eprintln!("cfn-lint: error: {e}");
         return ExitCode::from(2);

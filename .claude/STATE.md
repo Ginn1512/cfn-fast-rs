@@ -35,6 +35,12 @@ Cập nhật: 18/12/2026
   cfn-lint sắp lại thứ tự nên chỉ số đảo; E3060 đường dẫn lặp đôi; W2010 trong Fn::Sub thừa "Ref". Sửa hết, thêm
   `compare.py --json` (CI chạy cả 3 hệ), 5 ca ghi lại từ cfn-lint (tests/cli/json_path_*). 260 mẫu: 1110/1110 khớp
   json. 1077 mẫu khác: còn lệch đường dẫn ở bản sao Fn::ForEach giữ bản khác nhau, và chỗ cfn-lint ghi "Nones".
+- 18/12: `--hints` (chỉ cfnrs, tắt mặc định): gợi ý sửa ở cuối thông điệp khi cfn-lint chỉ liệt kê cái được phép:
+  loại tài nguyên gõ sai (E3006), Ref/GetAtt tới tên không có (E1010, E1020, E6101...), giá trị không nằm trong danh
+  sách. Ngưỡng 0,8 như "Did you mean" của cfn-lint (0,6 gợi ý sai trên corpus, ví dụ 'headbucket' thành
+  'createbucket'); bỏ E3025/E3647 (lớp máy không có ở vùng, không phải gõ sai). Trên 1117 tệp corpus: 31 gợi ý, đọc
+  từng cái. Action: `annotations` (mặc định bật) gắn từng lỗi E/W lên dòng của nó trong PR qua problem matcher
+  (`.github/cfnrs-problem-matcher.json`), đọc định dạng mặc định và parseable, không cần SARIF hay code scanning.
 - 18/12: nhiều vùng (`-r a b`, `regions:` trong `.cfnlintrc`, `-r ALL_REGIONS`, biến `AWS_REGION`). Trước: E1040/E1041
   im lặng hẳn khi có hơn một vùng; E1010/E6101 ghi "in ['us-east-1']" dù cfn-lint ghi các vùng của nhóm (dòng thừa).
   Nay theo nhóm vùng như `get_resource_schemas_by_regions`: vùng có loại tài nguyên đó (và, trong `Properties`, có cả
