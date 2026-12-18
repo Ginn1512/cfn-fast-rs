@@ -1159,9 +1159,19 @@ fn not_yet(flag: &str) {
     eprintln!("cfnrs: {flag} is not supported yet");
 }
 
-/// A directory given to `--append-rules` holds Python files (cfn-lint loads every `*.py` in it).
-fn python_rules_in(dir: &str) -> bool {
-    std::fs::read_dir(dir).is_ok_and(|d| d.flatten().any(|e| e.path().extension().is_some_and(|x| x == "py")))
+/// A directory given to `--append-rules` holds Python rules: cfn-lint's `load_plugins` walks it and every
+/// subdirectory (`os.walk`) and imports each file matching `[A-Za-z1-9]*.py` (so not `__init__.py` or `_x.py`).
+fn python_rules_in(dir: &std::path::Path) -> bool {
+    let Ok(entries) = std::fs::read_dir(dir) else { return false };
+    entries.flatten().any(|e| {
+        let path = e.path();
+        if path.is_dir() {
+            return python_rules_in(&path);
+        }
+        let name = e.file_name();
+        let name = name.to_string_lossy();
+        name.ends_with(".py") && name.starts_with(|c: char| c.is_ascii_alphabetic() || ('1'..='9').contains(&c))
+    })
 }
 
 /// `Runner.__init__`: rules to append, a custom rules file, registry schemas, a spec override. `Err` is the exit code.
@@ -1181,7 +1191,7 @@ fn runner_init(cfg: &Config) -> Result<(), i32> {
         }
         // cfn-lint imports the Python rule classes in the directory; cfnrs cannot run Python, and saying nothing
         // would look like a clean result for those rules
-        if python_rules_in(&p) {
+        if python_rules_in(std::path::Path::new(&p)) {
             eprintln!("cfnrs: the Python rules in {p} (--append-rules) are not run by cfnrs; run cfn-lint for them");
         }
     }

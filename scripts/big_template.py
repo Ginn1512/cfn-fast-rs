@@ -57,6 +57,9 @@ def main() -> int:
     while sum(len(line) + 1 for line in lines) < 1_000_000:
         lines += GROUP.format(i=i).split("\n")
         i += 1
+    if len(sys.argv) != 2:
+        print("usage: python3 scripts/big_template.py OUT.yaml", file=sys.stderr)
+        return 2
     with open(sys.argv[1], "w") as f:
         f.write("\n".join(lines) + "\n")
     return 0

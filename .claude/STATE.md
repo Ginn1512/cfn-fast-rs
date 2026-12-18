@@ -48,7 +48,7 @@ Cập nhật: 18/12/2026
   (429 lỗi). Tệp 1 MB: 57.2 s · 198 MB so với 1.42 s · 39 MB (~40×, sau PR #18). Biểu đồ vẽ lại, đã xem cả sáng
   lẫn tối.
 - 18/12: bảng "Side by side" trong README (luật, định dạng, cấu hình, cờ, luật tự viết, số lõi, gợi ý, PR, VS Code,
-  cài đặt) và dòng template 1 MB (`scripts/big_template.py`: cfn-lint 57,2 s · 198 MB, cfnrs 2,07 s · 39 MB, cùng 2
+  cài đặt) và dòng template 1 MB (`scripts/big_template.py`: cfn-lint 57,2 s · 198 MB, cfnrs 2,07 s · 39 MB trước PR #18, nay 1,42 s, cùng 2
   dòng). VS Code: tiện ích chính thức chạy `cfnLint.path --format json --include-checks I -- tệp`, cfnrs in giống hệt,
   nên đặt `cfnLint.path` là `cfnrs` là chạy (đọc mã nguồn tiện ích, chưa thử trong VS Code thật). `-a` với thư mục
   có tệp .py: trước im lặng bỏ qua, nay in một dòng stderr. Còn thua: luật Python (-a), dùng như thư viện Python,

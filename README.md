@@ -33,9 +33,9 @@ print the same 429 findings in the same order (1,290 lines of default output, by
 | rules | 333 | the same 333, same output (1506 of 1506 findings, 0 extra), plus 7 optional checks (`--extra-rules`) |
 | output formats | 6 | the same 6 |
 | configuration | `.cfnlintrc`, `Metadata: cfn-lint`, `-x` | the same |
-| command-line flags | 29 | 27: not `--update-specs`, `--update-iam-policies` (schemas of 1.63.0 are built in) |
+| command-line options | 33 (4 of them not in `--help`) | 30: all but the maintainer commands `--update-specs`, `--update-iam-policies`, `--update-documentation` (the data of 1.63.0 is built in) |
 | custom rules file (`-z`) | yes | yes |
-| rules written in Python (`-a DIR`) | yes | no: cfnrs says so on stderr and runs the rest |
+| rules written in Python (`-a DIR`) | yes | no: cfnrs says so on stderr and runs the rest (a module name instead of a directory stops it, see Known differences) |
 | cores used for many templates | 1 | all (`CFNRS_JOBS` to limit) |
 | fix suggestions | "Did you mean" for properties | also for resource types, `Ref`, `GetAtt`, allowed values (`--hints`) |
 | findings on the pull request | through SARIF and code scanning | also straight from the GitHub Action, no SARIF needed |
@@ -83,8 +83,8 @@ cfnrs -f sarif -o results.sarif templates/      # default, quiet, parseable, pre
 ```
 
 **VS Code**: the official [CloudFormation Linter extension](https://marketplace.visualstudio.com/items?itemName=kddejong.vscode-cfn-lint)
-runs whatever `cfnLint.path` names with `--format json`, which cfnrs prints exactly as cfn-lint does. Set it to `cfnrs`,
-or `cfnrs --hints` for the suggestions:
+runs whatever `cfnLint.path` names with `--format json`, which cfnrs prints exactly as cfn-lint does. Set it to `cfnrs`
+(for `--hints` there, point it at a small script that runs `cfnrs --hints "$@"`):
 
 ```json
 "cfnLint.path": "cfnrs"
@@ -137,9 +137,11 @@ Full table: [LEDGER.md](LEDGER.md). What was learned by taking cfn-lint apart, a
 ## Known differences
 
 - Rules written in Python and loaded with `--append-rules DIR` are not run (cfnrs is not Python). cfnrs prints a line
-  on stderr when the directory holds `.py` files, and the built-in rules run as usual.
-- `--update-specs` and `--update-iam-policies` (cfn-lint maintainer commands that download new data) are not
-  implemented; the resource schemas of cfn-lint 1.63.0 are built in.
+  on stderr when the directory or a folder in it holds rule files (`[A-Za-z1-9]*.py`, as cfn-lint loads them), and
+  the built-in rules run as usual. `--append-rules` with a Python module name (a plugin package) instead of a
+  directory stops cfnrs with "No module named ...", as cfn-lint does when that module is not installed.
+- `--update-specs`, `--update-iam-policies` and `--update-documentation` (cfn-lint maintainer commands that download
+  new data or rewrite its docs) are not implemented; the data of cfn-lint 1.63.0 is built in.
 - A SARIF report with two or more rules lists them in order of first appearance; cfn-lint lists them in the order of a
   Python `set`, which changes from run to run.
 - On templates broken on purpose, about 0.1 % of cfn-lint's lines are not reported yet (see above). Never an extra one.
