@@ -5,9 +5,9 @@ inputs:
     description: Arguments passed to cfnrs, for example "templates/**/*.yaml" or "-f sarif -t template.yaml"
     required: true
   version:
-    description: Release tag to download (default latest)
+    description: Release tag to download, or latest (default the tag the action is pinned to, for example v0.2.2; latest when pinned to a branch or a commit)
     required: false
-    default: latest
+    default: ""
 runs:
   using: composite
   steps:
@@ -17,6 +17,7 @@ runs:
         GH_TOKEN: ${{ github.token }}
         VERSION: ${{ inputs.version }}
         ACTION_REPO: ${{ github.action_repository }}
+        ACTION_REF: ${{ github.action_ref }}
       run: |
         case "${RUNNER_OS}-${RUNNER_ARCH}" in
           Linux-X64) asset=cfnrs-x86_64-unknown-linux-musl ;;
@@ -26,6 +27,11 @@ runs:
           Windows-X64) asset=cfnrs-x86_64-pc-windows-msvc.exe ;;
           *) echo "unsupported runner ${RUNNER_OS}-${RUNNER_ARCH}"; exit 1 ;;
         esac
+        # pinned to a release tag (uses: Ginn1512/cfn-fast-rs@v0.2.2): that release's binary, not a newer one
+        if [ -z "$VERSION" ]; then
+          if [[ "$ACTION_REF" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then VERSION="$ACTION_REF"; else VERSION=latest; fi
+        fi
+        echo "cfnrs release: $VERSION"
         tag_args=(); [ "$VERSION" != "latest" ] && tag_args=("$VERSION")
         gh release download "${tag_args[@]}" --repo "${ACTION_REPO:-Ginn1512/cfn-fast-rs}" --pattern "$asset" --dir "$RUNNER_TEMP"
         mv "$RUNNER_TEMP/$asset" "$RUNNER_TEMP/cfnrs$([ "$RUNNER_OS" = Windows ] && echo .exe)"

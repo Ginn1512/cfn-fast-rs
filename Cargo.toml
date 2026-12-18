@@ -1,6 +1,6 @@
 [package]
 name = "cfn-fast-rs"
-version = "0.2.1"
+version = "0.2.2"
 edition = "2024"
 description = "Fast CloudFormation linter in Rust with cfn-lint compatible output"
 license = "MIT"
@@ -9,6 +9,9 @@ repository = "https://github.com/Ginn1512/cfn-fast-rs"
 rust-version = "1.88"
 keywords = ["cloudformation", "aws", "linter", "cfn-lint", "iac"]
 categories = ["command-line-utilities", "development-tools"]
+homepage = "https://github.com/Ginn1512/cfn-fast-rs"
+# the crate is the program and the data it reads; tests, corpora and recordings stay in the repository (14 MB)
+include = ["/src/**", "/data/**", "/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE"]
 
 [[bin]]
 name = "cfnrs"
