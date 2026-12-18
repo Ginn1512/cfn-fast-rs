@@ -53,6 +53,23 @@ Cập nhật: 18/12/2026
   nên đặt `cfnLint.path` là `cfnrs` là chạy (đọc mã nguồn tiện ích, chưa thử trong VS Code thật). `-a` với thư mục
   có tệp .py: trước im lặng bỏ qua, nay in một dòng stderr. Còn thua: luật Python (-a), dùng như thư viện Python,
   `--update-specs`. Template 1 MB: 35 % thời gian là malloc/free trong `schema::Validator` (callgrind), chỗ tăng tốc kế.
+- 18/12: dùng thử như người mới (template tự làm có 8 lỗi). Ba chỗ vấp đã sửa, đều sau `--hints` hoặc trên stderr
+  nên đầu ra mặc định vẫn y hệt cfn-lint: (1) `Status: On` ra "True is not one of ['Enabled', 'Suspended']" mà
+  người viết không hề viết True: nay ghi "YAML reads the unquoted On as true; did you mean 'Enabled'?" (tìm chữ
+  gốc trên dòng đó, đúng cách PyYAML đọc; không thấy đúng một chữ thì ghi chung "nếu anh viết On hay Yes…";
+  viết true thật thì chỉ gợi ý chữ đúng); `'yes' is not of type 'boolean'` gợi ý true.
+  (2) `Ref`/`GetAtt` tới tên không có và không tên nào gần: nay ghi "no resource named 'X' in this template".
+  (3) `--help` in nguyên văn của cfn-lint ("Basic: cfn-lint test.yaml") và không nhắc `--hints`/`--extra-rules`:
+  nay khi chạy trong terminal, stderr có 6 dòng về cfnrs ở đầu; trong script và CI
+  không có gì thêm, stdout vẫn y hệt. Trên 316 mẫu AWS: 20 ghi chú mới, đều đúng
+  (tên nằm trong module Rain). Luật mới của anh vào CLAUDE.md và DECISIONS.md.
+- 18/12: nhanh hơn ~1/3 trên template lớn (template 1 MB của scripts/big_template.py: 1,99 s → 1,34 s, trung vị 7 lần;
+  100 KB: 0,141 → 0,103 s; callgrind 100 KB: 1,297 → 0,924 tỷ lệnh). Ba chỗ: khuôn UpdatePolicy/Metadata/
+  CreationPolicy đọc lại mỗi tài nguyên (nay đọc một lần), `Ctx.cfn_path` chép từng chuỗi mỗi bước xuống (nay
+  `Rc<str>`), `scalar` chạy 3 bộ đọc số/ngày cho mọi chữ (nay chữ không mở đầu bằng số, dấu, chấm là chuỗi luôn; bài
+  thử quét mọi chuỗi 1–4 ký tự). Thêm: `search_deep_keys` không tạo chuỗi đường dẫn trừ chỗ khớp, rules_raise dùng
+  chung. Kết quả y hệt (ledger extra 0, compare 1110/1110, --json 1110/1110). Bài thử E3043 không còn để lại thư mục
+  trong /tmp (90 thư mục cũ) và không đụng nhau khi chạy song song.
 - 18/12: `-f json` giống cfn-lint cả ô Path (VS Code đọc json). Dùng thật thấy `!GetAtt X.Arn` thiếu chỉ số 0/1 (chuỗi
   dài: null/1); E1029, W8003, E8001–E8007 trả Path null; W2030/W2031/W2034/W1030 chưa trỏ về Parameters; Fn::Equals
   cfn-lint sắp lại thứ tự nên chỉ số đảo; E3060 đường dẫn lặp đôi; W2010 trong Fn::Sub thừa "Ref". Sửa hết, thêm

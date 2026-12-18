@@ -63,18 +63,29 @@ fn key_text(k: &Node) -> String {
     }
 }
 
+/// One step of a path being walked: a mapping key or a list index (turned into text only for the matches).
+#[derive(Clone, Copy)]
+enum Step<'a> {
+    Key(&'a Node),
+    Index(usize),
+}
+
 /// cfn-lint's `search_deep_keys`: every `(path, value)` of `key`; path = keys and list indexes down to and including `key`.
-fn search<'a>(n: &'a Node, key: &str, path: &mut Vec<String>, out: &mut Vec<(Vec<String>, &'a Node)>) {
+fn search<'a>(n: &'a Node, key: &str, path: &mut Vec<Step<'a>>, out: &mut Vec<(Vec<String>, &'a Node)>) {
     for (k, v) in n.entries() {
-        path.push(key_text(k));
+        path.push(Step::Key(k));
         if k.as_str() == Some(key) {
-            out.push((path.clone(), v));
+            let text = path.iter().map(|s| match s {
+                Step::Key(k) => key_text(k),
+                Step::Index(i) => i.to_string(),
+            });
+            out.push((text.collect(), v));
         }
         search(v, key, path, out);
         path.pop();
     }
     for (i, v) in n.items().iter().enumerate() {
-        path.push(i.to_string());
+        path.push(Step::Index(i));
         search(v, key, path, out);
         path.pop();
     }

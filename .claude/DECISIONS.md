@@ -1,5 +1,11 @@
 # Quyết định của anh Ginn về CFN-Fast-RS (mới nhất trên cùng; điều nào hết hiệu lực thì gạch)
 
+- 18/12: "Mình làm nhưng mà mình phải xài thì mình mới biết được tâm lý của khách hàng." Mọi thứ làm ra phải tự
+  xài như khách trước khi đưa anh: mỗi bản cài mới đúng như README, chạy trên template lỗi thật, ghi chỗ khó hiểu,
+  sửa, và đưa các ghi chú đó vào báo cáo cạnh các con số (luật trong CLAUDE.md).
+- 18/12: Cái gì cũng phải hơn cfn-lint (nhỏ hơn, nhanh hơn, mọi chức năng hơn, thêm chức năng), mà đầu ra mặc định
+  vẫn y hệt cfn-lint; phần hơn nằm sau tuỳ chọn (`--hints`, `--extra-rules`...).
+
 - 15/12: "Còn lại toàn bộ mọi thứ pro giúp mình nhé. Phải thật hiệu quả." Claude phải tự dùng mọi skill và giác
   quan (xem ảnh, xem khung video, nghe, chạy thử, đọc log CI) mà không đợi anh bảo. Đăng crates.io, Marketplace
   và bài ra mắt vẫn do anh bấm; Claude chuẩn bị sẵn.

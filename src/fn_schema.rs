@@ -632,7 +632,7 @@ fn ref_if<'t>(t: &Targets, entry: &'t (Node, Node), ctx: &Ctx<'t>) -> Option<Vec
     };
     let known = |n: &Node| matches!(py(n), Py::Str(s) if conditions.iter().any(|c| *c == *s));
     if let Some(items) = items.filter(|i| i.len() == 3 && known(&i[0])) {
-        if ctx.cfn_path.iter().any(|p| p == "Fn::If") {
+        if ctx.cfn_path.iter().any(|p| &**p == "Fn::If") {
             return None;
         }
         let mut out: Vec<VError<'t>> = Vec::new();
@@ -885,6 +885,22 @@ pub fn context_resources() -> Option<Vec<String>> {
     TARGETS.with(|t| t.borrow().as_ref().map(|t| t.resources.clone()))
 }
 
+/// One parse per embedded schema text, not one per resource (these few texts are `'static`: keyed by address and length).
+fn parsed_once(text: &'static str) -> &'static Json {
+    thread_local! {
+        static PARSED: RefCell<Vec<((usize, usize), &'static Json)>> = const { RefCell::new(Vec::new()) };
+    }
+    PARSED.with(|p| {
+        let key = (text.as_ptr() as usize, text.len());
+        if let Some((_, j)) = p.borrow().iter().find(|(k, _)| *k == key) {
+            return *j;
+        }
+        let j: &'static Json = Box::leak(Box::new(parse_json(text).expect("schema")));
+        p.borrow_mut().push((key, j));
+        j
+    })
+}
+
 pub fn cfn_lint<'t>(keyword: &str, inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
     if TARGETS.with(|t| t.borrow().is_none()) {
         return Vec::new();
@@ -929,9 +945,9 @@ pub fn cfn_lint<'t>(keyword: &str, inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<
         }
         _ => return Vec::new(),
     };
-    let schema = parse_json(text).expect("schema");
+    let schema = parsed_once(text);
     let c = Ctx { functions: FUNCTIONS.to_vec(), strict_types: false, add_cfn_lint_keyword: false, ..ctx.clone() };
-    let mut errs = Validator::new(&schema, &crate::rules_schema::Registry).iter_errors(inst, &schema, &c);
+    let mut errs = Validator::new(schema, &crate::rules_schema::Registry).iter_errors(inst, schema, &c);
     // the errors under a function error (the `anyOf` of module names) take the id of the `cfnLint` rule itself
     let own = match keyword {
         "Resources/*/Metadata" => "E3028",
