@@ -42,6 +42,16 @@ Cập nhật: 18/12/2026
 9. [ ] Ô Homepage của repo (đang trống) và dependabot cho Actions.
 
 ## Đã xong (mới nhất trên cùng)
+- 18/12: dùng thử như người mới (template tự làm có 8 lỗi). Ba chỗ vấp đã sửa, đều sau `--hints` hoặc trên stderr
+  nên đầu ra mặc định vẫn y hệt cfn-lint: (1) `Status: On` ra "True is not one of ['Enabled', 'Suspended']" mà
+  người viết không hề viết True: nay ghi "YAML reads the unquoted On as true; did you mean 'Enabled'?" (tìm chữ
+  gốc trên dòng đó, đúng cách PyYAML đọc; không thấy đúng một chữ thì ghi chung "nếu anh viết On hay Yes…";
+  viết true thật thì chỉ gợi ý chữ đúng); `'yes' is not of type 'boolean'` gợi ý true.
+  (2) `Ref`/`GetAtt` tới tên không có và không tên nào gần: nay ghi "no resource named 'X' in this template".
+  (3) `--help` in nguyên văn của cfn-lint ("Basic: cfn-lint test.yaml") và không nhắc `--hints`/`--extra-rules`:
+  nay khi chạy trong terminal, stderr có 6 dòng về cfnrs ở đầu; trong script và CI
+  không có gì thêm, stdout vẫn y hệt. Trên 316 mẫu AWS: 20 ghi chú mới, đều đúng
+  (tên nằm trong module Rain). Luật mới của anh vào CLAUDE.md và DECISIONS.md.
 - 18/12: đóng gói 0.2.2. Cargo.toml có `include` (gói chỉ có src, data, README, LICENSE). pyproject.toml dựng
   wheel bằng maturin (bindings bin): `pip install cfn-fast-rs` cho lệnh `cfnrs`. publish.yml: trên PR chỉ dựng và
   cài thử wheel 5 nền tảng; khi Publish release thì kiểm tag, đưa lên PyPI (trusted publishing, môi trường `pypi`)

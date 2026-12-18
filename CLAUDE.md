@@ -18,6 +18,14 @@ The one rule: its output is cfn-lint 1.63.0's output (same lines, order, exit co
 - Before saying "done", show the command and output that prove it (test run, ledger, CI link, release page).
   "Done" means checked on the real thing, not "should work".
 
+## Use it like a customer before showing it (maintainer, 18/12)
+- Everything made here is used by us first, the way a newcomer would, before it goes to the maintainer: "Mình làm
+  nhưng mà mình phải xài thì mình mới biết được tâm lý của khách hàng."
+- Every release: install it fresh exactly as README says (curl of the release binary, `pip install`, `cargo install`,
+  pre-commit, the GitHub Action on a test repository), run it on real broken templates, read `--help`, try `--hints`.
+- Write down what confused you as a newcomer and what the output did not explain; fix it (behind an option when it
+  would change cfn-lint's output) and put those notes in the report next to the numbers.
+
 ## Use every sense and tool you have, without being asked
 - Image or screenshot (sent, linked, or made by a script): open it with Read at full size and zoom into small
   parts before you answer or ship it. Say what you saw.

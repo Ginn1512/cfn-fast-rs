@@ -1200,6 +1200,24 @@ fn runner_init(cfg: &Config) -> Result<(), i32> {
     Ok(())
 }
 
+/// What a newcomer needs before cfn-lint's help text, which cfnrs prints unchanged on stdout (it names `cfn-lint`
+/// and leaves out cfnrs's own options). Only for a person at a terminal, and on stderr: the help on stdout stays
+/// cfn-lint's byte for byte, and a script that captures stderr sees nothing new.
+fn about() {
+    if !std::io::stderr().is_terminal() {
+        return;
+    }
+    eprint!(
+        "cfnrs {}: cfn-lint 1.63.0 in Rust, same findings. The options below are cfn-lint's (read cfn-lint as cfnrs);\n\
+         all work the same except --update-specs, --update-iam-policies and Python rules in --append-rules.\n\
+         cfnrs's own options (off by default):\n  \
+         --hints               add a fix suggestion to findings, e.g. (did you mean 'Enabled'?)\n  \
+         --extra-rules         also run cfnrs's own checks (rule ids W91xx)\n  \
+         CFNRS_JOBS=N          environment variable: use at most N cores (default: all)\n\n",
+        env!("CARGO_PKG_VERSION"),
+    );
+}
+
 /// The whole command line; returns the exit code.
 pub fn run(argv: &[String]) -> i32 {
     let args = match parse(argv) {
@@ -1210,6 +1228,7 @@ pub fn run(argv: &[String]) -> i32 {
             return 1;
         }
         Err(Stop::Help0) => {
+            about();
             print!("{HELP}");
             return 0;
         }
@@ -1387,6 +1406,7 @@ pub fn run(argv: &[String]) -> i32 {
         }
         None => {
             if std::io::stdin().is_terminal() {
+                about();
                 print!("{HELP}");
                 return 1;
             }
