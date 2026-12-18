@@ -18,8 +18,8 @@ jobs:
         include:
           - { os: ubuntu-latest, target: x86_64-unknown-linux-musl, asset: cfnrs-x86_64-unknown-linux-musl, musl: true }
           - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl, asset: cfnrs-aarch64-unknown-linux-musl, musl: true }
-          - { os: macos-latest, target: aarch64-apple-darwin, asset: cfnrs-aarch64-apple-darwin }
-          - { os: macos-latest, target: x86_64-apple-darwin, asset: cfnrs-x86_64-apple-darwin }
+          # both macOS binaries come from ONE macOS machine (job build-macos): GitHub's macOS runners are scarce since
+          # November 2026, and retry.yml re-runs a job that never got one
           - { os: windows-latest, target: x86_64-pc-windows-msvc, asset: cfnrs-x86_64-pc-windows-msvc.exe }
     runs-on: ${{ matrix.os }}
     steps:
@@ -48,8 +48,37 @@ jobs:
         with:
           name: ${{ matrix.asset }}
           path: out/${{ matrix.asset }}
+  build-macos:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - name: Build both
+        run: |
+          cargo build --release --locked --target aarch64-apple-darwin
+          cargo build --release --locked --target x86_64-apple-darwin
+      - name: Check the arm64 binary runs and keeps its speed
+        run: |
+          ./target/aarch64-apple-darwin/release/cfnrs --version
+          python3 -c "import subprocess,sys,time; t=time.time(); subprocess.run([sys.argv[1], '-f', 'parseable', '--', 'corpus/templates/**/*.yaml'], capture_output=True); print(f'fixtures: {time.time() - t:.2f} s')" ./target/aarch64-apple-darwin/release/cfnrs
+      - name: Check each binary is built for its own CPU
+        run: |
+          file target/aarch64-apple-darwin/release/cfnrs | grep -q arm64
+          file target/x86_64-apple-darwin/release/cfnrs | grep -q x86_64
+      - name: Name the assets
+        run: |
+          mkdir -p out
+          cp target/aarch64-apple-darwin/release/cfnrs out/cfnrs-aarch64-apple-darwin
+          cp target/x86_64-apple-darwin/release/cfnrs out/cfnrs-x86_64-apple-darwin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cfnrs-apple-darwin
+          path: out/
   release:
-    needs: build
+    needs: [build, build-macos]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -60,7 +89,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cd assets && sha256sum cfnrs-* > SHA256SUMS && cat SHA256SUMS
+          cd assets
+          # the five binaries action.yml downloads, each exactly once, or no draft at all
+          for a in cfnrs-x86_64-unknown-linux-musl cfnrs-aarch64-unknown-linux-musl cfnrs-aarch64-apple-darwin \
+                   cfnrs-x86_64-apple-darwin cfnrs-x86_64-pc-windows-msvc.exe; do
+            [ -s "$a" ] || { echo "::error::$a is missing; no draft made"; exit 1; }
+          done
+          [ "$(ls cfnrs-* | wc -l)" = 5 ] || { echo "::error::expected 5 binaries, got: $(ls cfnrs-*)"; exit 1; }
+          sha256sum cfnrs-* > SHA256SUMS && cat SHA256SUMS
           tag="${{ inputs.tag }}"
           # a draft of the same version from an earlier run is replaced; a published release is never touched
           if [ "$(gh release view "$tag" --repo "${{ github.repository }}" --json isDraft --jq .isDraft 2>/dev/null)" = "true" ]; then

@@ -1,4 +1,7 @@
 name: ci
+# Linux and Windows on every pull request. macOS runs in macos.yml (main, nightly, by hand): since November 2026 GitHub's
+# hosted macOS runners are short of machines, and a job that never gets one is cancelled after about 20 minutes, which
+# turned pull requests red for nothing in this repository.
 on:
   push:
     branches: [main]
@@ -13,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -35,7 +38,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
