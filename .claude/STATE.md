@@ -54,6 +54,15 @@ Cập nhật: 18/12/2026
   cfn-lint sắp lại thứ tự nên chỉ số đảo; E3060 đường dẫn lặp đôi; W2010 trong Fn::Sub thừa "Ref". Sửa hết, thêm
   `compare.py --json` (CI chạy cả 3 hệ), 5 ca ghi lại từ cfn-lint (tests/cli/json_path_*). 260 mẫu: 1110/1110 khớp
   json. 1077 mẫu khác: còn lệch đường dẫn ở bản sao Fn::ForEach giữ bản khác nhau, và chỗ cfn-lint ghi "Nones".
+- 18/12: máy macOS. Mọi job macOS bị huỷ hôm nay (8 job, 14:58–15:50 UTC) đều chưa từng được cấp máy: runner trống,
+  GitHub ghi "The job was not acquired by Runner of type hosted even after multiple attempts" và "Due to capacity
+  constraints, jobs targeting macOS arm64 runners may experience longer queue times", huỷ sau ~20 phút. Không phải lỗi
+  mã hay timeout (timeout-minutes không tính lúc chờ máy). GitHub thiếu máy macOS từ đầu 11/2026 (actions/runner-images
+  #15291); máy Intel cũng bị. Sửa: PR không chạy macOS nữa; macos.yml gom test + compare + action vào MỘT job (một máy
+  thay vì bốn), chạy khi vào main, mỗi đêm và bằng tay; wheel macOS thành một wheel universal2 từ một máy (trước: hai
+  máy), chỉ dựng khi phát hành; macos.yml dựng và cài thử đúng wheel đó mỗi đêm; release dựng cả hai binary macOS trên một máy; retry.yml chạy lại tối đa 3 lần, cách 10 phút, đúng những job
+  không được cấp máy (job đã chạy mà hỏng thì không động; không chạy lại PR cũ hay commit đã có commit mới hơn). Không bao giờ thiếu gói: publish chỉ đẩy lên PyPI khi có đủ
+  4 wheel + sdist (thiếu hay thừa là dừng), release chỉ tạo bản nháp khi đủ 5 binary.
 - 18/12: đóng gói 0.2.2. Cargo.toml có `include` (gói chỉ có src, data, README, LICENSE). pyproject.toml dựng
   wheel bằng maturin (bindings bin): `pip install cfn-fast-rs` cho lệnh `cfnrs`. publish.yml: trên PR chỉ dựng và
   cài thử wheel 5 nền tảng; khi Publish release thì kiểm tag, đưa lên PyPI (trusted publishing, môi trường `pypi`)
