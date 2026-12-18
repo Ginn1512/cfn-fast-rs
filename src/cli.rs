@@ -1166,6 +1166,7 @@ fn runner_init(cfg: &Config) -> Result<(), i32> {
         Err(1)
     };
     let explicit = cfg.list("regions", false, true);
+    crate::providers::set_run_regions(cfg.regions());
     if !explicit.iter().any(|r| r == "ALL_REGIONS") {
         crate::providers::set_cli_regions(explicit);
     }

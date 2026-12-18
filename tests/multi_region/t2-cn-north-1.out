@@ -1,0 +1,2 @@
+t2.yaml:10:5:10:9:E3006:Resource type 'AWS::Lambda::CodeSigningConfig' does not exist in 'cn-north-1'
+t2.yaml:20:5:20:9:E3006:Resource type 'AWS::AppRunner::Service' does not exist in 'cn-north-1'

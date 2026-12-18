@@ -158,6 +158,18 @@ pub fn has_type(region: &str, resource_type: &str) -> bool {
     registered(resource_type).is_some() || schema_id(region, resource_type).is_some()
 }
 
+/// `get_resource_schemas_by_regions` puts `region` in the group whose schema for the type is us-east-1's own: a
+/// registry schema covers every region; a region without the type is in no group. A region with no providers file
+/// reads us-east-1's (`_load_provider_module`: me-south-1 in 1.63.0), as `schema_id` does. `--override-spec` can take
+/// the type out of every region (`has_type_now`).
+pub fn same_schema_as_default(region: &str, resource_type: &str) -> bool {
+    if registered(resource_type).is_some() {
+        return true;
+    }
+    let t = normalize(resource_type);
+    has_type_now(region, resource_type) && schema_id(region, t).is_some_and(|id| schema_id("us-east-1", t) == Some(id))
+}
+
 /// The text of schema `id`: its data block, decompressed (every block used is kept, so a run over many templates
 /// that jump between resource types decodes each block once).
 fn schema_text(id: usize, last: &mut HashMap<usize, Vec<u8>>) -> Option<String> {
@@ -217,6 +229,30 @@ pub fn set_cli_regions(regions: Vec<String>) {
     if let Ok(mut r) = CLI_REGIONS.lock() {
         *r = regions;
     }
+}
+
+static RUN_REGIONS: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+/// The regions cfn-lint checks a template in when the template names none (`ConfigMixIn.regions`): `-r` or
+/// `.cfnlintrc`, `ALL_REGIONS` spelled out, else `AWS_REGION`, `AWS_DEFAULT_REGION`, us-east-1. Unlike
+/// `cli_regions`, never empty once the run has started.
+pub fn set_run_regions(regions: Vec<String>) {
+    if let Ok(mut r) = RUN_REGIONS.lock() {
+        *r = regions;
+    }
+    RUN_REGIONS_SET.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+}
+
+static RUN_REGIONS_SET: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+/// Changes whenever `set_run_regions` runs, for caches built from `run_regions`.
+pub fn run_regions_generation() -> usize {
+    RUN_REGIONS_SET.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+pub fn run_regions() -> Vec<String> {
+    let r = RUN_REGIONS.lock().map(|r| r.clone()).unwrap_or_default();
+    if r.is_empty() { vec!["us-east-1".to_string()] } else { r }
 }
 
 pub fn cli_regions() -> Vec<String> {

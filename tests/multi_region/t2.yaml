@@ -1,0 +1,29 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: The resource holding a GetAtt, or the one it names, missing in a region
+Resources:
+  Key:
+    Type: AWS::KMS::Key
+    Properties:
+      KeyPolicy:
+        Statement: []
+  Signing:
+    Type: AWS::Lambda::CodeSigningConfig
+    Properties:
+      AllowedPublishers:
+        SigningProfileVersionArns: [arn:aws:signer:us-east-1:111122223333:/signing-profiles/p]
+  Holder:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Value: !GetAtt Signing.Bad
+  Runner:
+    Type: AWS::AppRunner::Service
+    Properties:
+      ServiceName: !GetAtt Key.ArnA
+      SourceConfiguration:
+        ImageRepository:
+          ImageIdentifier: public.ecr.aws/x/y:latest
+          ImageRepositoryType: ECR_PUBLIC
+Outputs:
+  Out:
+    Value: !GetAtt Signing.Worse
