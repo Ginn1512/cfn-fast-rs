@@ -330,7 +330,10 @@ mod tests {
     use super::*;
 
     fn lint(nested: &str, template: &str) -> Vec<String> {
-        let dir = std::env::temp_dir().join(format!("cfnrs-nested-{}-{}", std::process::id(), nested.len()));
+        // one directory per call (tests run side by side), removed at the end
+        static N: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+        let n = N.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let dir = std::env::temp_dir().join(format!("cfnrs-nested-{}-{n}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("n.yaml"), nested).unwrap();
         let t = crate::load::load(template).ok().flatten().unwrap();
@@ -343,6 +346,7 @@ mod tests {
         }
         let mut v: Vec<String> = out.iter().map(|f| format!("{}:{}:{}:{}:{}", f.start.line, f.start.col, f.end.col, f.rule, f.message)).collect();
         v.sort();
+        let _ = std::fs::remove_dir_all(&dir);
         v
     }
 

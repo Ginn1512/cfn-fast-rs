@@ -486,6 +486,11 @@ pub fn scalar(value: &str, plain: bool) -> Py<'_> {
         "no" | "No" | "NO" | "false" | "False" | "FALSE" | "off" | "Off" | "OFF" => return Py::Bool(false),
         _ => {}
     }
+    // every float, int and timestamp form starts with a digit, a sign or a dot: anything else is a string, decided
+    // without the three parsers (most scalars of a template are names and words)
+    if !value.starts_with(|c: char| c.is_ascii_digit() || matches!(c, '-' | '+' | '.')) {
+        return Py::Str(Cow::Borrowed(value));
+    }
     if let Some(f) = yaml_float(value) {
         return Py::Float(f);
     }
@@ -1031,7 +1036,7 @@ pub struct Ctx<'t> {
     /// `context.path.path`: keys and indexes from the template root.
     pub path: Vec<Seg<'t>>,
     /// `context.path.cfn_path`: the same with `*` for names and indexes; what `cfnLint` keywords are matched on.
-    pub cfn_path: Vec<String>,
+    pub cfn_path: Vec<std::rc::Rc<str>>,
     /// Intrinsic functions allowed here. cfn-lint starts every template with `["Fn::Transform"]`; only `cfnContext`
     /// (resource schemas, not ported yet) widens it.
     pub functions: Vec<&'static str>,
@@ -1326,7 +1331,7 @@ impl<'s, 'h> Validator<'s, 'h> {
         }
         let mut c = ctx.clone();
         c.path.extend(path);
-        c.cfn_path.extend(property.map(str::to_string));
+        c.cfn_path.extend(property.map(std::rc::Rc::from));
         let mut errs = self.iter_errors(inst, schema, &c);
         for e in &mut errs {
             if let Some(p) = path {
@@ -1847,7 +1852,7 @@ impl<'s, 'h> Validator<'s, 'h> {
                     Err(_) => none(),
                     Ok(re) if re.search(&text) => none(),
                     // E3031 `exceptions` (configure_rules): `re.match(exception, instance)` on a resource property
-                    Ok(_) if ctx.cfn_path.first().is_some_and(|c| c == "Resources") && crate::providers::rule_values("E3031", "exceptions").iter().any(|e| Regex::new(&format!("\\A(?:{e})")).is_ok_and(|r| r.search(&text))) => none(),
+                    Ok(_) if ctx.cfn_path.first().is_some_and(|c| &**c == "Resources") && crate::providers::rule_values("E3031", "exceptions").iter().any(|e| Regex::new(&format!("\\A(?:{e})")).is_ok_and(|r| r.search(&text))) => none(),
                     Ok(_) => msg(format!("{} does not match {}", py_repr(&text), py_repr(p))),
                 }
             }
@@ -2389,6 +2394,18 @@ mod tests {
         assert_eq!(scalar("Off", true).repr(), "False");
         assert_eq!(scalar("~", true).repr(), "None");
         assert_eq!(scalar("true", false).repr(), "'true'");
+        // the shortcut in `scalar`: no value that starts with anything but a digit, a sign or a dot is read as a
+        // number or a date by the three parsers (every 1- to 4-character string over these characters)
+        let chars: Vec<char> = "0123456789.+-_:eExXbBoOinfaINFAtTzZ /aq".chars().collect();
+        let mut words = vec![String::new()];
+        for _ in 0..4 {
+            words = words.iter().flat_map(|w| chars.iter().map(move |c| format!("{w}{c}"))).collect();
+            for w in &words {
+                if !w.starts_with(|c: char| c.is_ascii_digit() || matches!(c, '-' | '+' | '.')) {
+                    assert!(yaml_float(w).is_none() && yaml_int(w).is_none() && yaml_timestamp(w).is_none(), "{w}");
+                }
+            }
+        }
     }
 
     #[test]

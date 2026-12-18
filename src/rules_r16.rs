@@ -19,7 +19,7 @@ pub fn py_type(j: &Json) -> &'static str {
 /// `ReadOnly.validate`: under `Resources/*/Properties`, a property listed in the schema's `readOnlyProperties`.
 pub fn e3040<'t>(root: &Json, inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
     let p = &ctx.cfn_path;
-    if p.len() < 3 || p[0] != "Resources" || p[2] != "Properties" {
+    if p.len() < 3 || &*p[0] != "Resources" || &*p[2] != "Properties" {
         return Vec::new();
     }
     let ptr = format!("/properties/{}", p[3..].join("/"));

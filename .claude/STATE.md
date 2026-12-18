@@ -30,6 +30,13 @@ Cập nhật: 18/12/2026
 8. [ ] Ô Homepage của repo (đang trống) và dependabot cho Actions.
 
 ## Đã xong (mới nhất trên cùng)
+- 18/12: nhanh hơn ~1/3 trên template lớn (template 1 MB của scripts/big_template.py: 1,99 s → 1,34 s, trung vị 7 lần;
+  100 KB: 0,141 → 0,103 s; callgrind 100 KB: 1,297 → 0,924 tỷ lệnh). Ba chỗ: khuôn UpdatePolicy/Metadata/
+  CreationPolicy đọc lại mỗi tài nguyên (nay đọc một lần), `Ctx.cfn_path` chép từng chuỗi mỗi bước xuống (nay
+  `Rc<str>`), `scalar` chạy 3 bộ đọc số/ngày cho mọi chữ (nay chữ không mở đầu bằng số, dấu, chấm là chuỗi luôn; bài
+  thử quét mọi chuỗi 1–4 ký tự). Thêm: `search_deep_keys` không tạo chuỗi đường dẫn trừ chỗ khớp, rules_raise dùng
+  chung. Kết quả y hệt (ledger extra 0, compare 1110/1110, --json 1110/1110). Bài thử E3043 không còn để lại thư mục
+  trong /tmp (90 thư mục cũ) và không đụng nhau khi chạy song song.
 - 18/12: `-f json` giống cfn-lint cả ô Path (VS Code đọc json). Dùng thật thấy `!GetAtt X.Arn` thiếu chỉ số 0/1 (chuỗi
   dài: null/1); E1029, W8003, E8001–E8007 trả Path null; W2030/W2031/W2034/W1030 chưa trỏ về Parameters; Fn::Equals
   cfn-lint sắp lại thứ tự nên chỉ số đảo; E3060 đường dẫn lặp đôi; W2010 trong Fn::Sub thừa "Ref". Sửa hết, thêm
