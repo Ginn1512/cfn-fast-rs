@@ -163,6 +163,7 @@ cargo test --release
 bash scripts/fetch_eco.sh                                # the 315 public templates of the real-world check (pinned commit)
 python3 scripts/ledger.py --write                        # compare with cfn-lint's recorded output, regenerate LEDGER.md
 python3 scripts/compare.py target/release/cfnrs          # compare with an installed cfn-lint 1.63.0, line by line
+python3 scripts/compare.py target/release/cfnrs --json   # the same in -f json (paths, ends, parents)
 ```
 
 ## Contributing

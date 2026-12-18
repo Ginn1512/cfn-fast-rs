@@ -1,0 +1,25 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Resources:
+  B:
+    Type: AWS::SQS::Queue
+  Q:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !GetAtt X.Arn
+      DisplayName: !GetAtt B.Arnn
+      KmsMasterKeyId: !GetAtt B
+      SignatureVersion: !GetAtt [B, Arnn]
+      TracingConfig: !GetAtt [Z, Arn]
+Outputs:
+  O1:
+    Value: !GetAtt X.Arn
+  O2:
+    Value: !GetAtt B.Arnn
+  O3:
+    Value:
+      Fn::GetAtt: Y.Arn
+  O4:
+    Value:
+      Fn::GetAtt: B.Nope
+  O5:
+    Value: !GetAtt B

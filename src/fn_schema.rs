@@ -1328,7 +1328,7 @@ fn getatt_ref_name(t: &Targets, first: &Node, ctx: &Ctx) {
             continue;
         }
         let message = format!("{} is not one of [{}] when {} is resolved", py_repr(&name), list.join(", "), py(first).repr());
-        crate::rules_fnval::move_finding(crate::rules::Finding { path: None, parent: None, rule: "W2030", message, start, end }, first.start);
+        crate::rules_fnval::move_finding(crate::rules::Finding { path: crate::resolve::value_path((start, end), Some(&name)), parent: None, rule: "W2030", message, start, end }, first.start);
     }
 }
 
@@ -1535,13 +1535,24 @@ pub fn fn_getatt<'t>(hooks: &dyn Hooks, schema: &Json, types: &[String], direct:
         getatt_ref_name(&t, first, ctx);
         return getatt_ref_pseudo(&t, first, ctx).into_iter().map(|m| mk(m, indexed)).collect();
     }
+    // a string value, or the parts of `!GetAtt a.b`: json still shows the index cfn-lint's path ends with, though it
+    // points at nothing with a position (a string's resource name is `None`: its `deque([fn.name, None])`)
+    let string = matches!(py(&entry.1), Py::Str(_));
     match value.as_ref().and_then(|v| getatt_resource(&t, v)) {
-        Some((m, false)) => vec![mk(m, indexed)],
+        Some((m, false)) => {
+            let mut e = mk(m, indexed);
+            if !indexed {
+                e.json_tail = vec![crate::rules::seg_of(&if string { Py::None } else { Py::Int(0) })];
+            }
+            vec![e]
+        }
         // `deque([fn.name, 1])`: on a string value the index points nowhere and cfn-lint falls back to the key
         Some((m, true)) => {
             let mut e = mk(m, false);
             if indexed && matches!(py(&entry.1), Py::List(_)) {
                 e.path.push_back(Seg::Index(1));
+            } else {
+                e.json_tail = vec![crate::rules::PathSeg::Num("1".into())];
             }
             vec![e]
         }
