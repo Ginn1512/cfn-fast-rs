@@ -18,6 +18,7 @@ runs:
         VERSION: ${{ inputs.version }}
         ACTION_REPO: ${{ github.action_repository }}
         ACTION_REF: ${{ github.action_ref }}
+        ACTION_PATH: ${{ github.action_path }}
       run: |
         case "${RUNNER_OS}-${RUNNER_ARCH}" in
           Linux-X64) asset=cfnrs-x86_64-unknown-linux-musl ;;
@@ -27,9 +28,12 @@ runs:
           Windows-X64) asset=cfnrs-x86_64-pc-windows-msvc.exe ;;
           *) echo "unsupported runner ${RUNNER_OS}-${RUNNER_ARCH}"; exit 1 ;;
         esac
-        # pinned to a release tag (uses: Ginn1512/cfn-fast-rs@v0.2.2): that release's binary, not a newer one
+        # pinned to a release tag (uses: Ginn1512/cfn-fast-rs@v0.2.2): that release's binary, not a newer one.
+        # github.action_ref can be empty inside a composite action, so the ref is also read from the end of the
+        # checkout path (.../_actions/Ginn1512/cfn-fast-rs/v0.2.2; for uses: ./ that is the repo name, so latest).
         if [ -z "$VERSION" ]; then
-          if [[ "$ACTION_REF" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then VERSION="$ACTION_REF"; else VERSION=latest; fi
+          ref="${ACTION_REF:-${ACTION_PATH##*[/\\]}}"
+          if [[ "$ref" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then VERSION="$ref"; else VERSION=latest; fi
         fi
         echo "cfnrs release: $VERSION"
         tag_args=(); [ "$VERSION" != "latest" ] && tag_args=("$VERSION")

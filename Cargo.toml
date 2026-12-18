@@ -10,7 +10,8 @@ rust-version = "1.88"
 keywords = ["cloudformation", "aws", "linter", "cfn-lint", "iac"]
 categories = ["command-line-utilities", "development-tools"]
 homepage = "https://github.com/Ginn1512/cfn-fast-rs"
-# the crate is the program and the data it reads; tests, corpora and recordings stay in the repository (14 MB)
+# the crate is the program and the data it reads; tests, corpora and recordings stay in the repository (14 MB),
+# so `cargo test` runs from a clone of the repository, not from the downloaded crate
 include = ["/src/**", "/data/**", "/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE"]
 
 [[bin]]

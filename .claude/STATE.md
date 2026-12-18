@@ -21,7 +21,8 @@ Cập nhật: 18/12/2026
       `publish-update`, Generate. Chép token vào repo: Settings > Secrets and variables > Actions >
       New repository secret, tên `CARGO_REGISTRY_TOKEN`. Không dán token vào chat.
 - [ ] 3. Khi Claude báo bản nháp v0.2.2 đã có ở Releases: mở nó, bấm Publish release. publish.yml sẽ đưa lên
-      PyPI và crates.io (kiểm tag trùng Cargo.toml trước; crates.io không xoá được bản đã đăng, chỉ yank).
+      PyPI rồi mới crates.io (kiểm tag trùng Cargo.toml trước; PyPI hỏng thì crates.io không chạy, vì crates.io
+      không xoá được bản đã đăng, chỉ yank). Đừng đánh dấu Pre-release: bản pre-release không được đưa lên đâu cả.
 - [ ] Marketplace: mở release v0.2.1, Edit, tick "Publish this Action to the GitHub Marketplace", chấp nhận
       thoả thuận, chọn danh mục "Code quality" và "Continuous integration", Update release.
 - [ ] Đăng bài ra mắt (Show HN, r/aws, r/rust, Discussions của cfn-lint) sau khi Claude đo lại số (mục 3).
@@ -36,7 +37,9 @@ Cập nhật: 18/12/2026
        tìm ca cho E3716, E3732, E3733, E6103, W1019.
 6. [ ] Phân phối: ảnh Docker trên ghcr trong release.yml; npm. (Wheel PyPI đã có trong publish.yml.)
 7. [ ] Tính năng: --baseline, tắt luật trong tệp, --update-specs, --update-iam-policies, thứ tự SARIF.
-8. [ ] Ô Homepage của repo (đang trống) và dependabot cho Actions.
+8. [ ] Sau khi v0.2.2 Publish: README ghim @v0.2.2 và thêm dòng `pip install cfn-fast-rs` / `cargo install cfn-fast-rs`;
+       workflow action thêm bước `uses: Ginn1512/cfn-fast-rs@v0.2.2` kiểm `cfnrs --version` ra 0.2.2.
+9. [ ] Ô Homepage của repo (đang trống) và dependabot cho Actions.
 
 ## Đã xong (mới nhất trên cùng)
 - 18/12: đóng gói 0.2.2. Cargo.toml có `include` (gói chỉ có src, data, README, LICENSE). pyproject.toml dựng

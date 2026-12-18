@@ -7,7 +7,8 @@ on:
   release:
     types: [published]
   pull_request:
-    paths: [pyproject.toml, Cargo.toml, .github/workflows/publish.yml]
+    # anything that changes what goes into a wheel, so a broken wheel shows before the release is public
+    paths: [pyproject.toml, Cargo.toml, Cargo.lock, "src/**", "data/**", .github/workflows/publish.yml]
 permissions:
   contents: read
 concurrency:
@@ -76,8 +77,9 @@ jobs:
           name: sdist
           path: dist
   pypi:
-    # trusted publishing: no token in the repo; pypi.org trusts this workflow in the environment `pypi`
-    if: github.event_name == 'release'
+    # trusted publishing: no token in the repo; pypi.org trusts this workflow in the environment `pypi`.
+    # A pre-release is never uploaded: both registries would show it as a normal version.
+    if: github.event_name == 'release' && !github.event.release.prerelease
     needs: [wheels, sdist]
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -92,10 +94,10 @@ jobs:
       - run: ls -l dist
       - uses: pypa/gh-action-pypi-publish@release/v1
   crates:
-    # runs only once the maintainer has added the secret CARGO_REGISTRY_TOKEN (crates.io API token, publish-new and
-    # publish-update); without it the step says so and stops green
-    if: github.event_name == 'release'
-    needs: [wheels]
+    # needs the secret CARGO_REGISTRY_TOKEN (crates.io API token, publish-new and publish-update). Runs after PyPI
+    # succeeded: a crates.io version can never be replaced, so it goes last and only when everything else worked.
+    if: github.event_name == 'release' && !github.event.release.prerelease
+    needs: [pypi]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -105,5 +107,5 @@ jobs:
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
         run: |
-          if [ -z "$CARGO_REGISTRY_TOKEN" ]; then echo "::notice::CARGO_REGISTRY_TOKEN is not set: crates.io skipped"; exit 0; fi
+          if [ -z "$CARGO_REGISTRY_TOKEN" ]; then echo "::error::CARGO_REGISTRY_TOKEN is not set, so nothing went to crates.io. Add the secret and re-run this job."; exit 1; fi
           cargo publish --locked
