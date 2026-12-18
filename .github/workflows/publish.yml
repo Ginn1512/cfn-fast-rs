@@ -1,0 +1,123 @@
+name: publish
+# Puts the version the maintainer has just published on GitHub onto PyPI (wheels with the `cfnrs` command) and
+# crates.io. Nothing here runs until a release is published by hand; on a pull request that touches packaging it only
+# builds and tests the wheels. A crates.io version can never be replaced, so every job first checks that the tag is
+# the version in Cargo.toml.
+on:
+  release:
+    types: [published]
+  pull_request:
+    # anything that changes what goes into a wheel, so a broken wheel shows before the release is public
+    paths: [pyproject.toml, Cargo.toml, Cargo.lock, "src/**", "data/**", .github/workflows/publish.yml]
+permissions:
+  contents: read
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag matches Cargo.toml
+        if: github.event_name == 'release'
+        run: |
+          want="v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          echo "Cargo.toml says $want, release is ${{ github.event.release.tag_name }}"
+          test "$want" = "${{ github.event.release.tag_name }}"
+  wheels:
+    needs: version
+    timeout-minutes: 40
+    strategy:
+      # not fail-fast: a wheel that never got a runner must not cancel the others, or retry.yml (which re-runs only
+      # jobs that never got a runner) would see a job that did and leave the release unfinished
+      fail-fast: false
+      matrix:
+        # The macOS wheel is one universal2 wheel (arm64 and x86_64 in one file) from one macOS machine, built only for
+        # a release: GitHub's macOS runners are scarce since November 2026, and a pull request must not wait on one or
+        # turn red because none came. macos.yml builds and tests the same wheel on main and every night, and
+        # retry.yml re-runs this job if GitHub cancelled it for lack of a machine.
+        include: ${{ fromJSON(github.event_name == 'release' && '[{"os":"ubuntu-latest","target":"x86_64","manylinux":"2014"},{"os":"ubuntu-24.04-arm","target":"aarch64","manylinux":"2014"},{"os":"macos-latest","target":"universal2-apple-darwin"},{"os":"windows-latest","target":"x64"}]' || '[{"os":"ubuntu-latest","target":"x86_64","manylinux":"2014"},{"os":"ubuntu-24.04-arm","target":"aarch64","manylinux":"2014"},{"os":"windows-latest","target":"x64"}]') }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: PyO3/maturin-action@v1
+        with:
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux || 'auto' }}
+          args: --release --locked --out dist
+      - name: Install the wheel and run cfnrs from it
+        shell: bash
+        run: |
+          python -m venv "$RUNNER_TEMP/w"
+          if [ "$RUNNER_OS" = Windows ]; then py="$RUNNER_TEMP/w/Scripts/python"; bin="$RUNNER_TEMP/w/Scripts/cfnrs"; else py="$RUNNER_TEMP/w/bin/python"; bin="$RUNNER_TEMP/w/bin/cfnrs"; fi
+          "$py" -m pip install --no-index --find-links dist cfn-fast-rs
+          "$bin" --version
+          "$bin" -f parseable -- corpus/templates/good/conditions.yaml && echo "clean template: exit 0"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.target }}
+          path: dist
+  sdist:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: PyO3/maturin-action@v1
+        with:
+          command: sdist
+          args: --out dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdist
+          path: dist
+  pypi:
+    # trusted publishing: no token in the repo; pypi.org trusts this workflow in the environment `pypi`.
+    # A pre-release is never uploaded: both registries would show it as a normal version.
+    if: github.event_name == 'release' && !github.event.release.prerelease
+    needs: [wheels, sdist]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Every platform is there, or nothing is uploaded
+        # PyPI keeps a version forever: a release without, say, the macOS wheel could never get it under that number
+        run: |
+          ls -l dist
+          missing=0
+          for want in 'manylinux_2_17_x86_64' 'manylinux_2_17_aarch64' 'macosx_*_universal2' 'win_amd64'; do
+            n=$(find dist -name "cfn_fast_rs-*$want*.whl" | wc -l)
+            echo "$want: $n wheel(s)"
+            [ "$n" = 1 ] || missing=1
+          done
+          n=$(find dist -name 'cfn_fast_rs-*.tar.gz' | wc -l); echo "sdist: $n"; [ "$n" = 1 ] || missing=1
+          [ "$(find dist -name '*.whl' | wc -l)" = 4 ] || missing=1
+          if [ $missing = 1 ]; then echo "::error::a wheel or the sdist is missing or doubled; nothing was uploaded"; exit 1; fi
+      - uses: pypa/gh-action-pypi-publish@release/v1
+  crates:
+    # needs the secret CARGO_REGISTRY_TOKEN (crates.io API token, publish-new and publish-update). Runs after PyPI
+    # succeeded: a crates.io version can never be replaced, so it goes last and only when everything else worked.
+    if: github.event_name == 'release' && !github.event.release.prerelease
+    needs: [pypi]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: cargo publish
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          if [ -z "$CARGO_REGISTRY_TOKEN" ]; then echo "::error::CARGO_REGISTRY_TOKEN is not set, so nothing went to crates.io. Add the secret and re-run this job."; exit 1; fi
+          cargo publish --locked

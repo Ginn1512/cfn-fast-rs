@@ -624,7 +624,6 @@ fn w2010(t: &Node, out: &mut Vec<Finding>) {
                     if !name.starts_with('!') && secret.contains(&(name, true)) && !vars.is_some_and(|v| v.get(name).is_some()) {
                         let mut at = path.clone();
                         at.push(Step::Key(&m[0].0));
-                        at.push(Step::Name("Ref"));
                         hits.push((at, name.to_string()));
                     }
                 }

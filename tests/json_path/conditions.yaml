@@ -1,0 +1,20 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Parameters:
+  Env:
+    Type: String
+Conditions:
+  A: !Equals [a, b]
+  B: !And [!Equals [x, x], !Equals [!Ref Env, prod]]
+  C: !Not [!Or [!Equals [1, 2], !Condition A]]
+Rules:
+  R1:
+    RuleCondition: !Equals [q, q]
+    Assertions:
+      - Assert: !Equals [z, z]
+      - Assert: !And [!Equals [y, y], !Equals [!Ref Env, x]]
+Resources:
+  T:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub "${Env}"
+      DisplayName: "arn:${AWS::Region}"

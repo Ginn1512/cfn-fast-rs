@@ -1,0 +1,842 @@
+args: -f json -- templates/bad/functions_getaz.yaml templates/bad/noecho.yaml templates/bad/conditions/equals.yaml
+stdin:
+code: 6
+---
+[
+    {
+        "Filename": "templates/bad/conditions/equals.yaml",
+        "Id": "7c3738c2-3f7e-7601-0432-b1e70d6eb4c0",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 12,
+                "LineNumber": 8
+            },
+            "Path": [
+                "Conditions",
+                "TestEqual",
+                "Fn::Equals"
+            ],
+            "Start": {
+                "ColumnNumber": 3,
+                "LineNumber": 8
+            }
+        },
+        "Message": "'Value' is not of type 'array'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Check Fn::Equals is a list of two elements",
+            "Id": "E8003",
+            "ShortDescription": "Check Fn::Equals structure for validity",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-conditions.html#intrinsic-function-reference-conditions-equals"
+        }
+    },
+    {
+        "Filename": "templates/bad/conditions/equals.yaml",
+        "Id": "edd08988-7ded-370e-6477-33ac4ef7b92f",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 12,
+                "LineNumber": 8
+            },
+            "Path": [
+                "Conditions",
+                "TestEqual"
+            ],
+            "Start": {
+                "ColumnNumber": 3,
+                "LineNumber": 8
+            }
+        },
+        "Message": "Condition TestEqual not used",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the conditions defined are used",
+            "Id": "W8001",
+            "ShortDescription": "Check if Conditions are Used",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    },
+    {
+        "Filename": "templates/bad/conditions/equals.yaml",
+        "Id": "3a947d3d-9575-a3aa-96aa-e0695797d882",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 19,
+                "LineNumber": 9
+            },
+            "Path": [
+                "Conditions",
+                "TestEqualToShort",
+                "Fn::Equals"
+            ],
+            "Start": {
+                "ColumnNumber": 3,
+                "LineNumber": 9
+            }
+        },
+        "Message": "expected minimum item count: 2, found: 1",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Check Fn::Equals is a list of two elements",
+            "Id": "E8003",
+            "ShortDescription": "Check Fn::Equals structure for validity",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-conditions.html#intrinsic-function-reference-conditions-equals"
+        }
+    },
+    {
+        "Filename": "templates/bad/conditions/equals.yaml",
+        "Id": "bd8a3f9e-3b89-9677-effe-cf7d3165e449",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 19,
+                "LineNumber": 9
+            },
+            "Path": [
+                "Conditions",
+                "TestEqualToShort"
+            ],
+            "Start": {
+                "ColumnNumber": 3,
+                "LineNumber": 9
+            }
+        },
+        "Message": "Condition TestEqualToShort not used",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the conditions defined are used",
+            "Id": "W8001",
+            "ShortDescription": "Check if Conditions are Used",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    },
+    {
+        "Filename": "templates/bad/conditions/equals.yaml",
+        "Id": "90a7d21a-33e7-daee-9d0b-cad0b7814172",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 18,
+                "LineNumber": 10
+            },
+            "Path": [
+                "Conditions",
+                "TestEqualToLong",
+                "Fn::Equals"
+            ],
+            "Start": {
+                "ColumnNumber": 3,
+                "LineNumber": 10
+            }
+        },
+        "Message": "expected maximum item count: 2, found: 3",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Check Fn::Equals is a list of two elements",
+            "Id": "E8003",
+            "ShortDescription": "Check Fn::Equals structure for validity",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-conditions.html#intrinsic-function-reference-conditions-equals"
+        }
+    },
+    {
+        "Filename": "templates/bad/conditions/equals.yaml",
+        "Id": "564fd9d7-85dd-eb03-a1b5-61ddbf0e48ee",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 18,
+                "LineNumber": 10
+            },
+            "Path": [
+                "Conditions",
+                "TestEqualToLong"
+            ],
+            "Start": {
+                "ColumnNumber": 3,
+                "LineNumber": 10
+            }
+        },
+        "Message": "Condition TestEqualToLong not used",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the conditions defined are used",
+            "Id": "W8001",
+            "ShortDescription": "Check if Conditions are Used",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    },
+    {
+        "Filename": "templates/bad/conditions/equals.yaml",
+        "Id": "7cce614e-4a56-07d2-e22a-5ee528fb5dea",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 42,
+                "LineNumber": 11
+            },
+            "Path": [
+                "Conditions",
+                "Test",
+                "Fn::Equals",
+                0
+            ],
+            "Start": {
+                "ColumnNumber": 18,
+                "LineNumber": 11
+            }
+        },
+        "Message": "[{'Ref': 'AWS::Region'}] is not of type 'string'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Check Fn::Equals is a list of two elements",
+            "Id": "E8003",
+            "ShortDescription": "Check Fn::Equals structure for validity",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-conditions.html#intrinsic-function-reference-conditions-equals"
+        }
+    },
+    {
+        "Filename": "templates/bad/conditions/equals.yaml",
+        "Id": "f7a55bf0-e160-5cf8-e562-dadf650e5d06",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 60,
+                "LineNumber": 11
+            },
+            "Path": [
+                "Conditions",
+                "Test",
+                "Fn::Equals",
+                1
+            ],
+            "Start": {
+                "ColumnNumber": 44,
+                "LineNumber": 11
+            }
+        },
+        "Message": "{'Bad': 'Value'} is not of type 'string'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Check Fn::Equals is a list of two elements",
+            "Id": "E8003",
+            "ShortDescription": "Check Fn::Equals structure for validity",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-conditions.html#intrinsic-function-reference-conditions-equals"
+        }
+    },
+    {
+        "Filename": "templates/bad/conditions/equals.yaml",
+        "Id": "3ffe07be-1ad6-3f1c-b6a4-95c1aa32dca0",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 7,
+                "LineNumber": 11
+            },
+            "Path": [
+                "Conditions",
+                "Test"
+            ],
+            "Start": {
+                "ColumnNumber": 3,
+                "LineNumber": 11
+            }
+        },
+        "Message": "Condition Test not used",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the conditions defined are used",
+            "Id": "W8001",
+            "ShortDescription": "Check if Conditions are Used",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    },
+    {
+        "Filename": "templates/bad/conditions/equals.yaml",
+        "Id": "d9df2a98-3ccb-d976-3ac3-50add7d8124d",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 48,
+                "LineNumber": 12
+            },
+            "Path": [
+                "Conditions",
+                "TestWrongType",
+                "Fn::Equals",
+                1
+            ],
+            "Start": {
+                "ColumnNumber": 34,
+                "LineNumber": 12
+            }
+        },
+        "Message": "['Not a List'] is not of type 'string'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Check Fn::Equals is a list of two elements",
+            "Id": "E8003",
+            "ShortDescription": "Check Fn::Equals structure for validity",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-conditions.html#intrinsic-function-reference-conditions-equals"
+        }
+    },
+    {
+        "Filename": "templates/bad/conditions/equals.yaml",
+        "Id": "54be413a-907d-b7ec-2fd0-24d7a2ec23f4",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 16,
+                "LineNumber": 12
+            },
+            "Path": [
+                "Conditions",
+                "TestWrongType"
+            ],
+            "Start": {
+                "ColumnNumber": 3,
+                "LineNumber": 12
+            }
+        },
+        "Message": "Condition TestWrongType not used",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the conditions defined are used",
+            "Id": "W8001",
+            "ShortDescription": "Check if Conditions are Used",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    },
+    {
+        "Filename": "templates/bad/conditions/equals.yaml",
+        "Id": "cc8c067c-655a-a1a8-ce33-58a9e2b8c446",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 18,
+                "LineNumber": 13
+            },
+            "Path": [
+                "Conditions",
+                "TagEnvironments"
+            ],
+            "Start": {
+                "ColumnNumber": 3,
+                "LineNumber": 13
+            }
+        },
+        "Message": "Condition TagEnvironments not used",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the conditions defined are used",
+            "Id": "W8001",
+            "ShortDescription": "Check if Conditions are Used",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    },
+    {
+        "Filename": "templates/bad/conditions/equals.yaml",
+        "Id": "76c55736-72bc-7242-59d9-ab9be1fd5647",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 24,
+                "LineNumber": 15
+            },
+            "Path": [
+                "Conditions",
+                "TagEnvironments",
+                "Fn::Not",
+                0,
+                "Fn::Equals",
+                1
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 15
+            }
+        },
+        "Message": "{'Ref': 'Environments'} is not of type 'string'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the Ref has a String value (no other functions are supported)",
+            "Id": "E1020",
+            "ShortDescription": "Ref validation of value",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-ref.html"
+        }
+    },
+    {
+        "Filename": "templates/bad/conditions/equals.yaml",
+        "Id": "1897a9ec-8de8-6ef2-f236-a77b21a1158c",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 18,
+                "LineNumber": 17
+            },
+            "Path": [
+                "Conditions",
+                "ToManyFunctions"
+            ],
+            "Start": {
+                "ColumnNumber": 3,
+                "LineNumber": 17
+            }
+        },
+        "Message": "Condition ToManyFunctions not used",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the conditions defined are used",
+            "Id": "W8001",
+            "ShortDescription": "Check if Conditions are Used",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    },
+    {
+        "Filename": "templates/bad/conditions/equals.yaml",
+        "Id": "9d60e770-3599-bbea-2a2e-199f2aece173",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 5,
+                "LineNumber": 21
+            },
+            "Path": [
+                "Conditions",
+                "ToManyFunctions",
+                "Fn::Equals",
+                1
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 19
+            }
+        },
+        "Message": "{'Ref': 'AWS::Region', 'Fn::Select': ['Environments', 0]} is not of type 'string'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Check Fn::Equals is a list of two elements",
+            "Id": "E8003",
+            "ShortDescription": "Check Fn::Equals structure for validity",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-conditions.html#intrinsic-function-reference-conditions-equals"
+        }
+    },
+    {
+        "Filename": "templates/bad/conditions/equals.yaml",
+        "Id": "1115ee46-06b7-0b7b-602a-e6e8cd6a0f52",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 13,
+                "LineNumber": 22
+            },
+            "Path": [
+                "Conditions",
+                "NullEquals"
+            ],
+            "Start": {
+                "ColumnNumber": 3,
+                "LineNumber": 22
+            }
+        },
+        "Message": "Condition NullEquals not used",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the conditions defined are used",
+            "Id": "W8001",
+            "ShortDescription": "Check if Conditions are Used",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    },
+    {
+        "Filename": "templates/bad/conditions/equals.yaml",
+        "Id": "7bde01db-1caf-25b0-7979-ac3385729554",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 15,
+                "LineNumber": 23
+            },
+            "Path": [
+                "Conditions",
+                "NullEquals",
+                "Fn::Equals"
+            ],
+            "Start": {
+                "ColumnNumber": 5,
+                "LineNumber": 23
+            }
+        },
+        "Message": "None is not of type 'array', 'boolean', 'integer', 'number', 'object', 'string'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the basic CloudFormation template components are properly configured",
+            "Id": "E1001",
+            "ShortDescription": "Basic CloudFormation Template Configuration",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    },
+    {
+        "Filename": "templates/bad/conditions/equals.yaml",
+        "Id": "4f8de739-36ca-fac4-aa03-9e55893eaf2e",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 15,
+                "LineNumber": 23
+            },
+            "Path": [
+                "Conditions",
+                "NullEquals",
+                "Fn::Equals"
+            ],
+            "Start": {
+                "ColumnNumber": 5,
+                "LineNumber": 23
+            }
+        },
+        "Message": "None is not of type 'array'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Check Fn::Equals is a list of two elements",
+            "Id": "E8003",
+            "ShortDescription": "Check Fn::Equals structure for validity",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-conditions.html#intrinsic-function-reference-conditions-equals"
+        }
+    },
+    {
+        "Filename": "templates/bad/conditions/equals.yaml",
+        "Id": "02e7b606-2637-aa0e-b920-aa5b1c45b792",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 10,
+                "LineNumber": 24
+            },
+            "Path": [
+                "Resources"
+            ],
+            "Start": {
+                "ColumnNumber": 1,
+                "LineNumber": 24
+            }
+        },
+        "Message": "expected minimum property count: 1, found: 0",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the basic CloudFormation template components are properly configured",
+            "Id": "E1001",
+            "ShortDescription": "Basic CloudFormation Template Configuration",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    },
+    {
+        "Filename": "templates/bad/functions_getaz.yaml",
+        "Id": "479d73e1-875b-8ed0-4e81-5f8c0e0f5e71",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 12,
+                "LineNumber": 10
+            },
+            "Path": [
+                "Resources",
+                "mySubnet1"
+            ],
+            "Start": {
+                "ColumnNumber": 3,
+                "LineNumber": 10
+            }
+        },
+        "Message": "Circular Dependencies for resource mySubnet1. Circular dependency with [mySubnet1]",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Check that Resources are not circularly dependent by DependsOn, Ref, Sub, or GetAtt",
+            "Id": "E3004",
+            "ShortDescription": "Resource dependencies are not circular",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    },
+    {
+        "Filename": "templates/bad/functions_getaz.yaml",
+        "Id": "52cc85e5-4c1e-4802-b213-d94ad08450dd",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 12,
+                "LineNumber": 13
+            },
+            "Path": [
+                "Resources",
+                "mySubnet1",
+                "Properties",
+                "VpcId",
+                "Ref"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 13
+            }
+        },
+        "Message": "{'Ref': 'VPC'} is not a 'AWS::EC2::VPC.Id' with pattern '^vpc-(([0-9A-Fa-f]{8})|([0-9A-Fa-f]{17}))$' when 'Ref' is resolved",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Resolve the Ref and then validate the values against the schema",
+            "Id": "W1030",
+            "ShortDescription": "Validate the values that come from a Ref function",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-ref.html"
+        }
+    },
+    {
+        "Filename": "templates/bad/functions_getaz.yaml",
+        "Id": "919f4a3f-e6e8-a607-ac7d-4ea2d02df009",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 15,
+                "LineNumber": 21
+            },
+            "Path": [
+                "Resources",
+                "mySubnet2",
+                "Properties",
+                "mySubnet2",
+                "Properties",
+                "VpcId",
+                "CidrBlock"
+            ],
+            "Start": {
+                "ColumnNumber": 5,
+                "LineNumber": 21
+            }
+        },
+        "Message": "'10.0.0.0/24' overlaps with '10.0.0.0/24'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "When specifying subnet CIDRs for a VPC the subnet CIDRs most not overlap with eachother",
+            "Id": "E3060",
+            "ShortDescription": "Validate subnet CIDRs do not overlap with other subnets",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-subnet.html"
+        }
+    },
+    {
+        "Filename": "templates/bad/functions_getaz.yaml",
+        "Id": "56725622-64c9-23d7-ce10-c465e9fedde0",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 12,
+                "LineNumber": 22
+            },
+            "Path": [
+                "Resources",
+                "mySubnet2",
+                "Properties",
+                "VpcId",
+                "Ref"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 22
+            }
+        },
+        "Message": "{'Ref': 'VPC'} is not a 'AWS::EC2::VPC.Id' with pattern '^vpc-(([0-9A-Fa-f]{8})|([0-9A-Fa-f]{17}))$' when 'Ref' is resolved",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Resolve the Ref and then validate the values against the schema",
+            "Id": "W1030",
+            "ShortDescription": "Validate the values that come from a Ref function",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-ref.html"
+        }
+    },
+    {
+        "Filename": "templates/bad/functions_getaz.yaml",
+        "Id": "0de29392-db4f-09ea-dbfb-e0f0f04a16d8",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 23,
+                "LineNumber": 27
+            },
+            "Path": [
+                "Resources",
+                "mySubnet2",
+                "Properties",
+                "AvailabilityZone",
+                "Fn::Select",
+                1,
+                "Fn::GetAZs"
+            ],
+            "Start": {
+                "ColumnNumber": 13,
+                "LineNumber": 27
+            }
+        },
+        "Message": "'us-east-1a' is not one of ['', 'af-south-1', 'ap-east-1', 'ap-east-2', 'ap-northeast-1', 'ap-northeast-2', 'ap-northeast-3', 'ap-south-1', 'ap-south-2', 'ap-southeast-1', 'ap-southeast-2', 'ap-southeast-3', 'ap-southeast-4', 'ap-southeast-5', 'ap-southeast-6', 'ap-southeast-7', 'ca-west-1', 'ca-central-1', 'cn-north-1', 'cn-northwest-1', 'eu-central-1', 'eu-central-2', 'eu-north-1', 'eu-south-1', 'eu-south-2', 'eu-west-1', 'eu-west-2', 'eu-west-3', 'il-central-1', 'me-south-1', 'me-central-1', 'mx-central-1', 'sa-east-1', 'us-east-1', 'us-east-2', 'us-gov-east-1', 'us-gov-west-1', 'us-west-1', 'us-west-2', 'us-iso-east-1', 'us-iso-west-1', 'us-isob-east-1', 'us-isob-west-1', 'us-isof-east-1', 'us-isof-south-1', 'eu-isoe-west-1', 'eusc-de-east-1']",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the Select function is properly configured",
+            "Id": "E1017",
+            "ShortDescription": "Select validation of parameters",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-select.html"
+        }
+    },
+    {
+        "Filename": "templates/bad/functions_getaz.yaml",
+        "Id": "795d44f3-780e-bd14-ba46-08097b5b7dcc",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 15,
+                "LineNumber": 30
+            },
+            "Path": [
+                "Resources",
+                "mySubnet3",
+                "Properties",
+                "mySubnet3",
+                "Properties",
+                "VpcId",
+                "CidrBlock"
+            ],
+            "Start": {
+                "ColumnNumber": 5,
+                "LineNumber": 30
+            }
+        },
+        "Message": "'10.0.0.0/24' overlaps with '10.0.0.0/24'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "When specifying subnet CIDRs for a VPC the subnet CIDRs most not overlap with eachother",
+            "Id": "E3060",
+            "ShortDescription": "Validate subnet CIDRs do not overlap with other subnets",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-subnet.html"
+        }
+    },
+    {
+        "Filename": "templates/bad/functions_getaz.yaml",
+        "Id": "f138097e-34b5-cdce-6c70-49443e5b4e40",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 12,
+                "LineNumber": 31
+            },
+            "Path": [
+                "Resources",
+                "mySubnet3",
+                "Properties",
+                "VpcId",
+                "Ref"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 31
+            }
+        },
+        "Message": "{'Ref': 'VPC'} is not a 'AWS::EC2::VPC.Id' with pattern '^vpc-(([0-9A-Fa-f]{8})|([0-9A-Fa-f]{17}))$' when 'Ref' is resolved",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Resolve the Ref and then validate the values against the schema",
+            "Id": "W1030",
+            "ShortDescription": "Validate the values that come from a Ref function",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-ref.html"
+        }
+    },
+    {
+        "Filename": "templates/bad/functions_getaz.yaml",
+        "Id": "9b225f1e-2d18-e79e-ab2d-3108fde5eb1e",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 23,
+                "LineNumber": 36
+            },
+            "Path": [
+                "Resources",
+                "mySubnet3",
+                "Properties",
+                "AvailabilityZone",
+                "Fn::Select",
+                1,
+                "Fn::GetAZs",
+                "Fn::GetAtt",
+                1
+            ],
+            "Start": {
+                "ColumnNumber": 13,
+                "LineNumber": 36
+            }
+        },
+        "Message": "'AvailbilityZone' is not one of ['AssignIpv6AddressOnCreation', 'AvailabilityZone', 'AvailabilityZoneId', 'BlockPublicAccessStates.InternetGatewayBlockMode', 'CidrBlock', 'EnableDns64', 'EnableLniAtDeviceIndex', 'Ipv4IpamPoolId', 'Ipv4NetmaskLength', 'Ipv6CidrBlock', 'Ipv6CidrBlocks', 'Ipv6IpamPoolId', 'Ipv6Native', 'Ipv6NetmaskLength', 'MapPublicIpOnLaunch', 'NetworkAclAssociationId', 'OutpostArn', 'PrivateDnsNameOptionsOnLaunch.EnableResourceNameDnsAAAARecord', 'PrivateDnsNameOptionsOnLaunch.EnableResourceNameDnsARecord', 'PrivateDnsNameOptionsOnLaunch.HostnameType', 'SubnetId', 'Tags', 'VpcId'] in ['us-east-1']",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the Select function is properly configured",
+            "Id": "E1017",
+            "ShortDescription": "Select validation of parameters",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-select.html"
+        }
+    },
+    {
+        "Filename": "templates/bad/noecho.yaml",
+        "Id": "5d7b3169-35d3-4f76-18f4-72d05e38c278",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 28,
+                "LineNumber": 13
+            },
+            "Path": [
+                "Resources",
+                "SNSTopicWithSecretNameInRef",
+                "Metadata",
+                "NoEchoParamInMetadata",
+                "Ref"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 13
+            }
+        },
+        "Message": "Don't use 'NoEcho' parameter 'NoEchoParam' in resource metadata",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Using the NoEcho attribute does not mask any information stored in the following: Metadata, Outputs, Resource Metadata",
+            "Id": "W2010",
+            "ShortDescription": "NoEcho parameters are not masked when used in Metadata and Outputs",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/parameters-section-structure.html"
+        }
+    },
+    {
+        "Filename": "templates/bad/noecho.yaml",
+        "Id": "93c3a6c1-8ffa-a916-36e5-5432a78ccdfb",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 28,
+                "LineNumber": 19
+            },
+            "Path": [
+                "Resources",
+                "SNSTopicWithSecretNameInSub",
+                "Metadata",
+                "NoEchoParamInMetadata",
+                "Fn::Sub"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 19
+            }
+        },
+        "Message": "Don't use 'NoEcho' parameter 'NoEchoParam' in resource metadata",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Using the NoEcho attribute does not mask any information stored in the following: Metadata, Outputs, Resource Metadata",
+            "Id": "W2010",
+            "ShortDescription": "NoEcho parameters are not masked when used in Metadata and Outputs",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/parameters-section-structure.html"
+        }
+    }
+]

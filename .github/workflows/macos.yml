@@ -1,0 +1,84 @@
+name: macos
+# Everything ci.yml and action.yml check, on macOS, in ONE job: since November 2026 GitHub's hosted macOS runners are
+# short of machines ("Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue
+# times"), and a job that never gets a runner is cancelled after about 20 minutes ("The job was not acquired by Runner
+# of type hosted even after multiple attempts"). One job asks for one machine instead of four; it runs on main, every
+# night and by hand, not on every pull request; and retry.yml re-runs it when GitHub cancelled it that way. Every step
+# after the tests runs even when a test failed, so one failure does not hide the others.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Test
+        env:
+          CFNRS_CFN_LINT_OS: linux
+        run: cargo test --release --no-fail-fast
+      - name: Lint the cfn-lint fixtures
+        if: ${{ !cancelled() }}
+        run: |
+          cargo build --release
+          ./target/release/cfnrs --version
+          ./target/release/cfnrs -f parseable corpus/templates/good/generic.yaml && echo "generic.yaml: no findings"
+          ./target/release/cfnrs -f parseable corpus/templates/bad/generic.yaml | head -20 || true
+      - if: ${{ !cancelled() }}
+        run: pip install cfn-lint==1.63.0
+      - name: Compare with cfn-lint
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set +e
+          python scripts/compare.py target/release/cfnrs > compare.txt
+          code=$?
+          cat compare.txt
+          echo "macos: $(tail -1 compare.txt)" >> "$GITHUB_STEP_SUMMARY"
+          exit $code
+      - name: The universal2 wheel publish.yml uploads, installed and run
+        if: ${{ !cancelled() }}
+        run: |
+          pip install maturin
+          maturin build --release --locked --target universal2-apple-darwin --out dist
+          ls dist
+          python -m venv "$RUNNER_TEMP/w"
+          "$RUNNER_TEMP/w/bin/python" -m pip install --no-index --find-links dist cfn-fast-rs
+          "$RUNNER_TEMP/w/bin/cfnrs" --version
+          "$RUNNER_TEMP/w/bin/cfnrs" -f parseable -- corpus/templates/good/conditions.yaml && echo "clean template: exit 0"
+      - name: Released action, clean template
+        if: ${{ !cancelled() }}
+        uses: Ginn1512/cfn-fast-rs@v0.2.1
+        with:
+          args: tests/action/sub/ok.yaml
+      - name: This action, clean templates only
+        if: ${{ !cancelled() }}
+        uses: ./
+        with:
+          args: "tests/action/sub/*.yaml"
+      - name: This action, a pattern that must reach the top-level bad template
+        id: bad
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: ./
+        with:
+          args: "tests/action/**/*.yaml"
+      - name: The bad template must have failed the step
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: test "${{ steps.bad.outcome }}" = failure
