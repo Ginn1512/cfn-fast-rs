@@ -1,0 +1,26 @@
+[build-system]
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
+
+[project]
+name = "cfn-fast-rs"
+description = "Fast CloudFormation linter in Rust with cfn-lint compatible output (command: cfnrs)"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.8"
+keywords = ["cloudformation", "aws", "linter", "cfn-lint", "iac"]
+classifiers = [
+    "Environment :: Console",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Rust",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dynamic = ["version"]
+
+[project.urls]
+Homepage = "https://github.com/Ginn1512/cfn-fast-rs"
+Issues = "https://github.com/Ginn1512/cfn-fast-rs/issues"
+
+[tool.maturin]
+bindings = "bin"
+strip = true
