@@ -1159,6 +1159,21 @@ fn not_yet(flag: &str) {
     eprintln!("cfnrs: {flag} is not supported yet");
 }
 
+/// A directory given to `--append-rules` holds Python rules: cfn-lint's `load_plugins` walks it and every
+/// subdirectory (`os.walk`) and imports each file matching `[A-Za-z1-9]*.py` (so not `__init__.py` or `_x.py`).
+fn python_rules_in(dir: &std::path::Path) -> bool {
+    let Ok(entries) = std::fs::read_dir(dir) else { return false };
+    entries.flatten().any(|e| {
+        let path = e.path();
+        if path.is_dir() {
+            return python_rules_in(&path);
+        }
+        let name = e.file_name();
+        let name = name.to_string_lossy();
+        name.ends_with(".py") && name.starts_with(|c: char| c.is_ascii_alphabetic() || ('1'..='9').contains(&c))
+    })
+}
+
 /// `Runner.__init__`: rules to append, a custom rules file, registry schemas, a spec override. `Err` is the exit code.
 fn runner_init(cfg: &Config) -> Result<(), i32> {
     let fail = |m: String| {
@@ -1173,6 +1188,11 @@ fn runner_init(cfg: &Config) -> Result<(), i32> {
     for p in cfg.list("append_rules", false, true) {
         if !p.is_empty() && !std::path::Path::new(&p).is_dir() {
             return fail(format!("Tried to append rules but got an error: No module named {}", load::py_repr(p.split('.').next().unwrap_or(""))));
+        }
+        // cfn-lint imports the Python rule classes in the directory; cfnrs cannot run Python, and saying nothing
+        // would look like a clean result for those rules
+        if python_rules_in(std::path::Path::new(&p)) {
+            eprintln!("cfnrs: the Python rules in {p} (--append-rules) are not run by cfnrs; run cfn-lint for them");
         }
     }
     let custom = cfg.text("custom_rules", false, true);

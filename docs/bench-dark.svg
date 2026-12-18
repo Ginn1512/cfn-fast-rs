@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="342" viewBox="0 0 760 342" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" role="img" aria-labelledby="t">
-<title id="t">cfnrs against cfn-lint 1.63.0: 19.0 s vs 0.32 s on 300 templates, 126 MB vs 13.5 MB peak memory, 126 MB vs 4.2 MB installed. Lower is better.</title>
+<title id="t">cfnrs against cfn-lint 1.63.0: 26.6 s vs 0.23 s on 316 template files, 126 MB vs 13.5 MB peak memory, 126 MB vs 4.2 MB installed. Lower is better.</title>
 <text x="0" y="18" font-size="16" font-weight="600" fill="#efefef">cfnrs vs cfn-lint 1.63.0</text>
 <text x="0" y="36" font-size="12.5" fill="#9c9c9c">Same output, line for line. Lower is better. Same 4-vCPU Linux machine, median of several runs.</text>
-<text x="0" y="62" font-size="12.5" font-weight="600" fill="#9c9c9c">Lint 300 AWS sample templates</text>
+<text x="0" y="62" font-size="12.5" font-weight="600" fill="#9c9c9c">Lint the 316 AWS sample template files</text>
 <text x="122" y="85" font-size="13" font-weight="600" text-anchor="end" fill="#efefef">cfnrs</text>
-<path d="M132,72h5.027368421052632a4,4 0 0 1 4,4v10a4,4 0 0 1 -4,4h-5.027368421052632z" fill="#338ced"/>
-<text x="149.02736842105264" y="85" font-size="13" font-weight="600" fill="#efefef">0.32 s<tspan fill="#9c9c9c" font-weight="400">  ·  59× faster</tspan></text>
+<path d="M132,72h1a4,4 0 0 1 4,4v10a4,4 0 0 1 -4,4h-1z" fill="#338ced"/>
+<text x="145" y="85" font-size="13" font-weight="600" fill="#efefef">0.23 s<tspan fill="#9c9c9c" font-weight="400">  ·  116× faster</tspan></text>
 <text x="122" y="111" font-size="13" text-anchor="end" fill="#efefef">cfn-lint</text>
 <path d="M132,98h532.0a4,4 0 0 1 4,4v10a4,4 0 0 1 -4,4h-532.0z" fill="#5e5e5e"/>
-<text x="676.0" y="111" font-size="13" fill="#efefef">19 s<tspan fill="#9c9c9c" font-weight="400"></tspan></text>
+<text x="676.0" y="111" font-size="13" fill="#efefef">26.6 s<tspan fill="#9c9c9c" font-weight="400"></tspan></text>
 <line x1="132" y1="68" x2="132" y2="120" stroke="#474747"/>
 <text x="0" y="154" font-size="12.5" font-weight="600" fill="#9c9c9c">Peak memory, one 28 KB template</text>
 <text x="122" y="177" font-size="13" font-weight="600" text-anchor="end" fill="#efefef">cfnrs</text>
