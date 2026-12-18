@@ -30,6 +30,12 @@ Cập nhật: 18/12/2026
 8. [ ] Ô Homepage của repo (đang trống) và dependabot cho Actions.
 
 ## Đã xong (mới nhất trên cùng)
+- 18/12: `--hints` (chỉ cfnrs, tắt mặc định): gợi ý sửa ở cuối thông điệp khi cfn-lint chỉ liệt kê cái được phép:
+  loại tài nguyên gõ sai (E3006), Ref/GetAtt tới tên không có (E1010, E1020, E6101...), giá trị không nằm trong danh
+  sách. Ngưỡng 0,8 như "Did you mean" của cfn-lint (0,6 gợi ý sai trên corpus, ví dụ 'headbucket' thành
+  'createbucket'); bỏ E3025/E3647 (lớp máy không có ở vùng, không phải gõ sai). Trên 1117 tệp corpus: 31 gợi ý, đọc
+  từng cái. Action: `annotations` (mặc định bật) gắn từng lỗi E/W lên dòng của nó trong PR qua problem matcher
+  (`.github/cfnrs-problem-matcher.json`), đọc định dạng mặc định và parseable, không cần SARIF hay code scanning.
 - 18/12: nhiều vùng (`-r a b`, `regions:` trong `.cfnlintrc`, `-r ALL_REGIONS`, biến `AWS_REGION`). Trước: E1040/E1041
   im lặng hẳn khi có hơn một vùng; E1010/E6101 ghi "in ['us-east-1']" dù cfn-lint ghi các vùng của nhóm (dòng thừa).
   Nay theo nhóm vùng như `get_resource_schemas_by_regions`: vùng có loại tài nguyên đó (và, trong `Properties`, có cả

@@ -314,7 +314,7 @@ fn override_on() -> bool {
 }
 
 /// `get_resource_types(region)` before any override: provider types of the region, then registry types.
-fn all_types(region: &str) -> Vec<String> {
+pub fn all_types(region: &str) -> Vec<String> {
     let ix = index();
     let r = ix.regions.iter().position(|x| x == region).or_else(|| ix.regions.iter().position(|x| x == "us-east-1")).unwrap_or(0);
     let table = ix.tables[r].get_or_init(|| block(1 + r).as_chunks::<2>().0.iter().map(|b| u16::from_le_bytes(*b)).collect());
@@ -382,6 +382,13 @@ pub fn override_spec(text: &str, regions: &[String]) -> Result<(), String> {
 }
 
 /// `has_type`, with the types `--override-spec` took out (registry types stay, as in the original).
+/// The type is a provider type of some region cfn-lint knows (for `--hints`: a type missing only from the linted
+/// region is not a typo).
+pub fn exists_in_any_region(resource_type: &str) -> bool {
+    let t = normalize(resource_type);
+    index().regions.iter().any(|r| schema_id(r, t).is_some())
+}
+
 pub fn has_type_now(region: &str, resource_type: &str) -> bool {
     if override_on() && registered(resource_type).is_none() && ovr().lock().is_ok_and(|o| o.removed.contains(resource_type)) {
         return false;

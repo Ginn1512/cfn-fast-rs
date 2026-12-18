@@ -8,9 +8,17 @@ inputs:
     description: Release tag to download (default latest)
     required: false
     default: latest
+  annotations:
+    description: Show each finding on the changed line of the pull request (GitHub annotations); "false" turns it off. Works with the default and parseable formats
+    required: false
+    default: "true"
 runs:
   using: composite
   steps:
+    - name: Show findings on the pull request
+      if: inputs.annotations == 'true'
+      shell: bash
+      run: echo "::add-matcher::$GITHUB_ACTION_PATH/.github/cfnrs-problem-matcher.json"
     - name: Download cfnrs
       shell: bash
       env:
@@ -39,3 +47,7 @@ runs:
       run: |
         set -f
         cfnrs $ARGS
+    - name: Stop showing findings
+      if: always() && inputs.annotations == 'true'
+      shell: bash
+      run: for o in cfnrs-error cfnrs-warning cfnrs-error-parseable cfnrs-warning-parseable; do echo "::remove-matcher owner=$o::"; done
