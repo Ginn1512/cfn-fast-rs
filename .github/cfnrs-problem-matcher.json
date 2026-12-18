@@ -4,30 +4,62 @@
       "owner": "cfnrs-error",
       "severity": "error",
       "pattern": [
-        { "regexp": "^(E\\d{4}) (.*)$", "code": 1, "message": 2 },
-        { "regexp": "^(.+):(\\d+):(\\d+)$", "file": 1, "line": 2, "column": 3 }
+        {
+          "regexp": "^((E\\d{4}) .*)$",
+          "message": 1,
+          "code": 2
+        },
+        {
+          "regexp": "^(.+):(\\d+):(\\d+)$",
+          "file": 1,
+          "line": 2,
+          "column": 3
+        }
       ]
     },
     {
       "owner": "cfnrs-warning",
       "severity": "warning",
       "pattern": [
-        { "regexp": "^(W\\d{4}) (.*)$", "code": 1, "message": 2 },
-        { "regexp": "^(.+):(\\d+):(\\d+)$", "file": 1, "line": 2, "column": 3 }
+        {
+          "regexp": "^((W\\d{4}) .*)$",
+          "message": 1,
+          "code": 2
+        },
+        {
+          "regexp": "^(.+):(\\d+):(\\d+)$",
+          "file": 1,
+          "line": 2,
+          "column": 3
+        }
       ]
     },
     {
       "owner": "cfnrs-error-parseable",
       "severity": "error",
       "pattern": [
-        { "regexp": "^(.+?):(\\d+):(\\d+):\\d+:\\d+:(E\\d{4}):(.*)$", "file": 1, "line": 2, "column": 3, "code": 4, "message": 5 }
+        {
+          "regexp": "^(.+?):(\\d+):(\\d+):\\d+:\\d+:((E\\d{4}):.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "message": 4,
+          "code": 5
+        }
       ]
     },
     {
       "owner": "cfnrs-warning-parseable",
       "severity": "warning",
       "pattern": [
-        { "regexp": "^(.+?):(\\d+):(\\d+):\\d+:\\d+:(W\\d{4}):(.*)$", "file": 1, "line": 2, "column": 3, "code": 4, "message": 5 }
+        {
+          "regexp": "^(.+?):(\\d+):(\\d+):\\d+:\\d+:((W\\d{4}):.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "message": 4,
+          "code": 5
+        }
       ]
     }
   ]
