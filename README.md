@@ -90,13 +90,15 @@ runs whatever `cfnLint.path` names with `--format json`, which cfnrs prints exac
 "cfnLint.path": "cfnrs"
 ```
 
-**pre-commit**
+**pre-commit**: in `.pre-commit-config.yaml` (add the `- repo:` entry under your `repos:` if you already have one).
+The first run builds cfnrs from source, about a minute; later runs start at once.
 
 ```yaml
-- repo: https://github.com/Ginn1512/cfn-fast-rs
-  rev: v0.2.1
-  hooks:
-    - id: cfnrs
+repos:
+  - repo: https://github.com/Ginn1512/cfn-fast-rs
+    rev: v0.2.1
+    hooks:
+      - id: cfnrs
 ```
 
 ## How compatibility is proven

@@ -42,6 +42,12 @@ Cập nhật: 18/12/2026
 9. [ ] Ô Homepage của repo (đang trống) và dependabot cho Actions.
 
 ## Đã xong (mới nhất trên cùng)
+- 18/12: cài thử như người mới, đúng theo README, trong thư mục trống: (1) curl bản v0.2.1 + SHA256SUMS: khớp, chạy
+  ra đúng 6 lỗi; nhưng `--hints` mà README nói tới thì bản 0.2.1 chưa có (in usage), phải chờ 0.2.2. (2) `cargo
+  install --git --tag v0.2.1`: 54 s, chạy được. (3) pre-commit: dán đúng đoạn README vào tệp trống thì lỗi "Expected
+  a Config map but got a list" vì thiếu `repos:`; README nay ghi đủ tệp và nói lần đầu dựng mất khoảng 1 phút (đo
+  55 s); chạy lại theo README mới: hook chạy, báo lỗi đúng. (4) Action: chưa thử trên repo riêng (cần tạo repo trong
+  tài khoản anh); CI đã dùng nó như người dùng (bản v0.2.1 và bản đang sửa).
 - 18/12: bảng số đo trên README đo lại được. Dòng "300 templates 19.0 s / 0.32 s, 546 findings" cũ không lặp lại
   được (không rõ 300 tệp nào) nên thay bằng toàn bộ 316 tệp .json/.yaml/.yml của aws-cloudformation-templates ở
   a0f43bc, một lần chạy: cfn-lint 26.6 s · 163 MB, cfnrs 0.23 s · 33 MB (~116×), 1.290 dòng y hệt từng byte
