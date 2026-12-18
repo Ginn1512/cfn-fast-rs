@@ -25,6 +25,8 @@ Package `cfn-fast-rs`, command `cfnrs`. Matches cfn-lint **1.63.0**.
 
 Same 4-vCPU Linux machine, median of several runs, cfn-lint with bytecode precompiled. On the 316 real files both
 print the same 429 findings in the same order (1,290 lines of default output, byte for byte). Reproduce with `python3 scripts/bench.py -- <command>`.
+cfnrs here is built with `cargo build --release`. The static Linux download (`cfnrs-x86_64-unknown-linux-musl`), measured
+the same way: 0.24 s · 39 MB on the 316 files, 1.58 s · 52 MB on the 1 MB template.
 
 ### Side by side
 

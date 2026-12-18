@@ -42,6 +42,16 @@ Cập nhật: 18/12/2026
 9. [ ] Ô Homepage của repo (đang trống) và dependabot cho Actions.
 
 ## Đã xong (mới nhất trên cùng)
+- 18/12: bản Linux tĩnh (musl) đỡ tốn bộ nhớ. Tải bản nháp v0.2.2 về chạy 316 mẫu AWS: giống hệt cfn-lint nhưng đỉnh
+  bộ nhớ 92,7 MB, bản glibc 32,6 MB. Nguyên nhân: mimalloc (chỉ dùng trên musl) mặc định commit trước cả arena trên Linux
+  và giữ suốt lượt chạy; thử bằng biến môi trường: MIMALLOC_ARENA_EAGER_COMMIT=0 còn 37,3 MB, nhanh như cũ
+  (MIMALLOC_PURGE_DELAY=0 còn 58,7 MB nhưng chậm 1/3). Nay main() gọi `mi_option_set(arena_eager_commit, 0)` (số 4 ở cả
+  header v2 và v3), khai báo extern, không thêm crate. Dựng musl-gcc như release.yml, 316 mẫu, trung vị 5 lần: 0,216 s ·
+  38,7 MB (cùng cách dựng, trước khi sửa: 90,3 MB; 92,7 MB ở trên là tệp của bản nháp); 1 MB: 75,6 → 52 MB (trung vị 9 lần: 1,58 s · 51,7 MB; số đo bộ nhớ trên máy này dao động vài MB giữa các lượt).
+  Không thấy arena nào dựng trước main() gây hụt: đặt bằng biến môi trường (trước mọi cấp phát) cũng ra 37,3 MB.
+  Biến MIMALLOC_ARENA_EAGER_COMMIT nếu người dùng đặt thì vẫn thắng. tests/allocator.rs chặn cập nhật
+  libmimalloc-sys khác 0.1.49 cho tới khi kiểm lại số 4. README ghi thêm số đo của bản tải về. Đầu ra 316 mẫu giống hệt cfn-lint; 190 test, clippy và compare
+  1110/1110 chạy trên đích musl.
 - 18/12: cài thử như người mới, đúng theo README, trong thư mục trống: (1) curl bản v0.2.1 + SHA256SUMS: khớp, chạy
   ra đúng 6 lỗi; nhưng `--hints` mà README nói tới thì bản 0.2.1 chưa có (in usage), phải chờ 0.2.2. (2) `cargo
   install --git --tag v0.2.1`: 54 s, chạy được. (3) pre-commit: dán đúng đoạn README vào tệp trống thì lỗi "Expected
