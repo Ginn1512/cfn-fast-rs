@@ -49,7 +49,26 @@ use std::process::ExitCode;
 #[global_allocator]
 static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
+// mimalloc commits each arena up front on Linux and keeps the pages for the whole run: the static release peaked at
+// 92.7 MB on the 316 AWS samples against 32.6 MB for the glibc build. Committing on demand brings it back near the glibc
+// build at about the same speed. mimalloc is linked in already; its `mi_option_arena_eager_commit` is 4 in both the v2
+// and v3 headers of libmimalloc-sys 0.1.49 (which names no constant for it); tests/allocator.rs stops a lock-file update
+// to another libmimalloc-sys until the number is checked again
+#[cfg(target_env = "musl")]
+const MI_OPTION_ARENA_EAGER_COMMIT: std::ffi::c_int = 4;
+
+#[cfg(target_env = "musl")]
+unsafe extern "C" {
+    fn mi_option_set(option: std::ffi::c_int, value: std::ffi::c_long);
+}
+
 fn main() -> ExitCode {
+    // a value set here wins over the environment, so leave MIMALLOC_ARENA_EAGER_COMMIT to whoever sets it
+    #[cfg(target_env = "musl")]
+    if std::env::var_os("MIMALLOC_ARENA_EAGER_COMMIT").is_none() {
+        // SAFETY: mi_option_set only stores a value in mimalloc's option table, and only the main thread exists yet
+        unsafe { mi_option_set(MI_OPTION_ARENA_EAGER_COMMIT, 0) };
+    }
     // the schema walk recurses deeply on nested templates: the main thread's stack is 8 MB on Linux but 1 MB on Windows
     // (a stack overflow there, 0xC00000FD, on tests/nesting/n5-s3-ifs-243.yaml): run on a thread with the same 8 MB
     // as the workers everywhere
