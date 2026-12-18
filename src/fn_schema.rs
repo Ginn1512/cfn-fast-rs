@@ -885,13 +885,13 @@ pub fn context_resources() -> Option<Vec<String>> {
     TARGETS.with(|t| t.borrow().as_ref().map(|t| t.resources.clone()))
 }
 
-/// One parse per embedded schema text, not one per resource (these few texts are `'static`: keyed by address).
+/// One parse per embedded schema text, not one per resource (these few texts are `'static`: keyed by address and length).
 fn parsed_once(text: &'static str) -> &'static Json {
     thread_local! {
-        static PARSED: RefCell<Vec<(usize, &'static Json)>> = const { RefCell::new(Vec::new()) };
+        static PARSED: RefCell<Vec<((usize, usize), &'static Json)>> = const { RefCell::new(Vec::new()) };
     }
     PARSED.with(|p| {
-        let key = text.as_ptr() as usize;
+        let key = (text.as_ptr() as usize, text.len());
         if let Some((_, j)) = p.borrow().iter().find(|(k, _)| *k == key) {
             return *j;
         }

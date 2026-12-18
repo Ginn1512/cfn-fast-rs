@@ -2396,16 +2396,20 @@ mod tests {
         assert_eq!(scalar("true", false).repr(), "'true'");
         // the shortcut in `scalar`: no value that starts with anything but a digit, a sign or a dot is read as a
         // number or a date by the three parsers (every 1- to 4-character string over these characters)
-        let chars: Vec<char> = "0123456789.+-_:eExXbBoOinfaINFAtTzZ /aq".chars().collect();
-        let mut words = vec![String::new()];
-        for _ in 0..4 {
-            words = words.iter().flat_map(|w| chars.iter().map(move |c| format!("{w}{c}"))).collect();
-            for w in &words {
-                if !w.starts_with(|c: char| c.is_ascii_digit() || matches!(c, '-' | '+' | '.')) {
-                    assert!(yaml_float(w).is_none() && yaml_int(w).is_none() && yaml_timestamp(w).is_none(), "{w}");
+        let chars: Vec<char> = "0123456789.+-_:eExXbBoOinfaINFAtTzZ /q".chars().collect();
+        fn walk(w: &mut String, chars: &[char], depth: usize) {
+            if !w.is_empty() && !w.starts_with(|c: char| c.is_ascii_digit() || matches!(c, '-' | '+' | '.')) {
+                assert!(yaml_float(w).is_none() && yaml_int(w).is_none() && yaml_timestamp(w).is_none(), "{w}");
+            }
+            if depth < 4 {
+                for c in chars {
+                    w.push(*c);
+                    walk(w, chars, depth + 1);
+                    w.pop();
                 }
             }
         }
+        walk(&mut String::new(), &chars, 0);
     }
 
     #[test]
