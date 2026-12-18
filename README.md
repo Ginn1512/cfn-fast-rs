@@ -130,6 +130,24 @@ exit code 4):
 | W9106 | an unknown key in a rule or an assertion of `Rules`, with a "did you mean" |
 | W9107 | a condition defined exactly like an earlier one |
 
+## Fix suggestions (`--hints`)
+
+cfn-lint already says "Did you mean 'BucketName'?" for a misspelt property. With `--hints`, cfnrs suggests a fix
+wherever cfn-lint only lists what is allowed: a misspelt resource type, a `Ref` or `GetAtt` to a name that is not in the
+template, a wrong attribute, a wrong allowed value. The suggestion is added to the end of the message, in every format.
+
+```text
+$ cfnrs --hints -f parseable template.yaml
+template.yaml:13:5:13:9:E3006:Resource type 'AWS::SQS::Queu' does not exist in 'us-east-1' (did you mean 'AWS::SQS::Queue'?)
+template.yaml:24:11:24:13:E1010:'Arnn' is not one of ['Arn', 'DomainName', ...] in ['us-east-1'] (did you mean 'Arn'?)
+template.yaml:28:5:28:10:E6101:'Buckt' is not one of ['Env', 'Bucket', ...] (did you mean 'Bucket'?)
+```
+
+## Findings on the pull request (GitHub Action)
+
+The action marks each error and warning on its line in the pull request's "Files changed" view, with no SARIF upload
+and no code scanning licence needed (it reads the default and `parseable` formats). `annotations: "false"` turns it off.
+
 `--keep-going` (cfnrs only): a template whose `Metadata` names a region cfn-lint does not know is skipped with the same
 error line instead of stopping the whole run; the exit code then also carries 32.
 

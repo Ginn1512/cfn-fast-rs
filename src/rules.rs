@@ -281,6 +281,10 @@ pub fn run_file(template: &Node, file: Option<&str>, keep: &dyn Fn(&str) -> bool
         out.retain(|f| keep(f.rule) && !random.iter().any(|n| f.message.contains(n.as_str())));
         crate::osmode::order_e0002(&mut out);
     }
+    // cfnrs's own fix suggestions (`--hints`, off by default)
+    if crate::hints::on() {
+        crate::hints::apply(&mut out);
+    }
     out
 }
 

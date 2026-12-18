@@ -314,7 +314,7 @@ fn override_on() -> bool {
 }
 
 /// `get_resource_types(region)` before any override: provider types of the region, then registry types.
-fn all_types(region: &str) -> Vec<String> {
+pub fn all_types(region: &str) -> Vec<String> {
     let ix = index();
     let r = ix.regions.iter().position(|x| x == region).or_else(|| ix.regions.iter().position(|x| x == "us-east-1")).unwrap_or(0);
     let table = ix.tables[r].get_or_init(|| block(1 + r).as_chunks::<2>().0.iter().map(|b| u16::from_le_bytes(*b)).collect());
