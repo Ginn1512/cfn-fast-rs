@@ -42,6 +42,11 @@ Cập nhật: 18/12/2026
 9. [ ] Ô Homepage của repo (đang trống) và dependabot cho Actions.
 
 ## Đã xong (mới nhất trên cùng)
+- 18/12: bảng số đo trên README đo lại được. Dòng "300 templates 19.0 s / 0.32 s, 546 findings" cũ không lặp lại
+  được (không rõ 300 tệp nào) nên thay bằng toàn bộ 316 tệp .json/.yaml/.yml của aws-cloudformation-templates ở
+  a0f43bc, một lần chạy: cfn-lint 26.6 s · 163 MB, cfnrs 0.23 s · 33 MB (~116×), 1.290 dòng y hệt từng byte
+  (429 lỗi). Tệp 1 MB: 57.2 s · 198 MB so với 1.42 s · 39 MB (~40×, sau PR #18). Biểu đồ vẽ lại, đã xem cả sáng
+  lẫn tối.
 - 18/12: bảng "Side by side" trong README (luật, định dạng, cấu hình, cờ, luật tự viết, số lõi, gợi ý, PR, VS Code,
   cài đặt) và dòng template 1 MB (`scripts/big_template.py`: cfn-lint 57,2 s · 198 MB, cfnrs 2,07 s · 39 MB, cùng 2
   dòng). VS Code: tiện ích chính thức chạy `cfnLint.path --format json --include-checks I -- tệp`, cfnrs in giống hệt,

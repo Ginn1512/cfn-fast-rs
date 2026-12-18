@@ -11,7 +11,7 @@ Package `cfn-fast-rs`, command `cfnrs`. Matches cfn-lint **1.63.0**.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/bench-dark.svg">
-  <img alt="cfnrs against cfn-lint 1.63.0: 0.32 s vs 19.0 s on 300 AWS sample templates, 13.5 MB vs 126 MB peak memory, 4.2 MB vs 126 MB installed" src="docs/bench-light.svg" width="760">
+  <img alt="cfnrs against cfn-lint 1.63.0: 0.23 s vs 26.6 s on the 316 files of the AWS sample templates repository, 13.5 MB vs 126 MB peak memory, 4.2 MB vs 126 MB installed" src="docs/bench-light.svg" width="760">
 </picture>
 
 | | cfn-lint 1.63.0 | cfnrs | |
@@ -20,11 +20,11 @@ Package `cfn-fast-rs`, command `cfnrs`. Matches cfn-lint **1.63.0**.
 | start-up (`--version`) | 493 ms · 72 MB | **2 ms** · 11.8 MB | ~250× |
 | one 5 KB template | 792 ms · 124 MB | **10 ms** · 11.7 MB | ~79× |
 | one 28 KB template | 1.32 s · 126 MB | **55 ms** · 13.5 MB | ~24× |
-| one 1 MB template (`scripts/big_template.py`, 3,368 resources) | 57.2 s · 198 MB | **2.07 s** · 39 MB | ~28× |
-| 300 templates of [aws-cloudformation-templates](https://github.com/aws-cloudformation/aws-cloudformation-templates) | 19.0 s | **0.32 s** | ~59× |
+| one 1 MB template (`scripts/big_template.py`, 3,368 resources) | 57.2 s · 198 MB | **1.42 s** · 39 MB | ~40× |
+| all 316 `.json`/`.yaml`/`.yml` files of [aws-cloudformation-templates](https://github.com/aws-cloudformation/aws-cloudformation-templates) at `a0f43bc`, in one run | 26.6 s · 163 MB | **0.23 s** · 33 MB | ~116× |
 
-Same 4-vCPU Linux machine, median of several runs, cfn-lint with bytecode precompiled. On the 300 real templates both
-print the same 546 findings in the same order. Reproduce with `python3 scripts/bench.py -- <command>`.
+Same 4-vCPU Linux machine, median of several runs, cfn-lint with bytecode precompiled. On the 316 real files both
+print the same 429 findings in the same order (1,290 lines of default output, byte for byte). Reproduce with `python3 scripts/bench.py -- <command>`.
 
 ### Side by side
 
