@@ -174,7 +174,7 @@ pub fn w3037<'t>(inst: Inst<'t>, ctx: &Ctx<'t>, sam: bool) -> Vec<VError<'t>> {
     if items.iter().any(|n| holds_if(n)) {
         return Vec::new();
     }
-    let limit = match ctx.cfn_path.get(1).map(String::as_str) {
+    let limit = match ctx.cfn_path.get(1).map(|s| &**s) {
         Some("AWS::S3::BucketPolicy") => Some("s3"),
         Some("AWS::SQS::QueuePolicy") => Some("sqs"),
         Some("AWS::SNS::TopicPolicy") => Some("sns"),
@@ -225,7 +225,7 @@ pub fn e3514<'t>(inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
     if ctx.cfn_path.len() < 2 {
         return Vec::new();
     }
-    let pattern = if ctx.cfn_path[1] == "AWS::S3::BucketPolicy" {
+    let pattern = if &*ctx.cfn_path[1] == "AWS::S3::BucketPolicy" {
         "^arn:aws[A-Za-z\\-]*?:[^:]+:[^:]*(:(?:\\d{12}|\\*|aws)?:.+|)$"
     } else {
         "^(arn:aws[A-Za-z\\-]*?:[^:]+:[^:]*(:(?:\\d{12}|\\*|aws)?:.+|)|\\*)$"

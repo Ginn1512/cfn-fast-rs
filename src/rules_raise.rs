@@ -24,26 +24,6 @@ pub fn e1029(t: &Node, out: &mut Vec<Finding>) -> Option<()> {
     Some(())
 }
 
-/// cfn-lint's `search_deep_keys`: `(path, value)` of every mapping entry called `key`.
-fn search<'a>(n: &'a Node, key: &str, path: &mut Vec<String>, out: &mut Vec<(Vec<String>, &'a Node)>) {
-    for (k, v) in n.entries() {
-        path.push(match &k.kind {
-            Kind::Scalar { value, .. } => value.clone(),
-            _ => String::new(),
-        });
-        if k.as_str() == Some(key) {
-            out.push((path.clone(), v));
-        }
-        search(v, key, path, out);
-        path.pop();
-    }
-    for (i, v) in n.items().iter().enumerate() {
-        path.push(i.to_string());
-        search(v, key, path, out);
-        path.pop();
-    }
-}
-
 /// The names `\${([a-zA-Z0-9.]*)}` in `s`.
 fn variables(s: &str) -> Vec<&str> {
     let mut out = Vec::new();
@@ -72,11 +52,9 @@ pub fn w1001(t: &Node, out: &mut Vec<Finding>) -> Option<()> {
     };
     let ours = |path: &[String]| matches!(path.first().map(String::as_str), Some("Resources" | "Parameters" | "Outputs")) && path.len() >= 2;
     let mut hit = false;
-    let mut paths = Vec::new();
-    search(t, "Ref", &mut Vec::new(), &mut paths);
+    let mut paths = crate::graph::deep(t, "Ref");
     hit |= paths.iter().any(|(p, v)| ours(p) && sval(v).is_some_and(untyped));
-    paths.clear();
-    search(t, "Fn::GetAtt", &mut Vec::new(), &mut paths);
+    paths = crate::graph::deep(t, "Fn::GetAtt");
     hit |= paths.iter().any(|(p, v)| {
         ours(p)
             && if v.is_seq() {
@@ -85,8 +63,7 @@ pub fn w1001(t: &Node, out: &mut Vec<Finding>) -> Option<()> {
                 sval(v).is_some_and(|s| s.contains('.') && untyped(s.split('.').next().unwrap_or("")))
             }
     });
-    paths.clear();
-    search(t, "Fn::Sub", &mut Vec::new(), &mut paths);
+    paths = crate::graph::deep(t, "Fn::Sub");
     for (p, v) in &paths {
         if !ours(p) {
             continue;

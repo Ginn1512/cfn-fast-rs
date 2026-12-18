@@ -1424,7 +1424,7 @@ fn parameter_keywords<'t>(inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
             }
             let mut c = ctx.clone();
             c.path.extend([Seg::Key(entry), Seg::Key(at)]);
-            c.cfn_path.extend(["*".to_string(), key.to_string()]);
+            c.cfn_path.extend([std::rc::Rc::from("*"), std::rc::Rc::from(key)]);
             c.strict_types = false;
             out.extend(cfn_lint(&format!("Parameters/*/{key}"), Inst::of(&at.1), &c).into_iter().map(|mut e| {
                 e.path.push_front(Seg::Key(at));
@@ -1503,7 +1503,7 @@ fn w2530<'t>(inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
     let Some(name) = path_key(ctx, 1) else { return Vec::new() };
     TPL.with(|t| {
         let t = t.borrow();
-        if ctx.cfn_path.get(1).map(String::as_str) == Some("AWS::Serverless::Function") {
+        if ctx.cfn_path.get(1).map(|s| &**s) == Some("AWS::Serverless::Function") {
             return if t.snap_sam.contains(&name) { vec![VError::new("'SnapStart' is enabled but 'AutoPublishAlias' is not configured")] } else { Vec::new() };
         }
         let attached = t.graph.as_ref().is_some_and(|g| sources(g, &name).iter().any(|s| resource_type(&t, s).as_deref() == Some("AWS::Lambda::Version")));

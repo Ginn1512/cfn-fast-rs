@@ -660,7 +660,7 @@ fn e3002<'t>(inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
     path.push(Seg::Key(entry));
     let c = Ctx {
         path,
-        cfn_path: vec!["Resources".into(), t, "Properties".into()],
+        cfn_path: vec!["Resources".into(), t.into(), "Properties".into()],
         functions: FUNCTIONS.to_vec(),
         strict_types: crate::providers::rule_flag("E3012", "strict"), // `configure_rules` E3012 strict
         add_cfn_lint_keyword: true,
