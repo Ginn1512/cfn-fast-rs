@@ -283,7 +283,7 @@ pub fn run_file(template: &Node, file: Option<&str>, keep: &dyn Fn(&str) -> bool
     }
     // cfnrs's own fix suggestions (`--hints`, off by default)
     if crate::hints::on() {
-        crate::hints::apply(&mut out);
+        crate::hints::apply(&mut out, template);
     }
     out
 }

@@ -138,8 +138,10 @@ error line instead of stopping the whole run; the exit code then also carries 32
 
 cfn-lint already says "Did you mean 'BucketName'?" for a misspelt property. With `--hints`, cfnrs suggests a fix
 wherever cfn-lint only lists what is allowed: a misspelt resource type, a `Ref` or `GetAtt` to a name that is not in the
-template, a wrong attribute, a wrong allowed value. The suggestion is added to the end of the message in every format
-that prints messages (all but `quiet`).
+template, a wrong attribute, a wrong allowed value. When nothing is close, it says so in plain words ("no resource
+named 'MissingRole' in this template"). It also explains the YAML trap behind "True is not one of ['Enabled',
+'Suspended']": an unquoted `On`, `Off`, `Yes` or `No` is read as a boolean. The note is added to the end of the message
+in every format that prints messages (all but `quiet`).
 
 ```text
 $ cfnrs --hints -f parseable template.yaml
@@ -147,6 +149,20 @@ template.yaml:13:5:13:9:E3006:Resource type 'AWS::SQS::Queu' does not exist in '
 template.yaml:24:11:24:13:E1010:'Arnn' is not one of ['Arn', 'DomainName', ...] in ['us-east-1'] (did you mean 'Arn'?)
 template.yaml:28:5:28:10:E6101:'Buckt' is not one of ['Env', 'Bucket', ...] (did you mean 'Bucket'?)
 ```
+
+On [tests/hints/newcomer.yaml](tests/hints/newcomer.yaml), a template with the mistakes a newcomer makes:
+
+```text
+$ cfnrs --hints -f parseable newcomer.yaml
+newcomer.yaml:7:9:7:15:E3030:True is not one of ['Enabled', 'Suspended'] (YAML reads the unquoted On as true; did you mean 'Enabled'?)
+newcomer.yaml:9:9:9:27:E3030:True is not one of ['Enabled', 'Suspended'] (YAML reads the unquoted yes as true; did you mean 'Enabled'?)
+newcomer.yaml:15:7:15:11:E1010:'MissingRole' is not one of ['Bucket', 'Fn', 'Q'] (no resource named 'MissingRole' in this template)
+newcomer.yaml:19:9:19:13:E3030:False is not one of ['Active', 'PassThrough'] (YAML reads the unquoted Off as false; none of these words is a boolean)
+newcomer.yaml:23:7:23:16:E1020:'NotThere' is not one of ['Bucket', 'Fn', 'Q', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix'] (no parameter or resource named 'NotThere' in this template)
+newcomer.yaml:24:7:24:16:E3012:'yes' is not of type 'boolean' (did you mean true?)
+```
+
+In a terminal, `cfnrs --help` first lists the options only cfnrs has, then prints cfn-lint's help unchanged.
 
 ## Findings on the pull request (GitHub Action)
 
