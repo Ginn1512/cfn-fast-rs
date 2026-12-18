@@ -655,6 +655,7 @@ fn e3002<'t>(inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
         return Vec::new();
     }
     let Some(schema) = facts().regions.unwrap_or_default().iter().find_map(|r| crate::providers::schema_now(r, &t)) else { return Vec::new() };
+    let t_name = t.clone();
     let mut path = ctx.path.clone();
     path.push(Seg::Key(entry));
     let c = Ctx {
@@ -666,8 +667,7 @@ fn e3002<'t>(inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
         swaps: ctx.swaps | SWAP_PROPERTIES,
         ..ctx.clone()
     };
-    Validator::new(schema, &crate::rules_schema::Registry)
-        .iter_errors(Inst::of(properties), schema, &c)
+    crate::fn_schema::in_resource(&t_name, || Validator::new(schema, &crate::rules_schema::Registry).iter_errors(Inst::of(properties), schema, &c))
         .into_iter()
         .map(|mut e| {
             e.path.push_front(Seg::Key(entry));

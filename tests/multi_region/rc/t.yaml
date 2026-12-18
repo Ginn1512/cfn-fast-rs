@@ -1,0 +1,44 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: GetAtt and Ref formats and attribute names under more than one region
+Parameters:
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+Resources:
+  Elb:
+    Type: AWS::ElasticLoadBalancing::LoadBalancer
+    Properties:
+      AvailabilityZones: !GetAZs ""
+      Listeners:
+        - LoadBalancerPort: "80"
+          InstancePort: "80"
+          Protocol: HTTP
+  NamedGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: no VpcId, so Ref gives the name
+  VpcGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: takes a group id
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 22
+          ToPort: 22
+          SourceSecurityGroupId: !GetAtt Elb.SourceSecurityGroup.GroupName
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          SourceSecurityGroupId: !Ref NamedGroup
+  Key:
+    Type: AWS::KMS::Key
+    Properties:
+      KeyPolicy: {}
+  Alias:
+    Type: AWS::KMS::Alias
+    Properties:
+      AliasName: alias/a
+      TargetKeyId: !GetAtt Key.ArnA
+Outputs:
+  Dne:
+    Value: !GetAtt Elb.DNE

@@ -1,0 +1,6 @@
+t2.yaml:10:5:10:9:E3006:Resource type 'AWS::Lambda::CodeSigningConfig' does not exist in 'cn-north-1'
+t2.yaml:18:7:18:12:E1010:'Bad' is not one of ['CodeSigningConfigId', 'CodeSigningConfigArn'] in ['us-west-2', 'eu-west-1']
+t2.yaml:20:5:20:9:E3006:Resource type 'AWS::AppRunner::Service' does not exist in 'cn-north-1'
+t2.yaml:21:5:21:15:W3697:Resource type 'AWS::AppRunner::Service' is from a service in maintenance mode since 2026-03-31. Consider migrating to an alternative
+t2.yaml:22:7:22:18:E1010:'ArnA' is not one of ['Arn', 'KeyId'] in ['us-west-2', 'eu-west-1']
+t2.yaml:29:5:29:10:E6101:'Worse' is not one of ['CodeSigningConfigId', 'CodeSigningConfigArn'] in ['us-west-2', 'eu-west-1']

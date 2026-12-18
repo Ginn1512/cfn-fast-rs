@@ -1,0 +1,5 @@
+t.yaml:28:11:28:32:E1040:{'Fn::GetAtt': ['Elb', 'SourceSecurityGroup.GroupName']} does not match destination format of 'AWS::EC2::SecurityGroup.Id'
+t.yaml:32:11:32:32:E1041:{'Ref': 'NamedGroup'} with formats ['AWS::EC2::SecurityGroup.Name'] does not match destination format of 'AWS::EC2::SecurityGroup.Id'
+t.yaml:36:7:36:16:E3512:'Statement' is a required property
+t.yaml:41:7:41:18:E1010:'ArnA' is not one of ['Arn', 'KeyId'] in ['eu-west-1', 'us-east-1', 'ap-southeast-1']
+t.yaml:44:5:44:10:E6101:'DNE' is not one of ['CanonicalHostedZoneName', 'CanonicalHostedZoneNameID', 'SourceSecurityGroup', 'SourceSecurityGroup.GroupName', 'DNSName', 'SourceSecurityGroup.OwnerAlias'] in ['eu-west-1', 'us-east-1', 'ap-southeast-1']

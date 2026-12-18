@@ -1,6 +1,6 @@
 # Trạng thái CFN-Fast-RS (sửa trong cùng PR với mọi việc)
 
-Cập nhật: 15/12/2026
+Cập nhật: 18/12/2026
 
 ## Đang ở đâu
 - main: 0.2.1. Bám cfn-lint 1.63.0, bản mới nhất trên PyPI ngày 15/12.
@@ -30,6 +30,16 @@ Cập nhật: 15/12/2026
 8. [ ] Ô Homepage của repo (đang trống) và dependabot cho Actions.
 
 ## Đã xong (mới nhất trên cùng)
+- 18/12: nhiều vùng (`-r a b`, `regions:` trong `.cfnlintrc`, `-r ALL_REGIONS`, biến `AWS_REGION`). Trước: E1040/E1041
+  im lặng hẳn khi có hơn một vùng; E1010/E6101 ghi "in ['us-east-1']" dù cfn-lint ghi các vùng của nhóm (dòng thừa).
+  Nay theo nhóm vùng như `get_resource_schemas_by_regions`: vùng có loại tài nguyên đó (và, trong `Properties`, có cả
+  loại của tài nguyên chứa nó); vùng không có tệp providers (me-south-1) đọc của us-east-1. Ca: tests/multi_region
+  (12 bản ghi cfn-lint 1.63.0). Đo: 316 template aws-cloudformation-templates chạy từ gốc repo đó (có .cfnlintrc
+  2 vùng) 315/316 giống hệt kể cả mã thoát (trước 313; tệp còn lại là .github/workflows/stale.yml, không phải
+  CloudFormation, cfn-lint tự ra 2 hoặc 3 dòng tuỳ PYTHONHASHSEED); 575 template của corpus với
+  `-r us-west-2 us-east-1 eu-west-1`: thừa 0 (trước 3; 4 dòng E3019 khác thứ tự tập hợp là do cfn-lint ngẫu nhiên),
+  thiếu 20 (trước 36). Tốc độ: 575 tệp một lượt, main và nhánh cùng build: trung vị 484/480 ms (21 lần), không đổi.
+  Còn thiếu: E3006 với `-r ALL_REGIONS` (cfnrs chỉ xét us-east-1), W1036 GetAZs khi nhiều vùng.
 - 15/12: trí nhớ dự án (CLAUDE.md, .claude/STATE.md, DECISIONS.md), hook giác quan, ghim v0.2.1 trong README
   và workflow action, CI chỉ chạy push trên main cộng PR, có timeout và huỷ lượt cũ của cùng PR.
 - 15/12: 0.2.1, E3733 và W1019 bật mặc định, sổ lưu đưa vào repo.

@@ -8,6 +8,7 @@
 use crate::load::{Node, py_repr, py_str};
 use crate::schema::{Ctx, Hooks, Inst, Json, Py, Seg, VError, Validator, equal, is_function, parse_json, py};
 use std::cell::RefCell;
+use std::collections::HashMap;
 
 /// Ported, off by default until 0 extra on every corpus (see `rules::unproven`).
 pub const UNPROVEN: [&str; 0] = [];
@@ -1284,14 +1285,25 @@ fn getatt_resource(t: &Targets, value: &[Option<String>]) -> Option<(String, boo
     let Some(Some(attribute)) = value.get(1) else { return None };
     // a nested stack's outputs (Linux lot 3027 lo/002366: `GetAtt [Stack, ""]`)
     if stack_outputs(ty, t.default_region) {
-        return (!stack_output_name(attribute)).then(|| (format!("{} is not one of ['Outputs..*'] in ['us-east-1']", py_repr(attribute)), true));
+        if stack_output_name(attribute) {
+            return None;
+        }
+        return Some((format!("{} is not one of ['Outputs..*'] in {}", py_repr(attribute), default_group(t, ty)?), true));
     }
     let attrs = getatt_names(ty, t.default_region)?;
     if attrs.iter().any(|k| fullmatch_dotted(k, attribute)) {
         return None;
     }
     let list: Vec<String> = attrs.iter().map(|k| py_repr(k)).collect();
-    Some((format!("{} is not one of [{}] in ['us-east-1']", py_repr(attribute), list.join(", ")), true))
+    Some((format!("{} is not one of [{}] in {}", py_repr(attribute), list.join(", "), default_group(t, ty)?), true))
+}
+
+/// The regions `get_resource_schemas_by_regions` groups with us-east-1's schema for the type, printed as cfn-lint
+/// prints `regions` in E1010/E6101 ("... in ['us-west-2', 'us-east-1']"). `None` when no region given shares that
+/// schema: only us-east-1's schema is followed here, and another group's message would name other regions.
+fn default_group(t: &Targets, ty: &str) -> Option<String> {
+    let group: Vec<String> = default_regions(t, ty).iter().map(|r| py_repr(r)).collect();
+    (!group.is_empty()).then(|| format!("[{}]", group.join(", ")))
 }
 
 /// W2030 (nhánh 81): `getatt.json` lets a `Ref` name the resource under `AWS::LanguageExtensions`; `_resolve_getatt`
@@ -1626,9 +1638,57 @@ fn cfn_pointer<'a>(root: &'a Json, doc: &'a Json, ptr: &[&str], depth: usize) ->
     None
 }
 
-/// Only the default region (us-east-1) is followed: other regions can hold other schemas.
-fn one_region(t: &Targets) -> bool {
-    t.default_region && crate::providers::cli_regions().iter().all(|r| r == "us-east-1")
+/// `GetAttFormat` and `RefFormat` check every group of regions that share a schema, and the runner drops repeated
+/// matches. Only us-east-1's schema is followed here, so the check runs when some region given shares that schema:
+/// its group then reports exactly what us-east-1 would. Regions with other schemas can add findings, never take one
+/// away (awsct ELBWithLockedDownAutoScaledInstances: `.cfnlintrc` regions us-east-1 and us-west-2 still give E1040).
+fn default_schema_region(t: &Targets, ty: &str) -> bool {
+    !default_regions(t, ty).is_empty()
+}
+
+/// The regions, in the order given, whose group holds us-east-1's schema for `ty`. Inside a resource's `Properties`
+/// cfn-lint first splits the regions by the containing resource's type (`get_resource_schemas_by_regions` in
+/// `ResourceType`), so only regions that have that type too are left.
+fn default_regions(t: &Targets, ty: &str) -> Vec<String> {
+    if !t.default_region {
+        return Vec::new();
+    }
+    let container = CONTAINER.with(|c| c.borrow().clone());
+    let generation = crate::providers::run_regions_generation();
+    let key = (container, ty.to_string());
+    if let Some(found) = GROUPS.with(|g| {
+        let g = g.borrow();
+        (g.0 == generation).then(|| g.1.get(&key).cloned()).flatten()
+    }) {
+        return found;
+    }
+    let shares = |r: &String| crate::providers::same_schema_as_default(r, ty) && key.0.as_deref().is_none_or(|c| crate::providers::same_schema_as_default(r, c));
+    let found: Vec<String> = crate::providers::run_regions().into_iter().filter(shares).collect();
+    GROUPS.with(|g| {
+        let mut g = g.borrow_mut();
+        if g.0 != generation {
+            *g = (generation, HashMap::new());
+        }
+        g.1.insert(key, found.clone());
+    });
+    found
+}
+
+type Groups = (usize, HashMap<(Option<String>, String), Vec<String>>);
+
+thread_local! {
+    /// The type of the resource whose `Properties` are being validated (E3002), if any.
+    static CONTAINER: RefCell<Option<String>> = const { RefCell::new(None) };
+    /// `default_regions` by (containing type, type), for one `set_run_regions`.
+    static GROUPS: RefCell<Groups> = RefCell::new((usize::MAX, HashMap::new()));
+}
+
+/// Runs `f` with `ty` as the containing resource type for the region groups above.
+pub fn in_resource<R>(ty: &str, f: impl FnOnce() -> R) -> R {
+    let old = CONTAINER.with(|c| c.replace(Some(ty.to_string())));
+    let out = f();
+    CONTAINER.with(|c| *c.borrow_mut() = old);
+    out
 }
 
 fn format_error<'t>(rule: &'static str, what: String, formats: Vec<String>, source: &str) -> VError<'t> {
@@ -1646,10 +1706,13 @@ fn format_error<'t>(rule: &'static str, what: String, formats: Vec<String>, sour
 /// E1040 `GetAttFormat.validate`: the place's `format` against the format of the attribute's schema.
 fn getatt_format<'t>(t: &Targets, schema: &Json, value: &[Option<String>]) -> Vec<VError<'t>> {
     let (Some(Json::Str(fmt)), [Some(resource), Some(attr)]) = (schema.get("format"), value) else { return Vec::new() };
-    if fmt.is_empty() || !reported("E1040") || !one_region(t) {
+    if fmt.is_empty() || !reported("E1040") {
         return Vec::new();
     }
     let Some((_, ty)) = t.types.iter().rev().find(|(n, _)| n == resource) else { return Vec::new() };
+    if !default_schema_region(t, ty) {
+        return Vec::new();
+    }
     let skip = ["AWS::CloudFormation::CustomResource", "AWS::CloudFormation::Stack", "AWS::Serverless::Application", "AWS::ServiceCatalog::CloudFormationProvisionedProduct"];
     if skip.contains(&ty.as_str()) || ty.starts_with("AWS::Serverless::") || ty.starts_with("Custom::") || (ty == "AWS::SSM::Parameter" && attr == "Value") {
         return Vec::new();
@@ -1691,10 +1754,13 @@ pub fn ref_format<'t>(schema: &Json, types: &[String], inst: Inst<'t>) -> Vec<VE
     let Some(t) = TARGETS.with(|t| t.borrow().clone()) else { return Vec::new() };
     let Some((_, v)) = inst.node.entries().first() else { return Vec::new() };
     let Some(name) = str_of(v) else { return Vec::new() };
-    if !reported("E1041") || !one_region(&t) || t.parameters.iter().any(|(p, _)| *p == name) {
+    if !reported("E1041") || t.parameters.iter().any(|(p, _)| *p == name) {
         return Vec::new();
     }
     let Some((_, ty)) = t.types.iter().rev().find(|(n, _)| *n == name) else { return Vec::new() };
+    if !default_schema_region(&t, ty) {
+        return Vec::new();
+    }
     if ty.starts_with("Custom::") || ty == "AWS::CloudFormation::CustomResource" || ty.starts_with("AWS::Serverless::") || ty.ends_with("::MODULE") {
         return Vec::new();
     }
@@ -1781,6 +1847,10 @@ fn getatt_odd(t: &Targets, value: &Node) -> Option<(String, bool, bool)> {
     if str_of(k).as_deref() != Some("Ref") || str_of(v).as_deref() != Some("AWS::Region") {
         return None;
     }
+    // `Ref AWS::Region` resolves to each region given; only the lone default region is followed
+    if default_regions(t, ty) != ["us-east-1"] || crate::providers::run_regions() != ["us-east-1"] {
+        return None;
+    }
     let list: Vec<String> = attrs.iter().map(|k| py_repr(k)).collect();
     Some((format!("'us-east-1' is not one of [{}] in ['us-east-1'] when {} is resolved", list.join(", "), Inst::of(a).py().repr()), false, true))
 }
@@ -1791,6 +1861,9 @@ fn getatt_odd(t: &Targets, value: &Node) -> Option<(String, bool, bool)> {
 fn getatt_type(t: &Targets, value: Option<&[Option<String>]>, types: &[String]) -> Option<String> {
     let [Some(name), Some(attribute)] = value? else { return None };
     let (_, ty) = t.types.iter().rev().find(|(n, _)| n == name)?;
+    if !default_schema_region(t, ty) {
+        return None;
+    }
     if types.is_empty() || types.iter().any(|x| x == "boolean" || x == "integer") || attribute.contains('.') || !getatt_names(ty, t.default_region)?.contains(attribute) {
         return None;
     }
