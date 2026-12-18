@@ -56,6 +56,9 @@ struct Template {
     cdk: bool,
     /// `{"Conditions": ...}` of the template, for the scenarios of `get_object_without_conditions` (E2530).
     conditions_root: Option<Node>,
+    /// Where a parameter value is reported, with the `value_path` json shows for it (`Parameters/<name>/Default`,
+    /// `AllowedValues/<i>`, `MinValue`, `MaxValue`).
+    value_paths: Vec<(At, Vec<crate::rules::PathSeg>, Option<String>)>,
 }
 
 thread_local! {
@@ -63,7 +66,7 @@ thread_local! {
 }
 
 /// Python's `str()` of a scalar, `None` for what is not ported (dates, maps, lists).
-fn py_text(n: &Node) -> Option<String> {
+pub(crate) fn py_text(n: &Node) -> Option<String> {
     Some(match py(n) {
         Py::Str(s) => s.into_owned(),
         Py::None => "None".into(),
@@ -192,6 +195,25 @@ pub fn prepare(template: &Node) {
     let mut t = Template::default();
     if let Some(ps) = template.get("Parameters").filter(|p| p.is_map()) {
         for (k, v) in ps.entries() {
+            if v.is_map() {
+                let base = || vec![crate::rules::PathSeg::from("Parameters"), crate::rules::seg_key(k)];
+                for (key, value) in v.entries() {
+                    let Some(name @ ("Default" | "MinValue" | "MaxValue" | "AllowedValues")) = key.as_str() else { continue };
+                    let mut path = base();
+                    path.push(name.into());
+                    if name != "AllowedValues" {
+                        t.value_paths.push(((key.start, key.end), path, py_text(value)));
+                    } else {
+                        for (i, item) in value.items().iter().enumerate() {
+                            let mut path = path.clone();
+                            path.push(crate::rules::PathSeg::Num(i.to_string()));
+                            // an item without a mark of its own is reported at the `AllowedValues` key
+                            let marked = matches!(py(item), Py::Str(_)) || item.is_map() || item.is_seq();
+                            t.value_paths.push((if marked { (item.start, item.end) } else { (key.start, key.end) }, path, py_text(item)));
+                        }
+                    }
+                }
+            }
             if let (Some(name), Some(values)) = (k.as_str(), parameter(v)) {
                 t.parameters.insert(name.to_string(), values);
             }
@@ -678,6 +700,21 @@ pub fn ref_raise(name: &str) -> Option<String> {
 /// `ref_value` of a template parameter, also in an `AWS::LanguageExtensions` template (not with `Rules`).
 pub fn parameter_ref(name: &str) -> Option<Resolved> {
     TEMPLATE.with(|c| c.borrow().as_ref().filter(|t| !t.rules && !name.starts_with("AWS::")).and_then(|t| param_of(t, name)))
+}
+
+/// The json path of the parameter value reported at `at` (W2030, W2031, W2034, W1030 move errors there); `None`
+/// when no value is reported there. Number items of `AllowedValues` share its key: `value`, the value as `str()`
+/// gives it, tells them apart.
+pub fn value_path(at: At, value: Option<&str>) -> Option<Vec<crate::rules::PathSeg>> {
+    TEMPLATE.with(|c| {
+        let c = c.borrow();
+        let all: Vec<_> = c.as_ref()?.value_paths.iter().filter(|(a, _, _)| *a == at).collect();
+        if let [(_, path, _)] = all.as_slice() {
+            return Some(path.clone());
+        }
+        // equal items: cfn-lint reports the first
+        all.into_iter().find(|(_, _, v)| value.is_some() && v.as_deref() == value).map(|(_, path, _)| path.clone())
+    })
 }
 
 /// Whether `Conditions.satisfiable` could drop values of `name` under the condition `condition` (an unknown

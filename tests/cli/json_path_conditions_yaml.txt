@@ -1,0 +1,266 @@
+args: -f json -- ../tests/json_path/conditions.yaml
+stdin:
+code: 6
+---
+[
+    {
+        "Filename": "../tests/json_path/conditions.yaml",
+        "Id": "5483e38e-baca-f5f5-4676-2d685c083c14",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 4,
+                "LineNumber": 6
+            },
+            "Path": [
+                "Conditions",
+                "A"
+            ],
+            "Start": {
+                "ColumnNumber": 3,
+                "LineNumber": 6
+            }
+        },
+        "Message": "['a', 'b'] will always return False",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Validate Fn::Equals to see if its comparing two strings or two equal items. While this works it may not be intended.",
+            "Id": "W8003",
+            "ShortDescription": "Fn::Equals will always return true or false",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-conditions.html#intrinsic-function-reference-conditions-equals"
+        }
+    },
+    {
+        "Filename": "../tests/json_path/conditions.yaml",
+        "Id": "f53869bc-f798-8da6-4642-6ddb03f897b3",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 4,
+                "LineNumber": 7
+            },
+            "Path": [
+                "Conditions",
+                "B"
+            ],
+            "Start": {
+                "ColumnNumber": 3,
+                "LineNumber": 7
+            }
+        },
+        "Message": "Condition B not used",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the conditions defined are used",
+            "Id": "W8001",
+            "ShortDescription": "Check if Conditions are Used",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    },
+    {
+        "Filename": "../tests/json_path/conditions.yaml",
+        "Id": "67f65c57-35a6-bece-d927-9804373906de",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 26,
+                "LineNumber": 7
+            },
+            "Path": [
+                "Conditions",
+                "B",
+                "Fn::And",
+                0
+            ],
+            "Start": {
+                "ColumnNumber": 12,
+                "LineNumber": 7
+            }
+        },
+        "Message": "['x', 'x'] will always return True or False",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Validate Fn::Equals to see if its comparing two strings or two equal items. While this works it may not be intended.",
+            "Id": "W8003",
+            "ShortDescription": "Fn::Equals will always return true or false",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-conditions.html#intrinsic-function-reference-conditions-equals"
+        }
+    },
+    {
+        "Filename": "../tests/json_path/conditions.yaml",
+        "Id": "ef117bfd-bfb3-02b4-bd07-e549291ab9e2",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 4,
+                "LineNumber": 8
+            },
+            "Path": [
+                "Conditions",
+                "C"
+            ],
+            "Start": {
+                "ColumnNumber": 3,
+                "LineNumber": 8
+            }
+        },
+        "Message": "Condition C not used",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the conditions defined are used",
+            "Id": "W8001",
+            "ShortDescription": "Check if Conditions are Used",
+            "Source": "https://github.com/aws-cloudformation/cfn-lint"
+        }
+    },
+    {
+        "Filename": "../tests/json_path/conditions.yaml",
+        "Id": "ab4eba5f-0df9-b93e-1a87-538f8807dac0",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 31,
+                "LineNumber": 8
+            },
+            "Path": [
+                "Conditions",
+                "C",
+                "Fn::Not",
+                0,
+                "Fn::Or",
+                0
+            ],
+            "Start": {
+                "ColumnNumber": 17,
+                "LineNumber": 8
+            }
+        },
+        "Message": "[1, 2] will always return False",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Validate Fn::Equals to see if its comparing two strings or two equal items. While this works it may not be intended.",
+            "Id": "W8003",
+            "ShortDescription": "Fn::Equals will always return true or false",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-conditions.html#intrinsic-function-reference-conditions-equals"
+        }
+    },
+    {
+        "Filename": "../tests/json_path/conditions.yaml",
+        "Id": "e0c8c671-6dd4-e030-8599-c2a05511a55b",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 18,
+                "LineNumber": 11
+            },
+            "Path": [
+                "Rules",
+                "R1",
+                "RuleCondition"
+            ],
+            "Start": {
+                "ColumnNumber": 5,
+                "LineNumber": 11
+            }
+        },
+        "Message": "['q', 'q'] will always return True or False",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Validate Fn::Equals to see if its comparing two strings or two equal items. While this works it may not be intended.",
+            "Id": "W8003",
+            "ShortDescription": "Fn::Equals will always return true or false",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-conditions.html#intrinsic-function-reference-conditions-equals"
+        }
+    },
+    {
+        "Filename": "../tests/json_path/conditions.yaml",
+        "Id": "e2454f34-f294-7aff-cd42-f70264dbcef8",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 15,
+                "LineNumber": 13
+            },
+            "Path": [
+                "Rules",
+                "R1",
+                "Assertions",
+                0,
+                "Assert"
+            ],
+            "Start": {
+                "ColumnNumber": 9,
+                "LineNumber": 13
+            }
+        },
+        "Message": "['z', 'z'] will always return True or False",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Validate Fn::Equals to see if its comparing two strings or two equal items. While this works it may not be intended.",
+            "Id": "W8003",
+            "ShortDescription": "Fn::Equals will always return true or false",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-conditions.html#intrinsic-function-reference-conditions-equals"
+        }
+    },
+    {
+        "Filename": "../tests/json_path/conditions.yaml",
+        "Id": "925500d0-0b03-3f8f-9362-2ef1b967b9ea",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 37,
+                "LineNumber": 14
+            },
+            "Path": [
+                "Rules",
+                "R1",
+                "Assertions",
+                1,
+                "Assert",
+                "Fn::And",
+                0
+            ],
+            "Start": {
+                "ColumnNumber": 23,
+                "LineNumber": 14
+            }
+        },
+        "Message": "['y', 'y'] will always return True or False",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Validate Fn::Equals to see if its comparing two strings or two equal items. While this works it may not be intended.",
+            "Id": "W8003",
+            "ShortDescription": "Fn::Equals will always return true or false",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-conditions.html#intrinsic-function-reference-conditions-equals"
+        }
+    },
+    {
+        "Filename": "../tests/json_path/conditions.yaml",
+        "Id": "122ad78b-61d5-71c0-8485-534380063f3e",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 18,
+                "LineNumber": 20
+            },
+            "Path": [
+                "Resources",
+                "T",
+                "Properties",
+                "DisplayName"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 20
+            }
+        },
+        "Message": "Found an embedded parameter \"${AWS::Region}\" outside of an \"Fn::Sub\" at Resources/T/Properties/DisplayName",
+        "ParentId": null,
+        "Rule": {
+            "Description": "If a substitution variable exists in a string but isn't wrapped with the Fn::Sub function the deployment will fail.",
+            "Id": "E1029",
+            "ShortDescription": "Sub is required if a variable is used in a string",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-sub.html"
+        }
+    }
+]

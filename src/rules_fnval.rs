@@ -367,7 +367,8 @@ pub fn fn_ref<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, mut ba
             if let Some((start, end)) = at.filter(|_| overridden(&e)) {
                 let message = format!("{} when 'Ref' is resolved at {}", e.message.replace(&repr, &me), py_repr(&usage.join("/")));
                 if !moved.iter().any(|f| f.message == message && f.start == start) {
-                    moved.push(Finding { path: None, parent: None, rule: "W1030", message, start, end });
+                    let text = match value { crate::resolve::Val::Str(x) => Some(x.as_str()), crate::resolve::Val::List(_) => None };
+                    moved.push(Finding { path: crate::resolve::value_path((start, end), text), parent: None, rule: "W1030", message, start, end });
                 }
                 continue;
             }
@@ -515,7 +516,7 @@ fn resolved<'t>(v: &Validator, s: &Json, k: &str, inst: Inst<'t>, ctx: &Ctx<'t>,
             if let Some((start, end)) = at.filter(|_| overridden(&e)) {
                 let message = format!("{} when '{name}' is resolved at {}", e.message.replace(&repr, &me), py_repr(&usage.join("/")));
                 if !moved.iter().any(|f| f.message == message && f.start == start) {
-                    moved.push(Finding { path: None, parent: None, rule, message, start, end });
+                    moved.push(Finding { path: crate::resolve::value_path((start, end), crate::resolve::py_text(&value.node).as_deref()), parent: None, rule, message, start, end });
                 }
                 continue;
             }
@@ -747,7 +748,8 @@ struct W8003<'a> {
 
 impl W8003<'_> {
     /// A condition value; `at` is where an error on the value itself is reported.
-    fn walk(&mut self, n: &Node, at: (Pos, Pos), depth: u8, rules: bool) {
+    /// `path` is where cfn-lint's validator stands on `n` (json's `Path`).
+    fn walk(&mut self, n: &Node, at: (Pos, Pos), depth: u8, rules: bool, path: &mut Vec<crate::rules::PathSeg>) {
         let Some((name, value)) = is_function(&Inst::of(n)) else { return };
         if n.entries().len() != 1 || depth > 64 {
             return;
@@ -763,12 +765,14 @@ impl W8003<'_> {
                     // cfn-lint drops a match equal to one it has (conditions that Fn::ForEach copies share a place)
                     && !self.out.iter().any(|f| f.rule == "W8003" && f.start == at.0 && f.end == at.1 && f.message == message)
                 {
-                    self.out.push(Finding { path: None, parent: None, rule: "W8003", message, start: at.0, end: at.1 });
+                    self.out.push(Finding { path: Some(path.clone()), parent: None, rule: "W8003", message, start: at.0, end: at.1 });
                 }
             }
             "Fn::And" | "Fn::Or" | "Fn::Not" if value.is_seq() => {
-                for item in value.items() {
-                    self.walk(item, (item.start, item.end), depth + 1, rules);
+                for (i, item) in value.items().iter().enumerate() {
+                    path.extend([name.into(), crate::rules::PathSeg::Num(i.to_string())]);
+                    self.walk(item, (item.start, item.end), depth + 1, rules, path);
+                    path.truncate(path.len() - 2);
                 }
             }
             _ => {}
@@ -1134,23 +1138,24 @@ pub fn run(t: &Node, out: &mut Vec<Finding>) {
         for i in order {
             let (k, v) = &c.entries()[i];
             if matches!(py(k), Py::Str(_)) {
-                w.walk(v, (k.start, k.end), 0, false);
+                w.walk(v, (k.start, k.end), 0, false, &mut vec!["Conditions".into(), crate::rules::seg_key(k)]);
             }
         }
     }
     // `Rules/*/RuleCondition` and `Rules/*/Assertions/*/Assert`
     let key = |m: &Node, name: &str| m.entries().iter().find(|(k, _)| k.as_str() == Some(name) && matches!(py(k), Py::Str(_))).map(|(k, v)| (k.start, k.end, v.clone()));
-    for (_, rule) in t.get("Rules").filter(|r| r.is_map()).map(Node::entries).unwrap_or_default() {
+    for (name, rule) in t.get("Rules").filter(|r| r.is_map()).map(Node::entries).unwrap_or_default() {
         if !rule.is_map() {
             continue;
         }
         if let Some((s, e, v)) = key(rule, "RuleCondition") {
-            w.walk(&v, (s, e), 0, true);
+            w.walk(&v, (s, e), 0, true, &mut vec!["Rules".into(), crate::rules::seg_key(name), "RuleCondition".into()]);
         }
         let asserts = key(rule, "Assertions").map(|(_, _, v)| v).filter(Node::is_seq);
-        for a in asserts.as_ref().map(Node::items).unwrap_or_default() {
+        for (i, a) in asserts.as_ref().map(Node::items).unwrap_or_default().iter().enumerate() {
             if let Some((s, e, v)) = a.is_map().then(|| key(a, "Assert")).flatten() {
-                w.walk(&v, (s, e), 0, true);
+                let path = vec!["Rules".into(), crate::rules::seg_key(name), "Assertions".into(), crate::rules::PathSeg::Num(i.to_string()), "Assert".into()];
+                w.walk(&v, (s, e), 0, true, &mut path.clone());
             }
         }
     }

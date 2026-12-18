@@ -30,6 +30,11 @@ Cập nhật: 18/12/2026
 8. [ ] Ô Homepage của repo (đang trống) và dependabot cho Actions.
 
 ## Đã xong (mới nhất trên cùng)
+- 18/12: `-f json` giống cfn-lint cả ô Path (VS Code đọc json). Dùng thật thấy `!GetAtt X.Arn` thiếu chỉ số 0/1 (chuỗi
+  dài: null/1); E1029, W8003, E8001–E8007 trả Path null; W2030/W2031/W2034/W1030 chưa trỏ về Parameters; Fn::Equals
+  cfn-lint sắp lại thứ tự nên chỉ số đảo; E3060 đường dẫn lặp đôi; W2010 trong Fn::Sub thừa "Ref". Sửa hết, thêm
+  `compare.py --json` (CI chạy cả 3 hệ), 5 ca ghi lại từ cfn-lint (tests/cli/json_path_*). 260 mẫu: 1110/1110 khớp
+  json. 1077 mẫu khác: còn lệch đường dẫn ở bản sao Fn::ForEach giữ bản khác nhau, và chỗ cfn-lint ghi "Nones".
 - 18/12: nhiều vùng (`-r a b`, `regions:` trong `.cfnlintrc`, `-r ALL_REGIONS`, biến `AWS_REGION`). Trước: E1040/E1041
   im lặng hẳn khi có hơn một vùng; E1010/E6101 ghi "in ['us-east-1']" dù cfn-lint ghi các vùng của nhóm (dòng thừa).
   Nay theo nhóm vùng như `get_resource_schemas_by_regions`: vùng có loại tài nguyên đó (và, trong `Properties`, có cả

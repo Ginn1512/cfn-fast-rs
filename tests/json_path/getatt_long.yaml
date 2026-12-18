@@ -1,0 +1,21 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Resources:
+  B:
+    Type: AWS::SQS::Queue
+  Q:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName:
+        Fn::GetAtt: X.Arn
+      DisplayName:
+        Fn::GetAtt: B.Arnn
+      KmsMasterKeyId:
+        Fn::GetAtt: B
+      SignatureVersion:
+        Fn::GetAtt: [B, Arnn]
+      TracingConfig:
+        Fn::GetAtt: [Z, Arn]
+      ContentBasedDeduplication:
+        Fn::GetAtt: [B]
+      ArchivePolicy:
+        Fn::GetAtt: 5

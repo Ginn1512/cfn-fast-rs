@@ -1,0 +1,8 @@
+{"AWSTemplateFormatVersion": "2010-09-09",
+ "Resources": {"B": {"Type": "AWS::SQS::Queue"},
+  "Q": {"Type": "AWS::SNS::Topic", "Properties": {
+    "TopicName": {"Fn::GetAtt": "X.Arn"},
+    "DisplayName": {"Fn::GetAtt": "B.Arnn"},
+    "KmsMasterKeyId": {"Fn::GetAtt": "B"},
+    "SignatureVersion": {"Fn::GetAtt": ["B", "Arnn"]}}}},
+ "Outputs": {"O": {"Value": {"Fn::GetAtt": "X.Arn"}}, "P": {"Value": {"Fn::GetAtt": "B.Nope"}}}}

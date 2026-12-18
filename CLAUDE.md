@@ -70,6 +70,7 @@ The one rule: its output is cfn-lint 1.63.0's output (same lines, order, exit co
     cargo clippy --release --tests -- -D warnings
     python3 scripts/ledger.py                         # must show extra: 0
     python3 scripts/compare.py target/release/cfnrs   # needs cfn-lint 1.63.0
+    python3 scripts/compare.py target/release/cfnrs --json   # same in -f json: paths, ends, parents
     python3 .claude/hooks/test_senses.py              # the session hooks
 
 Release: bump `Cargo.toml`, PR "Release x.y.z", merge, run workflow `release` with tag vX.Y.Z (draft),

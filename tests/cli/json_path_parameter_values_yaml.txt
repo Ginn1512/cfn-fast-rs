@@ -1,0 +1,177 @@
+args: -f json -- ../tests/json_path/parameter_values.yaml
+stdin:
+code: 4
+---
+[
+    {
+        "Filename": "../tests/json_path/parameter_values.yaml",
+        "Id": "dac9e3b0-891c-db34-cfd2-addf55266323",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 18,
+                "LineNumber": 8
+            },
+            "Path": [
+                "Parameters",
+                "Size",
+                "AllowedValues",
+                1
+            ],
+            "Start": {
+                "ColumnNumber": 5,
+                "LineNumber": 8
+            }
+        },
+        "Message": "{'Ref': 'Size'} is greater than the maximum of 900 when 'Ref' is resolved at 'Resources/Q/Properties/DelaySeconds'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Resolve the Ref and then validate the values against the schema",
+            "Id": "W1030",
+            "ShortDescription": "Validate the values that come from a Ref function",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-ref.html"
+        }
+    },
+    {
+        "Filename": "../tests/json_path/parameter_values.yaml",
+        "Id": "89dafbb9-5dbf-b753-ad3b-be5978ca49d3",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 29,
+                "LineNumber": 11
+            },
+            "Path": [
+                "Parameters",
+                "Tier",
+                "AllowedValues",
+                0
+            ],
+            "Start": {
+                "ColumnNumber": 21,
+                "LineNumber": 11
+            }
+        },
+        "Message": "{'Ref': 'Tier'} is not one of ['custom', 'dotnet10', 'dotnet6', 'dotnet8', 'dotnetcore1.0', 'dotnetcore2.0', 'dotnetcore2.1', 'dotnetcore3.1', 'go1.x', 'java11', 'java11.al2023', 'java17', 'java17.al2023', 'java21', 'java25', 'java8', 'java8.al2', 'java8.al2023', 'nodejs', 'nodejs10.x', 'nodejs12.x', 'nodejs14.x', 'nodejs16.x', 'nodejs18.x', 'nodejs20.x', 'nodejs22.x', 'nodejs24.x', 'nodejs26.x', 'nodejs4.3', 'nodejs4.3-edge', 'nodejs6.10', 'nodejs8.10', 'provided', 'provided.al2', 'provided.al2023', 'python2.7', 'python3.10', 'python3.11', 'python3.12', 'python3.13', 'python3.14', 'python3.15', 'python3.6', 'python3.7', 'python3.8', 'python3.9', 'ruby2.5', 'ruby2.7', 'ruby3.2', 'ruby3.3', 'ruby3.4', 'ruby4.0'] when 'Ref' is resolved at 'Resources/F/Properties/Runtime'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Resolve the Ref and then validate the values against the schema",
+            "Id": "W1030",
+            "ShortDescription": "Validate the values that come from a Ref function",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-ref.html"
+        }
+    },
+    {
+        "Filename": "../tests/json_path/parameter_values.yaml",
+        "Id": "89dafbb9-5dbf-b753-ad3b-be5978ca49d3",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 36,
+                "LineNumber": 11
+            },
+            "Path": [
+                "Parameters",
+                "Tier",
+                "AllowedValues",
+                1
+            ],
+            "Start": {
+                "ColumnNumber": 31,
+                "LineNumber": 11
+            }
+        },
+        "Message": "{'Ref': 'Tier'} is not one of ['custom', 'dotnet10', 'dotnet6', 'dotnet8', 'dotnetcore1.0', 'dotnetcore2.0', 'dotnetcore2.1', 'dotnetcore3.1', 'go1.x', 'java11', 'java11.al2023', 'java17', 'java17.al2023', 'java21', 'java25', 'java8', 'java8.al2', 'java8.al2023', 'nodejs', 'nodejs10.x', 'nodejs12.x', 'nodejs14.x', 'nodejs16.x', 'nodejs18.x', 'nodejs20.x', 'nodejs22.x', 'nodejs24.x', 'nodejs26.x', 'nodejs4.3', 'nodejs4.3-edge', 'nodejs6.10', 'nodejs8.10', 'provided', 'provided.al2', 'provided.al2023', 'python2.7', 'python3.10', 'python3.11', 'python3.12', 'python3.13', 'python3.14', 'python3.15', 'python3.6', 'python3.7', 'python3.8', 'python3.9', 'ruby2.5', 'ruby2.7', 'ruby3.2', 'ruby3.3', 'ruby3.4', 'ruby4.0'] when 'Ref' is resolved at 'Resources/F/Properties/Runtime'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Resolve the Ref and then validate the values against the schema",
+            "Id": "W1030",
+            "ShortDescription": "Validate the values that come from a Ref function",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-ref.html"
+        }
+    },
+    {
+        "Filename": "../tests/json_path/parameter_values.yaml",
+        "Id": "358f7f32-5fe6-d46d-6269-9d638982cb44",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 12,
+                "LineNumber": 14
+            },
+            "Path": [
+                "Parameters",
+                "Mem",
+                "Default"
+            ],
+            "Start": {
+                "ColumnNumber": 5,
+                "LineNumber": 14
+            }
+        },
+        "Message": "{'Ref': 'Mem'} is less than the minimum of 1024 when 'Ref' is resolved at 'Resources/Q/Properties/MaximumMessageSize'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Resolve the Ref and then validate the values against the schema",
+            "Id": "W1030",
+            "ShortDescription": "Validate the values that come from a Ref function",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-ref.html"
+        }
+    },
+    {
+        "Filename": "../tests/json_path/parameter_values.yaml",
+        "Id": "501f10f9-12af-3dfa-0a52-c09929857de4",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 12,
+                "LineNumber": 14
+            },
+            "Path": [
+                "Parameters",
+                "Mem",
+                "Default"
+            ],
+            "Start": {
+                "ColumnNumber": 5,
+                "LineNumber": 14
+            }
+        },
+        "Message": "{'Ref': 'Mem'} is less than the minimum of 128 when 'Ref' is resolved at 'Resources/F/Properties/MemorySize'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Resolve the Ref and then validate the values against the schema",
+            "Id": "W1030",
+            "ShortDescription": "Validate the values that come from a Ref function",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-ref.html"
+        }
+    },
+    {
+        "Filename": "../tests/json_path/parameter_values.yaml",
+        "Id": "95a64053-baa6-9623-ee7f-8767861288c0",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 13,
+                "LineNumber": 15
+            },
+            "Path": [
+                "Parameters",
+                "Mem",
+                "MaxValue"
+            ],
+            "Start": {
+                "ColumnNumber": 5,
+                "LineNumber": 15
+            }
+        },
+        "Message": "{'Ref': 'Mem'} is greater than the maximum of 32768 when 'Ref' is resolved at 'Resources/F/Properties/MemorySize'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Resolve the Ref and then validate the values against the schema",
+            "Id": "W1030",
+            "ShortDescription": "Validate the values that come from a Ref function",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-ref.html"
+        }
+    }
+]

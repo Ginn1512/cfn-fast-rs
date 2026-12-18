@@ -1001,11 +1001,14 @@ pub struct VError<'t> {
     pub matches_type: bool,
     /// `path_override` (cfnGather's remote entries): the finding's path from the template root once `path` is not empty.
     pub path_override: Option<Box<[Seg<'t>]>>,
+    /// Last path steps that json shows but that point at nothing with a position: cfn-lint's `deque([fn.name, 0])`
+    /// on a `!GetAtt a.b` whose parts carry no mark, its index (or `None`) on a string value, E3060's doubled path.
+    pub json_tail: Vec<crate::rules::PathSeg>,
 }
 
 impl<'t> VError<'t> {
     pub fn new(message: impl Into<String>) -> Self {
-        VError { message: message.into(), keyword: None, path: VecDeque::new(), schema_path: VecDeque::new(), rule: None, unknown: false, context: Vec::new(), matches_type: false, path_override: None }
+        VError { message: message.into(), keyword: None, path: VecDeque::new(), schema_path: VecDeque::new(), rule: None, unknown: false, context: Vec::new(), matches_type: false, path_override: None, json_tail: Vec::new() }
     }
 
     fn at(mut self, seg: Seg<'t>) -> Self {

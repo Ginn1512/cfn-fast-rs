@@ -1,0 +1,309 @@
+args: -f json -- ../tests/json_path/getatt_tag.yaml
+stdin:
+code: 2
+---
+[
+    {
+        "Filename": "../tests/json_path/getatt_tag.yaml",
+        "Id": "8f6fca44-4f8c-c4fe-594f-06afed2ceb1e",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 16,
+                "LineNumber": 8
+            },
+            "Path": [
+                "Resources",
+                "Q",
+                "Properties",
+                "TopicName",
+                "Fn::GetAtt",
+                0
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 8
+            }
+        },
+        "Message": "'X' is not one of ['B', 'Q']",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Validates that GetAtt parameters are to valid resources and properties of those resources",
+            "Id": "E1010",
+            "ShortDescription": "GetAtt validation of parameters",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-getatt.html"
+        }
+    },
+    {
+        "Filename": "../tests/json_path/getatt_tag.yaml",
+        "Id": "7f514bbc-866c-5b23-78dc-41d0c790bd8d",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 18,
+                "LineNumber": 9
+            },
+            "Path": [
+                "Resources",
+                "Q",
+                "Properties",
+                "DisplayName",
+                "Fn::GetAtt",
+                1
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 9
+            }
+        },
+        "Message": "'Arnn' is not one of ['Arn', 'ContentBasedDeduplication', 'DeduplicationScope', 'DelaySeconds', 'FifoQueue', 'FifoThroughputLimit', 'KmsDataKeyReusePeriodSeconds', 'KmsMasterKeyId', 'MaximumMessageSize', 'MessageRetentionPeriod', 'QueueName', 'QueueUrl', 'ReceiveMessageWaitTimeSeconds', 'RedrivePolicy.deadLetterTargetArn', 'RedrivePolicy.maxReceiveCount', 'SqsManagedSseEnabled', 'Tags', 'VisibilityTimeout'] in ['us-east-1']",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Validates that GetAtt parameters are to valid resources and properties of those resources",
+            "Id": "E1010",
+            "ShortDescription": "GetAtt validation of parameters",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-getatt.html"
+        }
+    },
+    {
+        "Filename": "../tests/json_path/getatt_tag.yaml",
+        "Id": "047c3bf5-1ed8-2ff1-462c-a2649d9a2d26",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 21,
+                "LineNumber": 10
+            },
+            "Path": [
+                "Resources",
+                "Q",
+                "Properties",
+                "KmsMasterKeyId",
+                "Fn::GetAtt"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 10
+            }
+        },
+        "Message": "{'Fn::GetAtt': ['B']} is not a valid GetAtt. It must specify a resource and an attribute name",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Validates that GetAtt parameters are to valid resources and properties of those resources",
+            "Id": "E1010",
+            "ShortDescription": "GetAtt validation of parameters",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-getatt.html"
+        }
+    },
+    {
+        "Filename": "../tests/json_path/getatt_tag.yaml",
+        "Id": "821b1349-16cb-a1dc-9b2a-ab88d9bccb2d",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 41,
+                "LineNumber": 11
+            },
+            "Path": [
+                "Resources",
+                "Q",
+                "Properties",
+                "SignatureVersion",
+                "Fn::GetAtt",
+                1
+            ],
+            "Start": {
+                "ColumnNumber": 37,
+                "LineNumber": 11
+            }
+        },
+        "Message": "'Arnn' is not one of ['Arn', 'ContentBasedDeduplication', 'DeduplicationScope', 'DelaySeconds', 'FifoQueue', 'FifoThroughputLimit', 'KmsDataKeyReusePeriodSeconds', 'KmsMasterKeyId', 'MaximumMessageSize', 'MessageRetentionPeriod', 'QueueName', 'QueueUrl', 'ReceiveMessageWaitTimeSeconds', 'RedrivePolicy.deadLetterTargetArn', 'RedrivePolicy.maxReceiveCount', 'SqsManagedSseEnabled', 'Tags', 'VisibilityTimeout'] in ['us-east-1']",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Validates that GetAtt parameters are to valid resources and properties of those resources",
+            "Id": "E1010",
+            "ShortDescription": "GetAtt validation of parameters",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-getatt.html"
+        }
+    },
+    {
+        "Filename": "../tests/json_path/getatt_tag.yaml",
+        "Id": "e02bf1ae-b64d-c63e-eca8-095e48084167",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 32,
+                "LineNumber": 12
+            },
+            "Path": [
+                "Resources",
+                "Q",
+                "Properties",
+                "TracingConfig",
+                "Fn::GetAtt",
+                0
+            ],
+            "Start": {
+                "ColumnNumber": 31,
+                "LineNumber": 12
+            }
+        },
+        "Message": "'Z' is not one of ['B', 'Q']",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Validates that GetAtt parameters are to valid resources and properties of those resources",
+            "Id": "E1010",
+            "ShortDescription": "GetAtt validation of parameters",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-getatt.html"
+        }
+    },
+    {
+        "Filename": "../tests/json_path/getatt_tag.yaml",
+        "Id": "116df8ba-05d3-9101-9ba8-4fd6bc944009",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 10,
+                "LineNumber": 15
+            },
+            "Path": [
+                "Outputs",
+                "O1",
+                "Value",
+                "Fn::GetAtt",
+                0
+            ],
+            "Start": {
+                "ColumnNumber": 5,
+                "LineNumber": 15
+            }
+        },
+        "Message": "'X' is not one of ['B', 'Q']",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Make sure that output values have a type of string",
+            "Id": "E6101",
+            "ShortDescription": "Validate that outputs values are a string",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/outputs-section-structure.html"
+        }
+    },
+    {
+        "Filename": "../tests/json_path/getatt_tag.yaml",
+        "Id": "a50fea3f-db76-a23b-9a47-1fe3985561b9",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 10,
+                "LineNumber": 17
+            },
+            "Path": [
+                "Outputs",
+                "O2",
+                "Value",
+                "Fn::GetAtt",
+                1
+            ],
+            "Start": {
+                "ColumnNumber": 5,
+                "LineNumber": 17
+            }
+        },
+        "Message": "'Arnn' is not one of ['Arn', 'ContentBasedDeduplication', 'DeduplicationScope', 'DelaySeconds', 'FifoQueue', 'FifoThroughputLimit', 'KmsDataKeyReusePeriodSeconds', 'KmsMasterKeyId', 'MaximumMessageSize', 'MessageRetentionPeriod', 'QueueName', 'QueueUrl', 'ReceiveMessageWaitTimeSeconds', 'RedrivePolicy.deadLetterTargetArn', 'RedrivePolicy.maxReceiveCount', 'SqsManagedSseEnabled', 'Tags', 'VisibilityTimeout'] in ['us-east-1']",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Make sure that output values have a type of string",
+            "Id": "E6101",
+            "ShortDescription": "Validate that outputs values are a string",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/outputs-section-structure.html"
+        }
+    },
+    {
+        "Filename": "../tests/json_path/getatt_tag.yaml",
+        "Id": "04c68ab7-f67c-a12b-6046-ab9ba77a6026",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 17,
+                "LineNumber": 20
+            },
+            "Path": [
+                "Outputs",
+                "O3",
+                "Value",
+                "Fn::GetAtt",
+                null
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 20
+            }
+        },
+        "Message": "'Y' is not one of ['B', 'Q']",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Make sure that output values have a type of string",
+            "Id": "E6101",
+            "ShortDescription": "Validate that outputs values are a string",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/outputs-section-structure.html"
+        }
+    },
+    {
+        "Filename": "../tests/json_path/getatt_tag.yaml",
+        "Id": "0c47091c-459e-bf0b-5764-4875c25af37b",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 17,
+                "LineNumber": 23
+            },
+            "Path": [
+                "Outputs",
+                "O4",
+                "Value",
+                "Fn::GetAtt",
+                1
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 23
+            }
+        },
+        "Message": "'Nope' is not one of ['Arn', 'ContentBasedDeduplication', 'DeduplicationScope', 'DelaySeconds', 'FifoQueue', 'FifoThroughputLimit', 'KmsDataKeyReusePeriodSeconds', 'KmsMasterKeyId', 'MaximumMessageSize', 'MessageRetentionPeriod', 'QueueName', 'QueueUrl', 'ReceiveMessageWaitTimeSeconds', 'RedrivePolicy.deadLetterTargetArn', 'RedrivePolicy.maxReceiveCount', 'SqsManagedSseEnabled', 'Tags', 'VisibilityTimeout'] in ['us-east-1']",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Make sure that output values have a type of string",
+            "Id": "E6101",
+            "ShortDescription": "Validate that outputs values are a string",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/outputs-section-structure.html"
+        }
+    },
+    {
+        "Filename": "../tests/json_path/getatt_tag.yaml",
+        "Id": "0d94dcd8-e595-1740-5434-c95b7df7a4df",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 10,
+                "LineNumber": 25
+            },
+            "Path": [
+                "Outputs",
+                "O5",
+                "Value",
+                "Fn::GetAtt"
+            ],
+            "Start": {
+                "ColumnNumber": 5,
+                "LineNumber": 25
+            }
+        },
+        "Message": "{'Fn::GetAtt': ['B']} is not a valid GetAtt. It must specify a resource and an attribute name",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Make sure that output values have a type of string",
+            "Id": "E6101",
+            "ShortDescription": "Validate that outputs values are a string",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/outputs-section-structure.html"
+        }
+    }
+]

@@ -54,7 +54,12 @@ jobs:
           code=$?
           cat compare.txt
           echo "${{ matrix.os }}: $(tail -1 compare.txt)" >> "$GITHUB_STEP_SUMMARY"
-          exit $code
+          # -f json also shows each finding's path, end and parent, what editors and scripts read
+          python scripts/compare.py target/release/cfnrs --json > compare-json.txt
+          json=$?
+          cat compare-json.txt
+          echo "${{ matrix.os }} json: $(tail -1 compare-json.txt)" >> "$GITHUB_STEP_SUMMARY"
+          exit $(( code | json ))
   clippy:
     runs-on: ubuntu-latest
     timeout-minutes: 20
