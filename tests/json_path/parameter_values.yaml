@@ -1,0 +1,31 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Parameters:
+  Name:
+    Type: String
+    Default: "bad name!"
+  Size:
+    Type: Number
+    AllowedValues: [1, 99999]
+  Tier:
+    Type: String
+    AllowedValues: [standard, Bogus]
+  Mem:
+    Type: Number
+    Default: 1
+    MaxValue: 999999
+Resources:
+  Q:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Ref Name
+      DelaySeconds: !Ref Size
+      MaximumMessageSize: !Ref Mem
+  F:
+    Type: AWS::Lambda::Function
+    Properties:
+      Role: arn:aws:iam::123456789012:role/x
+      Code: {ZipFile: x}
+      Runtime: !Ref Tier
+      Handler: index.h
+      MemorySize: !Ref Mem
+      Description: !Sub "${Tier}"

@@ -52,6 +52,11 @@ Cập nhật: 18/12/2026
   nay khi chạy trong terminal, stderr có 6 dòng về cfnrs ở đầu; trong script và CI
   không có gì thêm, stdout vẫn y hệt. Trên 316 mẫu AWS: 20 ghi chú mới, đều đúng
   (tên nằm trong module Rain). Luật mới của anh vào CLAUDE.md và DECISIONS.md.
+- 18/12: `-f json` giống cfn-lint cả ô Path (VS Code đọc json). Dùng thật thấy `!GetAtt X.Arn` thiếu chỉ số 0/1 (chuỗi
+  dài: null/1); E1029, W8003, E8001–E8007 trả Path null; W2030/W2031/W2034/W1030 chưa trỏ về Parameters; Fn::Equals
+  cfn-lint sắp lại thứ tự nên chỉ số đảo; E3060 đường dẫn lặp đôi; W2010 trong Fn::Sub thừa "Ref". Sửa hết, thêm
+  `compare.py --json` (CI chạy cả 3 hệ), 5 ca ghi lại từ cfn-lint (tests/cli/json_path_*). 260 mẫu: 1110/1110 khớp
+  json. 1077 mẫu khác: còn lệch đường dẫn ở bản sao Fn::ForEach giữ bản khác nhau, và chỗ cfn-lint ghi "Nones".
 - 18/12: máy macOS. Mọi job macOS bị huỷ hôm nay (8 job, 14:58–15:50 UTC) đều chưa từng được cấp máy: runner trống,
   GitHub ghi "The job was not acquired by Runner of type hosted even after multiple attempts" và "Due to capacity
   constraints, jobs targeting macOS arm64 runners may experience longer queue times", huỷ sau ~20 phút. Không phải lỗi

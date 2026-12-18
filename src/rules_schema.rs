@@ -203,11 +203,20 @@ impl Hooks for Registry {
 }
 
 /// A step of a finding's path as json shows it.
-fn path_seg(s: &Seg) -> crate::rules::PathSeg {
+pub(crate) fn path_seg(s: &Seg) -> crate::rules::PathSeg {
     crate::rules::seg_of(&match s {
         Seg::Key((k, _)) => crate::schema::py(k),
         Seg::Index(i) => Py::Int(*i as i128),
     })
+}
+
+/// The finding's path as json shows it, with the error's [`VError::json_tail`] when the path is its own.
+fn json_path(full: &[Seg], e: &VError) -> Vec<crate::rules::PathSeg> {
+    let mut out: Vec<_> = full.iter().map(path_seg).collect();
+    if e.path_override.is_none() {
+        out.extend(e.json_tail.iter().cloned());
+    }
+    out
 }
 
 /// `BaseJsonSchema._convert_validation_errors_to_matches` and the position lookup of `_rule_match_to_match`.
@@ -228,7 +237,7 @@ pub(crate) fn convert(e: &VError, prefix: &[Seg], template: &Node, parent: &Opti
     let id = Some((format!("[{rule}: {}] ({})", crate::format::short(rule), e.message), start.line));
     if crate::rules_resources::suppressed(template, rule, &full) || crate::rules_keyword::suppressed(template, rule, &full) || crate::fn_schema::suppressed(template, rule, &full) || crate::rules_bulk::suppressed(template, rule, &full) {
     } else if let Some(rule) = IMPLEMENTED.iter().chain(&crate::rules_resources::PROVEN).chain(&crate::rules_resources::UNPROVEN).chain(crate::rules_keyword::PROVEN.iter().chain(crate::rules_keyword::UNPROVEN)).chain(crate::fn_schema::PROVEN.iter().chain(&crate::fn_schema::UNPROVEN)).find(|r| **r == rule && (IMPLEMENTED.contains(r) || crate::rules_resources::reported(r) || crate::rules_keyword::reported(r) || crate::fn_schema::reported(r))).copied().or_else(|| crate::rules_bulk::reported(rule)).or_else(|| crate::rules_policy::reported_id(rule)).or_else(|| crate::rules_fnval::static_id(rule)).or_else(|| crate::rules_e3601::reported(rule)).or_else(|| crate::rules_i2003::reported(rule)) {
-        out.push(Finding { path: Some(full.iter().map(path_seg).collect()), parent: parent.clone(), rule, message: e.message.clone(), start, end });
+        out.push(Finding { path: Some(json_path(&full, e)), parent: parent.clone(), rule, message: e.message.clone(), start, end });
     }
     for c in &e.context {
         convert(c, &full, template, &id, out);
@@ -244,7 +253,7 @@ pub(crate) fn convert_as(e: &VError, prefix: &[Seg], template: &Node, rule: &'st
         _ => None,
     };
     let (start, end) = own.or_else(|| location(template, &full)).unwrap_or((Pos { line: 1, col: 1 }, Pos { line: 1, col: 2 }));
-    out.push(Finding { path: Some(full.iter().map(path_seg).collect()), parent: None, rule, message: e.message.clone(), start, end });
+    out.push(Finding { path: Some(json_path(&full, e)), parent: None, rule, message: e.message.clone(), start, end });
 }
 
 /// Whether the template's own `Metadata: cfn-lint: config` leaves a rule on (`ignore_checks`, `include_checks`), as

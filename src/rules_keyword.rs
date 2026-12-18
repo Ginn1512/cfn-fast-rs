@@ -858,7 +858,13 @@ fn e3060<'t>(inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
             let shorter = net.1.min(*len);
             let mask = if shorter == 0 { 0 } else { u32::MAX << (32 - shorter) };
             if *rule == "E3060" && *v == vpc && (net.0 & mask) == (ip & mask) {
-                out.extend(err(format!("{} overlaps with {}", repr(&text), repr(saved)), None));
+                // `path=deque(cidr_block_validator.context.path.path[1:])`: a path from the root, minus `Resources`,
+                // under the properties' own path; json shows it, the position falls back to the resource
+                let mut e = err(format!("{} overlaps with {}", repr(&text), repr(saved)), None);
+                for e in &mut e {
+                    e.json_tail = ctx.path.iter().skip(1).map(crate::rules_schema::path_seg).chain(["VpcId".into(), "CidrBlock".into()]).collect();
+                }
+                out.extend(e);
             }
         }
         seen.push(("E3060", vpc, text, net));

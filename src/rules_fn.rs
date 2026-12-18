@@ -247,7 +247,8 @@ impl<'t> Walk<'t> {
     fn err(&mut self, rule: &'static str, message: String, path: &[Seg<'t>], leaf: Option<&'t Node>) {
         let (start, end) = position(path, leaf);
         if !self.found.iter().any(|f| f.rule == rule && f.message == message && f.start == start && f.end == end) {
-            self.found.push(Finding { path: None, parent: None, rule, message, start, end });
+            let path = path.iter().map(crate::rules_schema::path_seg).collect();
+            self.found.push(Finding { path: Some(path), parent: None, rule, message, start, end });
         }
     }
 
@@ -296,7 +297,15 @@ impl<'t> Walk<'t> {
                         at.pop();
                         at.push(Seg::Index(raw));
                     }
+                    let before = self.found.len();
                     crate::fn_schema::equals_item(self.template, item, &at, false, rule, &mut self.found);
+                    // the position comes from the item, json's path from the list cfn-lint sorted in place
+                    let prefix: Vec<_> = at.iter().map(crate::rules_schema::path_seg).collect();
+                    for f in &mut self.found[before..] {
+                        if let Some(p) = f.path.as_mut().filter(|p| p.starts_with(&prefix)) {
+                            p[at.len() - 1] = crate::rules::PathSeg::Num(i.to_string());
+                        }
+                    }
                     if !self.handed_off(item, path) && condition_function_of_string(item).is_none() && !string_like(item) {
                         self.err(rule, format!("{} is not of type 'string'", py(item).repr()), path, Some(item));
                     }
@@ -659,7 +668,11 @@ pub fn e1029(t: &Node, out: &mut Vec<Finding>) {
             continue;
         }
         seen.push((message.clone(), start));
-        out.push(Finding { path: None, parent: None, rule: "E1029", message, start, end });
+        let json = path.iter().map(|p| match p {
+            El::K(k) => crate::rules::seg_key(k),
+            El::I(i) => crate::rules::PathSeg::Num(i.to_string()),
+        }).collect();
+        out.push(Finding { path: Some(json), parent: None, rule: "E1029", message, start, end });
     }
 }
 
