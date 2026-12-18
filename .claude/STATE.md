@@ -48,8 +48,8 @@ Cập nhật: 18/12/2026
   mã hay timeout (timeout-minutes không tính lúc chờ máy). GitHub thiếu máy macOS từ đầu 11/2026 (actions/runner-images
   #15291); máy Intel cũng bị. Sửa: PR không chạy macOS nữa; macos.yml gom test + compare + action vào MỘT job (một máy
   thay vì bốn), chạy khi vào main, mỗi đêm và bằng tay; wheel macOS thành một wheel universal2 từ một máy (trước: hai
-  máy); release dựng cả hai binary macOS trên một máy; retry.yml chạy lại tối đa 3 lần, cách 10 phút, đúng những job
-  không được cấp máy (job đã chạy mà hỏng thì không động). Không bao giờ thiếu gói: publish chỉ đẩy lên PyPI khi có đủ
+  máy), chỉ dựng khi phát hành; macos.yml dựng và cài thử đúng wheel đó mỗi đêm; release dựng cả hai binary macOS trên một máy; retry.yml chạy lại tối đa 3 lần, cách 10 phút, đúng những job
+  không được cấp máy (job đã chạy mà hỏng thì không động; không chạy lại PR cũ hay commit đã có commit mới hơn). Không bao giờ thiếu gói: publish chỉ đẩy lên PyPI khi có đủ
   4 wheel + sdist (thiếu hay thừa là dừng), release chỉ tạo bản nháp khi đủ 5 binary.
 - 18/12: đóng gói 0.2.2. Cargo.toml có `include` (gói chỉ có src, data, README, LICENSE). pyproject.toml dựng
   wheel bằng maturin (bindings bin): `pip install cfn-fast-rs` cho lệnh `cfnrs`. publish.yml: trên PR chỉ dựng và

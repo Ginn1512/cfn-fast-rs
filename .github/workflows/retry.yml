@@ -2,7 +2,9 @@ name: retry
 # Re-runs the jobs GitHub cancelled because no hosted runner ever picked them up (the macOS shortage since November
 # 2026: "The job was not acquired by Runner of type hosted even after multiple attempts"). Only those: a test that
 # failed, a run cancelled by a newer push, or a job that got a runner and then stopped is left alone. At most three
-# re-runs of the same run, ten minutes apart. rerun-failed-jobs also re-runs the jobs that were skipped because of
+# re-runs of the same run, ten minutes apart. Pull requests no longer ask for macOS, so their runs are never re-run
+# here (a re-run of an old one would cancel the newer run of the same pull request); a push or nightly run is re-run
+# only while its commit is still the head of its branch. rerun-failed-jobs also re-runs the jobs that were skipped because of
 # them, so a release whose macOS wheel never got a runner goes on to PyPI once the wheel is built.
 on:
   workflow_run:
@@ -16,12 +18,16 @@ jobs:
     if: >-
       (github.event.workflow_run.conclusion == 'cancelled' || github.event.workflow_run.conclusion == 'failure')
       && github.event.workflow_run.run_attempt < 4
+      && github.event.workflow_run.event != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       GH_TOKEN: ${{ github.token }}
       RUN: ${{ github.event.workflow_run.id }}
       REPO: ${{ github.repository }}
+      EVENT: ${{ github.event.workflow_run.event }}
+      BRANCH: ${{ github.event.workflow_run.head_branch }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
     steps:
       - name: Re-run the jobs that never got a runner
         run: |
@@ -30,11 +36,17 @@ jobs:
           if [ -z "$jobs" ]; then echo "no failed or cancelled job"; exit 0; fi
           while read -r id runner; do
             if [ -n "$runner" ]; then echo "job $id ran on $runner: a real result, not re-run"; exit 0; fi
-            if ! gh api "repos/$REPO/check-runs/$id/annotations" --jq '.[].message' | grep -q "was not acquired by Runner"; then
+            # read the whole answer first: `gh ... | grep -q` under pipefail fails when grep stops reading early
+            notes=$(gh api "repos/$REPO/check-runs/$id/annotations" --jq '.[].message')
+            if ! grep -q "was not acquired by Runner" <<< "$notes"; then
               echo "job $id was cancelled for another reason: not re-run"; exit 0
             fi
           done <<< "$jobs"
           echo "every failed job is one GitHub never gave a runner; waiting 10 minutes, then re-running them"
           sleep 600
+          if [ "$EVENT" = push ] || [ "$EVENT" = schedule ]; then
+            head=$(gh api "repos/$REPO/branches/$BRANCH" --jq .commit.sha)
+            if [ "$head" != "$SHA" ]; then echo "$BRANCH has moved on to $head: the newer commit gets its own run"; exit 0; fi
+          fi
           gh api -X POST "repos/$REPO/actions/runs/$RUN/rerun-failed-jobs"
           echo "re-run asked for run $RUN (attempt ${{ github.event.workflow_run.run_attempt }} was cancelled)" >> "$GITHUB_STEP_SUMMARY"

@@ -32,7 +32,6 @@ jobs:
       - name: Build
         run: cargo build --release --locked --target ${{ matrix.target }}
       - name: Check the binary runs and keeps its speed
-        if: matrix.target != 'x86_64-apple-darwin'
         shell: bash
         run: |
           ./target/${{ matrix.target }}/release/cfnrs --version

@@ -30,15 +30,15 @@ jobs:
     needs: version
     timeout-minutes: 40
     strategy:
-      fail-fast: true
+      # not fail-fast: a wheel that never got a runner must not cancel the others, or retry.yml (which re-runs only
+      # jobs that never got a runner) would see a job that did and leave the release unfinished
+      fail-fast: false
       matrix:
-        include:
-          - { os: ubuntu-latest, target: x86_64, manylinux: "2014" }
-          - { os: ubuntu-24.04-arm, target: aarch64, manylinux: "2014" }
-          # one universal2 wheel (arm64 and x86_64 in one file) from one macOS machine: GitHub's macOS runners are
-          # scarce since November 2026, and one machine is half the wait of two (retry.yml re-runs it if none came)
-          - { os: macos-latest, target: universal2-apple-darwin }
-          - { os: windows-latest, target: x64 }
+        # The macOS wheel is one universal2 wheel (arm64 and x86_64 in one file) from one macOS machine, built only for
+        # a release: GitHub's macOS runners are scarce since November 2026, and a pull request must not wait on one or
+        # turn red because none came. macos.yml builds and tests the same wheel on main and every night, and
+        # retry.yml re-runs this job if GitHub cancelled it for lack of a machine.
+        include: ${{ fromJSON(github.event_name == 'release' && '[{"os":"ubuntu-latest","target":"x86_64","manylinux":"2014"},{"os":"ubuntu-24.04-arm","target":"aarch64","manylinux":"2014"},{"os":"macos-latest","target":"universal2-apple-darwin"},{"os":"windows-latest","target":"x64"}]' || '[{"os":"ubuntu-latest","target":"x86_64","manylinux":"2014"},{"os":"ubuntu-24.04-arm","target":"aarch64","manylinux":"2014"},{"os":"windows-latest","target":"x64"}]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
