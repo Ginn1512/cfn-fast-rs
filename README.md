@@ -20,10 +20,29 @@ Package `cfn-fast-rs`, command `cfnrs`. Matches cfn-lint **1.63.0**.
 | start-up (`--version`) | 493 ms · 72 MB | **2 ms** · 11.8 MB | ~250× |
 | one 5 KB template | 792 ms · 124 MB | **10 ms** · 11.7 MB | ~79× |
 | one 28 KB template | 1.32 s · 126 MB | **55 ms** · 13.5 MB | ~24× |
+| one 1 MB template (`scripts/big_template.py`, 3,368 resources) | 57.2 s · 198 MB | **2.07 s** · 39 MB | ~28× |
 | 300 templates of [aws-cloudformation-templates](https://github.com/aws-cloudformation/aws-cloudformation-templates) | 19.0 s | **0.32 s** | ~59× |
 
 Same 4-vCPU Linux machine, median of several runs, cfn-lint with bytecode precompiled. On the 300 real templates both
 print the same 546 findings in the same order. Reproduce with `python3 scripts/bench.py -- <command>`.
+
+### Side by side
+
+| | cfn-lint 1.63.0 | cfnrs |
+|---|---|---|
+| rules | 333 | the same 333, same output (1506 of 1506 findings, 0 extra), plus 7 optional checks (`--extra-rules`) |
+| output formats | 6 | the same 6 |
+| configuration | `.cfnlintrc`, `Metadata: cfn-lint`, `-x` | the same |
+| command-line flags | 29 | 27: not `--update-specs`, `--update-iam-policies` (schemas of 1.63.0 are built in) |
+| custom rules file (`-z`) | yes | yes |
+| rules written in Python (`-a DIR`) | yes | no: cfnrs says so on stderr and runs the rest |
+| cores used for many templates | 1 | all (`CFNRS_JOBS` to limit) |
+| fix suggestions | "Did you mean" for properties | also for resource types, `Ref`, `GetAtt`, allowed values (`--hints`) |
+| findings on the pull request | through SARIF and code scanning | also straight from the GitHub Action, no SARIF needed |
+| VS Code (official AWS extension) | yes | yes, set `cfnLint.path` to `cfnrs` |
+| pre-commit, GitHub Action | yes | yes |
+| install | `pip`, Homebrew, Docker; needs Python | one file with no runtime; `cargo install` |
+| use as a Python library | yes | no |
 
 <img alt="cfn-lint and cfnrs print the same three findings for the Explode macro example; cfn-lint takes 0.871 s, cfnrs 0.009 s" src="docs/terminal.svg" width="720">
 
@@ -61,6 +80,14 @@ cfnrs -f sarif -o results.sarif templates/      # default, quiet, parseable, pre
 - uses: Ginn1512/cfn-fast-rs@v0.2.1
   with:
     args: "templates/**/*.yaml"
+```
+
+**VS Code**: the official [CloudFormation Linter extension](https://marketplace.visualstudio.com/items?itemName=kddejong.vscode-cfn-lint)
+runs whatever `cfnLint.path` names with `--format json`, which cfnrs prints exactly as cfn-lint does. Set it to `cfnrs`,
+or `cfnrs --hints` for the suggestions:
+
+```json
+"cfnLint.path": "cfnrs"
 ```
 
 **pre-commit**
@@ -108,6 +135,8 @@ Full table: [LEDGER.md](LEDGER.md). What was learned by taking cfn-lint apart, a
 
 ## Known differences
 
+- Rules written in Python and loaded with `--append-rules DIR` are not run (cfnrs is not Python). cfnrs prints a line
+  on stderr when the directory holds `.py` files, and the built-in rules run as usual.
 - `--update-specs` and `--update-iam-policies` (cfn-lint maintainer commands that download new data) are not
   implemented; the resource schemas of cfn-lint 1.63.0 are built in.
 - A SARIF report with two or more rules lists them in order of first appearance; cfn-lint lists them in the order of a
