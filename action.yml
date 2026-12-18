@@ -5,18 +5,28 @@ inputs:
     description: Arguments passed to cfnrs, for example "templates/**/*.yaml" or "-f sarif -t template.yaml"
     required: true
   version:
-    description: Release tag to download (default latest)
+    description: Release tag to download, or latest (default the tag the action is pinned to, for example v0.2.2; latest when pinned to a branch or a commit)
     required: false
-    default: latest
+    default: ""
+  annotations:
+    description: Show each finding on the changed line of the pull request (GitHub annotations); "false" turns it off. Works with the default and parseable formats
+    required: false
+    default: "true"
 runs:
   using: composite
   steps:
+    - name: Show findings on the pull request
+      if: inputs.annotations == 'true'
+      shell: bash
+      run: echo "::add-matcher::$GITHUB_ACTION_PATH/.github/cfnrs-problem-matcher.json"
     - name: Download cfnrs
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
         VERSION: ${{ inputs.version }}
         ACTION_REPO: ${{ github.action_repository }}
+        ACTION_REF: ${{ github.action_ref }}
+        ACTION_PATH: ${{ github.action_path }}
       run: |
         case "${RUNNER_OS}-${RUNNER_ARCH}" in
           Linux-X64) asset=cfnrs-x86_64-unknown-linux-musl ;;
@@ -26,6 +36,14 @@ runs:
           Windows-X64) asset=cfnrs-x86_64-pc-windows-msvc.exe ;;
           *) echo "unsupported runner ${RUNNER_OS}-${RUNNER_ARCH}"; exit 1 ;;
         esac
+        # pinned to a release tag (uses: Ginn1512/cfn-fast-rs@v0.2.2): that release's binary, not a newer one.
+        # github.action_ref can be empty inside a composite action, so the ref is also read from the end of the
+        # checkout path (.../_actions/Ginn1512/cfn-fast-rs/v0.2.2; for uses: ./ that is the repo name, so latest).
+        if [ -z "$VERSION" ]; then
+          ref="${ACTION_REF:-${ACTION_PATH##*[/\\]}}"
+          if [[ "$ref" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then VERSION="$ref"; else VERSION=latest; fi
+        fi
+        echo "cfnrs release: $VERSION"
         tag_args=(); [ "$VERSION" != "latest" ] && tag_args=("$VERSION")
         gh release download "${tag_args[@]}" --repo "${ACTION_REPO:-Ginn1512/cfn-fast-rs}" --pattern "$asset" --dir "$RUNNER_TEMP"
         mv "$RUNNER_TEMP/$asset" "$RUNNER_TEMP/cfnrs$([ "$RUNNER_OS" = Windows ] && echo .exe)"
@@ -39,3 +57,7 @@ runs:
       run: |
         set -f
         cfnrs $ARGS
+    - name: Stop showing findings
+      if: always() && inputs.annotations == 'true'
+      shell: bash
+      run: for o in cfnrs-error cfnrs-warning cfnrs-error-parseable cfnrs-warning-parseable; do echo "::remove-matcher owner=$o::"; done
