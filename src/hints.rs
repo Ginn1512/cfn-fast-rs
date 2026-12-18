@@ -49,8 +49,14 @@ pub fn hint(rule: &str, message: &str) -> Option<String> {
         let rest = message.strip_prefix("Resource type '")?;
         let (ty, rest) = rest.split_once("' does not exist in '")?;
         let region = rest.strip_suffix('\'')?;
+        // a real type that this region does not offer: the nearest name would be another resource
+        if crate::providers::exists_in_any_region(ty) {
+            return None;
+        }
         let types = crate::providers::all_types(region);
-        return closest(ty, types.iter().map(String::as_str), 0.8);
+        // candidates as E3006 sees them: `--override-spec` can take a type out of the region
+        let near = types.iter().map(String::as_str).filter(|c| *c != ty && crate::providers::has_type_now(region, c));
+        return closest(ty, near, 0.8);
     }
     // an instance class or node type not offered in the region is rarely a typo: the nearest name is another size
     if matches!(rule, "E3025" | "E3647") {
@@ -131,6 +137,8 @@ mod tests {
     fn says_nothing_without_a_close_match() {
         assert_eq!(hint("E1020", "'Zzzz' is not one of ['Env', 'Bucket']"), None);
         assert_eq!(hint("E3006", "Resource type 'Custom::Thing' does not exist in 'us-east-1'"), None);
+        // spelt right, only missing from the region
+        assert_eq!(hint("E3006", "Resource type 'AWS::Bedrock::Agent' does not exist in 'ap-southeast-4'"), None);
         assert_eq!(hint("E3012", "1 is not of type 'string'"), None);
         assert_eq!(hint("E1020", "'a\\'b' is not one of ['ab']"), None);
         assert_eq!(hint("E3025", "'db.x1e.xlarge' is not one of ['db.m3.xlarge', 'db.r4.xlarge'] in 'us-east-1'"), None);

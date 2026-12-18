@@ -382,6 +382,13 @@ pub fn override_spec(text: &str, regions: &[String]) -> Result<(), String> {
 }
 
 /// `has_type`, with the types `--override-spec` took out (registry types stay, as in the original).
+/// The type is a provider type of some region cfn-lint knows (for `--hints`: a type missing only from the linted
+/// region is not a typo).
+pub fn exists_in_any_region(resource_type: &str) -> bool {
+    let t = normalize(resource_type);
+    index().regions.iter().any(|r| schema_id(r, t).is_some())
+}
+
 pub fn has_type_now(region: &str, resource_type: &str) -> bool {
     if override_on() && registered(resource_type).is_none() && ovr().lock().is_ok_and(|o| o.removed.contains(resource_type)) {
         return false;

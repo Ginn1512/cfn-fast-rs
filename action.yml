@@ -47,3 +47,7 @@ runs:
       run: |
         set -f
         cfnrs $ARGS
+    - name: Stop showing findings
+      if: always() && inputs.annotations == 'true'
+      shell: bash
+      run: for o in cfnrs-error cfnrs-warning cfnrs-error-parseable cfnrs-warning-parseable; do echo "::remove-matcher owner=$o::"; done
