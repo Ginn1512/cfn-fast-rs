@@ -51,6 +51,14 @@ pub fn note(rule: &str, message: &str, written: impl FnOnce(bool) -> Option<Stri
     // "True is not one of [...]" about a value the author never wrote as True
     if let Some((truth, list)) = bool_not_one_of(message) {
         let names = parse_list(list)?;
+        // `!GetAtt [Yes, Arn]`, `Ref: On`: the list is names, so the word was meant as a name, not as one of them
+        if matches!(rule, "E1010" | "E1019" | "E1020" | "E6101") {
+            return Some(match written(truth) {
+                Some(w) if is_literal_bool(&w) => return None,
+                Some(w) => format!("YAML reads the unquoted {w} as {truth}; write '{w}' in quotes if it is a name"),
+                None => format!("YAML reads an unquoted {} as {truth}; put the name in quotes", if truth { "On or Yes" } else { "Off or No" }),
+            });
+        }
         let fix = match meant(truth, &names) {
             Some(m) => format!("did you mean {}?", quote(m)),
             None => "none of these words is a boolean".into(),
@@ -62,11 +70,11 @@ pub fn note(rule: &str, message: &str, written: impl FnOnce(bool) -> Option<Stri
             None => format!("if you wrote an unquoted {} in YAML, it was read as {truth}; {fix}", if truth { "On or Yes" } else { "Off or No" }),
         });
     }
-    // `FifoQueue: "yes"`: a boolean property given a word that only YAML would read as one
+    // `FifoQueue: "yes"`: a boolean property given, in quotes, a word that YAML reads as a boolean unquoted
     if let Some(word) = message.strip_suffix("' is not of type 'boolean'").and_then(|m| m.strip_prefix('\'')) {
         return match word.to_ascii_lowercase().as_str() {
-            "yes" | "on" | "y" => Some("did you mean true?".into()),
-            "no" | "off" | "n" => Some("did you mean false?".into()),
+            "yes" | "on" => Some("did you mean true?".into()),
+            "no" | "off" => Some("did you mean false?".into()),
             _ => None,
         };
     }
@@ -75,13 +83,14 @@ pub fn note(rule: &str, message: &str, written: impl FnOnce(bool) -> Option<Stri
     }
     // a Ref or GetAtt to a name with nothing close: say plainly that it is not there instead of saying nothing
     let (value, rest) = not_one_of(message)?;
-    if parse_list(rest)?.contains(&value) {
+    // only the plain "'X' is not one of [...]": "... in ['us-east-1']" names an attribute, and "... when
+    // {'Ref': 'AWS::Region'} is resolved" a value the author did not write
+    if !rest.ends_with(']') || rest.contains("] ") || parse_list(rest)?.contains(&value) {
         return None;
     }
     match rule {
-        "E1020" => Some(format!("no parameter or resource named {} in this template", quote(value))),
-        // the other E1010 message names an attribute and ends with the regions: "... in ['us-east-1']"
-        "E1010" if !rest.contains("] in [") => Some(format!("no resource named {} in this template", quote(value))),
+        "E1020" | "E6101" => Some(format!("no parameter or resource named {} in this template", quote(value))),
+        "E1010" => Some(format!("no resource named {} in this template", quote(value))),
         _ => None,
     }
 }
@@ -136,6 +145,10 @@ fn plain_bool_on_line(t: &Node, line: usize, truth: bool) -> Option<String> {
     }
     let mut found = Vec::new();
     walk(t, line, truth, &mut found);
+    // a minified JSON file has every value on line 1: when all of them are written true/false, so was this one
+    if !found.is_empty() && found.iter().all(|w| is_literal_bool(w)) {
+        return Some(found[0].to_string());
+    }
     match found[..] {
         [one] => Some(one.to_string()),
         _ => None,
@@ -263,6 +276,15 @@ mod tests {
         // the attribute form of E1010: a wrong attribute, not a missing resource
         assert_eq!(note("E1010", "'Zzz' is not one of ['Arn', 'DomainName'] in ['us-east-1']", none), None);
         assert_eq!(note("E1010", "'Arnn' is not one of ['Arn', 'DomainName'] in ['us-east-1']", none).as_deref(), Some("did you mean 'Arn'?"));
+        // a value resolved from a pseudo parameter: the author never wrote 'us-east-1', so no "no resource named" note
+        assert_eq!(note("E1010", "'us-east-1' is not one of ['Bucket'] when {'Ref': 'AWS::Region'} is resolved", none), None);
+        assert_eq!(note("E6101", "'Zzzz' is not one of ['Env', 'Bucket']", none).as_deref(), Some("no parameter or resource named 'Zzzz' in this template"));
+        // `!GetAtt [Yes, Arn]`: a name read as a boolean is not a value to pick from the list
+        let yes = |_| Some("Yes".to_string());
+        assert_eq!(note("E1010", "True is not one of ['Enabled', 'Fn']", yes).as_deref(), Some("YAML reads the unquoted Yes as true; write 'Yes' in quotes if it is a name"));
+        assert_eq!(note("E1020", "True is not one of ['Enabled', 'Fn']", lit), None);
+        // PyYAML does not read y or n as a boolean
+        assert_eq!(note("E3012", "'y' is not of type 'boolean'", none), None);
     }
 
     #[test]
@@ -278,6 +300,9 @@ mod tests {
         assert_eq!(plain_bool_on_line(&t, 5, true).as_deref(), Some("On"));
         assert_eq!(yaml_bool("ON"), Some(true));
         assert_eq!(yaml_bool("oN"), None);
+        // minified JSON: every value on line 1, all written true, so this one was too
+        let json = crate::load::load("{\"A\": {\"S\": true, \"O\": true}}").unwrap().unwrap();
+        assert_eq!(plain_bool_on_line(&json, 1, true).as_deref(), Some("true"));
     }
 
     #[test]

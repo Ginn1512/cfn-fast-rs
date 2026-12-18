@@ -1209,7 +1209,7 @@ fn about() {
     }
     eprint!(
         "cfnrs {}: cfn-lint 1.63.0 in Rust, same findings. The options below are cfn-lint's (read cfn-lint as cfnrs);\n\
-         all work the same except --update-specs, --update-iam-policies and Python rules in --append-rules.\n\
+         all work the same except the three --update-... options and Python rules in --append-rules.\n\
          cfnrs's own options (off by default):\n  \
          --hints               add a fix suggestion to findings, e.g. (did you mean 'Enabled'?)\n  \
          --extra-rules         also run cfnrs's own checks (rule ids W91xx)\n  \

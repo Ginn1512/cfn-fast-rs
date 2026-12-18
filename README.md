@@ -154,7 +154,10 @@ On [tests/hints/newcomer.yaml](tests/hints/newcomer.yaml), a template with the m
 ```text
 $ cfnrs --hints -f parseable newcomer.yaml
 newcomer.yaml:7:9:7:15:E3030:True is not one of ['Enabled', 'Suspended'] (YAML reads the unquoted On as true; did you mean 'Enabled'?)
+newcomer.yaml:9:9:9:27:E3030:True is not one of ['Enabled', 'Suspended'] (YAML reads the unquoted yes as true; did you mean 'Enabled'?)
 newcomer.yaml:15:7:15:11:E1010:'MissingRole' is not one of ['Bucket', 'Fn', 'Q'] (no resource named 'MissingRole' in this template)
+newcomer.yaml:19:9:19:13:E3030:False is not one of ['Active', 'PassThrough'] (YAML reads the unquoted Off as false; none of these words is a boolean)
+newcomer.yaml:23:7:23:16:E1020:'NotThere' is not one of ['Bucket', 'Fn', 'Q', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix'] (no parameter or resource named 'NotThere' in this template)
 newcomer.yaml:24:7:24:16:E3012:'yes' is not of type 'boolean' (did you mean true?)
 ```
 
