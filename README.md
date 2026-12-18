@@ -91,8 +91,9 @@ command line: 27/29 flags, 6/6 output formats
   case yet. Ten of them could not fire in cfn-lint 1.61.0 (`corpus/cases/README.md` shows why, from cfn-lint's own code)
   and appear in no 1.63.0 run either. Five are new or changed in 1.63.0 and wait for a case: E3716, E3732, E3733, E6103,
   and W1019 (matched on 22 of 22 lines of the broken templates below, with its own tests in `tests/w1019`).
-- **Every pull request, on Linux, Windows and macOS**: CI installs cfn-lint 1.63.0 on each runner and compares every line
-  of the fixture run (`scripts/compare.py`): 1,110 of 1,110 lines, same order, on all three systems.
+- **On Linux, Windows and macOS**: CI installs cfn-lint 1.63.0 on each runner and compares every line of the fixture
+  run (`scripts/compare.py`): 1,110 of 1,110 lines, same order, on all three systems. Linux and Windows run on every
+  pull request; macOS on every change to main and every night, because GitHub's hosted macOS runners are scarce.
 - **Over a million broken templates.** `scripts/mutate.py` and a condition generator break templates in one place each,
   and cfn-lint judges every variant: cfn-lint 1.61.0 judged about 1.67 million on Linux, Windows and ARM machines,
   cfn-lint 1.63.0 about 250,000 so far (1.29 million lines). cfnrs prints **no line cfn-lint does not** on any of them. It still misses about 0.1 % of cfn-lint's lines on these deliberately broken
