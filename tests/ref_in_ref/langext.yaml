@@ -1,0 +1,63 @@
+Transform: AWS::LanguageExtensions
+Parameters:
+  S1:
+    Type: String
+    Default: Q
+  S2:
+    Type: String
+    Default: Zzz
+  S3:
+    Type: String
+  L:
+    Type: CommaDelimitedList
+    Default: "a,b"
+Resources:
+  Q:
+    Type: AWS::SQS::Queue
+  A1:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: {"Ref": {"Ref": "S1"}}
+  A2:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: {"Ref": {"Ref": "S2"}}
+  A3:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: {"Ref": {"Ref": "S3"}}
+  A4:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: {"Ref": {"Ref": "Q"}}
+  A5:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: {"Ref": {"Ref": "AWS::Region"}}
+  A6:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: {"Ref": {"Ref": "L"}}
+  A7:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: {"Ref": {"Ref": ["x"]}}
+  A8:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: {"Ref": {"Ref": "Nope"}}
+  A9:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: {"Ref": {"Ref": {"Ref": "Nope2"}}}
+  A10:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: {"Ref": {"Ref": null}}
+  A11:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: {"Ref": {"Ref": 3}}
+Outputs:
+  O:
+    Value: {"Ref": {"Ref": "Nope3"}}

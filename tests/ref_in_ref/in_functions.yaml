@@ -1,0 +1,43 @@
+Transform: AWS::LanguageExtensions
+Mappings:
+  M:
+    a:
+      b: "1"
+Resources:
+  Fn::ForEach::Qs:
+    - N
+    - [A, B]
+    - Q${N}:
+        Type: AWS::SQS::Queue
+        Properties:
+          QueueName: {"Ref": {"Ref": "N"}}
+  J:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: {"Fn::Join": ["", [{"Ref": {"Ref": "Nope1"}}]]}
+  F:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: {"Fn::FindInMap": ["M", {"Ref": {"Ref": "Nope2"}}, "b"]}
+  S:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: {"Fn::Sub": ["${x}", {"x": {"Ref": {"Ref": "Nope3"}}}]}
+  L:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: {"Fn::Select": [0, [{"Ref": {"Ref": "Nope4"}}]]}
+  JN:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: {"Fn::Join": ["", [{"Ref": {"Ref": null}}]]}
+  B:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: {"Fn::Base64": {"Ref": {"Ref": "Nope6"}}}
+  I:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: {"Fn::If": ["C", {"Ref": {"Ref": "Nope7"}}, "x"]}
+Conditions:
+  C: {"Fn::Equals": ["a", "b"]}

@@ -1,0 +1,2 @@
+null.json:7:6:7:11:E1020:{} is not one of ['A10', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+null.json:7:6:7:11:E1020:{} is not of type 'string'

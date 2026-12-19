@@ -1,0 +1,9 @@
+plain.yaml:13:5:13:15:E3003:'KeySchema' is a required property
+plain.yaml:13:5:13:15:E3639:'ProvisionedThroughput' is a required property
+plain.yaml:14:27:14:32:E1020:'KhongCo' is not one of ['S', 'L', 'N', 'Q', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+plain.yaml:34:27:34:32:E1020:['a'] is not one of ['S', 'L', 'N', 'Q', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+plain.yaml:34:27:34:32:E1020:['a'] is not of type 'string'
+plain.yaml:42:35:42:40:E1020:'Nope' is not one of ['S', 'L', 'N', 'Q', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+plain.yaml:50:22:50:27:E1020:'Nope2' is not one of ['S', 'L', 'N', 'Q', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+plain.yaml:50:22:50:27:E3024:'Nope2' is not one of ['S', 'L', 'N', 'Q', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+plain.yaml:53:21:53:26:E6101:'Nope3' is not one of ['S', 'L', 'N', 'Q', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
