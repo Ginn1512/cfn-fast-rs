@@ -122,12 +122,17 @@ jobs:
           set +e
           cfn-lint broken.yaml > want.txt; want=$?
           "dl/$ASSET" broken.yaml > got.txt; got=$?
-          "dl/$ASSET" --hints broken.yaml > hints.txt
+          "dl/$ASSET" --hints broken.yaml > hints.txt 2>&1
           set -e
           cat got.txt hints.txt
           diff want.txt got.txt || { echo "::error::default output differs from cfn-lint"; exit 1; }
           [ "$want" = "$got" ] || { echo "::error::exit code $got, cfn-lint $want"; exit 1; }
-          grep -q "YAML reads the unquoted On as true" hints.txt || { echo "::error::--hints gave no YAML note"; exit 1; }
+          # --hints came in 0.2.2: an older release is checked without it
+          if ! grep -q "unrecognized arguments: --hints" hints.txt; then
+            grep -q "YAML reads the unquoted On as true" hints.txt || { echo "::error::--hints gave no YAML note"; exit 1; }
+          else
+            echo "$TAG has no --hints" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Every fixture against cfn-lint
         run: |
           set +e
