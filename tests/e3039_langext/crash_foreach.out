@@ -1,0 +1,4 @@
+crash_foreach.yaml:1:1:1:2:E0002:Unknown exception while processing rule E3039: "'str_node' object has no attribute 'get'"
+crash_foreach.yaml:10:23:10:32:E3012:'vpc-zzz' is not of type 'object'
+crash_foreach.yaml:10:11:10:20:E3012:['vpc-zzz'] is not of type 'object', 'string'
+crash_foreach.yaml:10:11:10:20:E3018:['vpc-zzz'] is not valid under any of the given schemas

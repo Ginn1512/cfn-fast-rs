@@ -1,0 +1,7 @@
+tables.yaml:10:9:10:19:E3039:The set of Attributes in AttributeDefinitions: ['id', 'x'] and KeySchemas: ['id'] must match at Resources/TA/Properties
+tables.yaml:10:9:10:19:E3039:The set of Attributes in AttributeDefinitions: ['id', 'x'] and KeySchemas: ['id'] must match at Resources/TB/Properties
+tables.yaml:28:9:28:19:E3039:The set of Attributes in AttributeDefinitions: ['aE'] and KeySchemas: ['b'] must match at Resources/VE/Properties
+tables.yaml:28:9:28:19:E3039:The set of Attributes in AttributeDefinitions: ['aF'] and KeySchemas: ['b'] must match at Resources/VF/Properties
+tables.yaml:34:5:34:15:E3039:The set of Attributes in AttributeDefinitions: ['q'] and KeySchemas: ['id'] must match at Resources/W/Properties
+tables.yaml:40:5:40:15:E3039:The set of Attributes in AttributeDefinitions: ['g', 'id'] and KeySchemas: ['h', 'id'] must match at Resources/X/Properties
+tables.yaml:43:33:43:42:E3033:'i' is shorter than 3

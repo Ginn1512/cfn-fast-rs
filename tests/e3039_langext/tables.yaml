@@ -1,0 +1,56 @@
+Transform: AWS::LanguageExtensions
+Conditions:
+  C: {"Fn::Equals": [{"Ref": "AWS::Region"}, "us-east-1"]}
+Resources:
+  Fn::ForEach::Tables:
+    - N
+    - [A, B]
+    - T${N}:
+        Type: AWS::DynamoDB::Table
+        Properties:
+          AttributeDefinitions: [{AttributeName: id, AttributeType: S}, {AttributeName: x, AttributeType: S}]
+          KeySchema: [{AttributeName: id, KeyType: HASH}]
+          BillingMode: PAY_PER_REQUEST
+  Fn::ForEach::Ok:
+    - M
+    - [C, D]
+    - U${M}:
+        Type: AWS::DynamoDB::Table
+        Properties:
+          AttributeDefinitions: [{AttributeName: !Ref M, AttributeType: S}]
+          KeySchema: [{AttributeName: !Ref M, KeyType: HASH}]
+          BillingMode: PAY_PER_REQUEST
+  Fn::ForEach::Mis:
+    - K
+    - [E, F]
+    - V${K}:
+        Type: AWS::DynamoDB::Table
+        Properties:
+          AttributeDefinitions: [{AttributeName: !Sub "a${K}", AttributeType: S}]
+          KeySchema: [{AttributeName: b, KeyType: HASH}]
+          BillingMode: PAY_PER_REQUEST
+  W:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      AttributeDefinitions: !If [C, [{AttributeName: id, AttributeType: S}], [{AttributeName: q, AttributeType: S}]]
+      KeySchema: [{AttributeName: id, KeyType: HASH}]
+      BillingMode: PAY_PER_REQUEST
+  X:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      AttributeDefinitions: [{AttributeName: id, AttributeType: S}, {AttributeName: g, AttributeType: S}]
+      KeySchema: [{AttributeName: id, KeyType: HASH}]
+      GlobalSecondaryIndexes: [{IndexName: i, KeySchema: [{AttributeName: h, KeyType: HASH}], Projection: {ProjectionType: ALL}}]
+      BillingMode: PAY_PER_REQUEST
+  Y:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      AttributeDefinitions: [{AttributeName: {"Fn::Sub": "z"}, AttributeType: S}]
+      KeySchema: [{AttributeName: z, KeyType: HASH}]
+      BillingMode: PAY_PER_REQUEST
+  Z:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      AttributeDefinitions: [{AttributeName: {"Fn::ToJsonString": {"a": 1}}, AttributeType: S}]
+      KeySchema: [{AttributeName: z, KeyType: HASH}]
+      BillingMode: PAY_PER_REQUEST

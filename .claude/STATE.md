@@ -42,6 +42,12 @@ Cập nhật: 18/12/2026
 9. [ ] Ô Homepage của repo (đang trống) và dependabot cho Actions.
 
 ## Đã xong (mới nhất trên cùng)
+- 19/12: E3039 (AttributeDefinitions khớp KeySchema của bảng DynamoDB) bỏ cổng transform. Trước: mọi transform trừ
+  serverless là bỏ luật; cfn-lint thì không có cổng nào (macro, AWS::Include, `[]`, mapping đều chạy), và với
+  AWS::LanguageExtensions chạy trên template đã mở rộng: mỗi bản sao của ForEach một dòng (tên trong thông điệp), từng
+  kịch bản Fn::If, và E0002 khi một phần tử KeySchema không phải mapping (corpus/mut/011028.json). Ca:
+  tests/e3039_langext (11 tệp, 7 kiểu Transform, dòng và mã thoát của cfn-lint 1.63.0). Đột biến 1975 → 1976/1976,
+  thừa 0; 9 mẫu AWS và 95 tệp corpus có LanguageExtensions giống hệt.
 - 19/12: E3050 (CodeBuild `ServiceRole` là `Ref` tới IAM role có `Path` khác "/"). Trước: chỉ xét `Path` là chuỗi.
   cfn-lint xét mọi giá trị "truthy" khác "/" (`if not iam_path` rồi `!= "/"`) và in bằng `str()` của Python: một hàm
   (`{"Fn::Cidr": [...]}`: corpus/mut/005679.json), số, true, list. Nay giống vậy. Ca: tests/e3050 (17 giá trị `Path`,
