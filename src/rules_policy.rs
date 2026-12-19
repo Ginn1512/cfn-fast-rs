@@ -228,7 +228,8 @@ pub fn e3514<'t>(inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
     let pattern = if &*ctx.cfn_path[1] == "AWS::S3::BucketPolicy" {
         "^arn:aws[A-Za-z\\-]*?:[^:]+:[^:]*(:(?:\\d{12}|\\*|aws)?:.+|)$"
     } else {
-        "^(arn:aws[A-Za-z\\-]*?:[^:]+:[^:]*(:(?:\\d{12}|\\*|aws)?:.+|)|\\*)$"
+        // cfn-lint 1.64: a `*` partition (`arn:*:...`) passes too
+        "^(arn:(aws[A-Za-z\\-]*?|\\*):[^:]+:[^:]*(:(?:\\d{12}|\\*|aws)?:.+|)|\\*)$"
     };
     let re = crate::pyre::Regex::new(pattern).expect("E3514 pattern");
     if re.search(&arn) {

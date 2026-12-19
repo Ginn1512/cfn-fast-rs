@@ -431,6 +431,9 @@ fn replace(s: &str, params: &Params) -> Result<(bool, String), Fail> {
                 json_dumps(v, &mut j);
                 md5_hex(j.as_bytes())[..4].to_string()
             }
+            // cfn-lint 1.64 writes a boolean as `true`/`false` and a number as `str()` of it
+            T::Bool => if matches!(crate::schema::py(v), crate::schema::Py::Bool(true)) { "true" } else { "false" }.to_string(),
+            T::Int | T::Float => crate::schema::py(v).repr(),
             // the `regex` module cannot take anything else as a replacement
             _ => return Err(generic("<built-in function __import__> returned a result with an exception set".into())),
         };
@@ -469,6 +472,10 @@ enum K {
     Map { m: Vec<Fv>, default: Option<Box<Fv>>, obj: Node },
     If { obj: Node },
     Default { one: Option<Box<Fv>>, many: Option<Vec<Fv>> },
+    /// cfn-lint 1.64 `_ForEachValueFnJoin`: the values are a list of values or one value (that must give a list).
+    Join { delimiter: Box<Fv>, values: Result<Vec<Fv>, Box<Fv>>, obj: Node },
+    /// cfn-lint 1.64 `_ForEachValueFnSplit`.
+    Split { delimiter: Box<Fv>, source: Box<Fv>, obj: Node },
 }
 
 impl Fv {
@@ -479,6 +486,8 @@ impl Fv {
             K::Map { .. } => "_ForEachValueFnFindInMap",
             K::If { .. } => "_ForEachValueFnIf",
             K::Default { .. } => "_FnFindInMapDefaultValue",
+            K::Join { .. } => "_ForEachValueFnJoin",
+            K::Split { .. } => "_ForEachValueFnSplit",
         }
     }
 
@@ -486,7 +495,8 @@ impl Fv {
     fn create(obj: &Node) -> Result<Fv, Fail> {
         let hash = repr(obj);
         if is_scalar(obj) {
-            return Ok(Fv { hash, k: K::Plain(truthy(obj).then(|| obj.clone())) });
+            // cfn-lint 1.64 `if value is not None` (1.63 `if value`: a falsy scalar had no `_value`)
+            return Ok(Fv { hash, k: K::Plain(Some(obj.clone())) });
         }
         if obj.is_map() {
             if obj.entries().len() != 1 {
@@ -507,6 +517,23 @@ impl Fv {
                     }
                     Fv::create(&v.items()[0])?;
                     return Ok(Fv { hash, k: K::If { obj: v.clone() } });
+                }
+                Some("Fn::Join") => {
+                    if !v.is_seq() || v.items().len() != 2 {
+                        return Err(fatal_inner("Fn::Join should be a list of 2 elements", v, is_short(obj)));
+                    }
+                    let delimiter = Box::new(Fv::create(&v.items()[0])?);
+                    let list = &v.items()[1];
+                    let values = if list.is_seq() { Ok(list.items().iter().map(Fv::create).collect::<Result<_, _>>()?) } else { Err(Box::new(Fv::create(list)?)) };
+                    return Ok(Fv { hash, k: K::Join { delimiter, values, obj: v.clone() } });
+                }
+                Some("Fn::Split") => {
+                    if !v.is_seq() || v.items().len() != 2 {
+                        return Err(fatal_inner("Fn::Split should be a list of 2 elements", v, is_short(obj)));
+                    }
+                    let delimiter = Box::new(Fv::create(&v.items()[0])?);
+                    let source = Box::new(Fv::create(&v.items()[1])?);
+                    return Ok(Fv { hash, k: K::Split { delimiter, source, obj: v.clone() } });
                 }
                 _ => {}
             }
@@ -572,6 +599,38 @@ impl Fv {
                 None => one.as_ref().expect("default value").value(cx, params, only_params),
             },
             K::Ref { r, obj } => self.ref_value(r, obj, cx, params, only_params),
+            K::Join { delimiter, values, obj } => {
+                let d = delimiter.value(cx, params, only_params)?;
+                let vs = match values {
+                    Ok(items) => {
+                        let mut out = Vec::new();
+                        for i in items {
+                            out.push(i.value(cx, params, only_params)?);
+                        }
+                        Some(out)
+                    }
+                    Err(one) => {
+                        let v = one.value(cx, params, only_params)?;
+                        v.is_seq().then(|| v.items().to_vec())
+                    }
+                };
+                let cant = || resolve("Can't resolve Fn::Join", obj);
+                let (Some(d), Some(vs)) = (d.pystr().filter(|_| ty(&d) == T::Str), vs) else { return Err(cant()) };
+                let parts: Option<Vec<&str>> = vs.iter().map(|v| v.pystr().filter(|_| ty(v) == T::Str)).collect();
+                let Some(parts) = parts else { return Err(cant()) };
+                Ok(text(&parts.join(d)))
+            }
+            K::Split { delimiter, source, obj } => {
+                let d = delimiter.value(cx, params, only_params)?;
+                let src = source.value(cx, params, only_params)?;
+                let cant = || resolve("Can't resolve Fn::Split", obj);
+                let (Some(d), Some(src)) = (d.pystr().filter(|_| ty(&d) == T::Str), src.pystr().filter(|_| ty(&src) == T::Str)) else { return Err(cant()) };
+                // `str.split("")` raises
+                if d.is_empty() {
+                    return Err(generic("empty separator".into()));
+                }
+                Ok(list(src.split(d).map(text).collect()))
+            }
             K::Map { .. } => self.map_value(cx, params, only_params, on_fail_default),
         }
     }
