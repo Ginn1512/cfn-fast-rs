@@ -43,8 +43,9 @@ jobs:
       - name: Which release
         id: which
         run: |
-          [ -n "$TAG" ] || TAG=$(gh api "repos/$REPO/releases?per_page=1" --jq '.[0].tag_name')
-          [[ "$TAG" =~ ^v?[0-9A-Za-z.+-]+$ ]] || { echo "::error::'$TAG' is not a version"; exit 1; }
+          # a draft that lost its tag reads "untagged-..." and is no version: the newest release that has one
+          [ -n "$TAG" ] || TAG=$(gh api "repos/$REPO/releases?per_page=30" --jq '[.[] | select(.tag_name | startswith("untagged-") | not)][0].tag_name')
+          [[ "$TAG" =~ ^v?[0-9A-Za-z.+-]+$ && "$TAG" != untagged-* ]] || { echo "::error::'$TAG' is not a version"; exit 1; }
           export TAG
           # releases/tags/<tag> does not list a draft: find it by name among the newest; a draft being replaced by a
           # re-run of release.yml is missing for a moment, so look twice
@@ -160,6 +161,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
       ID: ${{ needs.fetch.outputs.id }}
+      TAG: ${{ needs.fetch.outputs.tag }}
       RESULT: ${{ needs.check.result }}
       RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
@@ -174,5 +176,8 @@ jobs:
             line="> release-check: $RESULT, DO NOT PUBLISH this draft until a new run is green: $RUN"
           fi
           { echo "$line"; echo; cat body.txt; } > new.txt
-          gh api -X PATCH "repos/$REPO/releases/$ID" -F body=@new.txt --jq .id > /dev/null
+          # a draft edited without its tag_name loses it (it reads "untagged-..." after): send it again, or the draft
+          # can no longer be found by its version and Publish asks for a tag
+          gh api -X PATCH "repos/$REPO/releases/$ID" -f tag_name="$TAG" -F body=@new.txt --jq .tag_name > tag.txt
+          [ "$(cat tag.txt)" = "$TAG" ] || { echo "::error::the draft's tag reads $(cat tag.txt), not $TAG"; exit 1; }
           echo "$line" >> "$GITHUB_STEP_SUMMARY"
