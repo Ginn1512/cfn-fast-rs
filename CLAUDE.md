@@ -23,6 +23,10 @@ The one rule: its output is cfn-lint 1.63.0's output (same lines, order, exit co
   nhưng mà mình phải xài thì mình mới biết được tâm lý của khách hàng."
 - Every release: install it fresh exactly as README says (curl of the release binary, `pip install`, `cargo install`,
   pre-commit, the GitHub Action on a test repository), run it on real broken templates, read `--help`, try `--hints`.
+- `release-check.yml` does the binary part on a fresh machine of each of the five systems, from the draft's own files,
+  every time release.yml makes a draft (and on "Run workflow"): sum, `--version`, a broken template with and without
+  `--hints` against cfn-lint, and every fixture compared with cfn-lint there. Its verdict goes at the top of the draft's
+  notes ("DO NOT PUBLISH" when red), where the maintainer presses Publish.
 - Write down what confused you as a newcomer and what the output did not explain; fix it (behind an option when it
   would change cfn-lint's output) and put those notes in the report next to the numbers.
 

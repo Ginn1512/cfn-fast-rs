@@ -103,3 +103,9 @@ jobs:
           fi
           gh release create "$tag" --repo "${{ github.repository }}" --target "${{ github.sha }}" --draft \
             --title "CFN-Fast-RS $tag" --generate-notes cfnrs-* SHA256SUMS
+  check:
+    # the draft's own files, downloaded on a fresh machine of each system and compared with cfn-lint there
+    needs: release
+    uses: ./.github/workflows/release-check.yml
+    with:
+      tag: ${{ inputs.tag }}

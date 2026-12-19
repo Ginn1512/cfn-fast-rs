@@ -8,7 +8,7 @@ name: retry
 # them, so a release whose macOS wheel never got a runner goes on to PyPI once the wheel is built.
 on:
   workflow_run:
-    workflows: [ci, action, macos, publish, release]
+    workflows: [ci, action, macos, publish, release, release-check]
     types: [completed]
 permissions:
   actions: write
