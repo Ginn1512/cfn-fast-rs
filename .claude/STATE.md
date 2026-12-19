@@ -42,6 +42,12 @@ Cập nhật: 18/12/2026
 9. [ ] Ô Homepage của repo (đang trống) và dependabot cho Actions.
 
 ## Đã xong (mới nhất trên cùng)
+- 19/12: `release-check.yml`: tải đúng tệp của một bản phát hành (cả bản nháp) về máy sạch của từng hệ: Linux x86 và
+  ARM, Windows, macOS ARM và macOS Intel (macos-15-intel; trước nay chưa có gì chạy bản Intel). Kiểm SHA256SUMS,
+  `--version` đúng số, một template hỏng như người mới viết (đầu ra và mã thoát giống cfn-lint, `--hints` có ghi chú
+  YAML), rồi compare.py text và json với cfn-lint 1.63.0 cài bằng pip trên chính máy đó. release.yml gọi nó sau khi tạo
+  bản nháp; sửa tệp này trong PR thì nó kiểm bản mới nhất. Chỉ dùng REST (releases/tags/<tag> không thấy bản nháp).
+  Chạy thử các bước trên máy này với bản nháp v0.2.2 (bản Linux x86): đều qua, 1110/1110 cả text và json.
 - 18/12: bản Linux tĩnh (musl) đỡ tốn bộ nhớ. Tải bản nháp v0.2.2 về chạy 316 mẫu AWS: giống hệt cfn-lint nhưng đỉnh
   bộ nhớ 92,7 MB, bản glibc 32,6 MB. Nguyên nhân: mimalloc (chỉ dùng trên musl) mặc định commit trước cả arena trên Linux
   và giữ suốt lượt chạy; thử bằng biến môi trường: MIMALLOC_ARENA_EAGER_COMMIT=0 còn 37,3 MB, nhanh như cũ

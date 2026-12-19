@@ -1,0 +1,108 @@
+name: release-check
+# Uses a release's own files the way a newcomer does, each on a fresh machine of its system: download the binary and
+# SHA256SUMS, check the sum, run it, lint a broken template with and without --hints, then compare every fixture with
+# cfn-lint 1.63.0 installed by pip on the same machine. Works on a draft too, so the files are checked before anyone
+# presses Publish. release.yml calls it after it makes the draft; "Run workflow" checks any release again.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release to check, for example v0.2.2 (a draft is found by its version too)
+        required: true
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+  # a change to this file checks the newest release, draft included, before it reaches main
+  pull_request:
+    paths: [.github/workflows/release-check.yml]
+permissions:
+  # a draft release is listed only to a token that can write contents
+  contents: write
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, asset: cfnrs-x86_64-unknown-linux-musl }
+          - { os: ubuntu-24.04-arm, asset: cfnrs-aarch64-unknown-linux-musl }
+          - { os: windows-latest, asset: cfnrs-x86_64-pc-windows-msvc.exe }
+          - { os: macos-latest, asset: cfnrs-aarch64-apple-darwin }
+          # nothing else ever runs the Intel macOS file: release.yml builds it on an arm64 Mac
+          - { os: macos-15-intel, asset: cfnrs-x86_64-apple-darwin }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      TAG: ${{ inputs.tag }}
+      ASSET: ${{ matrix.asset }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      # the fixtures and scripts/compare.py only; the binary under test is the downloaded file
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install cfn-lint==1.63.0
+      - name: Which release
+        run: |
+          [ -n "$TAG" ] || TAG=$(gh api "repos/${{ github.repository }}/releases?per_page=1" --jq '.[0].tag_name')
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          echo "checking $TAG"
+      - name: Download the binary and SHA256SUMS
+        # REST only: releases/tags/<tag> does not list a draft, so find it by name among the newest releases
+        run: |
+          repo="${{ github.repository }}"
+          id=$(gh api "repos/$repo/releases?per_page=30" --jq "[.[] | select(.tag_name == \"$TAG\")][0].id")
+          [ -n "$id" ] && [ "$id" != null ] || { echo "::error::no release named $TAG"; exit 1; }
+          mkdir dl
+          for name in "$ASSET" SHA256SUMS; do
+            url=$(gh api "repos/$repo/releases/$id/assets?per_page=100" --jq ".[] | select(.name == \"$name\") | .url")
+            [ -n "$url" ] || { echo "::error::$TAG has no $name"; exit 1; }
+            gh api -H "Accept: application/octet-stream" "$url" > "dl/$name"
+          done
+          ls -l dl
+      - name: Check the sum
+        working-directory: dl
+        run: |
+          [ "$(grep -c "  $ASSET\$" SHA256SUMS)" = 1 ] || { echo "::error::$ASSET is not listed once in SHA256SUMS"; exit 1; }
+          if command -v sha256sum >/dev/null; then sum=sha256sum; else sum="shasum -a 256"; fi
+          grep "  $ASSET\$" SHA256SUMS | $sum -c
+      - name: Run it
+        run: |
+          chmod +x "dl/$ASSET"
+          v=$("dl/$ASSET" --version)
+          echo "$v"
+          [[ "$v" == "cfnrs ${TAG#v} "* ]] || { echo "::error::$ASSET says '$v', not ${TAG#v}"; exit 1; }
+      - name: A broken template, as a newcomer writes it
+        run: |
+          printf 'Resources:\n  Bucket:\n    Type: AWS::S3::Bucket\n    Properties:\n      VersioningConfiguration:\n        Status: On\n      BucketNam: logs\n' > broken.yaml
+          set +e
+          cfn-lint broken.yaml > want.txt; want=$?
+          "dl/$ASSET" broken.yaml > got.txt; got=$?
+          "dl/$ASSET" --hints broken.yaml > hints.txt
+          set -e
+          cat got.txt hints.txt
+          diff want.txt got.txt || { echo "::error::default output differs from cfn-lint"; exit 1; }
+          [ "$want" = "$got" ] || { echo "::error::exit code $got, cfn-lint $want"; exit 1; }
+          grep -q "YAML reads the unquoted On as true" hints.txt || { echo "::error::--hints gave no YAML note"; exit 1; }
+      - name: Every fixture against cfn-lint
+        run: |
+          set +e
+          start=$(python -c 'import time; print(time.time())')
+          python scripts/compare.py "dl/$ASSET" > compare.txt; code=$?
+          python scripts/compare.py "dl/$ASSET" --json > compare-json.txt; json=$?
+          cat compare.txt compare-json.txt
+          {
+            echo "$ASSET on ${{ matrix.os }}: $(tail -1 compare.txt)"
+            echo "$ASSET on ${{ matrix.os }}, json: $(tail -1 compare-json.txt)"
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $(( code | json ))
+      - name: Speed on all fixtures in one run
+        if: ${{ !cancelled() }}
+        run: |
+          python -c "import subprocess,sys,time; t=time.time(); subprocess.run([sys.argv[1], '-f', 'parseable', '--', 'corpus/templates/**/*.yaml'], capture_output=True); print(f'fixtures: {time.time() - t:.2f} s')" "dl/$ASSET" | tee -a "$GITHUB_STEP_SUMMARY"
