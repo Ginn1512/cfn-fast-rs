@@ -1,0 +1,22 @@
+Resources:
+  Q:
+    Type: AWS::SQS::Queue
+Outputs:
+  A:
+    Value: x
+    Export:
+      Name: {"Fn::Join ": [":", [{"Ref": "AWS::StackName"}, "b"]]}
+  B:
+    Value: x
+    Export:
+      Name: {"Foo": {"Ref": "Q"}}
+  C:
+    Value: x
+    Export:
+      Name: [{"Fn::Sub": "x"}]
+  D:
+    Value: {"Foo": {"Fn::GetAtt": ["Q", "Arn"]}}
+  E:
+    Value: x
+    Export:
+      Name: {"Foo": {"Fn::Sub": "x"}, "Bar": 1}

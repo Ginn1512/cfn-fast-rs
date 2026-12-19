@@ -42,6 +42,14 @@ Cập nhật: 18/12/2026
 9. [ ] Ô Homepage của repo (đang trống) và dependabot cho Actions.
 
 ## Đã xong (mới nhất trên cùng)
+- 19/12: E6102 (`Outputs/*/Export/Name` phải là chuỗi). Trước: giá trị có `Ref`/`Fn::GetAtt`/`Fn::Sub` ở đâu đó bên
+  trong là im, kể cả khi bản thân nó là object hay list thường (`{"Fn::Join ": ...}` có dấu cách thừa:
+  corpus/mut/000311.json). Nay chỉ im khi bản thân giá trị là một hàm của danh sách E6102 (FUNCTIONS trừ
+  Fn::GetStackOutput; hàm điều kiện cũng là object thường ở đây), vì cfn-lint kiểm hàm đó với danh sách tài nguyên
+  rỗng: chưa theo. Object hay list khác ra "is not of type 'string'" như cfn-lint. Ca: tests/e6102 (3 tệp, 13 dòng
+  và mã thoát của cfn-lint 1.63.0). Đột biến 1972 → 1973/1976, thừa 0. Còn sót (đã ghi bằng cfn-lint, /tmp, chưa vào test): hàm trong
+  Export Name cfn-lint kiểm với chỉ tham số giả (Ref tới tài nguyên ra E1020, GetAtt ra E1010 "not one of []",
+  nhánh Fn::If là object ra E6102).
 - 19/12: `Ref` lồng trong `Ref` (`{"Ref": {"Ref": "X"}}`, lỗi gõ khi sửa Ref tới biến vòng lặp). Trước: có
   AWS::LanguageExtensions thì cfnrs im (bỏ sót E1020 trên tên bên trong, kể cả trong Fn::ForEach: corpus/mut/007941.json);
   `{"Ref": {"Ref": null}}` thiếu dòng "{} is not one of". Nay: có LanguageExtensions thì theo `then` của ref.json, chỉ
