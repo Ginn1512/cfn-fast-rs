@@ -1,7 +1,7 @@
 # Design notes: what cfn-lint is made of, and how cfnrs is built to beat it
 
 Every number here was measured on cfn-lint 1.61.0, when the design was made (4-vCPU Linux container, bytecode
-precompiled), or read from its source with `ast`; cfnrs now follows cfn-lint 1.63.0. The rule inventory is in `oracle/rule-map.json`.
+precompiled), or read from its source with `ast`; cfnrs now follows cfn-lint 1.64.0. The rule inventory is in `oracle/rule-map.json`.
 
 ## What the original is made of
 

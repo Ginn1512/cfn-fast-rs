@@ -30,7 +30,7 @@ code: 6
               }
             }
           ],
-          "version": "1.63.0",
+          "version": "1.64.0",
           "informationUri": "https://github.com/aws-cloudformation/cfn-lint",
           "shortDescription": {
             "text": "Validates AWS CloudFormation templates against the resource specification and additional checks."

@@ -1,7 +1,7 @@
 name: release-check
 # Uses a release's own files the way a newcomer does, each on a fresh machine of its system: the binary and
 # SHA256SUMS, the sum, the version, a broken template with and without --hints against cfn-lint, then every fixture
-# compared with cfn-lint 1.63.0 installed by pip on the same machine. Works on a draft too, so the files are checked
+# compared with cfn-lint 1.64.0 installed by pip on the same machine. Works on a draft too, so the files are checked
 # before anyone presses Publish: release.yml calls it after it makes the draft, and the verdict is written at the top
 # of the draft's notes, where Publish is pressed. "Run workflow" checks any release again.
 on:
@@ -110,7 +110,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - run: pip install cfn-lint==1.63.0
+      - run: pip install cfn-lint==1.64.0
       - uses: actions/download-artifact@v4
         with:
           name: release-files
