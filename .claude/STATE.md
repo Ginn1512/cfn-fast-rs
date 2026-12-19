@@ -47,7 +47,10 @@ Cập nhật: 18/12/2026
   nên tạo bản thứ hai, và cả hai bản nháp v0.2.2 mất tag. Phiên này không được sửa hay xoá release (GitHub từ chối),
   nên hai bản nháp đó chờ anh: xoá bản cũ (target 8dfa9cf), và khi bấm Publish bản mới (target f18d411) thì chọn tag
   v0.2.2. Nay verdict gửi kèm tag_name và kiểm lại; "Which release" bỏ qua bản nháp không còn tag. Bản cũ chưa có
-  `--hints` (v0.2.1 báo "unrecognized arguments: --hints") được kiểm mà không đòi ghi chú YAML.
+  `--hints` (v0.2.1 báo "unrecognized arguments: --hints") được kiểm mà không đòi ghi chú YAML. Trên PR, chỉ kiểm bản
+  nháp mới nhất còn tag (bản đã phát hành dựng từ main cũ: v0.2.1 khác compare.py --json hôm nay, đúng như 0.2.2 đã
+  sửa); không có thì bỏ qua. Chưa kiểm được việc verdict giữ tag trên bản nháp thật (cả hai bản nháp đều mất tag và
+  phiên này không sửa được release): lần release.yml kế tiếp sẽ cho thấy, job verdict đỏ nếu tag mất.
 - 19/12: E3039 (AttributeDefinitions khớp KeySchema của bảng DynamoDB) bỏ cổng transform. Trước: mọi transform trừ
   serverless là bỏ luật; cfn-lint thì không có cổng nào (macro, AWS::Include, `[]`, mapping đều chạy), và với
   AWS::LanguageExtensions chạy trên template đã mở rộng: mỗi bản sao của ForEach một dòng (tên trong thông điệp), từng

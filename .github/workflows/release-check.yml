@@ -35,6 +35,7 @@ jobs:
     outputs:
       tag: ${{ steps.which.outputs.tag }}
       id: ${{ steps.which.outputs.id }}
+      skip: ${{ steps.which.outputs.skip }}
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ inputs.tag }}
@@ -43,8 +44,16 @@ jobs:
       - name: Which release
         id: which
         run: |
-          # a draft that lost its tag reads "untagged-..." and is no version: the newest release that has one
-          [ -n "$TAG" ] || TAG=$(gh api "repos/$REPO/releases?per_page=30" --jq '[.[] | select(.tag_name | startswith("untagged-") | not)][0].tag_name')
+          # on a pull request: the newest draft that still has its tag (a published release was built from an older
+          # main, so today's fixtures need not match it); a draft that lost its tag reads "untagged-..." and is skipped
+          if [ -z "$TAG" ]; then
+            TAG=$(gh api "repos/$REPO/releases?per_page=30" --jq '[.[] | select(.draft and (.tag_name | startswith("untagged-") | not))][0].tag_name // empty')
+            if [ -z "$TAG" ]; then
+              echo "no draft with a tag to check" | tee -a "$GITHUB_STEP_SUMMARY"
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
           [[ "$TAG" =~ ^v?[0-9A-Za-z.+-]+$ && "$TAG" != untagged-* ]] || { echo "::error::'$TAG' is not a version"; exit 1; }
           export TAG
           # releases/tags/<tag> does not list a draft: find it by name among the newest; a draft being replaced by a
@@ -59,6 +68,7 @@ jobs:
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "id=$id" >> "$GITHUB_OUTPUT"
       - name: Download every file of it
+        if: steps.which.outputs.skip != 'true'
         env:
           ID: ${{ steps.which.outputs.id }}
         run: |
@@ -67,11 +77,13 @@ jobs:
             while read -r url name; do gh api -H "Accept: application/octet-stream" "$url" > "dl/$name"; done
           ls -l dl
       - uses: actions/upload-artifact@v4
+        if: steps.which.outputs.skip != 'true'
         with:
           name: release-files
           path: dl/
   check:
     needs: fetch
+    if: needs.fetch.outputs.skip != 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -157,7 +169,7 @@ jobs:
   verdict:
     # write the result at the top of the draft's notes, which is what the Publish button sits under
     needs: [fetch, check]
-    if: ${{ always() && needs.fetch.result == 'success' }}
+    if: ${{ always() && needs.fetch.result == 'success' && needs.fetch.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
