@@ -2,4 +2,4 @@ args: -v
 stdin: 
 code: 0
 ---
-cfnrs 0.2.2 (answers as cfn-lint 1.64.0)
+cfnrs 0.2.3 (answers as cfn-lint 1.64.0)

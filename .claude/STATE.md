@@ -6,7 +6,8 @@ Cập nhật: 19/12/2026
 - main: 0.2.1. Bám cfn-lint 1.64.0 (ra 17/12, nhánh claude/cfn-lint-1.64); 1.63.0 trước đó.
 - Đã Publish: v0.1.0, v0.1.1, v0.2.0, v0.2.1 (anh Publish 18:50 ngày 15/12).
 - Sổ lưu: 333 luật, 317 có bằng chứng, 1 chỉ qua kiểm đột biến (E3064), 15 chưa có ca gốc. extra 0.
-- Cargo.toml: 0.2.2 (chưa Publish). Có `include`: gói crates.io 92 tệp, 1,6 MiB nén, `cargo publish --dry-run` qua.
+- Cargo.toml: 0.2.3 (19/12, bản theo cfn-lint 1.64.0; bản nháp v0.2.2 dựng từ f18d411 vẫn là bản 1.63.0 để anh bấm Publish).
+  0.2.2 trước đó (chưa Publish). Có `include`: gói crates.io 92 tệp, 1,6 MiB nén, `cargo publish --dry-run` qua.
 - crates.io và PyPI: chưa đăng. Tên cfn-fast-rs và cfnrs còn trống ở cả hai nơi (kiểm 18/12, HTTP 404).
   `.github/workflows/publish.yml` tự đăng cả hai khi anh bấm Publish release (PyPI cần bước 1 dưới, crates.io bước 2).
 - GitHub Marketplace: chưa. Bài ra mắt: chưa đăng, nháp còn số của 1.61.0.
