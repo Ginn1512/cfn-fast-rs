@@ -39,14 +39,39 @@ pub struct Hit {
     pub end: Pos,
 }
 
-/// `process_sets`: `[a,b]` becomes its items (and loses a character the original also loses).
+/// `process_sets`: `[a, "b"]` becomes its items, each stripped of spaces and quotes.
 fn process_sets(raw: &str) -> Exp {
-    let c: Vec<char> = raw.chars().collect();
-    if c.len() > 1 && c[0] == '[' && (c[c.len() - 2] == ']' || c[c.len() - 1] == ']') {
-        let inner: String = c[1..c.len().saturating_sub(2).max(1)].iter().collect();
-        return Exp::List(inner.split(',').map(String::from).collect());
+    let r = raw.trim();
+    if r.chars().count() > 1 && r.starts_with('[') && r.ends_with(']') {
+        return Exp::List(r[1..r.len() - 1].split(',').map(|x| x.trim().trim_matches(['"', '\'']).to_string()).collect());
     }
-    Exp::Str(raw.to_string())
+    Exp::Str(r.to_string())
+}
+
+/// cfn-lint 1.64 `_LEVEL.search`: `WARN` or `ERROR` as a word of its own after whitespace, then nothing or whitespace and
+/// the message. The byte where the match starts, the level and the message.
+fn level_match(tail: &str) -> Option<(usize, char, String)> {
+    let cs: Vec<(usize, char)> = tail.char_indices().collect();
+    let mut i = 0;
+    while i < cs.len() {
+        if !cs[i].1.is_whitespace() {
+            i += 1;
+            continue;
+        }
+        let start = cs[i].0;
+        while i < cs.len() && cs[i].1.is_whitespace() {
+            i += 1;
+        }
+        let at = cs.get(i).map_or(tail.len(), |c| c.0);
+        for (word, level) in [("WARN", 'W'), ("ERROR", 'E')] {
+            if let Some(rest) = tail[at..].strip_prefix(word)
+                && (rest.is_empty() || rest.starts_with(char::is_whitespace))
+            {
+                return Some((start, level, rest.trim().trim_matches('"').to_string()));
+            }
+        }
+    }
+    None
 }
 
 /// `get_value`: `json.loads` of the text, else the text itself.
@@ -80,23 +105,17 @@ fn parse(text: &str) -> Vec<Rule> {
             continue; // the original dies on an unbound name
         }
         let (mut level, mut msg) = ('E', None);
-        let mut exp;
         let tail = parts[3];
-        let marker = if tail.contains("WARN") {
-            level = 'W';
-            Some("WARN")
-        } else if tail.contains("ERROR") {
-            Some("ERROR")
-        } else {
-            None
+        let sets = matches!(parts[2], "IN" | "NOT_IN");
+        let mut exp = match level_match(tail) {
+            Some((start, l, m)) => {
+                level = l;
+                msg = Some(m);
+                if sets { process_sets(&tail[..start]) } else { Exp::Str(tail[..start].to_string()) }
+            }
+            None if sets => process_sets(tail),
+            None => get_value(tail),
         };
-        if let Some(m) = marker {
-            let mut it = tail.split(m);
-            exp = process_sets(it.next().unwrap_or(""));
-            msg = it.next().map(|s| s.trim().trim_matches('"').to_string());
-        } else {
-            exp = get_value(tail);
-        }
         if let Exp::Str(s) = &exp {
             exp = Exp::Str(s.trim().trim_matches('"').to_string());
         }

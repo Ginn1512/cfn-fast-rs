@@ -98,6 +98,10 @@ pub fn cfn_lint<'t>(keyword: &str, inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<
                 if subs.iter().any(|x| x == name.trim()) {
                     continue;
                 }
+                // cfn-lint 1.64: a placeholder anywhere in the string is replaced before Step Functions reads it
+                if placeholders(&s).iter().any(|p| subs.iter().any(|x| x == p.trim())) {
+                    continue;
+                }
             }
             if string_ctx.is_some() {
                 fix_message(&mut e);
@@ -177,8 +181,14 @@ fn start_at<'t>(def: &'t Node, k: &'t (Node, Node), path: Option<&[Seg<'t>]>, ou
         return Err(def);
     }
     let (Some(start), Some(states)) = (entry(def, "StartAt"), entry(def, "States")) else { return Ok(()) };
-    let (Py::Str(name), true) = (py(&start.1), states.1.is_map()) else { return Ok(()) };
-    if !states.1.entries().iter().any(|(s, _)| matches!(py(s), Py::Str(x) if x == name)) {
+    let Py::Str(name) = py(&start.1) else { return Ok(()) };
+    // cfn-lint 1.64 `_expand_states`: each branch of an `Fn::If` States (any other function: skipped)
+    let mut dicts: Vec<&'t Node> = Vec::new();
+    expand_states(&states.1, &mut dicts);
+    if dicts.is_empty() {
+        return Ok(());
+    }
+    if dicts.iter().any(|d| !d.entries().iter().any(|(s, _)| matches!(py(s), Py::Str(x) if x == name))) {
         let base = path.unwrap_or(&[]);
         let display = match path {
             None => "/StartAt".to_string(),
@@ -193,7 +203,7 @@ fn start_at<'t>(def: &'t Node, k: &'t (Node, Node), path: Option<&[Seg<'t>]>, ou
         out.push(e);
     }
     let base: Vec<Seg<'t>> = path.map(<[Seg]>::to_vec).unwrap_or_default();
-    for state in states.1.entries() {
+    for state in dicts.iter().flat_map(|d| d.entries()) {
         if !state.1.is_map() {
             continue;
         }
@@ -218,6 +228,36 @@ fn start_at<'t>(def: &'t Node, k: &'t (Node, Node), path: Option<&[Seg<'t>]>, ou
         }
     }
     Ok(())
+}
+
+fn expand_states<'t>(n: &'t Node, out: &mut Vec<&'t Node>) {
+    match crate::schema::is_function(&Inst::of(n)) {
+        Some(("Fn::If", v)) => {
+            if let [_, a, b] = v.items() {
+                expand_states(a, out);
+                expand_states(b, out);
+            }
+        }
+        Some(_) => {}
+        None if n.is_map() => out.push(n),
+        None => {}
+    }
+}
+
+/// `_PLACEHOLDER.findall` (`\$\{([^}]*)\}`).
+fn placeholders(s: &str) -> Vec<&str> {
+    let mut out = Vec::new();
+    let mut from = 0;
+    while let Some(p) = s[from..].find("${").map(|i| i + from) {
+        match s[p + 2..].find('}') {
+            Some(q) => {
+                out.push(&s[p + 2..p + 2 + q]);
+                from = p + 2 + q + 1;
+            }
+            None => break,
+        }
+    }
+    out
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

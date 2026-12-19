@@ -291,6 +291,12 @@ thread_local! {
     static STATE: RefCell<(bool, Vec<String>)> = const { RefCell::new((false, Vec::new())) };
 }
 
+/// The template's regions (`cfn.regions`), every known region for `ALL_REGIONS`.
+pub fn regions() -> Vec<String> {
+    let r = STATE.with(|s| s.borrow().1.clone());
+    if r.is_empty() { crate::fn_schema::all_regions() } else { r }
+}
+
 fn str_of(n: &Node) -> Option<String> {
     match py(n) {
         Py::Str(s) => Some(s.into_owned()),

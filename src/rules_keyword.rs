@@ -651,13 +651,17 @@ fn unavailable(target: &str, ctx: &Ctx) -> Option<Vec<(String, bool)>> {
     let (Some(Seg::Key(section)), Some(Seg::Key(own))) = (ctx.path.first(), ctx.path.get(1)) else { return None };
     let cond = |n: &Node| n.is_map().then(|| last(n, "Condition")).flatten().and_then(|(_, c)| str_of(c));
     let Some(rc) = last(&section.1, target).and_then(|(_, r)| cond(r)) else { return Some(Vec::new()) };
+    // cfn-lint 1.64: an empty `Condition` creates the resource (and gates nothing on the path)
+    if rc.is_empty() {
+        return Some(Vec::new());
+    }
     if ctx.path.iter().any(|p| p.is("Fn::If")) {
         return None;
     }
     if crate::conditions::always_true(&rc)? {
         return Some(Vec::new());
     }
-    let Some(sc) = cond(&own.1) else { return Some(vec![(rc, false)]) };
+    let Some(sc) = cond(&own.1).filter(|c| !c.is_empty()) else { return Some(vec![(rc, false)]) };
     if sc == rc || crate::conditions::implies(&[(sc.clone(), true)], &rc)? {
         return Some(Vec::new());
     }
@@ -1017,9 +1021,100 @@ fn endpoint_key(n: &Node) -> Option<String> {
     }
     match crate::schema::is_function(&Inst::of(n)) {
         Some(("Ref", v)) => str_of(v).map(|v| format!("Ref:{v}")),
-        Some(("Fn::GetAtt", v)) => v.items().first().map_or_else(|| str_of(v), str_of).map(|v| format!("GetAtt:{v}")),
-        Some(("Fn::Sub", v)) => v.items().first().map_or_else(|| str_of(v), str_of).map(|v| format!("Sub:{v}")),
+        // cfn-lint 1.64: every part of the attribute, and the variables a `Fn::Sub` string uses
+        Some(("Fn::GetAtt", v)) => {
+            let parts: Vec<String> = if v.is_seq() { v.items().iter().map(|p| py(p).str()).collect() } else { vec![py(v).str()] };
+            Some(format!("GetAtt:{}", parts.join(".")))
+        }
+        Some(("Fn::Sub", v)) if !v.is_seq() => str_of(v).map(|v| format!("Sub:{v}")),
+        Some(("Fn::Sub", v)) => {
+            let items = v.items();
+            let first = items.first()?;
+            let head = py(first).str();
+            match items.get(1) {
+                Some(vars) if vars.is_map() && str_of(first).is_some() => {
+                    let referenced = sub_parameters(&head);
+                    let used: Vec<&(Node, Node)> = vars.entries().iter().filter(|(k, _)| str_of(k).is_some_and(|k| referenced.contains(&k))).collect();
+                    if used.is_empty() {
+                        Some(format!("Sub:{head}"))
+                    } else {
+                        let map = Node { kind: crate::load::Kind::Map(used.into_iter().cloned().collect()), start: vars.start, end: vars.end };
+                        Some(format!("Sub:{head}:{}", canon(&map)))
+                    }
+                }
+                Some(vars) => Some(format!("Sub:{head}:{}", canon(vars))),
+                None => Some(format!("Sub:{head}")),
+            }
+        }
         _ => None,
+    }
+}
+
+/// `REGEX_SUB_PARAMETERS.findall` (`\${\s*([^!\s].*?)\s*}`): the names a `Fn::Sub` string refers to.
+fn sub_parameters(s: &str) -> Vec<String> {
+    let cs: Vec<char> = s.chars().collect();
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i + 1 < cs.len() {
+        if !(cs[i] == '$' && cs[i + 1] == '{') {
+            i += 1;
+            continue;
+        }
+        let mut st = i + 2;
+        while st < cs.len() && cs[st].is_whitespace() {
+            st += 1;
+        }
+        let ends_at = |j: usize| -> Option<usize> {
+            let mut k = j;
+            while k < cs.len() && cs[k].is_whitespace() {
+                k += 1;
+            }
+            (k < cs.len() && cs[k] == '}').then_some(k)
+        };
+        let mut found = None;
+        if st < cs.len() && cs[st] != '!' {
+            let mut j = st + 1;
+            while j <= cs.len() {
+                if let Some(k) = ends_at(j) {
+                    found = Some((j, k));
+                    break;
+                }
+                if j == cs.len() || cs[j] == '\n' {
+                    break;
+                }
+                j += 1;
+            }
+        }
+        match found {
+            Some((j, k)) => {
+                out.push(cs[st..j].iter().collect());
+                i = k + 1;
+            }
+            None => i += 1,
+        }
+    }
+    out
+}
+
+/// A value as `json.dumps(sort_keys=True, default=str)` tells values apart (a mapping keeps its last key, sorted).
+fn canon(n: &Node) -> String {
+    use crate::load::Kind;
+    match &n.kind {
+        Kind::Map(m) => {
+            let mut kv: Vec<(String, String)> = Vec::new();
+            for (k, v) in m {
+                let k = py(k).str();
+                kv.retain(|(x, _)| *x != k);
+                kv.push((k, canon(v)));
+            }
+            kv.sort();
+            format!("{{{}}}", kv.iter().map(|(k, v)| format!("{}: {v}", repr(k))).collect::<Vec<_>>().join(", "))
+        }
+        Kind::Seq(s) => format!("[{}]", s.iter().map(canon).collect::<Vec<_>>().join(", ")),
+        Kind::Scalar { .. } => match py(n) {
+            Py::Date(..) | Py::DateTime(_) => repr(&py(n).str()),
+            p => p.repr(),
+        },
     }
 }
 

@@ -1296,8 +1296,9 @@ mod tests {
         assert_eq!(l("[]"), ["5:7:5:9:E0001:Error transforming template: Fn::ForEach could not be resolved"]);
         assert_eq!(l("{a: b}"), ["5:7:5:13:E0001:Error transforming template: Unsupported value {'a': 'b'}"]);
         assert_eq!(l("[a, null]"), ["1:1:1:1:E0001:Error transforming template: Unsupported value None"]);
-        assert_eq!(l("[a, \"\"]"), ["1:1:1:2:E0001:Error transforming template: '_ForEachValue' object has no attribute '_value'"]);
-        assert_eq!(l("[1, 2]"), ["1:1:1:2:E0001:Error transforming template: <built-in function __import__> returned a result with an exception set"]);
+        // cfn-lint 1.64 expands an empty string and numbers (`if value is not None`, `str()` of a number)
+        assert!(l("[a, \"\"]").is_empty());
+        assert!(l("[1, 2]").is_empty());
         assert_eq!(lint("Resources:\n  Fn::ForEach::L:\n    - Id\n    - [a, b]\n"), ["3:3:3:17:E0001:Error transforming template: Fn::ForEach values must be a list of 3 elements"]);
         assert_eq!(lint("Resources:\n  Fn::ForEach::L: foo\n"), ["3:3:3:17:E0001:Error transforming template: Fn::ForEach values must be a list of 3 elements"]);
         let dup = "Resources:\n  Fn::ForEach::L:\n    - Id\n    - [a, b]\n    - \"B\": {Type: \"AWS::SNS::Topic\"}\n";

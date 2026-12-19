@@ -108,12 +108,113 @@ fn param_string(p: &Py) -> String {
     }
 }
 
-fn as_int(p: &Py) -> Option<i128> {
+/// A finite `decimal.Decimal`: sign, significant digits (no leading or trailing zero; empty for zero) and the power of
+/// ten of the last digit. Ordered as numbers.
+#[derive(PartialEq, Eq, Debug)]
+struct Dec {
+    neg: bool,
+    digits: String,
+    exp: i128,
+}
+
+impl Dec {
+    /// `Decimal(text)` for a finite number (`None`: not a number, or infinite / NaN).
+    fn parse(text: &str) -> Option<Dec> {
+        let t = text.trim();
+        let (neg, t) = match t.as_bytes().first() {
+            Some(b'-') => (true, &t[1..]),
+            Some(b'+') => (false, &t[1..]),
+            _ => (false, t),
+        };
+        let (mant, exp) = match t.find(['e', 'E']) {
+            Some(i) => (&t[..i], Some(&t[i + 1..])),
+            None => (t, None),
+        };
+        // digits with single underscores between them (PEP 515)
+        let group = |s: &str| -> Option<String> {
+            if s.is_empty() {
+                return Some(String::new());
+            }
+            if s.starts_with('_') || s.ends_with('_') || s.contains("__") || !s.bytes().all(|b| b.is_ascii_digit() || b == b'_') {
+                return None;
+            }
+            Some(s.replace('_', ""))
+        };
+        let (int, frac) = match mant.split_once('.') {
+            Some((a, b)) => (group(a)?, group(b)?),
+            None => (group(mant)?, String::new()),
+        };
+        if int.is_empty() && frac.is_empty() {
+            return None;
+        }
+        let mut e: i128 = match exp {
+            None => 0,
+            Some(x) => {
+                let (en, x) = match x.as_bytes().first() {
+                    Some(b'-') => (true, &x[1..]),
+                    Some(b'+') => (false, &x[1..]),
+                    _ => (false, x),
+                };
+                let d = group(x).filter(|d| !d.is_empty())?;
+                let v: i128 = d.chars().take(30).collect::<String>().parse().ok()?;
+                if en { -v } else { v }
+            }
+        };
+        e -= frac.len() as i128;
+        let mut digits = format!("{int}{frac}").trim_start_matches('0').to_string();
+        while digits.ends_with('0') {
+            digits.pop();
+            e += 1;
+        }
+        Some(Dec { neg: neg && !digits.is_empty(), digits, exp: e })
+    }
+
+    fn magnitude(&self, other: &Dec) -> std::cmp::Ordering {
+        let (a, b) = (self.digits.len() as i128 + self.exp, other.digits.len() as i128 + other.exp);
+        if self.digits.is_empty() || other.digits.is_empty() {
+            return self.digits.len().min(1).cmp(&other.digits.len().min(1));
+        }
+        a.cmp(&b).then_with(|| {
+            let n = self.digits.len().max(other.digits.len());
+            format!("{:0<n$}", self.digits).cmp(&format!("{:0<n$}", other.digits))
+        })
+    }
+}
+
+impl PartialOrd for Dec {
+    fn partial_cmp(&self, other: &Dec) -> Option<std::cmp::Ordering> {
+        Some(match (self.neg, other.neg) {
+            (false, true) => std::cmp::Ordering::Greater,
+            (true, false) => std::cmp::Ordering::Less,
+            (false, false) => self.magnitude(other),
+            (true, true) => other.magnitude(self),
+        })
+    }
+}
+
+/// cfn-lint 1.64 `_to_number`: a number or a numeric string as a `Decimal`; booleans and anything else `None`.
+fn to_number(p: &Py) -> Option<Dec> {
     match p {
-        Py::Int(i) => Some(*i),
-        Py::Bool(b) => Some(*b as i128),
+        Py::Int(_) | Py::BigInt(_) | Py::Float(_) => Dec::parse(&p.str()),
+        Py::Str(s) if !s.trim().is_empty() => Dec::parse(s),
         _ => None,
     }
+}
+
+/// `_to_length`: a MinLength/MaxLength bound, quoted or not, that is a whole number.
+fn to_length(p: &Py) -> Option<i128> {
+    let d = to_number(p)?;
+    if d.exp < 0 {
+        return None;
+    }
+    if d.digits.is_empty() {
+        return Some(0);
+    }
+    if d.digits.len() as i128 + d.exp > 30 {
+        return Some(if d.neg { i128::MIN } else { i128::MAX });
+    }
+    let v: i128 = format!("{}{}", d.digits, "0".repeat(d.exp as usize)).parse().ok()?;
+    Some(if d.neg { -v } else { v })
 }
 
 /// Python's `re.match` (anchored at the start). `None` when the pattern is not valid or not supported: cfn-lint then
@@ -132,16 +233,18 @@ fn default_matches(p: &Node, default: &Py, in_list: bool) -> Option<Vec<&'static
             found.push("Default should be allowed by AllowedPattern");
         }
     }
-    let ints = |p: &Py| if in_list { None } else { as_int(p) };
-    if let Some(min) = get("MinValue").filter(truthy)
-        && let (Some(d), Some(m)) = (ints(default), as_int(&min))
+    // cfn-lint 1.64 `_to_number`: numbers compared as CloudFormation reads them (a quoted "5", a float)
+    let _ = in_list;
+    if let Some(min) = get("MinValue")
+        && !matches!(min, Py::None)
+        && let (Some(d), Some(m)) = (to_number(default), to_number(&min))
         && d < m
     {
         found.push("Default should be equal to or higher than MinValue");
     }
     if let Some(max) = get("MaxValue")
         && !matches!(max, Py::None)
-        && let (Some(d), Some(m)) = (ints(default), as_int(&max))
+        && let (Some(d), Some(m)) = (to_number(default), to_number(&max))
         && d > m
     {
         found.push("Default should be less than or equal to MaxValue");
@@ -157,14 +260,14 @@ fn default_matches(p: &Node, default: &Py, in_list: bool) -> Option<Vec<&'static
             found.push("Default should be a value within AllowedValues");
         }
     }
-    let len = default.str().chars().count() as i128;
+    let len = param_string(default).chars().count() as i128;
     if let Some(min) = get("MinLength")
-        && as_int(&min).is_some_and(|m| len < m)
+        && to_length(&min).is_some_and(|m| len < m)
     {
         found.push("Default should have a length above or equal to MinLength");
     }
     if let Some(max) = get("MaxLength")
-        && as_int(&max).is_some_and(|m| len > m)
+        && to_length(&max).is_some_and(|m| len > m)
     {
         found.push("Default should have a length below or equal to MaxLength");
     }
@@ -641,6 +744,9 @@ pub fn e1029(t: &Node, out: &mut Vec<Finding>) {
                 return;
             }
         }
+        if api_exception(t, &path, var, node) {
+            continue;
+        }
         if path.iter().any(|p| p.is("Fn::Sub")) || (!path.is_empty() && parent_key(&path).is("TemplateBody")) {
             continue;
         }
@@ -674,6 +780,74 @@ pub fn e1029(t: &Node, out: &mut Vec<Finding>) {
         }).collect();
         out.push(Finding { path: Some(json), parent: None, rule: "E1029", message, start, end });
     }
+}
+
+/// cfn-lint 1.64 `_api_exceptions`: inside an API Gateway OpenAPI body, API Gateway itself resolves
+/// `${stageVariables.*}`, `${AWS::AccountId}`, `${AWS::Partition}` and `${AWS::Region}`, except inside a
+/// `{{resolve:...}}` dynamic reference.
+fn api_exception(t: &Node, path: &[El], var: &str, node: &Node) -> bool {
+    let stage = var.starts_with("${stageVariables.") && var.ends_with('}') && !var.contains('\n');
+    let pseudo = ["AWS::AccountId", "AWS::Partition", "AWS::Region"].contains(&var[2..var.len() - 1].trim());
+    if !(stage || pseudo) || !apigateway_body(t, path) {
+        return false;
+    }
+    let Some(text) = node.as_str() else { return true };
+    !in_dynamic_reference(text, var)
+}
+
+/// `_is_apigateway_body` (the path without the variable).
+fn apigateway_body(t: &Node, path: &[El]) -> bool {
+    if path.len() + 1 < 4 || !path[0].is("Resources") || !path[2].is("Properties") {
+        return false;
+    }
+    let El::K(name) = &path[1] else { return false };
+    let Some(res) = t.get("Resources").and_then(|r| r.entries().iter().rev().find(|(k, _)| py(k).repr() == py(name).repr()).map(|(_, v)| v)) else { return false };
+    if !res.is_map() {
+        return false;
+    }
+    let Some(Py::Str(ty)) = res.get("Type").map(py) else { return false };
+    let body = match ty.as_ref() {
+        "AWS::ApiGateway::RestApi" | "AWS::ApiGatewayV2::Api" => "Body",
+        "AWS::Serverless::Api" | "AWS::Serverless::HttpApi" => "DefinitionBody",
+        _ => return false,
+    };
+    let mut index = 3;
+    while index < path.len() {
+        if path[index].is("Fn::If") && matches!(path.get(index + 1), Some(El::I(_))) {
+            index += 2;
+            continue;
+        }
+        if !path[index].is(body) {
+            return false;
+        }
+        let through = ["Fn::If", "Fn::Join", "Fn::Select", "Fn::Split", "Fn::ToJsonString"];
+        return !path[index + 1..].iter().any(|p| matches!(p, El::K(k) if matches!(py(k), Py::Str(s) if s.starts_with("Fn::") && !through.contains(&s.as_ref()))));
+    }
+    false
+}
+
+/// `\{\{resolve:[^}]*VAR[^}]*\}\}` found in the string.
+fn in_dynamic_reference(text: &str, var: &str) -> bool {
+    let mut from = 0;
+    while let Some(p) = text[from..].find("{{resolve:").map(|i| i + from) {
+        let mut q = p + 10;
+        loop {
+            if text[q..].starts_with(var) {
+                let r = q + var.len();
+                if let Some(k) = text[r..].find('}').map(|i| i + r)
+                    && text[k + 1..].starts_with('}')
+                {
+                    return true;
+                }
+            }
+            match text[q..].chars().next() {
+                Some('}') | None => break,
+                Some(c) => q += c.len_utf8(),
+            }
+        }
+        from = p + 1;
+    }
+    false
 }
 
 /// `_parent_key`: the key that holds the string, looking through Fn::If branches.

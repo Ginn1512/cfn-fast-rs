@@ -106,6 +106,10 @@ pub fn validate<'t>(custom: &str, id: &'static str, schema: &Json, inst: Inst<'t
             if !Validator::is_type(&inst, "string") {
                 return Vec::new();
             }
+            // cfn-lint 1.64: CloudFormation accepts an empty string Condition
+            if matches!(py(inst.node), Py::Str(s) if s.is_empty()) {
+                return Vec::new();
+            }
             // a `Conditions` section that is not a mapping leaves cfn-lint with no condition at all
             let Some(names) = crate::rules_resources::conditions().or_else(|| NO_CONDITIONS.with(|n| n.get()).then(Vec::new)) else { return Vec::new() };
             let schema = Json::Obj(vec![("enum".to_string(), Json::Arr(names.into_iter().map(Json::Str).collect()))]);
@@ -190,13 +194,14 @@ pub fn validate<'t>(custom: &str, id: &'static str, schema: &Json, inst: Inst<'t
             }
             iter(schema, inst, &Ctx { functions: crate::schema::FUNCTIONS.to_vec(), strict_types: false, ..outer.clone() })
         }
-        // E3051: no check for an AppConfig `DocumentType` (any `Fn::If` branch); a string is decoded (functions off) and
+        // E3051: no check for an AppConfig or ChangeCalendar `DocumentType` (any `Fn::If` branch); a string is decoded (functions off) and
         // its nodes keep their own positions in the string, as cfn-lint's; a string that does not decode: silent
         "E3051" => {
             fn appconfig(n: &Node) -> bool {
                 match n.entries() {
                     [(f, Node { kind: Kind::Seq(b), .. })] if matches!(py(f), Py::Str(s) if s == "Fn::If") && b.len() == 3 => b[1..].iter().any(appconfig),
-                    _ => matches!(py(n), Py::Str(s) if s == "ApplicationConfiguration" || s == "ApplicationConfigurationSchema"),
+                    // cfn-lint 1.64 `_EXCLUDED_DOCUMENT_TYPES`: a ChangeCalendar holds iCalendar text
+                    _ => matches!(py(n), Py::Str(s) if s == "ApplicationConfiguration" || s == "ApplicationConfigurationSchema" || s == "ChangeCalendar"),
                 }
             }
             let Some(Seg::Key((_, res))) = ctx.path.get(1) else { return Vec::new() };
