@@ -1,0 +1,2 @@
+null.yaml:5:19:5:24:E1020:{} is not one of ['A10', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+null.yaml:5:19:5:24:E1020:{} is not of type 'string'

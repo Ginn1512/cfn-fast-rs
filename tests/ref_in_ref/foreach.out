@@ -1,0 +1,3 @@
+foreach.yaml:9:31:9:36:E1020:'Nope' is not one of ['R', 'QA', 'QB', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+foreach.yaml:10:26:10:31:E1020:'Nope4' is not one of ['R', 'QA', 'QB', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+foreach.yaml:14:27:14:32:E1020:'Nope5' is not one of ['R', 'QA', 'QB', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']

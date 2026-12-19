@@ -1009,12 +1009,30 @@ pub fn holds_function(inst: Inst) -> bool {
 pub fn ref_fn<'t>(hooks: &dyn Hooks, inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
     static S: std::sync::OnceLock<Json> = std::sync::OnceLock::new();
     const FOLLOWED: [&str; 11] = ["Fn::Base64", "Fn::Cidr", "Fn::FindInMap", "Fn::GetAZs", "Fn::GetAtt", "Fn::ImportValue", "Fn::Join", "Fn::Select", "Fn::Split", "Fn::Sub", "Ref"];
-    // with the language extensions a function inside `Ref` has its own, wider schema (`then` of ref.json): not ported
-    if TARGETS.with(|t| t.borrow().is_none()) || lang_ext() {
+    if TARGETS.with(|t| t.borrow().is_none()) {
         return Vec::new();
     }
     let Some(entry) = inst.node.entries().first() else { return Vec::new() };
     let Some((name, _)) = crate::schema::is_function(&Inst::of(&entry.1)) else { return Vec::new() };
+    // `{"Ref": {"Ref": null}}`: cfn-lint drops the null, so the outer `Ref` holds `{}`, a plain object to `ref.json`
+    // (both its errors, on the outer key; with or without the language extensions: tests/ref_in_ref)
+    if name == "Ref" && entry.1.entries().first().is_some_and(|e| matches!(py(&e.1), Py::None)) {
+        let t = TARGETS.with(|t| t.borrow().clone());
+        let Some(t) = t else { return Vec::new() };
+        let mut out = Vec::new();
+        // as in `ref_value`: the patterns of module names meet no object, so only the type error is left there
+        if t.modules.is_empty() {
+            let list: Vec<String> = refs_of(&t).iter().map(|r| py_repr(r)).collect();
+            out.push(error(Some(entry), format!("{{}} is not one of [{}]", list.join(", "))));
+        }
+        out.push(error(Some(entry), "{} is not of type 'string'".to_string()));
+        return out;
+    }
+    // with the language extensions a function inside `Ref` has its own, wider schema (`then` of ref.json, which the
+    // validator picks by its `transformCheck`): only a nested `Ref` is followed there, whose check is the same
+    if lang_ext() && name != "Ref" {
+        return Vec::new();
+    }
     // a function not allowed where the `Ref` stands is a plain object to `ref.json`; `Fn::If` yields its scenarios
     // (`Fn::ToJsonString`, `Fn::Length`: their own rule only asks for the transform; tests/fn39/a.yaml)
     if !ctx.functions.contains(&name) || ["Fn::If", "Fn::ToJsonString", "Fn::Length"].contains(&name) {

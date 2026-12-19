@@ -1,0 +1,14 @@
+{
+ "Resources": {
+  "A10": {
+   "Type": "AWS::SQS::Queue",
+   "Properties": {
+    "QueueName": {
+     "Ref": {
+      "Ref": null
+     }
+    }
+   }
+  }
+ }
+}
