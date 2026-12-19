@@ -97,7 +97,8 @@ pub fn e3004(t: &Node, out: &mut Vec<Finding>) {
     let pairs: Vec<(usize, usize)> = kept.iter().map(|e| (nodes.iter().position(|n| *n == e.from).unwrap_or(0), nodes.iter().position(|n| *n == e.to).unwrap_or(0))).collect();
     let mut cycle: Vec<(String, String)> = Vec::new();
     for comp in scc(nodes.len(), &pairs) {
-        let Some(found) = realizable(t, &kept, &pairs, &comp, &|i| typed(nodes[i])) else { return };
+        // a component whose `Fn::If` conditions the ported solver cannot read stays silent; the others still count
+        let Some(found) = realizable(t, &kept, &pairs, &comp, &|i| typed(nodes[i])) else { continue };
         cycle.extend(found.into_iter().map(|i| (kept[i].from.clone(), kept[i].to.clone())));
     }
     cycle.sort();

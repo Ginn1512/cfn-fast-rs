@@ -156,21 +156,22 @@ impl Dec {
                     _ => (false, x),
                 };
                 let d = group(x).filter(|d| !d.is_empty())?;
-                let v: i128 = d.chars().take(30).collect::<String>().parse().ok()?;
+                // an exponent past i128 (beyond any real template) is left undecided rather than cut short
+                let v: i128 = d.trim_start_matches('0').parse().or_else(|_| if d.trim_start_matches('0').is_empty() { Ok(0) } else { Err(()) }).ok()?;
                 if en { -v } else { v }
             }
         };
-        e -= frac.len() as i128;
+        e = e.checked_sub(frac.len() as i128)?;
         let mut digits = format!("{int}{frac}").trim_start_matches('0').to_string();
         while digits.ends_with('0') {
             digits.pop();
-            e += 1;
+            e = e.checked_add(1)?;
         }
         Some(Dec { neg: neg && !digits.is_empty(), digits, exp: e })
     }
 
     fn magnitude(&self, other: &Dec) -> std::cmp::Ordering {
-        let (a, b) = (self.digits.len() as i128 + self.exp, other.digits.len() as i128 + other.exp);
+        let (a, b) = (self.exp.saturating_add(self.digits.len() as i128), other.exp.saturating_add(other.digits.len() as i128));
         if self.digits.is_empty() || other.digits.is_empty() {
             return self.digits.len().min(1).cmp(&other.digits.len().min(1));
         }
@@ -210,7 +211,7 @@ fn to_length(p: &Py) -> Option<i128> {
     if d.digits.is_empty() {
         return Some(0);
     }
-    if d.digits.len() as i128 + d.exp > 30 {
+    if d.exp.saturating_add(d.digits.len() as i128) > 30 {
         return Some(if d.neg { i128::MIN } else { i128::MAX });
     }
     let v: i128 = format!("{}{}", d.digits, "0".repeat(d.exp as usize)).parse().ok()?;

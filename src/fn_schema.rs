@@ -1649,7 +1649,8 @@ fn format_mismatch(source: &str, dest: &Json) -> Option<Option<Vec<String>>> {
         for s in any {
             let Json::Obj(_) = s else { return None };
             match s.get("format") {
-                Some(Json::Str(d)) if d == f || fits(d) => return Some(None),
+                // `_formats_match(source, subschema["format"])`: the format as written (no backwards compatibility)
+                Some(Json::Str(d)) if d == f || matches!((f, d.as_str()), ("ipv4-network", "ipv4-network-non-strict") | ("ipv6-network", "ipv6-network-non-strict")) => return Some(None),
                 Some(Json::Str(d)) => all.push(d.clone()),
                 Some(_) => return None,
                 None => {}
