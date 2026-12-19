@@ -7,9 +7,9 @@ The numbers are the ones in the README table, measured with scripts/bench.py on 
 from pathlib import Path
 
 PANELS = [  # title, what the ratio means, cfn-lint value, cfnrs value, how to print a value
-    ("Lint the 316 AWS sample template files", "faster", 26.6, 0.23, lambda v: f"{v:g} s"),
-    ("Peak memory, one 28 KB template", "less memory", 126, 13.5, lambda v: f"{v:g} MB"),
-    ("Installed size", "smaller", 126, 4.2, lambda v: f"{v:g} MB"),
+    ("Lint the 316 AWS sample template files", "faster", 26.4, 0.25, lambda v: f"{v:g} s"),
+    ("Peak memory, one 28 KB template", "less memory", 128, 14.1, lambda v: f"{v:g} MB"),
+    ("Installed size", "smaller", 157, 4.2, lambda v: f"{v:g} MB"),
 ]
 
 THEMES = {
@@ -35,9 +35,9 @@ def svg(theme):
     plot = W - LEFT - RIGHT
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{h}" viewBox="0 0 {W} {h}" '
            f'font-family="{FONT}" role="img" aria-labelledby="t">',
-           '<title id="t">cfnrs against cfn-lint 1.63.0: 26.6 s vs 0.23 s on 316 template files, '
-           '126 MB vs 13.5 MB peak memory, 126 MB vs 4.2 MB installed. Lower is better.</title>',
-           f'<text x="0" y="18" font-size="16" font-weight="600" fill="{c["ink"]}">cfnrs vs cfn-lint 1.63.0</text>',
+           '<title id="t">cfnrs against cfn-lint 1.64.0: 26.4 s vs 0.25 s on 316 template files, '
+           '128 MB vs 14.1 MB peak memory, 157 MB vs 4.2 MB installed. Lower is better.</title>',
+           f'<text x="0" y="18" font-size="16" font-weight="600" fill="{c["ink"]}">cfnrs vs cfn-lint 1.64.0</text>',
            f'<text x="0" y="36" font-size="12.5" fill="{c["ink2"]}">Same output, line for line. '
            'Lower is better. Same 4-vCPU Linux machine, median of several runs.</text>']
     for i, (title, word, theirs, ours, fmt) in enumerate(PANELS):
