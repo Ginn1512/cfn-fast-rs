@@ -1,0 +1,26 @@
+Resources:
+  Q:
+    Type: AWS::SQS::Queue
+Outputs:
+  A:
+    Value: x
+    Export:
+      Name: {"Fn::Join ": [":", ["a", "b"]]}
+  B:
+    Value: x
+    Export:
+      Name: {"Foo": "bar"}
+  C:
+    Value: x
+    Export:
+      Name: ["a"]
+  D:
+    Value: x
+    Export:
+      Name: 3
+  E:
+    Value: {"Foo": "bar"}
+  F:
+    Value: x
+    Export:
+      Name: {"Fn::Join": [":", ["a", "b"]], "Extra": 1}

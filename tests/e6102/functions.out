@@ -1,0 +1,6 @@
+functions.yaml:2:3:2:4:W8001:Condition C not used
+functions.yaml:2:3:2:4:W8003:['a', 'b'] will always return False
+functions.yaml:10:7:10:11:E6102:{'Fn::Equals': [{'Ref': 'AWS::StackName'}, 'a']} is not of type 'string'
+functions.yaml:14:7:14:11:E6102:{'Condition': {'Ref': 'AWS::StackName'}} is not of type 'string'
+functions.yaml:18:7:18:11:E6102:{'Fn::GetStackOutput': {'Ref': 'AWS::StackName'}} is not of type 'string'
+functions.yaml:30:7:30:11:E6102:{'Fn::And': [{'Fn::Equals': ['a', {'Ref': 'AWS::Region'}]}]} is not of type 'string'

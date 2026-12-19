@@ -1,0 +1,30 @@
+Conditions:
+  C: {"Fn::Equals": ["a", "b"]}
+Resources:
+  Q:
+    Type: AWS::SQS::Queue
+Outputs:
+  A:
+    Value: x
+    Export:
+      Name: {"Fn::Equals": [{"Ref": "AWS::StackName"}, "a"]}
+  B:
+    Value: x
+    Export:
+      Name: {"Condition": {"Ref": "AWS::StackName"}}
+  C1:
+    Value: x
+    Export:
+      Name: {"Fn::GetStackOutput": {"Ref": "AWS::StackName"}}
+  D:
+    Value: x
+    Export:
+      Name: {"Fn::Sub": "${AWS::StackName}-x"}
+  E:
+    Value: x
+    Export:
+      Name: {"Fn::Join": [":", [{"Ref": "AWS::StackName"}, "b"]]}
+  F:
+    Value: x
+    Export:
+      Name: {"Fn::And": [{"Fn::Equals": ["a", {"Ref": "AWS::Region"}]}]}

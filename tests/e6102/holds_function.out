@@ -1,0 +1,5 @@
+holds_function.yaml:8:7:8:11:E6102:{'Fn::Join ': [':', [{'Ref': 'AWS::StackName'}, 'b']]} is not of type 'string'
+holds_function.yaml:12:7:12:11:E6102:{'Foo': {'Ref': 'Q'}} is not of type 'string'
+holds_function.yaml:16:7:16:11:E6102:[{'Fn::Sub': 'x'}] is not of type 'string'
+holds_function.yaml:18:5:18:10:E6101:{'Foo': {'Fn::GetAtt': ['Q', 'Arn']}} is not of type 'string'
+holds_function.yaml:22:7:22:11:E6102:{'Foo': {'Fn::Sub': 'x'}, 'Bar': 1} is not of type 'string'
