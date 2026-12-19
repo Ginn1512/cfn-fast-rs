@@ -18,9 +18,10 @@ fn ref_in_ref_matches_cfn_lint() {
             .args(["-f", "parseable", "--", file])
             .output()
             .unwrap();
-        let got = String::from_utf8_lossy(&out.stdout).into_owned();
+        // by lines: on Windows each line ends in \r\n, as cfn-lint's do there
+        let got: Vec<String> = String::from_utf8_lossy(&out.stdout).lines().map(str::to_string).collect();
         let out_name = file.replace(".yaml", ".out").replace(".json", "_json.out");
-        let want = std::fs::read_to_string(format!("{dir}/{out_name}")).unwrap();
+        let want: Vec<String> = std::fs::read_to_string(format!("{dir}/{out_name}")).unwrap().lines().map(str::to_string).collect();
         assert_eq!(got, want, "{file}");
     }
 }
