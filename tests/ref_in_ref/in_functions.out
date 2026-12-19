@@ -1,0 +1,10 @@
+in_functions.yaml:13:23:13:28:E1020:'A' is not one of ['J', 'F', 'S', 'L', 'JN', 'B', 'I', 'QA', 'QB', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+in_functions.yaml:17:46:17:51:E1020:'Nope1' is not one of ['J', 'F', 'S', 'L', 'JN', 'B', 'I', 'QA', 'QB', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+in_functions.yaml:21:54:21:59:E1020:'Nope2' is not one of ['J', 'F', 'S', 'L', 'JN', 'B', 'I', 'QA', 'QB', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+in_functions.yaml:25:54:25:59:E1020:'Nope3' is not one of ['J', 'F', 'S', 'L', 'JN', 'B', 'I', 'QA', 'QB', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+in_functions.yaml:29:47:29:52:E1020:'Nope4' is not one of ['J', 'F', 'S', 'L', 'JN', 'B', 'I', 'QA', 'QB', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+in_functions.yaml:33:38:33:43:E1020:{} is not one of ['J', 'F', 'S', 'L', 'JN', 'B', 'I', 'QA', 'QB', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+in_functions.yaml:33:38:33:43:E1020:{} is not of type 'string'
+in_functions.yaml:37:42:37:47:E1020:'Nope6' is not one of ['J', 'F', 'S', 'L', 'JN', 'B', 'I', 'QA', 'QB', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+in_functions.yaml:41:35:41:60:W1028:['Fn::If', 1] is not reachable. When setting condition 'C' to True
+in_functions.yaml:43:3:43:4:W8003:['a', 'b'] will always return False

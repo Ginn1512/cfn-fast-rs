@@ -1,0 +1,53 @@
+Parameters:
+  S:
+    Type: String
+  L:
+    Type: CommaDelimitedList
+  N:
+    Type: Number
+Resources:
+  Q:
+    Type: AWS::SQS::Queue
+  T1:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: {"Ref": {"Ref": "KhongCo"}}
+  T2:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: {"Ref": {"Ref": "S"}}
+  T3:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: {"Ref": {"Ref": "L"}}
+  T4:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: {"Ref": {"Ref": "Q"}}
+  T5:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: {"Ref": {"Ref": "AWS::NotificationARNs"}}
+  T6:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: {"Ref": {"Ref": ["a"]}}
+  T7:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: {"Ref": {"Ref": "S"}}
+  T8:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: {"Ref": {"Ref": {"Ref": "Nope"}}}
+  T9:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: {"Ref": {"Ref": "N"}}
+  T10:
+    Type: AWS::SQS::Queue
+    Properties:
+      Tags: {"Ref": {"Ref": "Nope2"}}
+Outputs:
+  O:
+    Value: {"Ref": {"Ref": "Nope3"}}
