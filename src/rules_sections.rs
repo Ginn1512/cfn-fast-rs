@@ -755,50 +755,139 @@ fn e2529(t: &Node, out: &mut Vec<Finding>) {
     }
 }
 
-/// E3050 `RefWithPath`: a CodeBuild `ServiceRole` that is a `Ref` to a resource whose `Path` is not `/`.
+/// E3050 `RefWithPath`: a CodeBuild `ServiceRole` that is a `Ref` to a resource whose `Path` is not `/`. The `Ref`s
+/// are found as `cfn.check_value` finds them through `get_values`: the value itself, each branch of an `Fn::If`
+/// (nested too, `Ref: AWS::NoValue` skipped), each item of a list (tests/e3050/values.yaml).
 fn e3050(t: &Node, out: &mut Vec<Finding>) {
     let Some((rk, resources)) = section_any(t, "Resources").filter(|(_, r)| r.is_map()) else { return };
-    for (name, r) in of_type(t, "AWS::CodeBuild::Project") {
+    let raise = |out: &mut Vec<Finding>, what: String| {
+        let e = crate::rules_solo::raised("E3050", what);
+        if !out.iter().any(|f| f.rule == "E0002" && f.message == e.message) {
+            out.push(e);
+        }
+    };
+    let unhashable = |n: &Node| format!("unhashable type: '{}'", if n.is_seq() { "list_node" } else { "dict_node" });
+    'resources: for (name, r) in of_type(t, "AWS::CodeBuild::Project") {
         let Some((pk, props)) = prop(r, "Properties").filter(|(_, p)| p.is_map()) else { continue };
         let Some((sk, role)) = prop(props, "ServiceRole") else { continue };
-        let Some((refk, target)) = role.entries().first().filter(|_| role.is_map() && role.entries().len() == 1 && sval(&role.entries()[0].0) == Some("Ref")).map(|(k, v)| (k, v)) else { continue };
-        let Some(target) = sval(target).filter(|_| matches!(py(target), Py::Str(_))) else { continue };
-        // `cfn.get_resources()` keeps only the resources whose `Type` is not None
-        let Some((_, res)) = prop(resources, target).filter(|(_, v)| v.is_map() && prop(v, "Type").is_some_and(|(_, ty)| !matches!(py(ty), Py::None))) else { continue };
-        // `.get("Properties", {}).get("Path")` raises on a `Properties` that is not a mapping (Linux lot 3022 lo/007538)
-        let p = match prop(res, "Properties") {
-            None => continue,
-            Some((_, p)) if p.is_map() => p,
-            // the language extensions transform drops null values first (as for I3100)
-            Some((_, p)) if matches!(py(p), Py::None) && crate::fn_schema::lang_ext() => continue,
-            Some((_, p)) => {
-                let e = crate::rules_solo::raised("E3050", format!("'{}' object has no attribute 'get'", crate::rules_solo::type_name(p)));
-                if !out.iter().any(|f| f.rule == "E0002" && f.message == e.message) {
-                    out.push(e);
-                }
-                continue;
-            }
-        };
-        let Some((_, path)) = prop(p, "Path") else { continue };
-        // `if not iam_path: return` then `iam_path != "/"` and `'{}'.format(iam_path)`: any truthy value that is not
-        // "/", a function included (`{"Fn::Cidr": [...]}`, corpus/mut/005679.json), shown by Python's `str()`
-        let v = py(path);
-        let truthy = match &v {
-            Py::None => false,
-            Py::Bool(b) => *b,
-            Py::Int(i) => *i != 0,
-            Py::Float(f) => *f != 0.0,
-            Py::Str(s) => !s.is_empty(),
-            Py::List(l) => !l.is_empty(),
-            Py::Dict(d) => !d.is_empty(),
-            _ => true,
-        };
-        if !truthy || matches!(&v, Py::Str(s) if s == "/") {
+        let mut values = Vec::new();
+        if let Err(what) = get_values(role, Vec::new(), false, &mut values) {
+            raise(out, what);
             continue;
         }
-        let s = v.str();
-        let at = [Step::Key(rk), Step::Key(name), Step::Key(pk), Step::Key(sk), Step::Key(refk)];
-        out.push(found(t, "E3050", &at, format!("When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be '{s}'.")));
+        // the matches of one resource are lost when `check_ref` raises on a later value
+        let mut mine = Vec::new();
+        for (steps, value) in values {
+            let [(refk, target)] = value.entries() else { continue };
+            if !value.is_map() || sval(refk) != Some("Ref") {
+                continue;
+            }
+            // `resources.get(value, {})` hashes the `Ref`'s value
+            if target.is_map() || target.is_seq() {
+                raise(out, unhashable(target));
+                continue 'resources;
+            }
+            let Some(target) = sval(target).filter(|_| matches!(py(target), Py::Str(_))) else { continue };
+            // `cfn.get_resources()` keeps only the resources whose `Type` is not None
+            let Some((_, res)) = prop(resources, target).filter(|(_, v)| v.is_map() && prop(v, "Type").is_some_and(|(_, ty)| !matches!(py(ty), Py::None))) else { continue };
+            // `.get("Properties", {}).get("Path")` raises on a `Properties` that is not a mapping (Linux lot 3022 lo/007538)
+            let p = match prop(res, "Properties") {
+                None => continue,
+                Some((_, p)) if p.is_map() => p,
+                // the language extensions transform drops null values first (as for I3100)
+                Some((_, p)) if matches!(py(p), Py::None) && crate::fn_schema::lang_ext() => continue,
+                Some((_, p)) => {
+                    raise(out, format!("'{}' object has no attribute 'get'", crate::rules_solo::type_name(p)));
+                    continue 'resources;
+                }
+            };
+            let Some((_, path)) = prop(p, "Path") else { continue };
+            // `if not iam_path: return` then `iam_path != "/"` and `'{}'.format(iam_path)`: any truthy value that is not
+            // "/", a function included (`{"Fn::Cidr": [...]}`, corpus/mut/005679.json), shown by Python's `str()`
+            let v = py(path);
+            let truthy = match &v {
+                Py::None => false,
+                Py::Bool(b) => *b,
+                Py::Int(i) => *i != 0,
+                Py::Float(f) => *f != 0.0,
+                Py::Str(s) => !s.is_empty(),
+                Py::List(l) => !l.is_empty(),
+                Py::Dict(d) => !d.is_empty(),
+                _ => true,
+            };
+            if !truthy || matches!(&v, Py::Str(s) if s == "/") {
+                continue;
+            }
+            let mut at = vec![Step::Key(rk), Step::Key(name), Step::Key(pk), Step::Key(sk)];
+            at.extend(steps);
+            at.push(Step::Key(refk));
+            let f = found(t, "E3050", &at, format!("When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be '{}'.", v.str()));
+            // two branches whose `Ref` has no place of its own (`!Ref` in a short-form `!If`) land on the same key:
+            // the runner keeps a match once per place and message
+            if !mine.iter().any(|m: &Finding| m.start == f.start && m.end == f.end && m.message == f.message) {
+                mine.push(f);
+            }
+        }
+        out.extend(mine);
+    }
+}
+
+/// `Template.get_values(obj, key)` for the value `value` of `key`, as (steps below the key, value). `nested` is a call
+/// made for a branch of `Fn::If`, whose `None` result `matches.extend` raises on.
+fn get_values<'t>(value: &'t Node, steps: Vec<Step<'t>>, nested: bool, out: &mut Vec<(Vec<Step<'t>>, &'t Node)>) -> Result<(), String> {
+    if matches!(py(value), Py::None) {
+        return if nested { Err("'NoneType' object is not iterable".into()) } else { Ok(()) };
+    }
+    let no_value = |n: &Node| matches!(n.entries(), [(k, v)] if sval(k) == Some("Ref") && matches!(py(v), Py::Str(s) if s == "AWS::NoValue"));
+    match &value.kind {
+        Kind::Map(m) if m.len() == 1 && sval(&m[0].0) == Some("Fn::If") => {
+            let mut branches = Vec::new();
+            let mut at = steps;
+            at.push(Step::Key(&m[0].0));
+            condition_values(&m[0].1, at, &mut branches);
+            for (s, v) in branches {
+                get_values(v, s, true, out)?;
+            }
+        }
+        Kind::Map(_) if no_value(value) => {}
+        Kind::Map(_) => out.push((steps, value)),
+        Kind::Seq(items) => {
+            for (i, item) in items.iter().enumerate() {
+                let mut at = steps.clone();
+                at.push(Step::Index(i));
+                match &item.kind {
+                    Kind::Map(m) if m.len() == 1 && sval(&m[0].0) == Some("Fn::If") => {
+                        at.push(Step::Key(&m[0].0));
+                        condition_values(&m[0].1, at, out);
+                    }
+                    Kind::Map(_) if no_value(item) => {}
+                    _ => out.push((at, item)),
+                }
+            }
+        }
+        _ => out.push((steps, value)),
+    }
+    Ok(())
+}
+
+/// `Template.get_condition_values`: the two values of an `Fn::If` (`[condition, true, false]`), nested `Fn::If`
+/// followed, `Ref: AWS::NoValue` left out.
+fn condition_values<'t>(args: &'t Node, steps: Vec<Step<'t>>, out: &mut Vec<(Vec<Step<'t>>, &'t Node)>) {
+    let items = args.items();
+    if !args.is_seq() || items.len() != 3 {
+        return;
+    }
+    for (i, item) in items.iter().enumerate().skip(1) {
+        let mut at = steps.clone();
+        at.push(Step::Index(i));
+        match &item.kind {
+            Kind::Map(m) if m.len() == 1 && sval(&m[0].0) == Some("Fn::If") => {
+                at.push(Step::Key(&m[0].0));
+                condition_values(&m[0].1, at, out);
+            }
+            Kind::Map(m) if m.len() == 1 && sval(&m[0].0) == Some("Ref") && matches!(py(&m[0].1), Py::Str(s) if s == "AWS::NoValue") => {}
+            _ => out.push((at, item)),
+        }
     }
 }
 
