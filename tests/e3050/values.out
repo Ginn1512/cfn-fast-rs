@@ -1,0 +1,63 @@
+values.yaml:1:1:1:2:E0002:Unknown exception while processing rule E3050: "unhashable type: 'list_node'"
+values.yaml:1:1:1:2:E0002:Unknown exception while processing rule E3050: "'NoneType' object is not iterable"
+values.yaml:1:1:1:2:E0002:Unknown exception while processing rule E3050: "unhashable type: 'dict_node'"
+values.yaml:7:7:7:31:E3530:'Statement' is a required property
+values.yaml:12:7:12:31:E3530:'Statement' is a required property
+values.yaml:16:5:16:15:E3003:'Artifacts' is a required property
+values.yaml:16:5:16:15:E3003:'Environment' is a required property
+values.yaml:16:5:16:15:E3003:'Source' is a required property
+values.yaml:17:7:17:18:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be '/a/'.
+values.yaml:20:5:20:15:E3003:'Artifacts' is a required property
+values.yaml:20:5:20:15:E3003:'ServiceRole' is a required property
+values.yaml:20:5:20:15:E3003:'Environment' is a required property
+values.yaml:20:5:20:15:E3003:'Source' is a required property
+values.yaml:21:7:21:18:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be '/a/'.
+values.yaml:24:5:24:15:E3003:'Artifacts' is a required property
+values.yaml:24:5:24:15:E3003:'Environment' is a required property
+values.yaml:24:5:24:15:E3003:'Source' is a required property
+values.yaml:25:7:25:18:E3012:[{'Ref': 'R1'}] is not of type 'string'
+values.yaml:25:7:25:18:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be '/a/'.
+values.yaml:28:5:28:15:E3003:'Artifacts' is a required property
+values.yaml:28:5:28:15:E3003:'Environment' is a required property
+values.yaml:28:5:28:15:E3003:'Source' is a required property
+values.yaml:29:7:29:18:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be '/a/'.
+values.yaml:29:45:29:46:W1028:['Fn::If', 2] is not reachable. When setting condition 'C' to False from current status True
+values.yaml:32:5:32:15:E3003:'Artifacts' is a required property
+values.yaml:32:5:32:15:E3003:'Environment' is a required property
+values.yaml:32:5:32:15:E3003:'Source' is a required property
+values.yaml:33:21:33:24:E1020:['a'] is not one of ['R1', 'R2', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10', 'P11', 'P12', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+values.yaml:33:21:33:24:E1020:['a'] is not of type 'string'
+values.yaml:36:5:36:15:E3003:'Artifacts' is a required property
+values.yaml:36:5:36:15:E3003:'Environment' is a required property
+values.yaml:36:5:36:15:E3003:'Source' is a required property
+values.yaml:37:38:37:43:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be '/a/'.
+values.yaml:40:5:40:15:E3003:'Artifacts' is a required property
+values.yaml:40:5:40:15:E3003:'Environment' is a required property
+values.yaml:40:5:40:15:E3003:'Source' is a required property
+values.yaml:41:7:41:18:E3012:[{'Ref': 'R1'}, {'Fn::If': ['C', {'Ref': 'R1'}, 'x']}, {'Ref': 'AWS::NoValue'}] is not of type 'string'
+values.yaml:41:22:41:27:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be '/a/'.
+values.yaml:41:54:41:59:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be '/a/'.
+values.yaml:44:5:44:15:E3003:'Artifacts' is a required property
+values.yaml:44:5:44:15:E3003:'ServiceRole' is a required property
+values.yaml:44:5:44:15:E3003:'Environment' is a required property
+values.yaml:44:5:44:15:E3003:'Source' is a required property
+values.yaml:48:5:48:15:E3003:'Artifacts' is a required property
+values.yaml:48:5:48:15:E3003:'Environment' is a required property
+values.yaml:48:5:48:15:E3003:'Source' is a required property
+values.yaml:49:53:49:58:E1020:{'x': 1} is not one of ['R1', 'R2', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10', 'P11', 'P12', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+values.yaml:49:53:49:58:E1020:{'x': 1} is not of type 'string'
+values.yaml:52:5:52:15:E3003:'Artifacts' is a required property
+values.yaml:52:5:52:15:E3003:'Environment' is a required property
+values.yaml:52:5:52:15:E3003:'Source' is a required property
+values.yaml:53:37:53:52:E3012:[{'Ref': 'R1'}] is not of type 'string'
+values.yaml:53:39:53:44:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be '/a/'.
+values.yaml:56:5:56:15:E3003:'Artifacts' is a required property
+values.yaml:56:5:56:15:E3003:'Environment' is a required property
+values.yaml:56:5:56:15:E3003:'Source' is a required property
+values.yaml:57:55:57:60:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be '/a/'.
+values.yaml:57:97:57:102:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be '/a/'.
+values.yaml:57:69:57:92:W1028:['Fn::If', 2] is not reachable. When setting condition 'C' to False from current status True
+values.yaml:60:5:60:15:E3003:'Artifacts' is a required property
+values.yaml:60:5:60:15:E3003:'Environment' is a required property
+values.yaml:60:5:60:15:E3003:'Source' is a required property
+values.yaml:61:21:61:29:E1028:expected minimum item count: 3, found: 2

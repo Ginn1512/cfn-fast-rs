@@ -42,6 +42,14 @@ Cập nhật: 18/12/2026
 9. [ ] Ô Homepage của repo (đang trống) và dependabot cho Actions.
 
 ## Đã xong (mới nhất trên cùng)
+- 19/12: E3050 (CodeBuild `ServiceRole` là `Ref` tới IAM role có `Path` khác "/"). Trước: chỉ xét `Path` là chuỗi.
+  cfn-lint xét mọi giá trị "truthy" khác "/" (`if not iam_path` rồi `!= "/"`) và in bằng `str()` của Python: một hàm
+  (`{"Fn::Cidr": [...]}`: corpus/mut/005679.json), số, true, list. Nay giống vậy. Ca: tests/e3050 (17 giá trị `Path`,
+  YAML và JSON, 93 và 94 dòng, mã thoát 6). Cũng tìm `Ref` như `check_value`/`get_values` của cfn-lint: từng nhánh
+  `Fn::If` (lồng, dạng ngắn và dài, bỏ `Ref: AWS::NoValue`), từng phần tử list, và các lần cfn-lint sập ra E0002
+  (nhánh null: "'NoneType' object is not iterable"; Ref tới list hay mapping: "unhashable type"); hai nhánh `!Ref`
+  dạng ngắn rơi cùng một chỗ chỉ in một lần. values.yaml: 13 dòng E3050/E0002 của cfn-lint. Đột biến tăng thêm 1
+  dòng, thừa 0.
 - 19/12: E6102 (`Outputs/*/Export/Name` phải là chuỗi). Trước: giá trị có `Ref`/`Fn::GetAtt`/`Fn::Sub` ở đâu đó bên
   trong là im, kể cả khi bản thân nó là object hay list thường (`{"Fn::Join ": ...}` có dấu cách thừa:
   corpus/mut/000311.json). Nay chỉ im khi bản thân giá trị là một hàm của danh sách E6102 (FUNCTIONS trừ
