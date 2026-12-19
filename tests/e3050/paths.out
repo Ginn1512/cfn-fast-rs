@@ -1,0 +1,93 @@
+paths.yaml:5:7:5:31:E3530:'Statement' is a required property
+paths.yaml:6:7:6:11:E1024:{'Fn::Cidr': ['10.0.0.0/8', 999, 40]} is not of type 'string'
+paths.yaml:6:14:6:24:E1024:999 is greater than the maximum of 256
+paths.yaml:9:5:9:15:E3003:'Artifacts' is a required property
+paths.yaml:9:5:9:15:E3003:'Environment' is a required property
+paths.yaml:9:5:9:15:E3003:'Source' is a required property
+paths.yaml:10:21:10:26:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be '{'Fn::Cidr': ['10.0.0.0/8', 999, 40]}'.
+paths.yaml:14:7:14:31:E3530:'Statement' is a required property
+paths.yaml:18:5:18:15:E3003:'Artifacts' is a required property
+paths.yaml:18:5:18:15:E3003:'Environment' is a required property
+paths.yaml:18:5:18:15:E3003:'Source' is a required property
+paths.yaml:19:21:19:26:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be '/a/'.
+paths.yaml:23:7:23:31:E3530:'Statement' is a required property
+paths.yaml:27:5:27:15:E3003:'Artifacts' is a required property
+paths.yaml:27:5:27:15:E3003:'Environment' is a required property
+paths.yaml:27:5:27:15:E3003:'Source' is a required property
+paths.yaml:32:7:32:31:E3530:'Statement' is a required property
+paths.yaml:33:7:33:11:E3031:'' does not match '^(\\u002F)|(\\u002F[\\u0021-\\u007E]+\\u002F)$'
+paths.yaml:33:7:33:11:E3033:'' is shorter than 1
+paths.yaml:36:5:36:15:E3003:'Artifacts' is a required property
+paths.yaml:36:5:36:15:E3003:'Environment' is a required property
+paths.yaml:36:5:36:15:E3003:'Source' is a required property
+paths.yaml:41:7:41:31:E3530:'Statement' is a required property
+paths.yaml:42:7:42:11:E3031:'0' does not match '^(\\u002F)|(\\u002F[\\u0021-\\u007E]+\\u002F)$'
+paths.yaml:45:5:45:15:E3003:'Artifacts' is a required property
+paths.yaml:45:5:45:15:E3003:'Environment' is a required property
+paths.yaml:45:5:45:15:E3003:'Source' is a required property
+paths.yaml:50:7:50:31:E3530:'Statement' is a required property
+paths.yaml:51:7:51:11:E3031:'7' does not match '^(\\u002F)|(\\u002F[\\u0021-\\u007E]+\\u002F)$'
+paths.yaml:54:5:54:15:E3003:'Artifacts' is a required property
+paths.yaml:54:5:54:15:E3003:'Environment' is a required property
+paths.yaml:54:5:54:15:E3003:'Source' is a required property
+paths.yaml:55:21:55:26:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be '7'.
+paths.yaml:59:7:59:31:E3530:'Statement' is a required property
+paths.yaml:60:7:60:11:E3031:'1.5' does not match '^(\\u002F)|(\\u002F[\\u0021-\\u007E]+\\u002F)$'
+paths.yaml:63:5:63:15:E3003:'Artifacts' is a required property
+paths.yaml:63:5:63:15:E3003:'Environment' is a required property
+paths.yaml:63:5:63:15:E3003:'Source' is a required property
+paths.yaml:64:21:64:26:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be '1.5'.
+paths.yaml:68:7:68:31:E3530:'Statement' is a required property
+paths.yaml:69:7:69:11:E3031:'true' does not match '^(\\u002F)|(\\u002F[\\u0021-\\u007E]+\\u002F)$'
+paths.yaml:72:5:72:15:E3003:'Artifacts' is a required property
+paths.yaml:72:5:72:15:E3003:'Environment' is a required property
+paths.yaml:72:5:72:15:E3003:'Source' is a required property
+paths.yaml:73:21:73:26:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be 'True'.
+paths.yaml:77:7:77:31:E3530:'Statement' is a required property
+paths.yaml:78:7:78:11:E3031:'false' does not match '^(\\u002F)|(\\u002F[\\u0021-\\u007E]+\\u002F)$'
+paths.yaml:81:5:81:15:E3003:'Artifacts' is a required property
+paths.yaml:81:5:81:15:E3003:'Environment' is a required property
+paths.yaml:81:5:81:15:E3003:'Source' is a required property
+paths.yaml:86:7:86:31:E3530:'Statement' is a required property
+paths.yaml:87:7:87:11:E3012:[] is not of type 'string'
+paths.yaml:90:5:90:15:E3003:'Artifacts' is a required property
+paths.yaml:90:5:90:15:E3003:'Environment' is a required property
+paths.yaml:90:5:90:15:E3003:'Source' is a required property
+paths.yaml:95:7:95:31:E3530:'Statement' is a required property
+paths.yaml:96:7:96:11:E3012:['a'] is not of type 'string'
+paths.yaml:99:5:99:15:E3003:'Artifacts' is a required property
+paths.yaml:99:5:99:15:E3003:'Environment' is a required property
+paths.yaml:99:5:99:15:E3003:'Source' is a required property
+paths.yaml:100:21:100:26:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be '['a']'.
+paths.yaml:104:7:104:31:E3530:'Statement' is a required property
+paths.yaml:105:7:105:11:E3012:{} is not of type 'string'
+paths.yaml:108:5:108:15:E3003:'Artifacts' is a required property
+paths.yaml:108:5:108:15:E3003:'Environment' is a required property
+paths.yaml:108:5:108:15:E3003:'Source' is a required property
+paths.yaml:113:7:113:31:E3530:'Statement' is a required property
+paths.yaml:117:5:117:15:E3003:'Artifacts' is a required property
+paths.yaml:117:5:117:15:E3003:'Environment' is a required property
+paths.yaml:117:5:117:15:E3003:'Source' is a required property
+paths.yaml:122:7:122:31:E3530:'Statement' is a required property
+paths.yaml:123:14:123:23:W1020:'Fn::Sub' isn't needed because there are no variables
+paths.yaml:126:5:126:15:E3003:'Artifacts' is a required property
+paths.yaml:126:5:126:15:E3003:'Environment' is a required property
+paths.yaml:126:5:126:15:E3003:'Source' is a required property
+paths.yaml:127:21:127:26:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be '{'Fn::Sub': '/x/'}'.
+paths.yaml:131:7:131:31:E3530:'Statement' is a required property
+paths.yaml:132:7:132:11:E3031:'2020-01-01' does not match '^(\\u002F)|(\\u002F[\\u0021-\\u007E]+\\u002F)$'
+paths.yaml:135:5:135:15:E3003:'Artifacts' is a required property
+paths.yaml:135:5:135:15:E3003:'Environment' is a required property
+paths.yaml:135:5:135:15:E3003:'Source' is a required property
+paths.yaml:136:21:136:26:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be '2020-01-01'.
+paths.yaml:140:7:140:31:E3530:'Statement' is a required property
+paths.yaml:144:5:144:15:E3003:'Artifacts' is a required property
+paths.yaml:144:5:144:15:E3003:'Environment' is a required property
+paths.yaml:144:5:144:15:E3003:'Source' is a required property
+paths.yaml:145:21:145:26:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be '2020-01-01'.
+paths.yaml:149:7:149:31:E3530:'Statement' is a required property
+paths.yaml:150:7:150:11:E3031:'é/' does not match '^(\\u002F)|(\\u002F[\\u0021-\\u007E]+\\u002F)$'
+paths.yaml:153:5:153:15:E3003:'Artifacts' is a required property
+paths.yaml:153:5:153:15:E3003:'Environment' is a required property
+paths.yaml:153:5:153:15:E3003:'Source' is a required property
+paths.yaml:154:21:154:26:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be 'é/'.

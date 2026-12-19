@@ -780,10 +780,23 @@ fn e3050(t: &Node, out: &mut Vec<Finding>) {
             }
         };
         let Some((_, path)) = prop(p, "Path") else { continue };
-        let (Py::Str(_), Some(s)) = (py(path), sval(path)) else { continue };
-        if s.is_empty() || s == "/" {
+        // `if not iam_path: return` then `iam_path != "/"` and `'{}'.format(iam_path)`: any truthy value that is not
+        // "/", a function included (`{"Fn::Cidr": [...]}`, corpus/mut/005679.json), shown by Python's `str()`
+        let v = py(path);
+        let truthy = match &v {
+            Py::None => false,
+            Py::Bool(b) => *b,
+            Py::Int(i) => *i != 0,
+            Py::Float(f) => *f != 0.0,
+            Py::Str(s) => !s.is_empty(),
+            Py::List(l) => !l.is_empty(),
+            Py::Dict(d) => !d.is_empty(),
+            _ => true,
+        };
+        if !truthy || matches!(&v, Py::Str(s) if s == "/") {
             continue;
         }
+        let s = v.str();
         let at = [Step::Key(rk), Step::Key(name), Step::Key(pk), Step::Key(sk), Step::Key(refk)];
         out.push(found(t, "E3050", &at, format!("When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be '{s}'.")));
     }

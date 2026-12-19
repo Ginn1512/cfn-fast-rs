@@ -42,6 +42,10 @@ Cập nhật: 18/12/2026
 9. [ ] Ô Homepage của repo (đang trống) và dependabot cho Actions.
 
 ## Đã xong (mới nhất trên cùng)
+- 19/12: E3050 (CodeBuild `ServiceRole` là `Ref` tới IAM role có `Path` khác "/"). Trước: chỉ xét `Path` là chuỗi.
+  cfn-lint xét mọi giá trị "truthy" khác "/" (`if not iam_path` rồi `!= "/"`) và in bằng `str()` của Python: một hàm
+  (`{"Fn::Cidr": [...]}`: corpus/mut/005679.json), số, true, list. Nay giống vậy. Ca: tests/e3050 (17 giá trị `Path`,
+  YAML và JSON, 93 dòng và mã thoát của cfn-lint 1.63.0). Đột biến tăng thêm 1 dòng, thừa 0.
 - 19/12: `release-check.yml`: tải đúng tệp của một bản phát hành (cả bản nháp) về máy sạch của từng hệ: Linux x86 và
   ARM, Windows, macOS ARM và macOS Intel (macos-15-intel; trước nay chưa có gì chạy bản Intel). Kiểm SHA256SUMS,
   `--version` đúng số, một template hỏng như người mới viết (đầu ra và mã thoát giống cfn-lint, `--hints` có ghi chú

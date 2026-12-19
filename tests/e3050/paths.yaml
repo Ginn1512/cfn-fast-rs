@@ -1,0 +1,154 @@
+Resources:
+  R0:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: {}
+      Path: {"Fn::Cidr": ["10.0.0.0/8", 999, 40]}
+  P0:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      ServiceRole: {"Ref": "R0"}
+  R1:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: {}
+      Path: "/a/"
+  P1:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      ServiceRole: {"Ref": "R1"}
+  R2:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: {}
+      Path: "/"
+  P2:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      ServiceRole: {"Ref": "R2"}
+  R3:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: {}
+      Path: ""
+  P3:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      ServiceRole: {"Ref": "R3"}
+  R4:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: {}
+      Path: 0
+  P4:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      ServiceRole: {"Ref": "R4"}
+  R5:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: {}
+      Path: 7
+  P5:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      ServiceRole: {"Ref": "R5"}
+  R6:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: {}
+      Path: 1.5
+  P6:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      ServiceRole: {"Ref": "R6"}
+  R7:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: {}
+      Path: true
+  P7:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      ServiceRole: {"Ref": "R7"}
+  R8:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: {}
+      Path: false
+  P8:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      ServiceRole: {"Ref": "R8"}
+  R9:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: {}
+      Path: []
+  P9:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      ServiceRole: {"Ref": "R9"}
+  R10:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: {}
+      Path: ["a"]
+  P10:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      ServiceRole: {"Ref": "R10"}
+  R11:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: {}
+      Path: {}
+  P11:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      ServiceRole: {"Ref": "R11"}
+  R12:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: {}
+      Path: null
+  P12:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      ServiceRole: {"Ref": "R12"}
+  R13:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: {}
+      Path: {"Fn::Sub": "/x/"}
+  P13:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      ServiceRole: {"Ref": "R13"}
+  R14:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: {}
+      Path: "2020-01-01"
+  P14:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      ServiceRole: {"Ref": "R14"}
+  R15:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: {}
+      Path: 2020-01-01
+  P15:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      ServiceRole: {"Ref": "R15"}
+  R16:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument: {}
+      Path: "\u00e9/"
+  P16:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      ServiceRole: {"Ref": "R16"}

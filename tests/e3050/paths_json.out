@@ -1,0 +1,94 @@
+paths.json:6:5:6:31:E3530:'Statement' is a required property
+paths.json:7:5:7:11:E1024:{'Fn::Cidr': ['10.0.0.0/8', 999, 40]} is not of type 'string'
+paths.json:8:6:8:16:E1024:999 is greater than the maximum of 256
+paths.json:18:4:18:16:E3003:'Artifacts' is a required property
+paths.json:18:4:18:16:E3003:'Environment' is a required property
+paths.json:18:4:18:16:E3003:'Source' is a required property
+paths.json:20:6:20:11:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be '{'Fn::Cidr': ['10.0.0.0/8', 999, 40]}'.
+paths.json:27:5:27:31:E3530:'Statement' is a required property
+paths.json:33:4:33:16:E3003:'Artifacts' is a required property
+paths.json:33:4:33:16:E3003:'Environment' is a required property
+paths.json:33:4:33:16:E3003:'Source' is a required property
+paths.json:35:6:35:11:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be '/a/'.
+paths.json:42:5:42:31:E3530:'Statement' is a required property
+paths.json:48:4:48:16:E3003:'Artifacts' is a required property
+paths.json:48:4:48:16:E3003:'Environment' is a required property
+paths.json:48:4:48:16:E3003:'Source' is a required property
+paths.json:57:5:57:31:E3530:'Statement' is a required property
+paths.json:58:5:58:11:E3031:'' does not match '^(\\u002F)|(\\u002F[\\u0021-\\u007E]+\\u002F)$'
+paths.json:58:5:58:11:E3033:'' is shorter than 1
+paths.json:63:4:63:16:E3003:'Artifacts' is a required property
+paths.json:63:4:63:16:E3003:'Environment' is a required property
+paths.json:63:4:63:16:E3003:'Source' is a required property
+paths.json:72:5:72:31:E3530:'Statement' is a required property
+paths.json:73:5:73:11:E3031:'0' does not match '^(\\u002F)|(\\u002F[\\u0021-\\u007E]+\\u002F)$'
+paths.json:78:4:78:16:E3003:'Artifacts' is a required property
+paths.json:78:4:78:16:E3003:'Environment' is a required property
+paths.json:78:4:78:16:E3003:'Source' is a required property
+paths.json:87:5:87:31:E3530:'Statement' is a required property
+paths.json:88:5:88:11:E3031:'7' does not match '^(\\u002F)|(\\u002F[\\u0021-\\u007E]+\\u002F)$'
+paths.json:93:4:93:16:E3003:'Artifacts' is a required property
+paths.json:93:4:93:16:E3003:'Environment' is a required property
+paths.json:93:4:93:16:E3003:'Source' is a required property
+paths.json:95:6:95:11:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be '7'.
+paths.json:102:5:102:31:E3530:'Statement' is a required property
+paths.json:103:5:103:11:E3031:'1.5' does not match '^(\\u002F)|(\\u002F[\\u0021-\\u007E]+\\u002F)$'
+paths.json:108:4:108:16:E3003:'Artifacts' is a required property
+paths.json:108:4:108:16:E3003:'Environment' is a required property
+paths.json:108:4:108:16:E3003:'Source' is a required property
+paths.json:110:6:110:11:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be '1.5'.
+paths.json:117:5:117:31:E3530:'Statement' is a required property
+paths.json:118:5:118:11:E3031:'true' does not match '^(\\u002F)|(\\u002F[\\u0021-\\u007E]+\\u002F)$'
+paths.json:123:4:123:16:E3003:'Artifacts' is a required property
+paths.json:123:4:123:16:E3003:'Environment' is a required property
+paths.json:123:4:123:16:E3003:'Source' is a required property
+paths.json:125:6:125:11:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be 'True'.
+paths.json:132:5:132:31:E3530:'Statement' is a required property
+paths.json:133:5:133:11:E3031:'false' does not match '^(\\u002F)|(\\u002F[\\u0021-\\u007E]+\\u002F)$'
+paths.json:138:4:138:16:E3003:'Artifacts' is a required property
+paths.json:138:4:138:16:E3003:'Environment' is a required property
+paths.json:138:4:138:16:E3003:'Source' is a required property
+paths.json:147:5:147:31:E3530:'Statement' is a required property
+paths.json:148:5:148:11:E3012:[] is not of type 'string'
+paths.json:153:4:153:16:E3003:'Artifacts' is a required property
+paths.json:153:4:153:16:E3003:'Environment' is a required property
+paths.json:153:4:153:16:E3003:'Source' is a required property
+paths.json:162:5:162:31:E3530:'Statement' is a required property
+paths.json:163:5:163:11:E3012:['a'] is not of type 'string'
+paths.json:170:4:170:16:E3003:'Artifacts' is a required property
+paths.json:170:4:170:16:E3003:'Environment' is a required property
+paths.json:170:4:170:16:E3003:'Source' is a required property
+paths.json:172:6:172:11:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be '['a']'.
+paths.json:179:5:179:31:E3530:'Statement' is a required property
+paths.json:180:5:180:11:E3012:{} is not of type 'string'
+paths.json:185:4:185:16:E3003:'Artifacts' is a required property
+paths.json:185:4:185:16:E3003:'Environment' is a required property
+paths.json:185:4:185:16:E3003:'Source' is a required property
+paths.json:194:5:194:31:E3530:'Statement' is a required property
+paths.json:200:4:200:16:E3003:'Artifacts' is a required property
+paths.json:200:4:200:16:E3003:'Environment' is a required property
+paths.json:200:4:200:16:E3003:'Source' is a required property
+paths.json:209:5:209:31:E3530:'Statement' is a required property
+paths.json:211:6:211:15:W1020:'Fn::Sub' isn't needed because there are no variables
+paths.json:217:4:217:16:E3003:'Artifacts' is a required property
+paths.json:217:4:217:16:E3003:'Environment' is a required property
+paths.json:217:4:217:16:E3003:'Source' is a required property
+paths.json:219:6:219:11:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be '{'Fn::Sub': '/x/'}'.
+paths.json:226:5:226:31:E3530:'Statement' is a required property
+paths.json:227:5:227:11:E3031:'2020-01-01' does not match '^(\\u002F)|(\\u002F[\\u0021-\\u007E]+\\u002F)$'
+paths.json:232:4:232:16:E3003:'Artifacts' is a required property
+paths.json:232:4:232:16:E3003:'Environment' is a required property
+paths.json:232:4:232:16:E3003:'Source' is a required property
+paths.json:234:6:234:11:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be '2020-01-01'.
+paths.json:241:5:241:31:E3530:'Statement' is a required property
+paths.json:242:5:242:11:E3031:'2020-01-01' does not match '^(\\u002F)|(\\u002F[\\u0021-\\u007E]+\\u002F)$'
+paths.json:247:4:247:16:E3003:'Artifacts' is a required property
+paths.json:247:4:247:16:E3003:'Environment' is a required property
+paths.json:247:4:247:16:E3003:'Source' is a required property
+paths.json:249:6:249:11:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be '2020-01-01'.
+paths.json:256:5:256:31:E3530:'Statement' is a required property
+paths.json:257:5:257:11:E3031:'é/' does not match '^(\\u002F)|(\\u002F[\\u0021-\\u007E]+\\u002F)$'
+paths.json:262:4:262:16:E3003:'Artifacts' is a required property
+paths.json:262:4:262:16:E3003:'Environment' is a required property
+paths.json:262:4:262:16:E3003:'Source' is a required property
+paths.json:264:6:264:11:E3050:When using a Ref to IAM resource the Path must be '/'.  Switch to GetAtt if the Path has to be 'é/'.
