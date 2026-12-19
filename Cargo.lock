@@ -14,7 +14,7 @@ dependencies = [
 
 [[package]]
 name = "cfn-fast-rs"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "libyaml-safer",
  "mimalloc",

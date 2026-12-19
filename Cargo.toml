@@ -1,6 +1,6 @@
 [package]
 name = "cfn-fast-rs"
-version = "0.2.2"
+version = "0.2.3"
 edition = "2024"
 description = "Fast CloudFormation linter in Rust with cfn-lint compatible output"
 license = "MIT"
