@@ -1,0 +1,5 @@
+plain.yaml:8:7:8:11:E6102:{'Fn::Join ': [':', ['a', 'b']]} is not of type 'string'
+plain.yaml:12:7:12:11:E6102:{'Foo': 'bar'} is not of type 'string'
+plain.yaml:16:7:16:11:E6102:['a'] is not of type 'string'
+plain.yaml:22:5:22:10:E6101:{'Foo': 'bar'} is not of type 'string'
+plain.yaml:26:7:26:11:E6102:{'Fn::Join': [':', ['a', 'b']], 'Extra': 1} is not of type 'string'

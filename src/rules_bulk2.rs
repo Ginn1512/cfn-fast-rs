@@ -47,7 +47,8 @@ fn type_schema(t: &str) -> Json {
     Json::Obj(vec![("type".to_string(), Json::Str(t.to_string()))])
 }
 
-/// The value holds a `Ref`, `Fn::GetAtt` or `Fn::Sub` somewhere (E6102 validates with no resources: not ported, silent).
+/// The value holds a `Ref`, `Fn::GetAtt` or `Fn::Sub` somewhere (E6102 validates a function with no resources: not
+/// ported, silent).
 fn has_ref(n: &Node) -> bool {
     n.entries().iter().any(|(k, v)| matches!(py(k), Py::Str(s) if s == "Ref" || s == "Fn::GetAtt" || s == "Fn::Sub") || has_ref(v)) || n.items().iter().any(has_ref)
 }
@@ -138,9 +139,14 @@ pub fn validate<'t>(custom: &str, id: &'static str, schema: &Json, inst: Inst<'t
         // a rule function (`Fn::EachMemberEquals`...): cfn-rs has no validator for them, silent rather than guessed
         "boolean" if matches!(inst.node.entries(), [(f, _)] if matches!(py(f), Py::Str(s) if RULE_FUNCTIONS.contains(&&*s))) => Vec::new(),
         "boolean" => iter(&type_schema("boolean"), inst, &Ctx { functions: RULE_FUNCTIONS.to_vec(), add_cfn_lint_keyword: false, ..outer.clone() }),
-        "E6102" if has_ref(inst.node) => Vec::new(),
+        // only a function can resolve: an object or a list that is no function fails `type` whatever it holds
+        // (`{"Fn::Join ": [...]}` with a trailing space, corpus/mut/000311.json; tests/e6102)
         "E6102" => {
-            let functions = crate::schema::FUNCTIONS.iter().copied().filter(|f| *f != "Fn::GetStackOutput").collect();
+            let functions: Vec<&str> = crate::schema::FUNCTIONS.iter().copied().filter(|f| *f != "Fn::GetStackOutput").collect();
+            let is_fn = matches!(inst.node.entries(), [(k, _)] if matches!(py(k), Py::Str(s) if functions.contains(&&*s)));
+            if is_fn && has_ref(inst.node) {
+                return Vec::new();
+            }
             iter(&type_schema("string"), inst, &Ctx { functions, ..outer.clone() })
         }
         "E3724" => {

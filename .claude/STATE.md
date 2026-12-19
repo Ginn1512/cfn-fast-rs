@@ -50,6 +50,22 @@ Cập nhật: 18/12/2026
   (nhánh null: "'NoneType' object is not iterable"; Ref tới list hay mapping: "unhashable type"); hai nhánh `!Ref`
   dạng ngắn rơi cùng một chỗ chỉ in một lần. values.yaml: 13 dòng E3050/E0002 của cfn-lint. Đột biến tăng thêm 1
   dòng, thừa 0.
+- 19/12: E6102 (`Outputs/*/Export/Name` phải là chuỗi). Trước: giá trị có `Ref`/`Fn::GetAtt`/`Fn::Sub` ở đâu đó bên
+  trong là im, kể cả khi bản thân nó là object hay list thường (`{"Fn::Join ": ...}` có dấu cách thừa:
+  corpus/mut/000311.json). Nay chỉ im khi bản thân giá trị là một hàm của danh sách E6102 (FUNCTIONS trừ
+  Fn::GetStackOutput; hàm điều kiện cũng là object thường ở đây), vì cfn-lint kiểm hàm đó với danh sách tài nguyên
+  rỗng: chưa theo. Object hay list khác ra "is not of type 'string'" như cfn-lint. Ca: tests/e6102 (3 tệp, 13 dòng
+  và mã thoát của cfn-lint 1.63.0). Đột biến 1972 → 1973/1976, thừa 0. Còn sót (đã ghi bằng cfn-lint, /tmp, chưa vào test): hàm trong
+  Export Name cfn-lint kiểm với chỉ tham số giả (Ref tới tài nguyên ra E1020, GetAtt ra E1010 "not one of []",
+  nhánh Fn::If là object ra E6102).
+- 19/12: `Ref` lồng trong `Ref` (`{"Ref": {"Ref": "X"}}`, lỗi gõ khi sửa Ref tới biến vòng lặp). Trước: có
+  AWS::LanguageExtensions thì cfnrs im (bỏ sót E1020 trên tên bên trong, kể cả trong Fn::ForEach: corpus/mut/007941.json);
+  `{"Ref": {"Ref": null}}` thiếu dòng "{} is not one of". Nay: có LanguageExtensions thì theo `then` của ref.json, chỉ
+  với Ref bên trong (hàm khác bên trong vẫn im); Ref null bên trong ra cả hai lỗi trên khoá ngoài như cfn-lint (có
+  Modules thì chỉ lỗi kiểu, như ref_value). Ca: tests/ref_in_ref (6 tệp, YAML và JSON; Ref lồng làm đối số của
+  Fn::Join, FindInMap, Sub, Select, Base64, If; Ref tới biến vòng lặp trong ForEach). Còn sót: Ref lồng làm đối số đầu
+  của Fn::GetAtt (cfn-lint báo tên, cfnrs chưa). Đột biến 1972 → 1973/1976, thừa 0; 316 mẫu AWS và
+  103 tệp có LanguageExtensions (mẫu AWS + corpus) giống hệt, trừ một tệp cfn-lint tự sập (E0002).
 - 19/12: `release-check.yml`: tải đúng tệp của một bản phát hành (cả bản nháp) về máy sạch của từng hệ: Linux x86 và
   ARM, Windows, macOS ARM và macOS Intel (macos-15-intel; trước nay chưa có gì chạy bản Intel). Kiểm SHA256SUMS,
   `--version` đúng số, một template hỏng như người mới viết (đầu ra và mã thoát giống cfn-lint, `--hints` có ghi chú

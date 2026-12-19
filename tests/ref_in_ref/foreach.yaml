@@ -1,0 +1,14 @@
+Transform: AWS::LanguageExtensions
+Resources:
+  Fn::ForEach::Qs:
+    - N
+    - [A, B]
+    - Q${N}:
+        Type: AWS::SQS::Queue
+        Properties:
+          QueueName: {"Ref": {"Ref": "Nope"}}
+          DelaySeconds: {"Ref": "Nope4"}
+  R:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: {"Ref": {"Ref": "Nope5"}}
