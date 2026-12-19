@@ -46,8 +46,12 @@ Cập nhật: 18/12/2026
   ARM, Windows, macOS ARM và macOS Intel (macos-15-intel; trước nay chưa có gì chạy bản Intel). Kiểm SHA256SUMS,
   `--version` đúng số, một template hỏng như người mới viết (đầu ra và mã thoát giống cfn-lint, `--hints` có ghi chú
   YAML), rồi compare.py text và json với cfn-lint 1.63.0 cài bằng pip trên chính máy đó. release.yml gọi nó sau khi tạo
-  bản nháp; sửa tệp này trong PR thì nó kiểm bản mới nhất. Chỉ dùng REST (releases/tags/<tag> không thấy bản nháp).
-  Chạy thử các bước trên máy này với bản nháp v0.2.2 (bản Linux x86): đều qua, 1110/1110 cả text và json.
+  bản nháp, và ghi kết quả lên đầu ghi chú của bản nháp (đỏ thì "DO NOT PUBLISH"), chỗ anh bấm Publish. PR sửa tệp
+  này, release.yml, compare.py hay src/hints.rs thì nó kiểm bản mới nhất. Khoá ghi chỉ nằm ở job tải tệp và job ghi
+  kết quả (chỉ chạy gh); job chạy pip và binary chỉ có quyền đọc, checkout không giữ khoá. Chỉ dùng REST
+  (releases/tags/<tag> không thấy bản nháp). Chạy thử các bước trên máy này với bản nháp v0.2.2: tải 5 tệp, SHA khớp cả
+  5, bản Linux x86 qua mọi bước, 1110/1110 cả text và json. Còn hở: retry.yml không chạy lại máy chưa được cấp nếu một
+  máy khác đã đỏ thật (giữ luật mỗi job chạy lại tối đa một lần); khi đó chạy lại tay "Run workflow".
 - 18/12: bản Linux tĩnh (musl) đỡ tốn bộ nhớ. Tải bản nháp v0.2.2 về chạy 316 mẫu AWS: giống hệt cfn-lint nhưng đỉnh
   bộ nhớ 92,7 MB, bản glibc 32,6 MB. Nguyên nhân: mimalloc (chỉ dùng trên musl) mặc định commit trước cả arena trên Linux
   và giữ suốt lượt chạy; thử bằng biến môi trường: MIMALLOC_ARENA_EAGER_COMMIT=0 còn 37,3 MB, nhanh như cũ

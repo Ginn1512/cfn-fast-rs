@@ -1,8 +1,9 @@
 name: release-check
-# Uses a release's own files the way a newcomer does, each on a fresh machine of its system: download the binary and
-# SHA256SUMS, check the sum, run it, lint a broken template with and without --hints, then compare every fixture with
-# cfn-lint 1.63.0 installed by pip on the same machine. Works on a draft too, so the files are checked before anyone
-# presses Publish. release.yml calls it after it makes the draft; "Run workflow" checks any release again.
+# Uses a release's own files the way a newcomer does, each on a fresh machine of its system: the binary and
+# SHA256SUMS, the sum, the version, a broken template with and without --hints against cfn-lint, then every fixture
+# compared with cfn-lint 1.63.0 installed by pip on the same machine. Works on a draft too, so the files are checked
+# before anyone presses Publish: release.yml calls it after it makes the draft, and the verdict is written at the top
+# of the draft's notes, where Publish is pressed. "Run workflow" checks any release again.
 on:
   workflow_dispatch:
     inputs:
@@ -14,14 +15,62 @@ on:
       tag:
         type: string
         required: true
-  # a change to this file checks the newest release, draft included, before it reaches main
+  # a change to what this check runs checks the newest release, draft included, before it reaches main
   pull_request:
-    paths: [.github/workflows/release-check.yml]
+    paths:
+      - .github/workflows/release-check.yml
+      - .github/workflows/release.yml
+      - scripts/compare.py
+      - src/hints.rs
 permissions:
-  # a draft release is listed only to a token that can write contents
-  contents: write
+  contents: read
 jobs:
+  fetch:
+    # the only job with a token that can see a draft; it runs gh and nothing else, so no package or binary under test
+    # ever runs next to that token
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.which.outputs.tag }}
+      id: ${{ steps.which.outputs.id }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Which release
+        id: which
+        run: |
+          [ -n "$TAG" ] || TAG=$(gh api "repos/$REPO/releases?per_page=1" --jq '.[0].tag_name')
+          [[ "$TAG" =~ ^v?[0-9A-Za-z.+-]+$ ]] || { echo "::error::'$TAG' is not a version"; exit 1; }
+          export TAG
+          # releases/tags/<tag> does not list a draft: find it by name among the newest; a draft being replaced by a
+          # re-run of release.yml is missing for a moment, so look twice
+          for try in 1 2; do
+            id=$(gh api "repos/$REPO/releases?per_page=30" --jq '[.[] | select(.tag_name == env.TAG)][0].id')
+            [ -n "$id" ] && [ "$id" != null ] && break
+            sleep 60
+          done
+          [ -n "$id" ] && [ "$id" != null ] || { echo "::error::no release named $TAG"; exit 1; }
+          echo "checking $TAG (release $id, draft: $(gh api "repos/$REPO/releases/$id" --jq .draft))" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+      - name: Download every file of it
+        env:
+          ID: ${{ steps.which.outputs.id }}
+        run: |
+          mkdir dl
+          gh api "repos/$REPO/releases/$ID/assets?per_page=100" --jq '.[] | "\(.url) \(.name)"' |
+            while read -r url name; do gh api -H "Accept: application/octet-stream" "$url" > "dl/$name"; done
+          ls -l dl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-files
+          path: dl/
   check:
+    needs: fetch
     strategy:
       fail-fast: false
       matrix:
@@ -38,40 +87,28 @@ jobs:
       run:
         shell: bash
     env:
-      TAG: ${{ inputs.tag }}
+      TAG: ${{ needs.fetch.outputs.tag }}
       ASSET: ${{ matrix.asset }}
-      GH_TOKEN: ${{ github.token }}
     steps:
-      # the fixtures and scripts/compare.py only; the binary under test is the downloaded file
+      # the fixtures and scripts/compare.py only; the binary under test is the release's file
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
       - run: pip install cfn-lint==1.63.0
-      - name: Which release
-        run: |
-          [ -n "$TAG" ] || TAG=$(gh api "repos/${{ github.repository }}/releases?per_page=1" --jq '.[0].tag_name')
-          echo "TAG=$TAG" >> "$GITHUB_ENV"
-          echo "checking $TAG"
-      - name: Download the binary and SHA256SUMS
-        # REST only: releases/tags/<tag> does not list a draft, so find it by name among the newest releases
-        run: |
-          repo="${{ github.repository }}"
-          id=$(gh api "repos/$repo/releases?per_page=30" --jq "[.[] | select(.tag_name == \"$TAG\")][0].id")
-          [ -n "$id" ] && [ "$id" != null ] || { echo "::error::no release named $TAG"; exit 1; }
-          mkdir dl
-          for name in "$ASSET" SHA256SUMS; do
-            url=$(gh api "repos/$repo/releases/$id/assets?per_page=100" --jq ".[] | select(.name == \"$name\") | .url")
-            [ -n "$url" ] || { echo "::error::$TAG has no $name"; exit 1; }
-            gh api -H "Accept: application/octet-stream" "$url" > "dl/$name"
-          done
-          ls -l dl
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-files
+          path: dl
       - name: Check the sum
         working-directory: dl
         run: |
-          [ "$(grep -c "  $ASSET\$" SHA256SUMS)" = 1 ] || { echo "::error::$ASSET is not listed once in SHA256SUMS"; exit 1; }
+          awk -v a="$ASSET" '$2 == a' SHA256SUMS > mine
+          [ "$(wc -l < mine)" -eq 1 ] || { echo "::error::$ASSET is not listed once in SHA256SUMS"; exit 1; }
           if command -v sha256sum >/dev/null; then sum=sha256sum; else sum="shasum -a 256"; fi
-          grep "  $ASSET\$" SHA256SUMS | $sum -c
+          $sum -c mine
       - name: Run it
         run: |
           chmod +x "dl/$ASSET"
@@ -93,7 +130,6 @@ jobs:
       - name: Every fixture against cfn-lint
         run: |
           set +e
-          start=$(python -c 'import time; print(time.time())')
           python scripts/compare.py "dl/$ASSET" > compare.txt; code=$?
           python scripts/compare.py "dl/$ASSET" --json > compare-json.txt; json=$?
           cat compare.txt compare-json.txt
@@ -103,6 +139,40 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           exit $(( code | json ))
       - name: Speed on all fixtures in one run
-        if: ${{ !cancelled() }}
         run: |
-          python -c "import subprocess,sys,time; t=time.time(); subprocess.run([sys.argv[1], '-f', 'parseable', '--', 'corpus/templates/**/*.yaml'], capture_output=True); print(f'fixtures: {time.time() - t:.2f} s')" "dl/$ASSET" | tee -a "$GITHUB_STEP_SUMMARY"
+          python - "dl/$ASSET" <<'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
+          import subprocess, sys, time
+          t = time.time()
+          r = subprocess.run([sys.argv[1], "-f", "parseable", "--", "corpus/templates/**/*.yaml"], capture_output=True)
+          # 0 to 30 is cfn-lint's bitmask of what was found; anything else (a crash, a signal) is a broken binary
+          print(f"{sys.argv[1]}: all fixtures in {time.time() - t:.2f} s, exit {r.returncode}")
+          sys.exit(0 if 0 <= r.returncode <= 30 else 1)
+          EOF
+  verdict:
+    # write the result at the top of the draft's notes, which is what the Publish button sits under
+    needs: [fetch, check]
+    if: ${{ always() && needs.fetch.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      ID: ${{ needs.fetch.outputs.id }}
+      RESULT: ${{ needs.check.result }}
+      RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Mark the draft
+        run: |
+          [ "$(gh api "repos/$REPO/releases/$ID" --jq .draft)" = true ] || { echo "published already: notes left as they are"; exit 0; }
+          # an earlier verdict and the blank line after it give way to this one
+          gh api "repos/$REPO/releases/$ID" --jq .body | grep -v '^> release-check:' | sed '/./,$!d' > body.txt || true
+          if [ "$RESULT" = success ]; then
+            line="> release-check: all five files were downloaded and used on their own systems, same output as cfn-lint: $RUN"
+          else
+            line="> release-check: $RESULT, DO NOT PUBLISH this draft until a new run is green: $RUN"
+          fi
+          { echo "$line"; echo; cat body.txt; } > new.txt
+          gh api -X PATCH "repos/$REPO/releases/$ID" -F body=@new.txt --jq .id > /dev/null
+          echo "$line" >> "$GITHUB_STEP_SUMMARY"
