@@ -246,7 +246,7 @@ fn e3026_one(res: &Node, conds: Option<&Node>, name: &Node, r: &Node, props: &No
             None => return None,
         }
     }
-    let res_cond = get(r, "Condition").filter(|c| matches!(py(c), Py::Str(_))).and_then(sval);
+    let res_cond = get(r, "Condition").filter(|c| matches!(py(c), Py::Str(_))).and_then(sval).filter(|c| !c.is_empty());
     for (steps, x) in refs {
         let x = match x {
             Ok(x) => x,
@@ -421,7 +421,7 @@ fn plain(n: &Node) -> bool {
 /// whose `AttributeName` is not a string (the rule returns there), then `KeySchema`, then each index and its own
 /// `KeySchema`. `get_value_from_scenario` rebuilds the top lists and the lists in them as plain `list`s; the
 /// `KeySchema` of an index is the node as written.
-fn e3039_raise(defs: &[&Node], keys: Option<&Node>, idx: &[Option<&Node>], name_of: impl Fn(&Node) -> Option<String>) -> Option<&'static str> {
+fn e3039_raise(defs: &[&Node], keys: Option<&Node>, idx: &[Option<&Node>], vector: Option<&Node>, name_of: impl Fn(&Node) -> Option<String>) -> Option<&'static str> {
     let top = |n: &Node| if n.is_seq() { "list" } else { crate::rules_solo::type_name(n) };
     for d in defs {
         if !d.is_map() {
@@ -441,7 +441,25 @@ fn e3039_raise(defs: &[&Node], keys: Option<&Node>, idx: &[Option<&Node>], name_
             return Some(crate::rules_solo::type_name(k));
         }
     }
+    // cfn-lint 1.64: a vector index that is a mapping reads its `SearchSchema` (one that is not a mapping is skipped)
+    for i in vector.into_iter().flat_map(|v| v.items()).filter(|i| i.is_map()) {
+        let ss = i.entries().iter().rev().find(|(x, _)| sval(x) == Some("SearchSchema")).map(|(_, v)| v).filter(|v| v.is_seq());
+        if let Some(k) = ss.into_iter().flat_map(|k| k.items()).find(|k| !k.is_map()) {
+            return Some(crate::rules_solo::type_name(k));
+        }
+    }
     None
+}
+
+/// The `SearchSchema` items of the vector indexes that are mappings (cfn-lint 1.64 `_get_vector_index_attributes`).
+fn search_schemas(vector: Option<&Node>) -> Vec<Node> {
+    let mut out = Vec::new();
+    for i in vector.into_iter().flat_map(|v| v.items()).filter(|i| i.is_map()) {
+        if let Some(ss) = i.entries().iter().rev().find(|(x, _)| sval(x) == Some("SearchSchema")).map(|(_, v)| v).filter(|v| v.is_seq()) {
+            out.extend(ss.items().iter().cloned());
+        }
+    }
+    out
 }
 
 /// E3039 `AttributeMismatch`: the names in `AttributeDefinitions` against those of every `KeySchema` of a DynamoDB
@@ -462,7 +480,7 @@ fn e3039(t: &Node, out: &mut Vec<Finding>) {
         fn items(v: Option<&Node>) -> Vec<&Node> {
             v.map(|v| v.items().iter().collect()).unwrap_or_default()
         }
-        let keys4 = ["AttributeDefinitions", "KeySchema", "GlobalSecondaryIndexes", "LocalSecondaryIndexes"];
+        let keys4 = ["AttributeDefinitions", "KeySchema", "GlobalSecondaryIndexes", "LocalSecondaryIndexes", "VectorIndexes"];
         let vals: Vec<Option<&Node>> = keys4.iter().map(|k| get(props, k)).collect();
         if vals.iter().flatten().any(|v| !plain(v)) {
             e3039_scenarios(t, name, pk, &vals, &keys4, out);
@@ -474,7 +492,7 @@ fn e3039(t: &Node, out: &mut Vec<Finding>) {
         let name_of = |n: &Node| get(n, "AttributeName").filter(|a| matches!(py(a), Py::Str(_))).and_then(sval).map(str::to_string);
         let mut attributes = std::collections::BTreeSet::new();
         let defs = items(vals[0]);
-        if let Some(ty) = e3039_raise(&defs, vals[1], &vals[2..], name_of) {
+        if let Some(ty) = e3039_raise(&defs, vals[1], &vals[2..4], vals[4], name_of) {
             let e = crate::rules_solo::raised("E3039", format!("'{ty}' object has no attribute 'get'"));
             if !out.iter().any(|f| f.rule == "E0002" && f.message == e.message) {
                 out.push(e); // cfn-lint keeps one of equal matches
@@ -503,6 +521,8 @@ fn e3039(t: &Node, out: &mut Vec<Finding>) {
                 }
             }
         }
+        let vector = search_schemas(vals[4]);
+        schemas.extend(vector.iter());
         if !ok || schemas.iter().any(|s| !s.is_map()) {
             continue;
         }
@@ -542,7 +562,7 @@ fn e3039_scenarios(t: &Node, name: &Node, pk: &Node, vals: &[Option<&Node>], key
         // an item that is not a mapping raises in `check_property_set`: the resource's matches go, E0002 stays
         // (Linux lot 3022 lo/001402: `KeySchema: ["a"]` beside an `Fn::If`)
         let defs: Vec<&Node> = lists[0].map(|v| v.items().iter().collect()).unwrap_or_default();
-        if let Some(ty) = e3039_raise(&defs, lists[1], &lists[2..], name_of) {
+        if let Some(ty) = e3039_raise(&defs, lists[1], &lists[2..4], lists[4], name_of) {
             let e = crate::rules_solo::raised("E3039", format!("'{ty}' object has no attribute 'get'"));
             if !out.iter().any(|f| f.rule == "E0002" && f.message == e.message) {
                 out.push(e);
@@ -579,6 +599,7 @@ fn e3039_scenarios(t: &Node, name: &Node, pk: &Node, vals: &[Option<&Node>], key
                 Some(_) => {}
             }
         }
+        schemas.extend(search_schemas(lists[4]));
         if schemas.iter().any(|s| !s.is_map()) {
             return;
         }

@@ -1,9 +1,9 @@
 # Trạng thái CFN-Fast-RS (sửa trong cùng PR với mọi việc)
 
-Cập nhật: 18/12/2026
+Cập nhật: 19/12/2026
 
 ## Đang ở đâu
-- main: 0.2.1. Bám cfn-lint 1.63.0, bản mới nhất trên PyPI ngày 15/12.
+- main: 0.2.1. Bám cfn-lint 1.64.0 (ra 17/12, nhánh claude/cfn-lint-1.64); 1.63.0 trước đó.
 - Đã Publish: v0.1.0, v0.1.1, v0.2.0, v0.2.1 (anh Publish 18:50 ngày 15/12).
 - Sổ lưu: 333 luật, 317 có bằng chứng, 1 chỉ qua kiểm đột biến (E3064), 15 chưa có ca gốc. extra 0.
 - Cargo.toml: 0.2.2 (chưa Publish). Có `include`: gói crates.io 92 tệp, 1,6 MiB nén, `cargo publish --dry-run` qua.
@@ -32,6 +32,14 @@ Cập nhật: 18/12/2026
 1. [x] crates.io và PyPI: `include`, pyproject.toml (maturin, bindings bin), publish.yml (18/12).
 2. [ ] Soạn sẵn chữ Marketplace và trang crates.io (mô tả, từ khoá) để anh dán.
 3. [ ] Đo lại và sửa nháp ra mắt theo số 1.63.0; thêm dòng template 1 MB vào README (anh chốt 12/12).
+4a. [x] Theo cfn-lint 1.64.0 (19/12): đáp án ghi lại bằng 1.64, dữ liệu nạp lại (2002 loại tài nguyên, 115 luật
+       schema), port từng thay đổi: bộ giải điều kiện (FindInMap, hai Ref so nhau, giới hạn 128 kịch bản,
+       true/false), Condition rỗng, E3004 viết lại (mọi cạnh của vòng xảy ra được, theo vùng), luật tự viết,
+       E2015 so số Decimal, E3019 DataZone, E3039 VectorIndexes, E3064, E3695/E3704 hạ chữ Engine, E3051
+       ChangeCalendar, E1029 thân API Gateway, E3601 States Fn::If, định dạng mạng non-strict, ngôn ngữ mở rộng
+       (Fn::Join/Fn::Split, số, chuỗi rỗng), E3514. Sổ lưu với 1.64: 1502/1502, 2614/2614, 458/458 mẫu thật,
+       1985/1985 đột biến, thừa 0; 316 tệp AWS y hệt từng byte (1266 dòng); compare 1107/1107 cả văn bản lẫn
+       json; E3004 khớp trên 300 mẫu ngẫu nhiên × 2 bộ vùng. Còn: lô đột biến lớn với 1.64 chưa chạy.
 4. [ ] Workflow hằng ngày: thấy cfn-lint mới trên PyPI thì mở issue và chạy so.
 5. [ ] Bằng chứng 1.63.0: chạy tiếp đột biến (đích 1,67 triệu như 1.61.0), xong các lô PC/Oracle,
        tìm ca cho E3716, E3732, E3733, E6103, W1019.

@@ -294,6 +294,25 @@ fn build_scenarios(pins: &[(String, bool)], free: &[String], names: &Names) -> O
     if pins.iter().map(|p| &p.0).chain(free).any(|n| !names.0.contains(n)) {
         return Some(Vec::new());
     }
+    // cfn-lint 1.64: past the 128 scenarios, a condition that can only have one value (with the pins) is fixed first
+    let mut fixed: Pins = Vec::new();
+    let mut free: Vec<String> = free.to_vec();
+    if free.len() > 7 {
+        let mut left = Vec::new();
+        for n in free {
+            let can = |v: bool| -> Option<bool> {
+                let mut p: Pins = pins.to_vec();
+                p.push((n.clone(), v));
+                sat(&p, names)
+            };
+            match (can(true)?, can(false)?) {
+                (true, false) => fixed.push((n, true)),
+                (false, true) => fixed.push((n, false)),
+                _ => left.push(n),
+            }
+        }
+        free = left;
+    }
     if free.len() > 7 {
         return None;
     }
@@ -301,7 +320,7 @@ fn build_scenarios(pins: &[(String, bool)], free: &[String], names: &Names) -> O
     for idx in 0..1usize << free.len() {
         let params: Pins = free.iter().enumerate().map(|(i, n)| (n.clone(), idx >> (free.len() - 1 - i) & 1 == 0)).collect();
         let mut all: Pins = params.clone();
-        for p in pins {
+        for p in pins.iter().chain(&fixed) {
             match all.iter_mut().find(|q| q.0 == p.0) {
                 Some(q) => q.1 = p.1,
                 None => all.push(p.clone()),
@@ -478,6 +497,9 @@ fn region(t: &Node) -> Option<String> {
 fn primary_ids(region: &str, t: &str) -> Option<Vec<String>> {
     let (ids, read_only): (Vec<String>, Vec<String>) = if t == "AWS::CodeBuild::Project" {
         (vec!["/properties/Name".to_string()], Vec::new())
+    } else if t == "AWS::DataZone::ProjectMembership" {
+        // cfn-lint 1.64's exception: memberships keyed by domain, project and member
+        (["/properties/DomainIdentifier", "/properties/ProjectIdentifier", "/properties/Member"].map(String::from).to_vec(), Vec::new())
     } else {
         let schema = crate::providers::schema_now(region, t)?;
         let strs = |k: &str| schema.get(k).map(|a| a.items().iter().filter_map(|x| x.as_str().map(str::to_string)).collect()).unwrap_or_default();

@@ -1,5 +1,5 @@
 {
- "tool": "cfn-lint 1.63.0",
+ "tool": "cfn-lint 1.64.0",
  "corpus": "aws-cloudformation/aws-cloudformation-templates@a0f43bc (Apache-2.0), fetched by scripts/fetch_eco.sh into corpus-eco/awsct",
  "files": [
   "awsct/APIGateway/apigateway_lambda_integration.json",
@@ -321,7 +321,7 @@
  "runs": {
   "default": {
    "flags": [],
-   "seconds": 30.0,
+   "seconds": 24.5,
    "findings": [
     [
      "awsct/AWSSupplyChain/SapPrivateLink/SapPrivateLink.json",
@@ -1782,42 +1782,6 @@
      "Resource type 'AWS::DirectoryService::SimpleAD' is from a service in maintenance mode since 2026-06-30. Consider migrating to an alternative"
     ],
     [
-     "awsct/EC2/EC2InstanceWithSecurityGroupSample.json",
-     "W1030",
-     127,
-     29,
-     127,
-     34,
-     "{'Ref': 'SSHLocation'} is not a 'ipv4-network' when 'Ref' is resolved"
-    ],
-    [
-     "awsct/EC2/EC2InstanceWithSecurityGroupSample.yaml",
-     "W1030",
-     103,
-     11,
-     103,
-     17,
-     "{'Ref': 'SSHLocation'} is not a 'ipv4-network' when 'Ref' is resolved"
-    ],
-    [
-     "awsct/EC2/EC2_Instance_With_Ephemeral_Drives.json",
-     "W1030",
-     131,
-     29,
-     131,
-     34,
-     "{'Ref': 'SSHLocation'} is not a 'ipv4-network' when 'Ref' is resolved"
-    ],
-    [
-     "awsct/EC2/EC2_Instance_With_Ephemeral_Drives.yaml",
-     "W1030",
-     107,
-     11,
-     107,
-     17,
-     "{'Ref': 'SSHLocation'} is not a 'ipv4-network' when 'Ref' is resolved"
-    ],
-    [
      "awsct/EC2/SingleENIwithMultipleEIPs.json",
      "W3005",
      26,
@@ -1999,15 +1963,6 @@
     ],
     [
      "awsct/ECS/ECS_Schedule_Example.json",
-     "E3002",
-     140,
-     17,
-     140,
-     25,
-     "'192.168.1.0/0' is not a 'ipv4-network'"
-    ],
-    [
-     "awsct/ECS/ECS_Schedule_Example.json",
      "W3005",
      310,
      13,
@@ -2041,15 +1996,6 @@
      558,
      24,
      "'Service' dependency already enforced by a 'GetAtt' at 'Resources/ServiceScalingTarget/Properties/ResourceId/Fn::Join/1/3'"
-    ],
-    [
-     "awsct/ECS/ECS_Schedule_Example.yaml",
-     "E3002",
-     125,
-     7,
-     125,
-     13,
-     "'192.168.1.0/0' is not a 'ipv4-network'"
     ],
     [
      "awsct/ECS/ECS_Schedule_Example.yaml",
@@ -2340,15 +2286,6 @@
      "None is not one of ['', 'af-south-1', 'ap-east-1', 'ap-east-2', 'ap-northeast-1', 'ap-northeast-2', 'ap-northeast-3', 'ap-south-1', 'ap-south-2', 'ap-southeast-1', 'ap-southeast-2', 'ap-southeast-3', 'ap-southeast-4', 'ap-southeast-5', 'ap-southeast-6', 'ap-southeast-7', 'ca-west-1', 'ca-central-1', 'cn-north-1', 'cn-northwest-1', 'eu-central-1', 'eu-central-2', 'eu-north-1', 'eu-south-1', 'eu-south-2', 'eu-west-1', 'eu-west-2', 'eu-west-3', 'il-central-1', 'me-south-1', 'me-central-1', 'mx-central-1', 'sa-east-1', 'us-east-1', 'us-east-2', 'us-gov-east-1', 'us-gov-west-1', 'us-west-1', 'us-west-2', 'us-iso-east-1', 'us-iso-west-1', 'us-isob-east-1', 'us-isob-west-1', 'us-isof-east-1', 'us-isof-south-1', 'eu-isoe-west-1', 'eusc-de-east-1']"
     ],
     [
-     "awsct/ElasticLoadBalancing/ELBGuidedAutoScalingRollingUpgrade.json",
-     "W1030",
-     366,
-     29,
-     366,
-     34,
-     "{'Ref': 'SSHLocation'} is not a 'ipv4-network' when 'Ref' is resolved"
-    ],
-    [
      "awsct/ElasticLoadBalancing/ELBGuidedAutoScalingRollingUpgrade.yaml",
      "W3697",
      221,
@@ -2356,15 +2293,6 @@
      221,
      15,
      "Resource type 'AWS::AutoScaling::LaunchConfiguration' is from a service in maintenance mode since 2024-10-01. Consider migrating to an alternative"
-    ],
-    [
-     "awsct/ElasticLoadBalancing/ELBGuidedAutoScalingRollingUpgrade.yaml",
-     "W1030",
-     265,
-     11,
-     265,
-     17,
-     "{'Ref': 'SSHLocation'} is not a 'ipv4-network' when 'Ref' is resolved"
     ],
     [
      "awsct/ElasticLoadBalancing/ELBStickinessSample.json",
@@ -4525,7 +4453,7 @@
     "I",
     "--include-experimental"
    ],
-   "seconds": 28.8,
+   "seconds": 25.0,
    "findings": [
     [
      "awsct/APIGateway/apigateway_lambda_integration.json",
@@ -8425,15 +8353,6 @@
      "These architecture-relevant resources are missing Metadata.com.aws.cloudformation.Context: EC2Instance (AWS::EC2::Instance), InstanceSecurityGroup (AWS::EC2::SecurityGroup). For each listed resource, add Metadata.com.aws.cloudformation.Context. Set 'why' to the resource's purpose or design rationale. If the rationale is not documented, set trust to {src: infer, conf: low, note: \"rationale not documented\"} instead of guessing. Add 'must' as a list only for known constraints whose violation would break the system; otherwise omit it. Leave unlisted resources unchanged."
     ],
     [
-     "awsct/EC2/EC2InstanceWithSecurityGroupSample.json",
-     "W1030",
-     127,
-     29,
-     127,
-     34,
-     "{'Ref': 'SSHLocation'} is not a 'ipv4-network' when 'Ref' is resolved"
-    ],
-    [
      "awsct/EC2/EC2InstanceWithSecurityGroupSample.yaml",
      "I4010",
      5,
@@ -8450,15 +8369,6 @@
      79,
      14,
      "These architecture-relevant resources are missing Metadata.com.aws.cloudformation.Context: EC2Instance (AWS::EC2::Instance), InstanceSecurityGroup (AWS::EC2::SecurityGroup). For each listed resource, add Metadata.com.aws.cloudformation.Context. Set 'why' to the resource's purpose or design rationale. If the rationale is not documented, set trust to {src: infer, conf: low, note: \"rationale not documented\"} instead of guessing. Add 'must' as a list only for known constraints whose violation would break the system; otherwise omit it. Leave unlisted resources unchanged."
-    ],
-    [
-     "awsct/EC2/EC2InstanceWithSecurityGroupSample.yaml",
-     "W1030",
-     103,
-     11,
-     103,
-     17,
-     "{'Ref': 'SSHLocation'} is not a 'ipv4-network' when 'Ref' is resolved"
     ],
     [
      "awsct/EC2/EC2_Instance_With_Ephemeral_Drives.json",
@@ -8479,15 +8389,6 @@
      "These architecture-relevant resources are missing Metadata.com.aws.cloudformation.Context: EC2Instance (AWS::EC2::Instance), EC2SecurityGroup (AWS::EC2::SecurityGroup). For each listed resource, add Metadata.com.aws.cloudformation.Context. Set 'why' to the resource's purpose or design rationale. If the rationale is not documented, set trust to {src: infer, conf: low, note: \"rationale not documented\"} instead of guessing. Add 'must' as a list only for known constraints whose violation would break the system; otherwise omit it. Leave unlisted resources unchanged."
     ],
     [
-     "awsct/EC2/EC2_Instance_With_Ephemeral_Drives.json",
-     "W1030",
-     131,
-     29,
-     131,
-     34,
-     "{'Ref': 'SSHLocation'} is not a 'ipv4-network' when 'Ref' is resolved"
-    ],
-    [
      "awsct/EC2/EC2_Instance_With_Ephemeral_Drives.yaml",
      "I4010",
      5,
@@ -8504,15 +8405,6 @@
      80,
      14,
      "These architecture-relevant resources are missing Metadata.com.aws.cloudformation.Context: EC2Instance (AWS::EC2::Instance), EC2SecurityGroup (AWS::EC2::SecurityGroup). For each listed resource, add Metadata.com.aws.cloudformation.Context. Set 'why' to the resource's purpose or design rationale. If the rationale is not documented, set trust to {src: infer, conf: low, note: \"rationale not documented\"} instead of guessing. Add 'must' as a list only for known constraints whose violation would break the system; otherwise omit it. Leave unlisted resources unchanged."
-    ],
-    [
-     "awsct/EC2/EC2_Instance_With_Ephemeral_Drives.yaml",
-     "W1030",
-     107,
-     11,
-     107,
-     17,
-     "{'Ref': 'SSHLocation'} is not a 'ipv4-network' when 'Ref' is resolved"
     ],
     [
      "awsct/EC2/EIP_With_Association.json",
@@ -9110,15 +9002,6 @@
     ],
     [
      "awsct/ECS/ECS_Schedule_Example.json",
-     "E3002",
-     140,
-     17,
-     140,
-     25,
-     "'192.168.1.0/0' is not a 'ipv4-network'"
-    ],
-    [
-     "awsct/ECS/ECS_Schedule_Example.json",
      "I3011",
      157,
      9,
@@ -9233,15 +9116,6 @@
      100,
      13,
      "These architecture-relevant resources are missing Metadata.com.aws.cloudformation.Context: ECSCluster (AWS::ECS::Cluster), EcsSecurityGroup (AWS::EC2::SecurityGroup), EcsSecurityGroupHTTPinbound (AWS::EC2::SecurityGroupIngress), EcsSecurityGroupSSHinbound (AWS::EC2::SecurityGroupIngress), EcsSecurityGroupALBports (AWS::EC2::SecurityGroupIngress), LogsKmsKey (AWS::KMS::Key), TaskDefinition (AWS::ECS::TaskDefinition), ECSALB (AWS::ElasticLoadBalancingV2::LoadBalancer), ALBListener (AWS::ElasticLoadBalancingV2::Listener), ECSALBListenerRule (AWS::ElasticLoadBalancingV2::ListenerRule), ECSTG (AWS::ElasticLoadBalancingV2::TargetGroup), ECSAutoScalingGroup (AWS::AutoScaling::AutoScalingGroup), ContainerInstances (AWS::AutoScaling::LaunchConfiguration), Service (AWS::ECS::Service), ECSScheduledTask (AWS::Events::Rule), ECSEventRole (AWS::IAM::Role), ECSServiceRole (AWS::IAM::Role), ServiceScalingTarget (AWS::ApplicationAutoScaling::ScalableTarget), ServiceScalingPolicy (AWS::ApplicationAutoScaling::ScalingPolicy), ALB500sAlarmScaleUp (AWS::CloudWatch::Alarm), EC2Role (AWS::IAM::Role), AutoscalingRole (AWS::IAM::Role), EC2InstanceProfile (AWS::IAM::InstanceProfile). For each listed resource, add Metadata.com.aws.cloudformation.Context. Set 'why' to the resource's purpose or design rationale. If the rationale is not documented, set trust to {src: infer, conf: low, note: \"rationale not documented\"} instead of guessing. Add 'must' as a list only for known constraints whose violation would break the system; otherwise omit it. Leave unlisted resources unchanged."
-    ],
-    [
-     "awsct/ECS/ECS_Schedule_Example.yaml",
-     "E3002",
-     125,
-     7,
-     125,
-     13,
-     "'192.168.1.0/0' is not a 'ipv4-network'"
     ],
     [
      "awsct/ECS/ECS_Schedule_Example.yaml",
@@ -10289,15 +10163,6 @@
     ],
     [
      "awsct/ElasticLoadBalancing/ELBGuidedAutoScalingRollingUpgrade.json",
-     "W1030",
-     366,
-     29,
-     366,
-     34,
-     "{'Ref': 'SSHLocation'} is not a 'ipv4-network' when 'Ref' is resolved"
-    ],
-    [
-     "awsct/ElasticLoadBalancing/ELBGuidedAutoScalingRollingUpgrade.json",
      "I1022",
      432,
      21,
@@ -10358,15 +10223,6 @@
      221,
      15,
      "Resource type 'AWS::AutoScaling::LaunchConfiguration' is from a service in maintenance mode since 2024-10-01. Consider migrating to an alternative"
-    ],
-    [
-     "awsct/ElasticLoadBalancing/ELBGuidedAutoScalingRollingUpgrade.yaml",
-     "W1030",
-     265,
-     11,
-     265,
-     17,
-     "{'Ref': 'SSHLocation'} is not a 'ipv4-network' when 'Ref' is resolved"
     ],
     [
      "awsct/ElasticLoadBalancing/ELBGuidedAutoScalingRollingUpgrade.yaml",

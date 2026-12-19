@@ -1,5 +1,5 @@
 {
- "tool": "cfn-lint 1.63.0",
+ "tool": "cfn-lint 1.64.0",
  "corpus": "aws-cloudformation/cfn-lint@5f7faf7 test/fixtures/templates (all)",
  "files": [
   "templates/bad/conditions.yaml",
@@ -266,7 +266,7 @@
  "runs": {
   "default": {
    "flags": [],
-   "seconds": 15.2,
+   "seconds": 12.6,
    "exit": 6,
    "findings": [
     [
@@ -2364,7 +2364,7 @@
      7,
      20,
      16,
-     "{'Fn::FindInMap': ['AcceptanceSubnets', 'eu-west-1a', 'Management']} is not a 'ipv4-network' when 'Fn::FindInMap' is resolved"
+     "{'Fn::FindInMap': ['AcceptanceSubnets', 'eu-west-1a', 'Management']} is not a 'ipv4-network-non-strict' when 'Fn::FindInMap' is resolved"
     ],
     [
      "templates/bad/modules/bad_has_create_policy.yaml",
@@ -5559,7 +5559,7 @@
      11,
      32,
      271,
-     "'\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"' does not match '^(\"[^\"]{1,255}\" *)*\"[^\"]{1,255}\"$'"
+     "'\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"' does not match '^(\"(?:[^\"\\\\\\\\]|\\\\\\\\.){1,255}\" *)*\"(?:[^\"\\\\\\\\]|\\\\\\\\.){1,255}\"$'"
     ],
     [
      "templates/bad/route53.yaml",
@@ -5568,7 +5568,7 @@
      11,
      33,
      274,
-     "'\"a\"\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"' does not match '^(\"[^\"]{1,255}\" *)*\"[^\"]{1,255}\"$'"
+     "'\"a\"\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"' does not match '^(\"(?:[^\"\\\\\\\\]|\\\\\\\\.){1,255}\" *)*\"(?:[^\"\\\\\\\\]|\\\\\\\\.){1,255}\"$'"
     ],
     [
      "templates/bad/route53.yaml",
@@ -5577,7 +5577,7 @@
      11,
      35,
      18,
-     "'test2' does not match '^(\"[^\"]{1,255}\" *)*\"[^\"]{1,255}\"$'"
+     "'test2' does not match '^(\"(?:[^\"\\\\\\\\]|\\\\\\\\.){1,255}\" *)*\"(?:[^\"\\\\\\\\]|\\\\\\\\.){1,255}\"$'"
     ],
     [
      "templates/bad/route53.yaml",
@@ -5631,7 +5631,7 @@
      11,
      69,
      22,
-     "'127.0.0.1' does not match '^(0|128)\\\\s([a-zA-Z0-9]+)\\\\s(\".+\")$'"
+     "'127.0.0.1' does not match '^(0|128)\\\\s([a-zA-Z0-9]+)\\\\s(\".*\")$'"
     ],
     [
      "templates/bad/route53.yaml",
@@ -5640,7 +5640,7 @@
      11,
      70,
      37,
-     "'0 issue amazon.com; henk' does not match '^(0|128)\\\\s([a-zA-Z0-9]+)\\\\s(\".+\")$'"
+     "'0 issue amazon.com; henk' does not match '^(0|128)\\\\s([a-zA-Z0-9]+)\\\\s(\".*\")$'"
     ],
     [
      "templates/bad/route53.yaml",
@@ -5694,7 +5694,7 @@
      15,
      127,
      22,
-     "'test4' does not match '^(\"[^\"]{1,255}\" *)*\"[^\"]{1,255}\"$'"
+     "'test4' does not match '^(\"(?:[^\"\\\\\\\\]|\\\\\\\\.){1,255}\" *)*\"(?:[^\"\\\\\\\\]|\\\\\\\\.){1,255}\"$'"
     ],
     [
      "templates/bad/route53.yaml",
@@ -5784,7 +5784,7 @@
      15,
      157,
      52,
-     "'1 issue \"amazon.com; example.com\"' does not match '^(0|128)\\\\s([a-zA-Z0-9]+)\\\\s(\".+\")$'"
+     "'1 issue \"amazon.com; example.com\"' does not match '^(0|128)\\\\s([a-zA-Z0-9]+)\\\\s(\".*\")$'"
     ],
     [
      "templates/bad/route53.yaml",
@@ -5793,7 +5793,7 @@
      15,
      158,
      52,
-     "'A issue \"amazon.com; example.com\"' does not match '^(0|128)\\\\s([a-zA-Z0-9]+)\\\\s(\".+\")$'"
+     "'A issue \"amazon.com; example.com\"' does not match '^(0|128)\\\\s([a-zA-Z0-9]+)\\\\s(\".*\")$'"
     ],
     [
      "templates/bad/route53.yaml",
@@ -5802,7 +5802,7 @@
      15,
      159,
      47,
-     "'0 special-value \"amazon.com\"' does not match '^(0|128)\\\\s([a-zA-Z0-9]+)\\\\s(\".+\")$'"
+     "'0 special-value \"amazon.com\"' does not match '^(0|128)\\\\s([a-zA-Z0-9]+)\\\\s(\".*\")$'"
     ],
     [
      "templates/bad/route53.yaml",
@@ -9978,7 +9978,7 @@
      9,
      629,
      12,
-     "{'Ref': 'pProductionCIDR'} is not a 'ipv4-network' when 'Ref' is resolved"
+     "{'Ref': 'pProductionCIDR'} is not a 'ipv4-network-non-strict' when 'Ref' is resolved"
     ],
     [
      "templates/quickstart/nist_vpc_management.yaml",
@@ -9987,34 +9987,7 @@
      9,
      639,
      12,
-     "{'Ref': 'pProductionCIDR'} is not a 'ipv4-network' when 'Ref' is resolved"
-    ],
-    [
-     "templates/quickstart/nist_vpc_production.yaml",
-     "W1030",
-     212,
-     9,
-     212,
-     12,
-     "{'Ref': 'pAppPrivateSubnetBCIDR'} is not a 'ipv4-network' when 'Ref' is resolved"
-    ],
-    [
-     "templates/quickstart/nist_vpc_production.yaml",
-     "W1030",
-     227,
-     9,
-     227,
-     12,
-     "{'Ref': 'pDBPrivateSubnetACIDR'} is not a 'ipv4-network' when 'Ref' is resolved"
-    ],
-    [
-     "templates/quickstart/nist_vpc_production.yaml",
-     "W1030",
-     242,
-     9,
-     242,
-     12,
-     "{'Ref': 'pDBPrivateSubnetBCIDR'} is not a 'ipv4-network' when 'Ref' is resolved"
+     "{'Ref': 'pProductionCIDR'} is not a 'ipv4-network-non-strict' when 'Ref' is resolved"
     ],
     [
      "templates/quickstart/nist_vpc_production.yaml",
@@ -10194,7 +10167,7 @@
      6,
      866,
      11,
-     "{'Ref': 'pProductionCIDR'} is not a 'ipv4-network' when 'Ref' is resolved"
+     "{'Ref': 'pProductionCIDR'} is not a 'ipv4-network-non-strict' when 'Ref' is resolved"
     ],
     [
      "templates/quickstart/vpc-management.json",
@@ -10203,7 +10176,7 @@
      6,
      911,
      11,
-     "{'Ref': 'pProductionCIDR'} is not a 'ipv4-network' when 'Ref' is resolved"
+     "{'Ref': 'pProductionCIDR'} is not a 'ipv4-network-non-strict' when 'Ref' is resolved"
     ],
     [
      "templates/quickstart/vpc-management.json",
@@ -10267,7 +10240,7 @@
     "I",
     "--include-experimental"
    ],
-   "seconds": 17.5,
+   "seconds": 12.8,
    "exit": 14,
    "findings": [
     [
@@ -12833,7 +12806,7 @@
      7,
      20,
      16,
-     "{'Fn::FindInMap': ['AcceptanceSubnets', 'eu-west-1a', 'Management']} is not a 'ipv4-network' when 'Fn::FindInMap' is resolved"
+     "{'Fn::FindInMap': ['AcceptanceSubnets', 'eu-west-1a', 'Management']} is not a 'ipv4-network-non-strict' when 'Fn::FindInMap' is resolved"
     ],
     [
      "templates/bad/modules/bad_has_create_policy.yaml",
@@ -17639,7 +17612,7 @@
      11,
      32,
      271,
-     "'\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"' does not match '^(\"[^\"]{1,255}\" *)*\"[^\"]{1,255}\"$'"
+     "'\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"' does not match '^(\"(?:[^\"\\\\\\\\]|\\\\\\\\.){1,255}\" *)*\"(?:[^\"\\\\\\\\]|\\\\\\\\.){1,255}\"$'"
     ],
     [
      "templates/bad/route53.yaml",
@@ -17648,7 +17621,7 @@
      11,
      33,
      274,
-     "'\"a\"\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"' does not match '^(\"[^\"]{1,255}\" *)*\"[^\"]{1,255}\"$'"
+     "'\"a\"\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"' does not match '^(\"(?:[^\"\\\\\\\\]|\\\\\\\\.){1,255}\" *)*\"(?:[^\"\\\\\\\\]|\\\\\\\\.){1,255}\"$'"
     ],
     [
      "templates/bad/route53.yaml",
@@ -17657,7 +17630,7 @@
      11,
      35,
      18,
-     "'test2' does not match '^(\"[^\"]{1,255}\" *)*\"[^\"]{1,255}\"$'"
+     "'test2' does not match '^(\"(?:[^\"\\\\\\\\]|\\\\\\\\.){1,255}\" *)*\"(?:[^\"\\\\\\\\]|\\\\\\\\.){1,255}\"$'"
     ],
     [
      "templates/bad/route53.yaml",
@@ -17711,7 +17684,7 @@
      11,
      69,
      22,
-     "'127.0.0.1' does not match '^(0|128)\\\\s([a-zA-Z0-9]+)\\\\s(\".+\")$'"
+     "'127.0.0.1' does not match '^(0|128)\\\\s([a-zA-Z0-9]+)\\\\s(\".*\")$'"
     ],
     [
      "templates/bad/route53.yaml",
@@ -17720,7 +17693,7 @@
      11,
      70,
      37,
-     "'0 issue amazon.com; henk' does not match '^(0|128)\\\\s([a-zA-Z0-9]+)\\\\s(\".+\")$'"
+     "'0 issue amazon.com; henk' does not match '^(0|128)\\\\s([a-zA-Z0-9]+)\\\\s(\".*\")$'"
     ],
     [
      "templates/bad/route53.yaml",
@@ -17774,7 +17747,7 @@
      15,
      127,
      22,
-     "'test4' does not match '^(\"[^\"]{1,255}\" *)*\"[^\"]{1,255}\"$'"
+     "'test4' does not match '^(\"(?:[^\"\\\\\\\\]|\\\\\\\\.){1,255}\" *)*\"(?:[^\"\\\\\\\\]|\\\\\\\\.){1,255}\"$'"
     ],
     [
      "templates/bad/route53.yaml",
@@ -17864,7 +17837,7 @@
      15,
      157,
      52,
-     "'1 issue \"amazon.com; example.com\"' does not match '^(0|128)\\\\s([a-zA-Z0-9]+)\\\\s(\".+\")$'"
+     "'1 issue \"amazon.com; example.com\"' does not match '^(0|128)\\\\s([a-zA-Z0-9]+)\\\\s(\".*\")$'"
     ],
     [
      "templates/bad/route53.yaml",
@@ -17873,7 +17846,7 @@
      15,
      158,
      52,
-     "'A issue \"amazon.com; example.com\"' does not match '^(0|128)\\\\s([a-zA-Z0-9]+)\\\\s(\".+\")$'"
+     "'A issue \"amazon.com; example.com\"' does not match '^(0|128)\\\\s([a-zA-Z0-9]+)\\\\s(\".*\")$'"
     ],
     [
      "templates/bad/route53.yaml",
@@ -17882,7 +17855,7 @@
      15,
      159,
      47,
-     "'0 special-value \"amazon.com\"' does not match '^(0|128)\\\\s([a-zA-Z0-9]+)\\\\s(\".+\")$'"
+     "'0 special-value \"amazon.com\"' does not match '^(0|128)\\\\s([a-zA-Z0-9]+)\\\\s(\".*\")$'"
     ],
     [
      "templates/bad/route53.yaml",
@@ -19575,24 +19548,6 @@
      35,
      15,
      "Resource type 'AWS::AppMesh::Mesh' is from a service that will be shut down on 2026-09-30. Plan to migrate to an alternative"
-    ],
-    [
-     "templates/good/functions_findinmap_enhanced.yaml",
-     "I1022",
-     52,
-     13,
-     52,
-     15,
-     "Prefer using Fn::Sub over Fn::Join with an empty delimiter"
-    ],
-    [
-     "templates/good/functions_findinmap_enhanced.yaml",
-     "I1022",
-     56,
-     13,
-     56,
-     15,
-     "Prefer using Fn::Sub over Fn::Join with an empty delimiter"
     ],
     [
      "templates/good/functions_findinmap_enhanced.yaml",
@@ -26486,7 +26441,7 @@
      9,
      629,
      12,
-     "{'Ref': 'pProductionCIDR'} is not a 'ipv4-network' when 'Ref' is resolved"
+     "{'Ref': 'pProductionCIDR'} is not a 'ipv4-network-non-strict' when 'Ref' is resolved"
     ],
     [
      "templates/quickstart/nist_vpc_management.yaml",
@@ -26495,7 +26450,7 @@
      9,
      639,
      12,
-     "{'Ref': 'pProductionCIDR'} is not a 'ipv4-network' when 'Ref' is resolved"
+     "{'Ref': 'pProductionCIDR'} is not a 'ipv4-network-non-strict' when 'Ref' is resolved"
     ],
     [
      "templates/quickstart/nist_vpc_production.yaml",
@@ -26514,33 +26469,6 @@
      178,
      21,
      "These architecture-relevant resources are missing Metadata.com.aws.cloudformation.Context: rAppPrivateSubnetA (AWS::EC2::Subnet), rAppPrivateSubnetAssociationA (AWS::EC2::SubnetRouteTableAssociation), rAppPrivateSubnetAssociationB (AWS::EC2::SubnetRouteTableAssociation), rAppPrivateSubnetB (AWS::EC2::Subnet), rDBPrivateSubnetA (AWS::EC2::Subnet), rDBPrivateSubnetB (AWS::EC2::Subnet), rDHCPOptionsAssocProd (AWS::EC2::VPCDHCPOptionsAssociation), rDHCPoptions (AWS::EC2::DHCPOptions), rDMZSubnetA (AWS::EC2::Subnet), rDMZSubnetB (AWS::EC2::Subnet), rEIPProdNAT (AWS::EC2::EIP), rGWAttachmentProdIGW (AWS::EC2::VPCGatewayAttachment), rIGWProd (AWS::EC2::InternetGateway), rNACLAssocAppPrivSubnetA (AWS::EC2::SubnetNetworkAclAssociation), rNACLAssocAppPrivSubnetB (AWS::EC2::SubnetNetworkAclAssociation), rNACLAssocDBPrivSubnetA (AWS::EC2::SubnetNetworkAclAssociation), rNACLAssocDBPrivSubnetB (AWS::EC2::SubnetNetworkAclAssociation), rNACLAssocDMZPubSubnetA (AWS::EC2::SubnetNetworkAclAssociation), rNACLAssocDMZPubSubnetB (AWS::EC2::SubnetNetworkAclAssociation), rNACLPrivate (AWS::EC2::NetworkAcl), rNACLPublic (AWS::EC2::NetworkAcl), rNACLRuleAllowALLEgressPublic (AWS::EC2::NetworkAclEntry), rNACLRuleAllowALLfromPrivEgress (AWS::EC2::NetworkAclEntry), rNACLRuleAllowAllReturnTCP (AWS::EC2::NetworkAclEntry), rNACLRuleAllowAllTCPInternal (AWS::EC2::NetworkAclEntry), rNACLRuleAllowAllTCPInternalEgress (AWS::EC2::NetworkAclEntry), rNACLRuleAllowBastionSSHAccess (AWS::EC2::NetworkAclEntry), rNACLRuleAllowEgressReturnTCP (AWS::EC2::NetworkAclEntry), rNACLRuleAllowHTTPSPublic (AWS::EC2::NetworkAclEntry), rNACLRuleAllowHTTPfromProd (AWS::EC2::NetworkAclEntry), rNACLRuleAllowMgmtAccessSSHtoPrivate (AWS::EC2::NetworkAclEntry), rNACLRuleAllowReturnTCPPriv (AWS::EC2::NetworkAclEntry), rNATGateway (AWS::EC2::NatGateway), rNatInstanceTemplate (AWS::CloudFormation::Stack), rRouteAssocDBPrivateA (AWS::EC2::SubnetRouteTableAssociation), rRouteAssocDBPrivateB (AWS::EC2::SubnetRouteTableAssociation), rRouteAssocProdDMZA (AWS::EC2::SubnetRouteTableAssociation), rRouteAssocProdDMZB (AWS::EC2::SubnetRouteTableAssociation), rRouteProdIGW (AWS::EC2::Route), rRouteProdPrivateNatGateway (AWS::EC2::Route), rRouteTableMain (AWS::EC2::RouteTable), rRouteTableProdPrivate (AWS::EC2::RouteTable), rSecurityGroupMgmtBastion (AWS::EC2::SecurityGroup), rSecurityGroupSSHFromProd (AWS::EC2::SecurityGroup), rSecurityGroupVpcNat (AWS::EC2::SecurityGroup), rVPCProduction (AWS::EC2::VPC). For each listed resource, add Metadata.com.aws.cloudformation.Context. Set 'why' to the resource's purpose or design rationale. If the rationale is not documented, set trust to {src: infer, conf: low, note: \"rationale not documented\"} instead of guessing. Add 'must' as a list only for known constraints whose violation would break the system; otherwise omit it. Leave unlisted resources unchanged."
-    ],
-    [
-     "templates/quickstart/nist_vpc_production.yaml",
-     "W1030",
-     212,
-     9,
-     212,
-     12,
-     "{'Ref': 'pAppPrivateSubnetBCIDR'} is not a 'ipv4-network' when 'Ref' is resolved"
-    ],
-    [
-     "templates/quickstart/nist_vpc_production.yaml",
-     "W1030",
-     227,
-     9,
-     227,
-     12,
-     "{'Ref': 'pDBPrivateSubnetACIDR'} is not a 'ipv4-network' when 'Ref' is resolved"
-    ],
-    [
-     "templates/quickstart/nist_vpc_production.yaml",
-     "W1030",
-     242,
-     9,
-     242,
-     12,
-     "{'Ref': 'pDBPrivateSubnetBCIDR'} is not a 'ipv4-network' when 'Ref' is resolved"
     ],
     [
      "templates/quickstart/nist_vpc_production.yaml",
@@ -27026,7 +26954,7 @@
      6,
      866,
      11,
-     "{'Ref': 'pProductionCIDR'} is not a 'ipv4-network' when 'Ref' is resolved"
+     "{'Ref': 'pProductionCIDR'} is not a 'ipv4-network-non-strict' when 'Ref' is resolved"
     ],
     [
      "templates/quickstart/vpc-management.json",
@@ -27035,7 +26963,7 @@
      6,
      911,
      11,
-     "{'Ref': 'pProductionCIDR'} is not a 'ipv4-network' when 'Ref' is resolved"
+     "{'Ref': 'pProductionCIDR'} is not a 'ipv4-network-non-strict' when 'Ref' is resolved"
     ],
     [
      "templates/quickstart/vpc-management.json",

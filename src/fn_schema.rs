@@ -119,6 +119,10 @@ fn join_raise(v: &Node) -> Option<String> {
     }
 }
 
+pub fn all_regions() -> Vec<String> {
+    REGIONS.split_whitespace().map(str::to_string).collect()
+}
+
 /// `cfnlint.helpers.REGIONS` (same list as `cli::REGIONS`).
 const REGIONS: &str = " af-south-1 ap-east-1 ap-east-2 ap-northeast-1 ap-northeast-2 ap-northeast-3 ap-south-1 ap-south-2 ap-southeast-1 ap-southeast-2 ap-southeast-3 ap-southeast-4 ap-southeast-5 ap-southeast-6 ap-southeast-7 ca-west-1 ca-central-1 cn-north-1 cn-northwest-1 eu-central-1 eu-central-2 eu-north-1 eu-south-1 eu-south-2 eu-west-1 eu-west-2 eu-west-3 il-central-1 me-south-1 me-central-1 mx-central-1 sa-east-1 us-east-1 us-east-2 us-gov-east-1 us-gov-west-1 us-west-1 us-west-2 us-iso-east-1 us-iso-west-1 us-isob-east-1 us-isob-west-1 us-isof-east-1 us-isof-south-1 eu-isoe-west-1 eusc-de-east-1 ";
 
@@ -1632,8 +1636,10 @@ fn compat(f: &str) -> &str {
 fn format_mismatch(source: &str, dest: &Json) -> Option<Option<Vec<String>>> {
     let f = compat(source);
     let mut all = Vec::new();
+    // cfn-lint 1.64 `_formats_match`: a strict network value also fits the non-strict format of the same family
+    let fits = |d: &str| compat(d) == f || matches!((f, d), ("ipv4-network", "ipv4-network-non-strict") | ("ipv6-network", "ipv6-network-non-strict"));
     match dest.get("format") {
-        Some(Json::Str(d)) if compat(d) == f => return Some(None),
+        Some(Json::Str(d)) if fits(d) => return Some(None),
         Some(Json::Str(d)) if !d.is_empty() => all.push(compat(d).to_string()),
         Some(Json::Str(_)) | None => {}
         Some(_) => return None,
@@ -1643,7 +1649,8 @@ fn format_mismatch(source: &str, dest: &Json) -> Option<Option<Vec<String>>> {
         for s in any {
             let Json::Obj(_) = s else { return None };
             match s.get("format") {
-                Some(Json::Str(d)) if d == f => return Some(None),
+                // `_formats_match(source, subschema["format"])`: the format as written (no backwards compatibility)
+                Some(Json::Str(d)) if d == f || matches!((f, d.as_str()), ("ipv4-network", "ipv4-network-non-strict") | ("ipv6-network", "ipv6-network-non-strict")) => return Some(None),
                 Some(Json::Str(d)) => all.push(d.clone()),
                 Some(_) => return None,
                 None => {}

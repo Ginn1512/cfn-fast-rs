@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 CFN-Fast-RS is a Rust port of cfn-lint: crate `cfn-fast-rs`, binary `cfnrs`.
-The one rule: its output is cfn-lint 1.63.0's output (same lines, order, exit code) on Linux, macOS and Windows.
+The one rule: its output is cfn-lint 1.64.0's output (same lines, order, exit code) on Linux, macOS and Windows.
 
 ## Start of every session, and after every compaction
 1. Read `.claude/STATE.md`: what is done, what is next, what waits on the maintainer.
@@ -81,7 +81,7 @@ The one rule: its output is cfn-lint 1.63.0's output (same lines, order, exit co
     cargo test --release
     cargo clippy --release --tests -- -D warnings
     python3 scripts/ledger.py                         # must show extra: 0
-    python3 scripts/compare.py target/release/cfnrs   # needs cfn-lint 1.63.0
+    python3 scripts/compare.py target/release/cfnrs   # needs cfn-lint 1.64.0
     python3 scripts/compare.py target/release/cfnrs --json   # same in -f json: paths, ends, parents
     python3 .claude/hooks/test_senses.py              # the session hooks
 

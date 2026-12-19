@@ -19,8 +19,10 @@ k2.yaml:20:3:20:7:E2001:'text' is not of type 'object'
 k2.yaml:21:3:21:13:E2001:'bad name' does not match any of the regexes: '^[a-zA-Z0-9]+$'
 k3.yaml:6:7:6:11:W2533:Properties ['Handler', 'Runtime'] missing for zip file deployment at Resources/F1/Properties
 k3.yaml:12:7:12:18:W2533:Properties ['Runtime'] missing for zip file deployment at Resources/F2/Properties
+k3.yaml:15:9:15:17:E1161:'b' is not a 'AWS::S3::Bucket.Name' with pattern '^(?![.\\-])(?!.*\\.\\.)(?!.*\\-\\.)(?!.*\\.\\-)[a-z0-9.\\-]{3,63}(?<![.\\-])$'
 k3.yaml:21:7:21:14:E2533:Runtime 'nodejs4.3' was deprecated on '2020-03-05'. Creation was disabled on '2020-02-03' and update on '2020-03-05'. Please consider updating to 'nodejs24.x'
 k3.yaml:23:7:23:11:W2533:Properties ['Handler'] missing for zip file deployment at Resources/F3/Properties
+k3.yaml:24:9:24:17:E1161:'b' is not a 'AWS::S3::Bucket.Name' with pattern '^(?![.\\-])(?!.*\\.\\.)(?!.*\\-\\.)(?!.*\\.\\-)[a-z0-9.\\-]{3,63}(?<![.\\-])$'
 k3.yaml:32:7:32:11:W3002:This code may only work with 'package' cli command
 k3.yaml:53:7:53:14:W3002:This code may only work with 'package' cli command
 k3.yaml:61:7:61:18:W3002:This code may only work with 'package' cli command
@@ -41,7 +43,7 @@ k4.yaml:56:162:56:178:E3023:'1:2:3:4:5:6:7:' is not a 'ipv6'
 k4.yaml:56:180:56:186:E3023:'g::1' is not a 'ipv6'
 k4.yaml:56:188:56:207:E3023:'1:2:3:4:5:6:7:8:9' is not a 'ipv6'
 k4.yaml:56:209:56:218:E3023:'1.2.3.4' is not a 'ipv6'
-k4.yaml:64:33:64:37:E3023:'test' does not match '^("[^"]{1,255}" *)*"[^"]{1,255}"$'
+k4.yaml:64:33:64:37:E3023:'test' does not match '^("(?:[^"\\\\]|\\\\.){1,255}" *)*"(?:[^"\\\\]|\\\\.){1,255}"$'
 k4.yaml:67:5:67:15:E3687:['FromPort', 'ToPort'] are required properties when using 'IpProtocol' value 'tcp'
 k4.yaml:73:5:73:15:E3687:['FromPort', 'ToPort'] are required properties when using 'IpProtocol' value 6
 k5.yaml:4:5:4:12:E2533:Runtime 'python3.6' was deprecated on '2022-07-18'. Creation was disabled on '2022-07-18' and update on '2022-08-29'. Please consider updating to 'python3.14'
@@ -51,8 +53,6 @@ k5.yaml:22:7:22:14:W2533:Properties ['Runtime'] missing for zip file deployment 
 k_formats.yaml:6:7:6:16:E1153:'bad|name' is not a 'AWS::EC2::SecurityGroup.Name' with pattern '^[a-zA-Z0-9 \\._\\-:\\/()#\\,@\\[\\]+=&;\\{\\}!\\$\\*]+$'
 k_formats.yaml:7:7:7:12:E1151:'vpc-1' is not a 'AWS::EC2::VPC.Id' with pattern '^vpc-(([0-9A-Fa-f]{8})|([0-9A-Fa-f]{17}))$'
 k_formats.yaml:49:7:49:19:E1155:'bad name!' is not a 'AWS::Logs::LogGroup.Name' with pattern '^[\\.\\-_\\/#A-Za-z0-9]{1,512}\\Z'
+k_formats.yaml:53:7:53:17:E1161:'Bad_Name' is not a 'AWS::S3::Bucket.Name' with pattern '^(?![.\\-])(?!.*\\.\\.)(?!.*\\-\\.)(?!.*\\.\\-)[a-z0-9.\\-]{3,63}(?<![.\\-])$'
 k_formats.yaml:57:7:57:14:E1152:'ami-12' is not a 'AWS::EC2::Image.Id' with pattern '^ami-([0-9a-z]{8}|[0-9a-z]{17})$'
 k_formats.yaml:58:7:58:15:E1154:'subnet-zz' is not a 'AWS::EC2::Subnet.Id' with pattern '^subnet-(([0-9A-Fa-f]{8})|([0-9A-Fa-f]{17}))$'
-k3.yaml:15:9:15:17:E1161:'b' is not a 'AWS::S3::Bucket.Name' with pattern '^(?![.\\-])(?!.*\\.\\.)(?!.*\\-\\.)(?!.*\\.\\-)[a-z0-9.\\-]{3,63}(?<![.\\-])$'
-k3.yaml:24:9:24:17:E1161:'b' is not a 'AWS::S3::Bucket.Name' with pattern '^(?![.\\-])(?!.*\\.\\.)(?!.*\\-\\.)(?!.*\\.\\-)[a-z0-9.\\-]{3,63}(?<![.\\-])$'
-k_formats.yaml:53:7:53:17:E1161:'Bad_Name' is not a 'AWS::S3::Bucket.Name' with pattern '^(?![.\\-])(?!.*\\.\\.)(?!.*\\-\\.)(?!.*\\.\\-)[a-z0-9.\\-]{3,63}(?<![.\\-])$'

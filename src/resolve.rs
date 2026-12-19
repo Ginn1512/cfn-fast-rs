@@ -165,6 +165,11 @@ fn collect_refs(n: &Node, out: &mut HashSet<String>) {
     }
 }
 
+/// `helpers.get_partition`.
+pub fn partition_of(region: &str) -> &'static str {
+    partition(region).0
+}
+
 /// `helpers._partition_entry`: (`AWS::Partition`, `AWS::URLSuffix`) of a region, `^<prefix>\w+-\d+$`.
 fn partition(region: &str) -> (&'static str, &'static str) {
     const PARTITIONS: [(&str, &str, &str); 7] = [

@@ -8,7 +8,7 @@ use std::io::{IsTerminal, Read, Write};
 
 const HELP: &str = include_str!("../data/help.txt");
 // The one deliberate difference from cfn-lint's output: cfnrs says what it is, and which cfn-lint it reproduces.
-const VERSION: &str = concat!("cfnrs ", env!("CARGO_PKG_VERSION"), " (answers as cfn-lint 1.63.0)");
+const VERSION: &str = concat!("cfnrs ", env!("CARGO_PKG_VERSION"), " (answers as cfn-lint 1.64.0)");
 
 #[derive(Clone, Copy, PartialEq)]
 enum N {
@@ -1228,7 +1228,7 @@ fn about() {
         return;
     }
     eprint!(
-        "cfnrs {}: cfn-lint 1.63.0 in Rust, same findings. The options below are cfn-lint's (read cfn-lint as cfnrs);\n\
+        "cfnrs {}: cfn-lint 1.64.0 in Rust, same findings. The options below are cfn-lint's (read cfn-lint as cfnrs);\n\
          all work the same except the three --update-... options and Python rules in --append-rules.\n\
          cfnrs's own options (off by default):\n  \
          --hints               add a fix suggestion to findings, e.g. (did you mean 'Enabled'?)\n  \

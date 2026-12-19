@@ -40,7 +40,7 @@ jobs:
           ./target/release/cfnrs -f parseable corpus/templates/good/generic.yaml && echo "generic.yaml: no findings"
           ./target/release/cfnrs -f parseable corpus/templates/bad/generic.yaml | head -20 || true
       - if: ${{ !cancelled() }}
-        run: pip install cfn-lint==1.63.0
+        run: pip install cfn-lint==1.64.0
       - name: Compare with cfn-lint
         if: ${{ !cancelled() }}
         shell: bash

@@ -357,6 +357,9 @@ struct TEq {
     key: String,
     sides: [Result<String, String>; 2],
     fixed: Option<bool>,
+    /// cfn-lint 1.64 `_equal_true_values`: for each `Ref` the Equals depends on (direct, or a `Fn::FindInMap` keyed by
+    /// it), the `Ref`'s hash, the values that make the Equals true and whether it comes through a lookup
+    trues: Vec<(String, Vec<String>, bool)>,
 }
 
 impl TEq {
@@ -365,14 +368,24 @@ impl TEq {
     }
 }
 
+/// An Equals on `AWS::Region` / `AWS::Partition`: its literal, the region compared, the partition compared.
+type Pseudo = (i32, Option<String>, Option<String>);
+
+/// The Equals that depend on one `Ref`: (variable, values making it true, through a `Fn::FindInMap`).
+type RefMembers = Vec<(E, Vec<String>, bool)>;
+
 pub struct Tpl {
     cnf: Cnf,
     /// The built conditions (`_conditions`), template order, with their `__cond_` variable.
     names: Vec<(String, i32)>,
+    /// For each built condition, its Equals that compare `Ref AWS::Region` / `Ref AWS::Partition` with a literal:
+    /// (literal of the Equals' variable, region literal, partition literal) (`build_scenerios_on_region`).
+    pseudo: Vec<(String, Vec<Pseudo>)>,
 }
 
 struct TBuild<'a> {
     conds: &'a Node,
+    maps: Option<&'a Node>,
     names: Vec<String>,
     state: Vec<u8>,
     trees: Vec<Option<T>>,
@@ -389,7 +402,7 @@ impl TBuild<'_> {
         }
         self.state[i] = 1;
         self.depth += 1;
-        let v = last(self.conds, &self.names[i]).filter(|v| v.is_map() && self.depth < 120);
+        let v = last(self.conds, &self.names[i]).map(|v| resolve_fim(v, self.maps)).filter(|v| v.is_map() && self.depth < 120);
         let t = v.and_then(|v| self.node(v));
         self.depth -= 1;
         self.trees[i] = t;
@@ -406,6 +419,7 @@ impl TBuild<'_> {
             "Fn::And" | "Fn::Or" | "Fn::Not" => {
                 let mut cs = Vec::new();
                 for c in args.items() {
+                    let c = resolve_fim(c, self.maps);
                     cs.push(if c.is_map() { self.node(c)? } else { return None });
                 }
                 match k.as_ref() {
@@ -416,7 +430,7 @@ impl TBuild<'_> {
                 }
             }
             "Condition" => {
-                let Py::Str(name) = py(args) else { return None };
+                let Py::Str(name) = py(resolve_fim(args, self.maps)) else { return None };
                 let j = self.names.iter().position(|n| *n == name)?;
                 self.build(j).then_some(T::Ref(j))
             }
@@ -426,6 +440,8 @@ impl TBuild<'_> {
 
     fn equal(&mut self, items: &[Node]) -> Option<usize> {
         let [a, b] = items else { return None };
+        let (a, b) = (resolve_deep(a, self.maps), resolve_deep(b, self.maps));
+        let (a, b) = (&a, &b);
         if has_date(a) || has_date(b) {
             return None;
         }
@@ -433,8 +449,28 @@ impl TBuild<'_> {
         json_dumps(a, &mut ja);
         json_dumps(b, &mut jb);
         let (a, b) = if jb < ja { (b, a) } else { (a, b) };
-        let side = |n: &Node| if n.is_map() { Err(hk(n)) } else { Ok(py_text(n).unwrap_or_default()) };
+        let side = |n: &Node| if n.is_map() { Err(hk(n)) } else { Ok(equals_string(n).unwrap_or_default()) };
         let sides = [side(a), side(b)];
+        let mut trues = Vec::new();
+        for (param, other) in [(a, &sides[1]), (b, &sides[0])] {
+            let Ok(other) = other else { continue };
+            if !param.is_map() {
+                continue;
+            }
+            match is_function(param) {
+                Some((k, v)) if k == "Ref" => {
+                    if let Py::Str(r) = py(v) {
+                        trues.push((hk_ref(&r), vec![other.clone()], false));
+                    }
+                }
+                Some((k, v)) if k == "Fn::FindInMap" => {
+                    if let Some((h, vs)) = find_in_map_true(v, self.maps, other) {
+                        trues.push((h, vs, true));
+                    }
+                }
+                _ => {}
+            }
+        }
         let text = |s: &Result<String, String>| match s {
             Ok(t) => py_repr(t),
             Err(h) => h.clone(),
@@ -446,7 +482,7 @@ impl TBuild<'_> {
             _ => None,
         };
         Some(self.eqs.iter().position(|e| e.key == key).unwrap_or_else(|| {
-            self.eqs.push(TEq { key, sides, fixed });
+            self.eqs.push(TEq { key, sides, fixed, trues });
             self.eqs.len() - 1
         }))
     }
@@ -473,6 +509,48 @@ impl TBuild<'_> {
     }
 }
 
+/// cfn-lint 1.64 `_resolve_find_in_maps`: a `Fn::FindInMap` of three string keys whose lookup is a string, number or
+/// boolean stands for that value in the Conditions.
+fn resolve_fim<'a>(v: &'a Node, maps: Option<&'a Node>) -> &'a Node {
+    let Some(("Fn::FindInMap", keys)) = (match v.entries() {
+        [(k, a)] if v.is_map() => match py(k) {
+            Py::Str(k) if k == "Fn::FindInMap" => Some(("Fn::FindInMap", a)),
+            _ => None,
+        },
+        _ => None,
+    }) else {
+        return v;
+    };
+    let [k1, k2, k3] = keys.items() else { return v };
+    if !keys.is_seq() {
+        return v;
+    }
+    let mut found = maps;
+    for k in [k1, k2, k3] {
+        let Py::Str(k) = py(k) else { return v };
+        found = found.filter(|f| f.is_map()).and_then(|f| last(f, &k));
+    }
+    match found {
+        Some(f) if !f.is_map() && !f.is_seq() && matches!(py(f), Py::Str(_) | Py::Int(_) | Py::BigInt(_) | Py::Float(_) | Py::Bool(_)) => f,
+        _ => v,
+    }
+}
+
+/// `_resolve_find_in_maps` through a value: every such `Fn::FindInMap` replaced (not looked into).
+fn resolve_deep(n: &Node, maps: Option<&Node>) -> Node {
+    let r = resolve_fim(n, maps);
+    if !std::ptr::eq(r, n) {
+        return r.clone();
+    }
+    match &n.kind {
+        Kind::Seq(s) => Node { kind: Kind::Seq(s.iter().map(|x| resolve_deep(x, maps)).collect()), ..n.clone() },
+        Kind::Map(m) if !matches!(m.as_slice(), [(k, _)] if matches!(py(k), Py::Str(s) if s == "Fn::FindInMap")) => {
+            Node { kind: Kind::Map(m.iter().map(|(k, v)| (k.clone(), resolve_deep(v, maps))).collect()), ..n.clone() }
+        }
+        _ => n.clone(),
+    }
+}
+
 fn texpr(t: &T, val: &[E], sym: &[i32]) -> E {
     match t {
         T::Eq(e) => val[*e].clone(),
@@ -490,13 +568,13 @@ fn build_tpl(template: &Node, allowed: &[(String, Vec<String>)]) -> Option<Tpl> 
     if conds.is_some() && template.get("Rules").is_some_and(|r| r.is_map() && r.entries().iter().any(|(_, v)| v.is_map())) {
         return None;
     }
-    let Some(conds) = conds else { return Some(Tpl { cnf: Cnf::new(), names: Vec::new() }) };
+    let Some(conds) = conds else { return Some(Tpl { cnf: Cnf::new(), names: Vec::new(), pseudo: Vec::new() }) };
     if conds.entries().iter().any(|(k, _)| !matches!(py(k), Py::Str(_))) {
         return None;
     }
     let names = keys(conds);
     let n = names.len();
-    let mut b = TBuild { conds, names, state: vec![0; n], trees: (0..n).map(|_| None).collect(), eqs: Vec::new(), depth: 0 };
+    let mut b = TBuild { conds, maps: template.get("Mappings"), names, state: vec![0; n], trees: (0..n).map(|_| None).collect(), eqs: Vec::new(), depth: 0 };
     for i in 0..n {
         b.build(i);
     }
@@ -521,9 +599,11 @@ fn build_tpl(template: &Node, allowed: &[(String, Vec<String>)]) -> Option<Tpl> 
                 Some(f) => val[e] = if f { E::T } else { E::F },
                 None => {
                     val[e] = E::V(cnf.var());
-                    for p in b.eqs[e].params() {
+                    // cfn-lint 1.64: only two Equals that each compare one parameter with a literal are kept apart
+                    let one = |x: usize| b.eqs[x].params().count() == 1;
+                    for p in b.eqs[e].params().filter(|_| one(e)) {
                         for &o in &order {
-                            if b.eqs[o].params().any(|q| q == p) {
+                            if one(o) && b.eqs[o].params().any(|q| q == p) {
                                 cnf.assert(&E::Not(Box::new(E::And(vec![val[e].clone(), val[o].clone()]))));
                             }
                         }
@@ -556,6 +636,43 @@ fn build_tpl(template: &Node, allowed: &[(String, Vec<String>)]) -> Option<Tpl> 
             }
         }
     }
+    // cfn-lint 1.64 `_add_find_in_map_constraints`: the Equals that depend on one `Ref`, at least one of them through
+    // a `Fn::FindInMap` keyed by it, are related by the values of the `Ref` that make each true
+    let mut by_ref: Vec<(String, RefMembers)> = Vec::new();
+    for &e in &order {
+        for (h, vs, via) in &b.eqs[e].trues {
+            let m = (val[e].clone(), vs.clone(), *via);
+            match by_ref.iter_mut().find(|(r, _)| r == h) {
+                Some((_, ms)) => ms.push(m),
+                None => by_ref.push((h.clone(), vec![m])),
+            }
+        }
+    }
+    let not = |x: &E| E::Not(Box::new(x.clone()));
+    for (_, ms) in &by_ref {
+        for (v, vs, via) in ms {
+            if *via && vs.is_empty() {
+                cnf.assert(&not(v));
+            }
+        }
+        for i in 0..ms.len() {
+            for j in i + 1..ms.len() {
+                let ((va, sa, ma), (vb, sb, mb)) = (&ms[i], &ms[j]);
+                if !(*ma || *mb) {
+                    continue;
+                }
+                if !sa.iter().any(|x| sb.contains(x)) {
+                    cnf.assert(&E::Or(vec![not(va), not(vb)]));
+                }
+                if sa.iter().all(|x| sb.contains(x)) {
+                    cnf.assert(&E::Or(vec![not(va), vb.clone()]));
+                }
+                if sb.iter().all(|x| sa.contains(x)) {
+                    cnf.assert(&E::Or(vec![not(vb), va.clone()]));
+                }
+            }
+        }
+    }
     let mut sym = vec![0i32; n];
     for &i in &built {
         sym[i] = cnf.var();
@@ -567,7 +684,36 @@ fn build_tpl(template: &Node, allowed: &[(String, Vec<String>)]) -> Option<Tpl> 
         }
     }
     let names = built.iter().map(|&i| (b.names[i].clone(), sym[i])).collect();
-    Some(Tpl { cnf, names })
+    let compares = |e: &TEq, h: &str| -> Option<String> {
+        match &e.sides {
+            [Err(x), Ok(l)] | [Ok(l), Err(x)] if x == h => Some(l.clone()),
+            _ => None,
+        }
+    };
+    let (region, partition) = (hk_ref("AWS::Region"), hk_ref("AWS::Partition"));
+    let mut pseudo = Vec::new();
+    for &i in &built {
+        let mut flat = Vec::new();
+        let mut seen = vec![false; n];
+        seen[i] = true;
+        if let Some(t) = &b.trees[i] {
+            b.flat(t, &mut flat, &mut seen);
+        }
+        let mut list = Vec::new();
+        for e in flat {
+            let (r, p) = (compares(&b.eqs[e], &region), compares(&b.eqs[e], &partition));
+            if r.is_some() || p.is_some() {
+                let lit = match &val[e] {
+                    E::V(v) => *v,
+                    E::T => 1,
+                    _ => -1,
+                };
+                list.push((lit, r, p));
+            }
+        }
+        pseudo.push((b.names[i].clone(), list));
+    }
+    Some(Tpl { cnf, names, pseudo })
 }
 
 impl Tpl {
@@ -589,6 +735,40 @@ impl Tpl {
     /// `is_always_true`.
     pub fn always_true(&self, name: &str) -> bool {
         self.get(name).is_some() && self.implies(&[], name)
+    }
+
+    /// `build_scenerios_on_region`: the values `name` can take in `region` (`[True, False]` for a condition that is
+    /// not built or reads neither `AWS::Region` nor `AWS::Partition`).
+    pub fn on_region(&self, name: &str, region: &str, partition: &str) -> Vec<bool> {
+        let (Some(sym), Some((_, list))) = (self.get(name), self.pseudo.iter().find(|(n, _)| n == name)) else { return vec![true, false] };
+        if list.is_empty() {
+            return vec![true, false];
+        }
+        let mut lits = Vec::new();
+        let mut never = false;
+        for (lit, r, p) in list {
+            for (lit_is, want) in [(r, region), (p, partition)] {
+                let Some(v) = lit_is else { continue };
+                let l = if v == want { *lit } else { -*lit };
+                match l {
+                    1 => {}
+                    -1 => never = true,
+                    l => lits.push(l),
+                }
+            }
+        }
+        if never {
+            return Vec::new();
+        }
+        let mut out = Vec::new();
+        for (v, l) in [(true, sym), (false, -sym)] {
+            let mut a = lits.clone();
+            a.push(l);
+            if self.cnf.sat(&a) {
+                out.push(v);
+            }
+        }
+        out
     }
 
     /// `build_scenarios`' test of one assignment: whether the pins hold together (`None`: a name not built, where
@@ -882,6 +1062,12 @@ pub fn always_true(name: &str) -> Option<bool> {
 /// `Conditions.build_scenarios` for one assignment (template solver: two literals are constants).
 pub fn tpl_sat(pins: &[(String, bool)]) -> Option<bool> {
     STATE.with(|s| s.borrow().0.as_ref().and_then(|t| t.sat(pins)))
+}
+
+/// `Conditions.build_scenerios_on_region` (`None`: the template solver is not ported).
+pub fn on_region(name: &str, region: &str) -> Option<Vec<bool>> {
+    let partition = crate::resolve::partition_of(region);
+    STATE.with(|s| s.borrow().0.as_ref().map(|t| t.on_region(name, region, partition)))
 }
 
 /// Whether `name` is one of the conditions `cfnlint.conditions.Conditions` built (`None`: not ported).

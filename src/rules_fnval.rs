@@ -841,7 +841,8 @@ fn path_conditions(t: &Node, path: &[Seg]) -> Result<Vec<(String, [bool; 2])>, O
         if !source.1.is_map() {
             return Err(None);
         }
-        if let Some(c) = source.1.get("Condition").and_then(crate::graph::sval) {
+        // cfn-lint 1.64: an empty `Condition` does not gate the resource
+        if let Some(c) = source.1.get("Condition").and_then(crate::graph::sval).filter(|c| !c.is_empty()) {
             add(c, [true, false]);
         }
     }
@@ -982,7 +983,8 @@ fn w1001(t: &Node, out: &mut Vec<Finding>) {
                 continue;
             }
         } };
-        let Some(rc) = child(resources, &to).and_then(|r| r.get("Condition")).and_then(sval) else { continue };
+        // cfn-lint 1.64: CloudFormation creates a resource whose `Condition` is empty, so it is always available
+        let Some(rc) = child(resources, &to).and_then(|r| r.get("Condition")).and_then(sval).filter(|c| !c.is_empty()) else { continue };
         if path[0] == "Resources" && !nones && crate::graph::child(resources, &path[1]).filter(|r| crate::rules_misc::has_type(r)).and_then(|r| r.get("Metadata")).and_then(|m| m.get("cfn-lint")).and_then(|c| c.get("config")).and_then(|c| c.get("ignore_checks")).is_some_and(|l| l.items().iter().any(|x| x.as_str() == Some("W1001"))) {
             continue;
         }

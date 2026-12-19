@@ -1,6 +1,6 @@
 8:3:8:13:E1020:'Missing' is not one of ['Source', 'P', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
 8:3:8:13:W8001:Condition UseNothing not used
-17:53:17:59:W1030:{'Ref': 'AWS::Region'} is not a 'ipv4-network' when 'Ref' is resolved
+17:53:17:59:W1030:{'Ref': 'AWS::Region'} is not a 'ipv4-network-non-strict' when 'Ref' is resolved
 19:73:19:89:W1028:['Fn::If', 1] is not reachable. When setting condition 'Never' to True
 23:7:23:31:E3530:'Statement' is a required property
 24:7:24:24:W1030:{'Ref': 'AWS::Region'} does not match 'arn:(aws[a-zA-Z-]*)?:iam::(\\d{12}|[Aa][Ww][Ss]):policy/[a-zA-Z_0-9+=,.@\\-_/]+' when 'Ref' is resolved

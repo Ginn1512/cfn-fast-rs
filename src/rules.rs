@@ -249,7 +249,8 @@ pub fn run_file(template: &Node, file: Option<&str>, keep: &dyn Fn(&str) -> bool
         }
         w2001(template, &mut out);
         crate::rules_graph::w3005(t, &mut out);
-        crate::rules_graph::e3004(t, &mut out);
+        // E3004 reads the condition solvers, prepared by the walk below: its lines are put back here afterwards
+        let e3004_at = out.len();
         w8001(template, t, &mut out);
         let walk_start = out.len();
         crate::rules_schema::run(t, &mut out);
@@ -262,6 +263,10 @@ pub fn run_file(template: &Node, file: Option<&str>, keep: &dyn Fn(&str) -> bool
         crate::rules_fnval::run(t, &mut out);
         crate::rules_e3019::run(t, &mut out);
         crate::rules_fnval::yaml(template, t, &mut out);
+        let mut cycles = Vec::new();
+        crate::rules_graph::e3004(t, &mut cycles);
+        let walk_start = walk_start + cycles.len();
+        out.splice(e3004_at..e3004_at, cycles);
         let ig = out.len();
         crate::rules_bulk2::ignore_globals(template, &mut out);
         // E3724's own `match` runs when cfn-lint reaches the rule, its `Globals` keyword inside E1001's walk: E1001 is the
