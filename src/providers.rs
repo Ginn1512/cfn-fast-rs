@@ -127,6 +127,37 @@ fn registry() -> &'static Mutex<HashMap<String, &'static Json>> {
     R.get_or_init(Default::default)
 }
 
+/// cfn-lint 1.64 `Schema.__init__`: `ipv4-network` and `ipv6-network` become their non-strict formats everywhere in a
+/// resource schema (the service keeps a CIDR with host bits set in its canonical form), except in the three types
+/// whose CIDR format is meant strict (`_STRICT_NETWORK_TYPES`).
+fn relax_network_formats_of(schema: &mut Json) {
+    const STRICT: [&str; 3] = ["AWS::EC2::IPAMPool", "AWS::EC2::PrefixList", "AWS::EC2::TransitGatewayRoute"];
+    if schema.get("typeName").and_then(Json::as_str).is_some_and(|t| STRICT.contains(&t)) {
+        return;
+    }
+    fn relax(j: &mut Json) {
+        match j {
+            Json::Obj(o) => {
+                for (k, v) in o.iter_mut() {
+                    if k == "format"
+                        && let Json::Str(f) = v
+                    {
+                        match f.as_str() {
+                            "ipv4-network" => *f = "ipv4-network-non-strict".into(),
+                            "ipv6-network" => *f = "ipv6-network-non-strict".into(),
+                            _ => {}
+                        }
+                    }
+                    relax(v);
+                }
+            }
+            Json::Arr(a) => a.iter_mut().for_each(relax),
+            _ => {}
+        }
+    }
+    relax(schema);
+}
+
 fn registered(resource_type: &str) -> Option<&'static Json> {
     registry().lock().ok()?.get(resource_type).copied()
 }
@@ -143,7 +174,9 @@ pub fn load_registry(path: &str) -> Result<(), String> {
         dirs.extend(sub.into_iter().rev());
         for f in files.iter().filter(|f| f.extension().is_some_and(|e| e == "json")) {
             let text = std::fs::read_to_string(f).map_err(|e| format!("{}: {e}", f.display()))?;
-            let schema: &'static Json = Box::leak(Box::new(parse_json(&text).map_err(|_| format!("{}: not valid JSON", f.display()))?));
+            let mut json = parse_json(&text).map_err(|_| format!("{}: not valid JSON", f.display()))?;
+            relax_network_formats_of(&mut json);
+            let schema: &'static Json = Box::leak(Box::new(json));
             let name = schema.get("typeName").and_then(Json::as_str).ok_or_else(|| format!("{}: KeyError: 'typeName'", f.display()))?;
             if let Ok(mut r) = registry().lock() {
                 r.insert(name.to_string(), schema);
@@ -203,7 +236,9 @@ pub fn schema(region: &str, resource_type: &str) -> Option<&'static Json> {
         return Some(s);
     }
     let text = schema_text(id, &mut cache.0)?;
-    let parsed: &'static Json = Box::leak(Box::new(parse_json(&text).ok()?));
+    let mut json = parse_json(&text).ok()?;
+    relax_network_formats_of(&mut json);
+    let parsed: &'static Json = Box::leak(Box::new(json));
     cache.1.insert(id, parsed);
     Some(parsed)
 }

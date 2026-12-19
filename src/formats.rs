@@ -57,6 +57,9 @@ pub fn check(format: &str, s: &str, cfn_path: &str) -> Verdict {
         "time" => return builtin(Some(date_time(&format!("1970-01-01T{s}")))),
         "ipv6" => return builtin(Some(!s.contains('/') && matches!(ipv6(s), Some((_, false))))),
         "ipv6-network" => return builtin(Some(ipv6_network(s))),
+        // cfn-lint 1.64: `IPv4Network(s, strict=False)`, host bits allowed
+        "ipv4-network-non-strict" => return builtin(Some(ipv4_network_parts(s).is_some())),
+        "ipv6-network-non-strict" => return builtin(Some(ipv6_network_parts(s).is_some())),
         // `date.fromisoformat` raises on a day out of range (uncaught in cfn-lint): not guessed; `regex` is the `regex`
         // module's compiler, which pyre is not
         "date" => return builtin(date(s)),
@@ -192,21 +195,27 @@ fn ipv6(s: &str) -> Option<(u128, bool)> {
 
 /// `ipaddress.IPv6Network(s)` (`strict`): `addr[%scope][/prefixlen]`, no host bits set.
 fn ipv6_network(s: &str) -> bool {
+    let Some((addr, len)) = ipv6_network_parts(s) else { return false };
+    let mask = if len == 0 { 0 } else { u128::MAX << (128 - len) };
+    addr & mask == addr
+}
+
+/// The address and prefix length of `IPv6Network(s, strict=False)`; `None` where it raises.
+fn ipv6_network_parts(s: &str) -> Option<(u128, u32)> {
     let parts: Vec<&str> = s.split('/').collect();
     if parts.len() > 2 {
-        return false;
+        return None;
     }
-    let Some((addr, _)) = ipv6(parts[0]) else { return false };
+    let (addr, _) = ipv6(parts[0])?;
     let len = match parts.get(1) {
         None => 128,
         Some(p) if ascii_digits(p) && p.trim_start_matches('0').len() <= 3 => match p.parse::<u32>() {
             Ok(n) if n <= 128 => n,
-            _ => return false,
+            _ => return None,
         },
-        Some(_) => return false,
+        Some(_) => return None,
     };
-    let mask = if len == 0 { 0 } else { u128::MAX << (128 - len) };
-    addr & mask == addr
+    Some((addr, len))
 }
 
 /// `_RE_DATE.fullmatch` then `date.fromisoformat`; `None` when Python would raise (year 0, a day out of range).
@@ -237,27 +246,30 @@ fn prefix_of(mask: u32) -> Option<u32> {
 
 /// `ipaddress.IPv4Network(s)` with `strict=True`: `addr[/prefix|/netmask|/hostmask]`, no host bits set.
 fn ipv4_network(s: &str) -> bool {
+    let Some((addr, len)) = ipv4_network_parts(s) else { return false };
+    let mask = if len == 0 { 0 } else { u32::MAX << (32 - len) };
+    addr & mask == addr
+}
+
+/// The address and prefix length of `IPv4Network(s, strict=False)`; `None` where it raises.
+fn ipv4_network_parts(s: &str) -> Option<(u32, u32)> {
     let parts: Vec<&str> = s.split('/').collect();
     if parts.len() > 2 {
-        return false;
+        return None;
     }
-    let Some(addr) = ipv4(parts[0]) else { return false };
+    let addr = ipv4(parts[0])?;
     let len = match parts.get(1) {
         None => 32,
         Some(p) if ascii_digits(p) => match p.trim_start_matches('0').len() <= 2 {
             true => match p.parse::<u32>() {
                 Ok(n) if n <= 32 => n,
-                _ => return false,
+                _ => return None,
             },
-            false => return false,
+            false => return None,
         },
-        Some(p) => match ipv4(p).and_then(|m| prefix_of(m).or_else(|| prefix_of(!m))) {
-            Some(n) => n,
-            None => return false,
-        },
+        Some(p) => ipv4(p).and_then(|m| prefix_of(m).or_else(|| prefix_of(!m)))?,
     };
-    let mask = if len == 0 { 0 } else { u32::MAX << (32 - len) };
-    addr & mask == addr
+    Some((addr, len))
 }
 
 /// `_RE_DATE_TIME.fullmatch` (ASCII digits; the offset is spelled `[+-][+-]HH:MM` in cfn-lint, kept as is).

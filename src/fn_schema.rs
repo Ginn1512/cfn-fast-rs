@@ -1632,8 +1632,10 @@ fn compat(f: &str) -> &str {
 fn format_mismatch(source: &str, dest: &Json) -> Option<Option<Vec<String>>> {
     let f = compat(source);
     let mut all = Vec::new();
+    // cfn-lint 1.64 `_formats_match`: a strict network value also fits the non-strict format of the same family
+    let fits = |d: &str| compat(d) == f || matches!((f, d), ("ipv4-network", "ipv4-network-non-strict") | ("ipv6-network", "ipv6-network-non-strict"));
     match dest.get("format") {
-        Some(Json::Str(d)) if compat(d) == f => return Some(None),
+        Some(Json::Str(d)) if fits(d) => return Some(None),
         Some(Json::Str(d)) if !d.is_empty() => all.push(compat(d).to_string()),
         Some(Json::Str(_)) | None => {}
         Some(_) => return None,
@@ -1643,7 +1645,7 @@ fn format_mismatch(source: &str, dest: &Json) -> Option<Option<Vec<String>>> {
         for s in any {
             let Json::Obj(_) = s else { return None };
             match s.get("format") {
-                Some(Json::Str(d)) if d == f => return Some(None),
+                Some(Json::Str(d)) if d == f || fits(d) => return Some(None),
                 Some(Json::Str(d)) => all.push(d.clone()),
                 Some(_) => return None,
                 None => {}
