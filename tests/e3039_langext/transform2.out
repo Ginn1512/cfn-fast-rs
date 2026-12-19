@@ -1,0 +1,1 @@
+transform2.yaml:5:5:5:15:E3039:The set of Attributes in AttributeDefinitions: ['id', 'x'] and KeySchemas: ['id'] must match at Resources/X/Properties

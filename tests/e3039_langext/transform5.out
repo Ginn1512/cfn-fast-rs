@@ -1,0 +1,3 @@
+transform5.yaml:1:1:1:10:E1005:'Name' is a required property
+transform5.yaml:1:13:1:14:E1005:Additional properties are not allowed ('a' was unexpected)
+transform5.yaml:5:5:5:15:E3039:The set of Attributes in AttributeDefinitions: ['id', 'x'] and KeySchemas: ['id'] must match at Resources/X/Properties
