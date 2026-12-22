@@ -1,0 +1,11 @@
+4006.json:5:4:5:10:W2506:'String' is not one of ['AWS::EC2::Image::Id', 'AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>']
+4006.json:26:4:26:13:W1030:{'Ref': 'Cidr'} is not one of ['Allow', 'Deny'] when 'Ref' is resolved at 'Resources/P/Properties/AssumeRolePolicyDocument/Statement/0/Effect'
+4006.json:43:3:43:9:W2501:Parameter Bare used as MasterUserPassword, therefore NoEcho should be True
+4006.json:61:13:61:20:E3031:'99999' does not match 'arn:(aws[a-zA-Z-]*)?:iam::(\\d{12}|[Aa][Ww][Ss]):policy/[a-zA-Z_0-9+=,.@\\-_/]+'
+4006.json:84:3:84:11:W8001:Condition IsProd not used
+4006.json:107:7:107:10:E1010:'Q' is not one of ['I', 'P', 'D']
+4006.json:120:5:120:23:E1020:{'Ref': 'AWS::Partition'} is not of type 'array'
+4006.json:133:6:133:11:W1030:{'Ref': 'Name'} is not of type 'integer' when 'Ref' is resolved
+4006.json:180:5:180:23:E3031:'plain' does not match '^[0-9]*$'
+4006.json:184:6:184:24:W1040:{'Fn::ToJsonString': {'a': 'b', 'n': [1]}} does not match '^[a-zA-Z][a-zA-Z0-9_]{0,127}$' when 'Fn::ToJsonString' is resolved
+4006.json:191:5:191:25:W1011:Use dynamic references over parameters for secrets

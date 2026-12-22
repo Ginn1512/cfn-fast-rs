@@ -1,0 +1,168 @@
+[
+    {
+        "Filename": "two_items.yaml",
+        "Id": "11d26bcc-7ce6-78a1-8359-554f92444364",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 16,
+                "LineNumber": 5
+            },
+            "Path": [
+                "Resources",
+                "T",
+                "Properties",
+                "TopicName",
+                1,
+                "V",
+                "Fn::Sub"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 5
+            }
+        },
+        "Message": "Parameter 'V' not used in 'Fn::Sub'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Validate that Fn::Sub Parameters are used",
+            "Id": "W1019",
+            "ShortDescription": "Validate that parameters to a Fn::Sub are used",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-sub.html"
+        }
+    },
+    {
+        "Filename": "two_items.yaml",
+        "Id": "c09ad280-ef2a-dee0-5118-e64b471162f3",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 16,
+                "LineNumber": 5
+            },
+            "Path": [
+                "Resources",
+                "T",
+                "Properties",
+                "TopicName",
+                0,
+                "Fn::Sub"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 5
+            }
+        },
+        "Message": "'Fn::Sub' isn't needed because there are no variables",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Checks sub strings to see if a variable is defined.",
+            "Id": "W1020",
+            "ShortDescription": "Sub isn't needed if it doesn't have a variable defined",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-sub.html"
+        }
+    },
+    {
+        "Filename": "two_items.yaml",
+        "Id": "a3e2cdc3-519d-112b-10cd-8ca0a89a40bd",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 18,
+                "LineNumber": 6
+            },
+            "Path": [
+                "Resources",
+                "T",
+                "Properties",
+                "DisplayName",
+                "Fn::Join",
+                1,
+                1,
+                1,
+                "W",
+                "Fn::Sub"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 6
+            }
+        },
+        "Message": "Parameter 'W' not used in 'Fn::Sub'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Validate that Fn::Sub Parameters are used",
+            "Id": "W1019",
+            "ShortDescription": "Validate that parameters to a Fn::Sub are used",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-sub.html"
+        }
+    },
+    {
+        "Filename": "two_items.yaml",
+        "Id": "ca67c0ff-cb63-d8e4-63f1-337735785641",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 18,
+                "LineNumber": 6
+            },
+            "Path": [
+                "Resources",
+                "T",
+                "Properties",
+                "DisplayName",
+                "Fn::Join",
+                1,
+                1,
+                0,
+                "Fn::Sub"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 6
+            }
+        },
+        "Message": "'Fn::Sub' isn't needed because there are no variables",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Checks sub strings to see if a variable is defined.",
+            "Id": "W1020",
+            "ShortDescription": "Sub isn't needed if it doesn't have a variable defined",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-sub.html"
+        }
+    },
+    {
+        "Filename": "two_items.yaml",
+        "Id": "bbc45ac7-d256-c4fe-1519-8b1f86b86525",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 16,
+                "LineNumber": 9
+            },
+            "Path": [
+                "Resources",
+                "T",
+                "Properties",
+                "Tags",
+                0,
+                "Value",
+                1,
+                "Z",
+                "Fn::Sub"
+            ],
+            "Start": {
+                "ColumnNumber": 11,
+                "LineNumber": 9
+            }
+        },
+        "Message": "Parameter 'Z' not used in 'Fn::Sub'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Validate that Fn::Sub Parameters are used",
+            "Id": "W1019",
+            "ShortDescription": "Validate that parameters to a Fn::Sub are used",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-sub.html"
+        }
+    }
+]

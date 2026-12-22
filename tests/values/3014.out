@@ -1,0 +1,18 @@
+3014.json:16:3:16:9:W2001:Parameter Size not used.
+3014.json:20:3:20:8:W2001:Parameter Big not used.
+3014.json:24:3:24:9:W2001:Parameter Cidr not used.
+3014.json:30:4:30:13:W1030:{'Ref': 'Arn'} does not match 'arn:(aws[a-zA-Z-]*)?:iam::(\\d{12}|[Aa][Ww][Ss]):policy/[a-zA-Z_0-9+=,.@\\-_/]+' when 'Ref' is resolved at 'Resources/P/Properties/ManagedPolicyArns/0'
+3014.json:32:3:32:10:W2001:Parameter Class not used.
+3014.json:43:3:43:9:W2001:Parameter Bare not used.
+3014.json:46:3:46:9:W2001:Parameter Role not used.
+3014.json:50:3:50:8:W2001:Parameter Yes not used.
+3014.json:84:3:84:11:W8001:Condition IsProd not used
+3014.json:92:3:92:10:W8001:Condition IsDev not used
+3014.json:108:5:108:14:E1020:{'Ref': 'Subs'} is not of type 'string'
+3014.json:109:6:109:11:W1030:{'Ref': 'Subs'} is not of type 'string' when 'Ref' is resolved
+3014.json:112:6:112:18:W1035:{'Fn::Select': ['0', {'Fn::Split': [',', {'Ref': 'Name'}]}]} is not a 'AWS::EC2::Subnet.Id' with pattern '^subnet-(([0-9A-Fa-f]{8})|([0-9A-Fa-f]{17}))$' when 'Fn::Select' is resolved
+3014.json:147:7:147:10:E1010:'Q' is not one of ['I', 'V', 'P']
+3014.json:151:5:151:23:E1020:{'Ref': 'Subs'} is not of type 'boolean'
+3014.json:155:6:155:21:W1034:{'Fn::FindInMap': ['M', {'Ref': 'AWS::Region'}, 'size']} is not one of ['dedicated', 'default', 'host'] when 'Fn::FindInMap' is resolved
+3014.json:176:5:176:25:E3012:'arn:aws:iam::123456789012:role/r' is not of type 'integer'
+3014.json:181:8:181:16:E1031:Fn::ToJsonString is not supported without 'AWS::LanguageExtensions' transform

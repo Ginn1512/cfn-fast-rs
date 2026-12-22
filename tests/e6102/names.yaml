@@ -1,0 +1,31 @@
+# Names an export can and cannot use: parameters and pseudo parameters only, never a resource.
+Transform: AWS::LanguageExtensions
+Parameters:
+  Env: {Type: String}
+Resources:
+  Bucket: {Type: AWS::S3::Bucket}
+Outputs:
+  Plain:
+    Value: v
+    Export: {Name: !Sub "no-variables"}
+  Pseudo:
+    Value: v
+    Export: {Name: !Sub "${AWS::StackName}-${Env}"}
+  Resource:
+    Value: v
+    Export: {Name: !Sub "${Bucket}-x"}
+  Attribute:
+    Value: v
+    Export: {Name: !Sub "${Bucket.Arn}-x"}
+  GetAtt:
+    Value: v
+    Export: {Name: !GetAtt Bucket.Arn}
+  Unused:
+    Value: v
+    Export:
+      Name: !Sub ["${A}", {A: a, B: b}]
+  Import:
+    Value: v
+    Export:
+      Name:
+        Fn::ImportValue: !Sub "${Bucket.Arn}-x"

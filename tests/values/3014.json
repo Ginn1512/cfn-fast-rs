@@ -1,0 +1,208 @@
+{
+ "AWSTemplateFormatVersion": "2010-09-09",
+ "Parameters": {
+  "Env": {
+   "Type": "String",
+   "AllowedValues": [
+    "dev",
+    "prod"
+   ],
+   "Default": "dev"
+  },
+  "Name": {
+   "Type": "String",
+   "Default": "my app"
+  },
+  "Size": {
+   "Type": "Number",
+   "Default": 7
+  },
+  "Big": {
+   "Type": "Number",
+   "Default": 999999
+  },
+  "Cidr": {
+   "Type": "String",
+   "Default": "10.0.0.0/33"
+  },
+  "Arn": {
+   "Type": "String",
+   "Default": "not-an-arn"
+  },
+  "Class": {
+   "Type": "String",
+   "AllowedValues": [
+    "t3.micro",
+    "t9.huge"
+   ]
+  },
+  "Subs": {
+   "Type": "CommaDelimitedList",
+   "Default": "a,b"
+  },
+  "Bare": {
+   "Type": "String"
+  },
+  "Role": {
+   "Type": "String",
+   "Default": "arn:aws:iam::123456789012:role/ok"
+  },
+  "Yes": {
+   "Type": "String",
+   "AllowedValues": [
+    "true",
+    "false"
+   ]
+  }
+ },
+ "Mappings": {
+  "M": {
+   "dev": {
+    "size": "99999",
+    "name": "bad name",
+    "list": [
+     "a"
+    ]
+   },
+   "prod": {
+    "size": "5",
+    "name": "ok",
+    "list": [
+     "b"
+    ]
+   },
+   "us-east-1": {
+    "size": "1",
+    "name": "n",
+    "list": [
+     "c"
+    ]
+   }
+  }
+ },
+ "Conditions": {
+  "IsProd": {
+   "Fn::Equals": [
+    {
+     "Ref": "Env"
+    },
+    "prod"
+   ]
+  },
+  "IsDev": {
+   "Fn::Equals": [
+    {
+     "Ref": "AWS::Region"
+    },
+    "us-west-2"
+   ]
+  }
+ },
+ "Resources": {
+  "I": {
+   "Type": "AWS::EC2::Instance",
+   "Properties": {
+    "InstanceType": {
+     "Fn::Sub": "${AWS::StackName}-${Name}"
+    },
+    "ImageId": {
+     "Ref": "Subs"
+    },
+    "SubnetId": {
+     "Fn::Select": [
+      "0",
+      {
+       "Fn::Split": [
+        ",",
+        {
+         "Ref": "Name"
+        }
+       ]
+      }
+     ]
+    },
+    "EbsOptimized": {
+     "Fn::Select": [
+      0,
+      {
+       "Fn::Split": [
+        "-",
+        {
+         "Ref": "Env"
+        }
+       ]
+      }
+     ]
+    },
+    "SecurityGroupIds": {
+     "Ref": "Subs"
+    }
+   }
+  },
+  "V": {
+   "Type": "AWS::EC2::VPC",
+   "Properties": {
+    "CidrBlock": {
+     "Fn::GetAtt": [
+      "Q",
+      "Arn"
+     ]
+    },
+    "EnableDnsSupport": {
+     "Ref": "Subs"
+    },
+    "InstanceTenancy": {
+     "Fn::FindInMap": [
+      "M",
+      {
+       "Ref": "AWS::Region"
+      },
+      "size"
+     ]
+    }
+   }
+  },
+  "P": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "RoleName": {
+     "Fn::Select": [
+      0,
+      {
+       "Ref": "Subs"
+      }
+     ]
+    },
+    "MaxSessionDuration": "arn:aws:iam::123456789012:role/r",
+    "AssumeRolePolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": {
+        "Fn::ToJsonString": {
+         "a": {
+          "Ref": "Env"
+         },
+         "n": [
+          1
+         ]
+        }
+       },
+       "Principal": {
+        "Service": {
+         "Ref": "AWS::Region"
+        }
+       },
+       "Action": "sts:AssumeRole"
+      }
+     ]
+    },
+    "ManagedPolicyArns": [
+     {
+      "Ref": "Arn"
+     }
+    ]
+   }
+  }
+ }
+}

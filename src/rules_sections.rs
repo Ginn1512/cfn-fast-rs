@@ -12,7 +12,7 @@ use crate::schema::{Py, py};
 /// Rules proven on every yardstick.
 pub const PROVEN: &[&str] = &[
     "I4010", "W4011", "I3100", "I3042", "E6010", "I6010", "E7010", "I7010", "E6011", "I6011", "E7002", "I7002", "E2011", "I2011",
-    "E1003", "I1003", "I3010", "I3012", "W2010", "E2529", "E3050", "I2530", "W4012",
+    "E1003", "I1003", "I3010", "I3012", "W2010", "E2529", "E3050", "I2530", "W4012", "E2010", "I2010",
 ];
 /// Ported, reported only with `CFNRS_UNPROVEN`.
 pub const UNPROVEN: &[&str] = &[];
@@ -546,6 +546,9 @@ fn limits(t: &Node, out: &mut Vec<Finding>) {
         }
     };
     let mut names: Vec<(Vec<Step>, &Node, (&'static str, &'static str))> = Vec::new();
+    if let Some((k, v)) = section("Parameters") {
+        max_props(&[Step::Key(k)], v, ("E2010", "I2010"));
+    }
     if let Some((k, v)) = section("Outputs") {
         max_props(&[Step::Key(k)], v, ("E6010", "I6010"));
         names.push((vec![Step::Key(k)], v, ("E6011", "I6011")));

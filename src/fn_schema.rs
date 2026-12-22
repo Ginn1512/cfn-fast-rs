@@ -742,7 +742,7 @@ fn sub_parameters(s: &str) -> Vec<String> {
 
 /// `Sub._validate_string`: each `${name}` that is not a key of the parameter map (a `Ref` to itself does not count)
 /// is a `Ref` checked against `{"type": ["string"]}`, reported at `Fn::Sub` with the name for `{'Ref': name}`. A
-/// name with a dot that is not a resource is a `Fn::GetAtt`: not ported, left silent.
+/// name with a dot that is not a resource is a `Fn::GetAtt` (`sub_getatt`).
 fn sub_strings<'t>(t: &Targets, entry: &'t (Node, Node), getatt: bool) -> Vec<VError<'t>> {
     let (string, map) = match &entry.1.kind {
         crate::load::Kind::Seq(items) => (items.first(), items.get(1)),
@@ -759,9 +759,7 @@ fn sub_strings<'t>(t: &Targets, entry: &'t (Node, Node), getatt: bool) -> Vec<VE
     for p in sub_parameters(&string) {
         let name = Py::Str(p.clone().into());
         if p.contains('.') && !t.resources.contains(&p) {
-            if getatt {
-                out.extend(sub_getatt(t, &p, entry));
-            }
+            out.extend(sub_getatt(t, &p, entry, getatt));
             continue;
         }
         if keys.iter().any(|k| equal(k, &name)) || dyn_ref(&p) {
@@ -880,6 +878,16 @@ fn creation_policy_schema(resource_type: &str) -> &'static str {
 /// Their own
 /// schema errors are not ported (left silent); only the errors a function keyword names after itself come out.
 /// Whether the function checks run here (not in module, SAM or language-extensions templates): src/rules_fnval.rs.
+/// Run `f` as under a context with `resources={}` (E6102, `Outputs/*/Export/Name`): only parameters and pseudo parameters
+/// can be named there.
+pub fn without_resources<R>(f: impl FnOnce() -> R) -> R {
+    let Some(saved) = TARGETS.with(|t| t.borrow().clone()) else { return f() };
+    TARGETS.with(|t| *t.borrow_mut() = Some(std::rc::Rc::new(Targets { resources: Vec::new(), modules: Vec::new(), types: Vec::new(), sg_vpc: Vec::new(), ..(*saved).clone() })));
+    let r = f();
+    TARGETS.with(|t| *t.borrow_mut() = Some(saved));
+    r
+}
+
 pub fn targets_known() -> bool {
     TARGETS.with(|t| t.borrow().is_some())
 }
@@ -1120,7 +1128,7 @@ pub fn dynamic_validation<'t>(v: &Validator, dv: &Json, inst: Inst<'t>, ctx: &Ct
 }
 
 /// The rule of each function keyword [`base_fn`] runs (cfn-lint's `E1001` rule set).
-const FUNCTION_RULES: [(&str, &str); 12] = [("fn_if", "E1028"), ("fn_getstackoutput", "E1033"), ("fn_getatt", "E1010"), ("fn_sub", "E1019"), ("fn_getazs", "E1015"), ("fn_base64", "E1021"), ("fn_cidr", "E1024"), ("fn_findinmap", "E1011"), ("fn_importvalue", "E1016"), ("fn_join", "E1022"), ("fn_select", "E1017"), ("fn_split", "E1018")];
+const FUNCTION_RULES: [(&str, &str); 13] = [("fn_tojsonstring", "E1031"), ("fn_if", "E1028"), ("fn_getstackoutput", "E1033"), ("fn_getatt", "E1010"), ("fn_sub", "E1019"), ("fn_getazs", "E1015"), ("fn_base64", "E1021"), ("fn_cidr", "E1024"), ("fn_findinmap", "E1011"), ("fn_importvalue", "E1016"), ("fn_join", "E1022"), ("fn_select", "E1017"), ("fn_split", "E1018")];
 
 /// `other/functions/<name>.json`, for the functions [`base_fn`] runs.
 fn function_schema(keyword: &str) -> Option<&'static Json> {
@@ -1133,6 +1141,7 @@ fn function_schema(keyword: &str) -> Option<&'static Json> {
             ("fn_getazs", include_str!("../data/schemas/other/functions/getazs.json")),
             ("fn_getatt", include_str!("../data/schemas/other/functions/getatt.json")),
             ("fn_sub", include_str!("../data/schemas/other/functions/sub.json")),
+            ("fn_tojsonstring", include_str!("../data/schemas/other/functions/tojsonstring.json")),
             ("fn_importvalue", include_str!("../data/schemas/other/functions/importvalue.json")),
             ("fn_join", include_str!("../data/schemas/other/functions/join.json")),
             ("fn_select", include_str!("../data/schemas/other/functions/select.json")),
@@ -1202,7 +1211,7 @@ pub fn base_fn<'t>(hooks: &dyn Hooks, keyword: &str, types: &[String], inst: Ins
     let mut out = Vec::new();
     // `validate_fn_output_types`: `is_types_compatible(self.types, tS)`, never strict
     let own: &[&str] = match keyword {
-        "fn_base64" | "fn_join" | "fn_sub" => &["string"],
+        "fn_base64" | "fn_join" | "fn_sub" | "fn_tojsonstring" => &["string"],
         "fn_cidr" | "fn_split" | "fn_getazs" => &["array"],
         "fn_findinmap" => &["array", "boolean", "integer", "number", "string"],
         "fn_importvalue" | "fn_getstackoutput" => &["boolean", "integer", "number", "string"],
@@ -1222,7 +1231,7 @@ pub fn base_fn<'t>(hooks: &dyn Hooks, keyword: &str, types: &[String], inst: Ins
             // E1031 names its own error (`err.rule = self`): the outer function keeps it (lo/008053); so does W6001 (`rule=self`)
             // and every dynamic reference rule (`_clean_errors`, `rule=self`: E1050 and its children; pc-207 lo/003980)
             // W1020 too (`rule=self`): `{"Fn::Join": ["", [{"Fn::Sub": "z"}]]}` prints it (cfn-lint 1.61.0)
-            if !matches!(e.rule, Some("E1031" | "E1030" | "W6001" | "E1050" | "E1027" | "E1051" | "W1051" | "E1052" | "W1053" | "W1020" | "W1019")) {
+            if !matches!(e.rule, Some("E1031" | "E1030" | "W6001" | "E1050" | "E1027" | "E1051" | "W1051" | "E1052" | "W1053" | "W1020" | "W1019" | "W1028")) {
                 e.rule = FUNCTION_RULES.iter().find(|(k, _)| *k == keyword).map(|(_, r)| *r);
             }
         }
@@ -1932,7 +1941,7 @@ fn getatt_type(t: &Targets, value: Option<&[Option<String>]>, types: &[String]) 
 
 /// `Sub._validate_string` on a `${name.attr}` that is not a resource name: `{"Fn::GetAtt": name}` against
 /// `{"type": ["string"]}`, reported at `Fn::Sub` (`_clean_error_sub`). `_is_sam_stage_ref` names are skipped.
-fn sub_getatt<'t>(t: &Targets, p: &str, entry: &'t (Node, Node)) -> Vec<VError<'t>> {
+fn sub_getatt<'t>(t: &Targets, p: &str, entry: &'t (Node, Node), allowed: bool) -> Vec<VError<'t>> {
     static PAT: std::sync::OnceLock<crate::pyre::Regex> = std::sync::OnceLock::new();
     const PATTERN: &str = r"^[a-zA-Z0-9]+\..+$";
     let ty = |n: &str| t.types.iter().find(|(k, _)| k == n).map(|(_, v)| v.as_str());
@@ -1945,7 +1954,10 @@ fn sub_getatt<'t>(t: &Targets, p: &str, entry: &'t (Node, Node)) -> Vec<VError<'
     if dyn_ref(p) {
         return Vec::new();
     }
-    let message = if !PAT.get_or_init(|| crate::pyre::Regex::new(PATTERN).expect("pattern")).search(p) {
+    let message = if !allowed {
+        // where `Fn::GetAtt` is no function (`Fn::ImportValue`), `{"Fn::GetAtt": "A.B"}` is a plain mapping
+        Some(format!("{} is not of type 'string'", py_repr(p)))
+    } else if !PAT.get_or_init(|| crate::pyre::Regex::new(PATTERN).expect("pattern")).search(p) {
         Some(format!("{} does not match {}", py_repr(p), py_repr(PATTERN)))
     } else {
         let v = sam_getatt(t, p.splitn(2, '.').map(|x| Some(x.to_string())).collect());
@@ -2158,13 +2170,12 @@ mod tests {
         // tests/fn21/ctx1.out: cfn-lint 1.61.0 (-f parseable) on ctx1.yaml, its E10xx lines (Ref in Conditions without
         // resources, Metadata, AWS::CloudFormation::Init, CreationPolicy, UpdatePolicy, Export Name)
         let (y, out) = (include_str!("../tests/fn21/ctx1.yaml"), include_str!("../tests/fn21/ctx1.out"));
-        // line 40 (Export Name, E6102 widening) is left silent on purpose
-        let mut want: Vec<String> = out.lines().filter(|l| !l.starts_with("40:") && l.split(':').nth(4).is_some_and(|r| r.starts_with("E10"))).map(|l| l.splitn(6, ':').collect::<Vec<_>>()).map(|p| format!("{}:{}:{}:{}:{}:{}", p[4], p[0], p[1], p[2], p[3], p[5])).collect();
+        let mut want: Vec<String> = out.lines().filter(|l| l.split(':').nth(4).is_some_and(|r| r.starts_with("E10"))).map(|l| l.splitn(6, ':').collect::<Vec<_>>()).map(|p| format!("{}:{}:{}:{}:{}:{}", p[4], p[0], p[1], p[2], p[3], p[5])).collect();
         want.sort();
         let mut got: Vec<String> = super::PROVEN.iter().flat_map(|r| lint(y, r).into_iter().map(move |l| format!("{r}:{l}"))).collect();
         got.sort();
         assert_eq!(got, want);
-        assert_eq!(want.len(), 9);
+        assert_eq!(want.len(), 10);
     }
 
     #[test]

@@ -1,0 +1,8 @@
+4005.json:26:4:26:13:W1030:{'Ref': 'Cidr'} does not match '^[0-9]*$' when 'Ref' is resolved at 'Resources/D/Properties/AllocatedStorage'
+4005.json:43:3:43:9:W2501:Parameter Bare used as MasterUserPassword, therefore NoEcho should be True
+4005.json:44:4:44:10:W2506:'String' is not one of ['AWS::EC2::Image::Id', 'AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>']
+4005.json:59:3:59:6:W7001:Mapping 'M' is defined but not used
+4005.json:138:5:138:25:W1011:Use dynamic references over parameters for secrets
+4005.json:167:11:167:14:E1010:'B' is not one of ['D', 'G', 'I']
+4005.json:178:9:178:12:E1010:'Q' is not one of ['D', 'G', 'I']
+4005.json:196:6:196:11:W1030:{'Ref': 'AWS::Region'} is not a 'AWS::EC2::Subnet.Id' with pattern '^subnet-(([0-9A-Fa-f]{8})|([0-9A-Fa-f]{17}))$' when 'Ref' is resolved

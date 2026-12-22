@@ -1,0 +1,19 @@
+3032.json:16:3:16:9:W2001:Parameter Size not used.
+3032.json:20:3:20:8:W2001:Parameter Big not used.
+3032.json:24:3:24:9:W2001:Parameter Cidr not used.
+3032.json:28:3:28:8:W2001:Parameter Arn not used.
+3032.json:32:3:32:10:W2001:Parameter Class not used.
+3032.json:43:3:43:9:W2001:Parameter Bare not used.
+3032.json:46:3:46:9:W2001:Parameter Role not used.
+3032.json:50:3:50:8:W2001:Parameter Yes not used.
+3032.json:59:3:59:6:W7001:Mapping 'M' is defined but not used
+3032.json:92:3:92:10:W8001:Condition IsDev not used
+3032.json:134:7:134:17:W3687:['FromPort', 'ToPort'] are ignored when using 'IpProtocol' value True
+3032.json:135:8:135:13:W1030:{'Ref': 'Name'} is not of type 'integer' when 'Ref' is resolved
+3032.json:147:12:152:13:W1028:['Fn::If', 2] is not reachable. When setting condition 'IsProd' to False from current status True
+3032.json:160:9:160:12:E1010:'Q' is not one of ['G', 'P', 'L']
+3032.json:176:6:176:18:W1035:{'Fn::Select': ['0', {'Ref': 'Subs'}]} is not of type 'integer' when 'Fn::Select' is resolved
+3032.json:187:8:187:16:E1031:Fn::ToJsonString is not supported without 'AWS::LanguageExtensions' transform
+3032.json:208:7:208:12:W1030:{'Ref': 'AWS::Region'} does not match 'arn:(aws[a-zA-Z-]*)?:iam::(\\d{12}|[Aa][Ww][Ss]):policy/[a-zA-Z_0-9+=,.@\\-_/]+' when 'Ref' is resolved
+3032.json:217:6:217:15:W1031:{'Fn::Sub': '${Env}-x'} is not one of [1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365, 400, 545, 731, 1096, 1827, 2192, 2557, 2922, 3288, 3653] when 'Fn::Sub' is resolved
+3032.json:217:6:217:15:W1031:{'Fn::Sub': '${Env}-x'} is not of type 'integer' when 'Fn::Sub' is resolved

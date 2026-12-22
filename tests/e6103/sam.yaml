@@ -1,0 +1,24 @@
+Transform: AWS::Serverless-2016-10-31
+Parameters:
+  Env: {Type: String, AllowedValues: [prod, dev]}
+Conditions:
+  IsProd: !Equals [!Ref Env, prod]
+  IsDev: !Equals [!Ref Env, dev]
+Resources:
+  Topic: {Type: AWS::SNS::Topic}
+Outputs:
+  First:
+    Value: !Ref Topic
+    Export: {Name: shared-topic}
+  Second:
+    Value: !GetAtt Topic.TopicName
+    Export:
+      Name: shared-topic
+  Prod:
+    Condition: IsProd
+    Value: a
+    Export: {Name: never-together}
+  Dev:
+    Condition: IsDev
+    Value: b
+    Export: {Name: never-together}

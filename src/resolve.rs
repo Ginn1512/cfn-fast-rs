@@ -238,7 +238,8 @@ pub fn prepare(template: &Node) {
         if x.is_seq() { x.items().iter().any(has) } else { has(x) }
     });
     t.rules = template.get("Rules").is_some();
-    t.unsupported = t.rules || lang;
+    let _ = lang;
+    t.unsupported = t.rules;
     // the regions being checked: `-r` first, then the template's cfn-lint config, else us-east-1 (as rules_resources)
     let cli = crate::providers::cli_regions();
     t.regions = match template.get("Metadata").and_then(|m| m.get("cfn-lint")).and_then(|c| c.get("config")).and_then(|c| c.get("regions")) {
@@ -387,6 +388,14 @@ fn resolve(n: &Node, depth: usize) -> Option<Vec<Value>> {
                 out.push(Value { node, from_parameters: r.from_parameters, at });
             }
         }
+        // `json.dumps(value, separators=(",", ":"))` of a literal, functions inside it as written; an empty one fails
+        // the function's own schema (E1031), and one that is itself a function is left silent
+        "Fn::ToJsonString" => {
+            if is_function(&Inst::of(arg)).is_some() || arg.entries().is_empty() && arg.items().is_empty() {
+                return None;
+            }
+            out.push(Value { node: text(crate::transform::json_compact(arg)), from_parameters: false, at: None });
+        }
         "Fn::Base64" | "Fn::Cidr" | "Fn::ForEach" | "Fn::GetAtt" | "Fn::GetStackOutput" | "Fn::ImportValue" => {}
         "Fn::GetAZs" => {
             if !arg.is_map() && !matches!(py(arg), Py::Str(_)) {
@@ -470,6 +479,11 @@ fn resolve(n: &Node, depth: usize) -> Option<Vec<Value>> {
         "Fn::FindInMap" => {
             // only three plain keys that are all there; a default value, a function or a missing key: not ported
             let items = arg.items();
+            if let [map, key, last] = items
+                && let Some(("Ref", name)) = is_function(&Inst::of(key))
+            {
+                return find_in_map_ref(map, name, last);
+            }
             if !arg.is_seq() || items.len() != 3 || items.iter().any(|i| !matches!(py(i), Py::Str(_))) {
                 return None;
             }
@@ -490,6 +504,34 @@ fn resolve(n: &Node, depth: usize) -> Option<Vec<Value>> {
         _ => return None,
     }
     Some(out)
+}
+
+/// `Fn::FindInMap: [map, {"Ref": name}, key]`: under `AWS::Region`, the value of every top-level key that is a region;
+/// under a parameter, the value of each of its values that is a key. `None` (silent) when nothing is found: E1011 and
+/// the resolution errors of W1034 are not ported.
+fn find_in_map_ref(map: &Node, name: &Node, last: &Node) -> Option<Vec<Value>> {
+    let (Py::Str(map), Py::Str(last)) = (py(map), py(last)) else { return None };
+    let name = name.as_str()?;
+    let keys: Option<Vec<String>> = match name {
+        "AWS::Region" => None,
+        _ if name.starts_with("AWS::") => return None,
+        _ => Some(ref_value(name).filter(|r| r.from_parameters)?.values.into_iter().map(|v| match v { Val::Str(s) => Some(s), Val::List(_) => None }).collect::<Option<_>>()?),
+    };
+    let from_parameters = keys.is_some();
+    let of = |n: &Node, key: &str| n.entries().iter().rev().find(|(k, _)| matches!(py(k), Py::Str(_)) && k.as_str() == Some(key)).map(|(_, v)| v.clone());
+    TEMPLATE.with(|c| {
+        let c = c.borrow();
+        let table = of(c.as_ref()?.mappings.as_ref()?, &map)?;
+        let keys = match keys {
+            Some(k) => k,
+            None => table.entries().iter().filter_map(|(k, _)| k.as_str()).filter(|k| crate::fn_schema::all_regions().iter().any(|r| r == k)).map(str::to_string).collect(),
+        };
+        let found: Vec<Node> = keys.iter().filter_map(|k| of(&table, k)).filter_map(|t| of(&t, &last)).collect();
+        if found.is_empty() || found.iter().any(Node::is_map) {
+            return None;
+        }
+        Some(found.into_iter().map(|node| Value { node, from_parameters, at: None }).collect())
+    })
 }
 
 /// Python's `str.isspace` for the characters `re`'s `\s` and `str.strip` agree on; other Unicode spaces are not ported.

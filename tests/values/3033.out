@@ -1,0 +1,21 @@
+3033.json:16:3:16:9:W2001:Parameter Size not used.
+3033.json:20:3:20:8:W2001:Parameter Big not used.
+3033.json:26:4:26:13:W1030:{'Ref': 'Cidr'} does not match '^[0-9]*$' when 'Ref' is resolved at 'Resources/D/Properties/AllocatedStorage'
+3033.json:28:3:28:8:W2001:Parameter Arn not used.
+3033.json:35:5:35:15:W1030:{'Ref': 'Class'} does not match '^[a-zA-Z][a-zA-Z0-9_]{0,127}$' when 'Ref' is resolved at 'Resources/D/Properties/MasterUsername'
+3033.json:36:5:36:14:W1030:{'Ref': 'Class'} does not match '^[a-zA-Z][a-zA-Z0-9_]{0,127}$' when 'Ref' is resolved at 'Resources/D/Properties/MasterUsername'
+3033.json:43:3:43:9:W2501:Parameter Bare used as MasterUserPassword, therefore NoEcho should be True
+3033.json:46:3:46:9:W2001:Parameter Role not used.
+3033.json:50:3:50:8:W2001:Parameter Yes not used.
+3033.json:84:3:84:11:W8001:Condition IsProd not used
+3033.json:92:3:92:10:W8001:Condition IsDev not used
+3033.json:128:5:128:25:W1011:Use dynamic references over parameters for secrets
+3033.json:133:7:133:10:E1010:'B' is not one of ['D', 'L', 'Q']
+3033.json:142:5:142:22:E3012:'t3.micro' is not of type 'integer'
+3033.json:142:5:142:22:E3030:'t3.micro' is not one of [1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365, 400, 545, 731, 1096, 1827, 2192, 2557, 2922, 3288, 3653]
+3033.json:160:5:160:24:E3012:'t3.micro' is not of type 'integer'
+3033.json:162:6:162:15:W1031:{'Fn::Sub': '${AWS::StackName}-${Name}'} is not of type 'integer' when 'Fn::Sub' is resolved
+3033.json:165:6:165:18:W1035:{'Fn::Select': [0, {'Fn::Split': ['-', {'Ref': 'Env'}]}]} is not valid under any of the given schemas when 'Fn::Select' is resolved
+3033.json:165:6:165:18:W1035:{'Fn::Select': [0, {'Fn::Split': ['-', {'Ref': 'Env'}]}]} is not a 'AWS::KMS::Key.Arn' with pattern '^arn:aws[a-zA-Z-]*:kms:[a-z0-9-]+:\\d{12}:(key|alias)/.+$' when 'Fn::Select' is resolved
+3033.json:165:6:165:18:W1035:{'Fn::Select': [0, {'Fn::Split': ['-', {'Ref': 'Env'}]}]} is not a 'AWS::KMS::Key.Id' with pattern '^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|mrk-[0-9a-f]{32}|alias/[a-zA-Z0-9/_-]+)$' when 'Fn::Select' is resolved
+3033.json:165:6:165:18:W1035:{'Fn::Select': [0, {'Fn::Split': ['-', {'Ref': 'Env'}]}]} is not a 'AWS::KMS::Alias.AliasName' with pattern '^alias/[a-zA-Z0-9:/_-]+$' when 'Fn::Select' is resolved

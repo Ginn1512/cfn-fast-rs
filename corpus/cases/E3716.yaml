@@ -1,3 +1,4 @@
+# A layer ARN longer than AWS can ever issue in this region (max 192 + partition + region characters).
 Resources:
   F:
     Type: AWS::Lambda::Function
@@ -6,4 +7,4 @@ Resources:
       Runtime: python3.12
       Role: arn:aws:iam::123456789012:role/r
       Code: {ZipFile: x}
-      Layers: [arn:aws:lambda:us-east-1:123456789012:layer:llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll:1]
+      Layers: [arn:aws:lambda:us-east-1:123456789012:layer:llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll:1]

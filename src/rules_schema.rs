@@ -213,9 +213,7 @@ pub(crate) fn path_seg(s: &Seg) -> crate::rules::PathSeg {
 /// The finding's path as json shows it, with the error's [`VError::json_tail`] when the path is its own.
 fn json_path(full: &[Seg], e: &VError) -> Vec<crate::rules::PathSeg> {
     let mut out: Vec<_> = full.iter().map(path_seg).collect();
-    if e.path_override.is_none() {
-        out.extend(e.json_tail.iter().cloned());
-    }
+    out.extend(if e.path_override.is_none() { &e.json_tail } else { &e.json_below_override }.iter().cloned());
     out
 }
 

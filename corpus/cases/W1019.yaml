@@ -1,0 +1,13 @@
+Resources:
+  Topic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub
+        - "${Used}-topic"
+        - Used: a
+          Unused: b
+      DisplayName:
+        Fn::Join:
+          - "-"
+          - - x
+            - Fn::Sub: ["${AWS::Region}", {Spare: c}]

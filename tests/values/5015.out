@@ -1,0 +1,16 @@
+5015.json:12:3:12:9:W2001:Parameter Name not used.
+5015.json:16:3:16:9:W2001:Parameter Size not used.
+5015.json:20:3:20:8:W2001:Parameter Big not used.
+5015.json:24:3:24:9:W2001:Parameter Cidr not used.
+5015.json:28:3:28:8:W2001:Parameter Arn not used.
+5015.json:32:3:32:10:W2001:Parameter Class not used.
+5015.json:39:3:39:9:W2001:Parameter Subs not used.
+5015.json:50:3:50:8:W2001:Parameter Yes not used.
+5015.json:84:3:84:11:W8001:Condition IsProd not used
+5015.json:112:6:155:7:E3014:Only one of ['CidrIp', 'CidrIpv6', 'SourcePrefixListId', 'SourceSecurityGroupId', 'SourceSecurityGroupName'] is a required property
+5015.json:113:7:113:19:E1031:Fn::ToJsonString is not supported without 'AWS::LanguageExtensions' transform
+5015.json:122:8:122:13:W1030:{'Ref': 'Role'} is not of type 'integer' when 'Ref' is resolved
+5015.json:124:7:124:15:E1031:Fn::ToJsonString is not supported without 'AWS::LanguageExtensions' transform
+5015.json:170:5:170:20:W3045:'AccessControl' is a legacy property. Consider using 'AWS::S3::BucketPolicy' instead
+5015.json:171:6:171:21:W1034:{'Fn::FindInMap': ['M', {'Ref': 'AWS::Region'}, 'name']} is not one of ['AuthenticatedRead', 'AwsExecRead', 'BucketOwnerFullControl', 'BucketOwnerRead', 'LogDeliveryWrite', 'Private', 'PublicRead', 'PublicReadWrite'] when 'Fn::FindInMap' is resolved
+5015.json:180:6:180:14:E1031:Fn::ToJsonString is not supported without 'AWS::LanguageExtensions' transform

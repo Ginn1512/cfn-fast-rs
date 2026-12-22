@@ -1,0 +1,19 @@
+3035.json:16:3:16:9:W2001:Parameter Size not used.
+3035.json:24:3:24:9:W2001:Parameter Cidr not used.
+3035.json:39:3:39:9:W2001:Parameter Subs not used.
+3035.json:43:3:43:9:W2501:Parameter Bare used as MasterUserPassword, therefore NoEcho should be True
+3035.json:48:4:48:13:W1030:{'Ref': 'Role'} is not one of ['Allow', 'Deny'] when 'Ref' is resolved at 'Resources/P/Properties/AssumeRolePolicyDocument/Statement/0/Effect'
+3035.json:92:3:92:10:W8001:Condition IsDev not used
+3035.json:107:6:107:11:W1030:{'Ref': 'AWS::StackName'} is not one of ['custom', 'dotnet10', 'dotnet6', 'dotnet8', 'dotnetcore1.0', 'dotnetcore2.0', 'dotnetcore2.1', 'dotnetcore3.1', 'go1.x', 'java11', 'java11.al2023', 'java17', 'java17.al2023', 'java21', 'java25', 'java8', 'java8.al2', 'java8.al2023', 'nodejs', 'nodejs10.x', 'nodejs12.x', 'nodejs14.x', 'nodejs16.x', 'nodejs18.x', 'nodejs20.x', 'nodejs22.x', 'nodejs24.x', 'nodejs26.x', 'nodejs4.3', 'nodejs4.3-edge', 'nodejs6.10', 'nodejs8.10', 'provided', 'provided.al2', 'provided.al2023', 'python2.7', 'python3.10', 'python3.11', 'python3.12', 'python3.13', 'python3.14', 'python3.15', 'python3.6', 'python3.7', 'python3.8', 'python3.9', 'ruby2.5', 'ruby2.7', 'ruby3.2', 'ruby3.3', 'ruby3.4', 'ruby4.0'] when 'Ref' is resolved
+3035.json:126:6:126:15:W1031:{'Fn::Sub': 'plain'} is not of type 'integer' when 'Fn::Sub' is resolved
+3035.json:129:6:129:11:W1030:{'Ref': 'Arn'} is not of type 'integer' when 'Ref' is resolved
+3035.json:136:7:136:10:E3002:'A' does not match any of the regexes: '[a-zA-Z][a-zA-Z0-9_]+'
+3035.json:136:7:136:10:E3031:'A' does not match '^[a-zA-Z][a-zA-Z0-9_]+$'
+3035.json:141:5:141:20:E3032:expected minimum item count: 1, found: 0
+3035.json:145:8:145:18:E3030:'t3.micro' is not one of ['x86_64', 'arm64']
+3035.json:173:7:173:10:E1010:'Q' is not one of ['Fn', 'P', 'D']
+3035.json:187:11:187:14:E1010:'Q' is not one of ['Fn', 'P', 'D']
+3035.json:198:7:198:22:W1034:{'Fn::FindInMap': ['M', {'Ref': 'Env'}, 'list']} is not of type 'string' when 'Fn::FindInMap' is resolved
+3035.json:216:7:216:10:E1010:'Q' is not one of ['Fn', 'P', 'D']
+3035.json:225:6:225:11:W1030:{'Ref': 'AWS::Region'} does not match '^[a-zA-Z][a-zA-Z0-9_]{0,127}$' when 'Ref' is resolved
+3035.json:227:5:227:25:W1011:Use dynamic references over parameters for secrets

@@ -1,0 +1,13 @@
+4004.json:17:4:17:10:W2506:'Number' is not one of ['AWS::EC2::Image::Id', 'AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>']
+4004.json:84:3:84:11:W8001:Condition IsProd not used
+4004.json:92:3:92:10:W8001:Condition IsDev not used
+4004.json:117:8:117:13:W1030:{'Ref': 'Role'} is not of type 'integer' when 'Ref' is resolved
+4004.json:120:8:120:26:W1040:{'Fn::ToJsonString': {'a': 'b', 'n': [1]}} is not a 'ipv4-network-non-strict' when 'Fn::ToJsonString' is resolved
+4004.json:155:6:155:11:W1030:{'Ref': 'Size'} is not a 'AWS::EC2::Image.Id' with pattern '^ami-([0-9a-z]{8}|[0-9a-z]{17})$' when 'Ref' is resolved
+4004.json:158:6:158:24:W1040:{'Fn::ToJsonString': {'a': {'Ref': 'Env'}, 'n': [1]}} is not a 'AWS::EC2::Subnet.Id' with pattern '^subnet-(([0-9A-Fa-f]{8})|([0-9A-Fa-f]{17}))$' when 'Fn::ToJsonString' is resolved
+4004.json:167:5:167:19:E3012:['a'] is not of type 'boolean'
+4004.json:179:3:179:6:E3004:Circular Dependencies for resource Q. Circular dependency with [Q]
+4004.json:205:6:205:11:W1030:{'Ref': 'Env'} is not valid under any of the given schemas when 'Ref' is resolved
+4004.json:205:6:205:11:W1030:{'Ref': 'Env'} is not a 'AWS::KMS::Key.Arn' with pattern '^arn:aws[a-zA-Z-]*:kms:[a-z0-9-]+:\\d{12}:(key|alias)/.+$' when 'Ref' is resolved
+4004.json:205:6:205:11:W1030:{'Ref': 'Env'} is not a 'AWS::KMS::Key.Id' with pattern '^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|mrk-[0-9a-f]{32}|alias/[a-zA-Z0-9/_-]+)$' when 'Ref' is resolved
+4004.json:205:6:205:11:W1030:{'Ref': 'Env'} is not a 'AWS::KMS::Alias.AliasName' with pattern '^alias/[a-zA-Z0-9:/_-]+$' when 'Ref' is resolved

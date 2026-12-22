@@ -1,0 +1,156 @@
+[
+    {
+        "Filename": "names.yaml",
+        "Id": "a40e160d-a77b-ee0a-1bdb-090ef9a89aab",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 18,
+                "LineNumber": 16
+            },
+            "Path": [
+                "Outputs",
+                "Resource",
+                "Export",
+                "Name",
+                "Fn::Sub"
+            ],
+            "Start": {
+                "ColumnNumber": 14,
+                "LineNumber": 16
+            }
+        },
+        "Message": "'Bucket' is not one of ['Env', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the sub function is properly configured",
+            "Id": "E1019",
+            "ShortDescription": "Sub validation of parameters",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-sub.html"
+        }
+    },
+    {
+        "Filename": "names.yaml",
+        "Id": "2b8d4a01-1220-e7b9-acd6-9ef14e816816",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 18,
+                "LineNumber": 19
+            },
+            "Path": [
+                "Outputs",
+                "Attribute",
+                "Export",
+                "Name",
+                "Fn::Sub"
+            ],
+            "Start": {
+                "ColumnNumber": 14,
+                "LineNumber": 19
+            }
+        },
+        "Message": "'Bucket' is not one of []",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the sub function is properly configured",
+            "Id": "E1019",
+            "ShortDescription": "Sub validation of parameters",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-sub.html"
+        }
+    },
+    {
+        "Filename": "names.yaml",
+        "Id": "c78785ef-bece-de69-e350-4059fbe49206",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 18,
+                "LineNumber": 22
+            },
+            "Path": [
+                "Outputs",
+                "GetAtt",
+                "Export",
+                "Name",
+                "Fn::GetAtt",
+                0
+            ],
+            "Start": {
+                "ColumnNumber": 14,
+                "LineNumber": 22
+            }
+        },
+        "Message": "'Bucket' is not one of []",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Validates that GetAtt parameters are to valid resources and properties of those resources",
+            "Id": "E1010",
+            "ShortDescription": "GetAtt validation of parameters",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-getatt.html"
+        }
+    },
+    {
+        "Filename": "names.yaml",
+        "Id": "fc8cb559-0d4b-b850-a352-1ef6d7016555",
+        "Level": "Warning",
+        "Location": {
+            "End": {
+                "ColumnNumber": 11,
+                "LineNumber": 26
+            },
+            "Path": [
+                "Outputs",
+                "Unused",
+                "Export",
+                "Name",
+                1,
+                "B",
+                "Fn::Sub"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 26
+            }
+        },
+        "Message": "Parameter 'B' not used in 'Fn::Sub'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Validate that Fn::Sub Parameters are used",
+            "Id": "W1019",
+            "ShortDescription": "Validate that parameters to a Fn::Sub are used",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-sub.html"
+        }
+    },
+    {
+        "Filename": "names.yaml",
+        "Id": "3c1636f8-f889-6314-278f-3e800727f3da",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 24,
+                "LineNumber": 31
+            },
+            "Path": [
+                "Outputs",
+                "Import",
+                "Export",
+                "Name",
+                "Fn::ImportValue",
+                "Fn::Sub"
+            ],
+            "Start": {
+                "ColumnNumber": 9,
+                "LineNumber": 31
+            }
+        },
+        "Message": "'Bucket.Arn' is not of type 'string'",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Making sure the ImportValue function is properly configured",
+            "Id": "E1016",
+            "ShortDescription": "ImportValue validation of parameters",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/intrinsic-function-reference-importvalue.html"
+        }
+    }
+]

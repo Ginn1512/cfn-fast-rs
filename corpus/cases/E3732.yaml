@@ -1,0 +1,24 @@
+Resources:
+  Fits:
+    Type: AWS::EC2::PrefixList
+    Properties:
+      PrefixListName: fits
+      AddressFamily: IPv4
+      MaxEntries: 2
+      Entries: [{Cidr: 10.0.0.0/16}, {Cidr: 10.1.0.0/16}]
+  Exceeds:
+    Type: AWS::EC2::PrefixList
+    Properties:
+      PrefixListName: exceeds
+      AddressFamily: IPv4
+      MaxEntries: 1
+      Entries:
+        - Cidr: 10.0.0.0/16
+        - Cidr: 10.1.0.0/16
+  ExceedsAsString:
+    Type: AWS::EC2::PrefixList
+    Properties:
+      PrefixListName: exceeds-as-string
+      AddressFamily: IPv4
+      MaxEntries: "1"
+      Entries: [{Cidr: 10.0.0.0/16}, {Cidr: 10.1.0.0/16}, {Cidr: 10.2.0.0/16}]

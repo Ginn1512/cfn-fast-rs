@@ -1,0 +1,26 @@
+Resources:
+  Disabled:
+    Type: AWS::ElastiCache::ReplicationGroup
+    Properties:
+      ReplicationGroupDescription: cluster mode disabled
+      Engine: redis
+      CacheNodeType: cache.t3.micro
+      NumCacheClusters: 2
+      AutomaticFailoverEnabled: true
+  Enabled:
+    Type: AWS::ElastiCache::ReplicationGroup
+    Properties:
+      ReplicationGroupDescription: cluster mode enabled
+      Engine: redis
+      CacheNodeType: cache.t3.micro
+      NumNodeGroups: 2
+      ReplicasPerNodeGroup: 1
+      AutomaticFailoverEnabled: true
+Outputs:
+  Wrong:
+    Value: !GetAtt Disabled.ConfigurationEndPoint.Address
+  WrongLong:
+    Value:
+      Fn::GetAtt: [Disabled, ConfigurationEndPoint.Port]
+  Right:
+    Value: !GetAtt Enabled.ConfigurationEndPoint.Address

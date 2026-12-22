@@ -80,6 +80,10 @@ jobs:
     needs: [build, build-macos]
     runs-on: ubuntu-latest
     steps:
+      # for the notes written by hand, docs/releases/<tag>.md
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
           path: assets
@@ -101,8 +105,10 @@ jobs:
           if [ "$(gh release view "$tag" --repo "${{ github.repository }}" --json isDraft --jq .isDraft 2>/dev/null)" = "true" ]; then
             gh release delete "$tag" --repo "${{ github.repository }}" --yes
           fi
+          notes=(--generate-notes)
+          [ -s "../docs/releases/$tag.md" ] && notes=(--notes-file "../docs/releases/$tag.md")
           gh release create "$tag" --repo "${{ github.repository }}" --target "${{ github.sha }}" --draft \
-            --title "CFN-Fast-RS $tag" --generate-notes cfnrs-* SHA256SUMS
+            --title "CFN-Fast-RS $tag" "${notes[@]}" cfnrs-* SHA256SUMS
   check:
     # the draft's own files, downloaded on a fresh machine of each system and compared with cfn-lint there
     needs: release
