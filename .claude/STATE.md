@@ -162,6 +162,9 @@ Cập nhật: 22/12/2026
   máy), chỉ dựng khi phát hành; macos.yml dựng và cài thử đúng wheel đó mỗi đêm; release dựng cả hai binary macOS trên một máy; retry.yml chạy lại tối đa 3 lần, cách 10 phút, đúng những job
   không được cấp máy (job đã chạy mà hỏng thì không động; không chạy lại PR cũ hay commit đã có commit mới hơn). Không bao giờ thiếu gói: publish chỉ đẩy lên PyPI khi có đủ
   4 wheel + sdist (thiếu hay thừa là dừng), release chỉ tạo bản nháp khi đủ 5 binary.
+- 22/12: `scripts/compare.py` quét cả `corpus/cases` (text và json), 260 → 450 template, 1.107 → 1.546 dòng, main 0 lệch. Trước đó một luật
+  thiếu đường dẫn trong `-f json` vẫn qua CI, vì các ca đơn chỉ được so ở dạng parseable. Chứng minh trên mã thật: binary của e72ff0a (trước
+  PR #31) qua thước cũ 1.107/1.107, thước mới bắt 12 dòng lệch (E2010, E3732, E6103, W1019, W1040) và thoát 1. Lỗ hổng do lượt thử pstack tìm ra.
 - 18/12: đóng gói 0.2.2. Cargo.toml có `include` (gói chỉ có src, data, README, LICENSE). pyproject.toml dựng
   wheel bằng maturin (bindings bin): `pip install cfn-fast-rs` cho lệnh `cfnrs`. publish.yml: trên PR chỉ dựng và
   cài thử wheel 5 nền tảng; khi Publish release thì kiểm tag, đưa lên PyPI (trusted publishing, môi trường `pypi`)
