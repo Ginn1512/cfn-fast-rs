@@ -1,0 +1,21 @@
+3012.json:12:3:12:9:W2001:Parameter Name not used.
+3012.json:16:3:16:9:W2001:Parameter Size not used.
+3012.json:22:4:22:13:W1030:{'Ref': 'Big'} is not one of ['x86_64', 'arm64'] when 'Ref' is resolved at 'Resources/Fn/Properties/Architectures/0'
+3012.json:22:4:22:13:W1030:{'Ref': 'Big'} is greater than the maximum of 32768 when 'Ref' is resolved at 'Resources/Fn/Properties/MemorySize'
+3012.json:30:4:30:13:W1030:{'Ref': 'Arn'} does not match '^arn:(aws[a-zA-Z-]*)?:iam::\\d{12}:role/?[a-zA-Z_0-9+=,.@\\-_/]+$' when 'Ref' is resolved at 'Resources/Fn/Properties/Role'
+3012.json:43:3:43:9:W2501:Parameter Bare used as MasterUserPassword, therefore NoEcho should be True
+3012.json:53:5:53:11:W1030:{'Ref': 'Yes'} is not one of ['AuthenticatedRead', 'AwsExecRead', 'BucketOwnerFullControl', 'BucketOwnerRead', 'LogDeliveryWrite', 'Private', 'PublicRead', 'PublicReadWrite'] when 'Ref' is resolved at 'Resources/B/Properties/AccessControl'
+3012.json:107:6:107:15:W1031:{'Fn::Sub': '${Cidr}'} is not one of ['custom', 'dotnet10', 'dotnet6', 'dotnet8', 'dotnetcore1.0', 'dotnetcore2.0', 'dotnetcore2.1', 'dotnetcore3.1', 'go1.x', 'java11', 'java11.al2023', 'java17', 'java17.al2023', 'java21', 'java25', 'java8', 'java8.al2', 'java8.al2023', 'nodejs', 'nodejs10.x', 'nodejs12.x', 'nodejs14.x', 'nodejs16.x', 'nodejs18.x', 'nodejs20.x', 'nodejs22.x', 'nodejs24.x', 'nodejs26.x', 'nodejs4.3', 'nodejs4.3-edge', 'nodejs6.10', 'nodejs8.10', 'provided', 'provided.al2', 'provided.al2023', 'python2.7', 'python3.10', 'python3.11', 'python3.12', 'python3.13', 'python3.14', 'python3.15', 'python3.6', 'python3.7', 'python3.8', 'python3.9', 'ruby2.5', 'ruby2.7', 'ruby3.2', 'ruby3.3', 'ruby3.4', 'ruby4.0'] when 'Fn::Sub' is resolved
+3012.json:115:5:115:14:E3012:'x' is not of type 'integer'
+3012.json:120:6:120:15:W1031:{'Fn::Sub': '${Arn}'} is not valid under any of the given schemas when 'Fn::Sub' is resolved
+3012.json:120:6:120:15:W1031:{'Fn::Sub': '${Arn}'} is not a 'AWS::KMS::Key.Arn' with pattern '^arn:aws[a-zA-Z-]*:kms:[a-z0-9-]+:\\d{12}:(key|alias)/.+$' when 'Fn::Sub' is resolved
+3012.json:120:6:120:15:W1031:{'Fn::Sub': '${Arn}'} is not one of [''] when 'Fn::Sub' is resolved
+3012.json:124:7:124:10:E3002:'A' does not match any of the regexes: '[a-zA-Z][a-zA-Z0-9_]+'
+3012.json:124:7:124:10:E3031:'A' does not match '^[a-zA-Z][a-zA-Z0-9_]+$'
+3012.json:141:5:141:13:E1031:Fn::ToJsonString is not supported without 'AWS::LanguageExtensions' transform
+3012.json:180:10:182:11:W1028:['Fn::If', 2] is not reachable. When setting condition 'IsDev' to False from current status True
+3012.json:196:5:196:25:W1011:Use dynamic references over parameters for secrets
+3012.json:200:6:200:15:W1020:'Fn::Sub' isn't needed because there are no variables
+3012.json:205:3:205:6:E3004:Circular Dependencies for resource B. Circular dependency with [B]
+3012.json:215:8:215:17:W1020:'Fn::Sub' isn't needed because there are no variables
+3012.json:219:5:219:20:W3045:'AccessControl' is a legacy property. Consider using 'AWS::S3::BucketPolicy' instead

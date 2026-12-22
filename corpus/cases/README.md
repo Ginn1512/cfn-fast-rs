@@ -2,7 +2,7 @@
 
 cfn-lint 1.61.0 had 330 rules; 191 of them never fire on its own 260 fixture templates. Each file here is a small template
 written to make exactly the rule in its name fire, and every one was checked against cfn-lint itself: the answers, now
-from cfn-lint 1.63.0 (333 rules), are in `oracle/cases-cfn-lint-1.63.0.json` (a default run, and a run with `--include-checks I --include-experimental`).
+from cfn-lint 1.64.0 (333 rules), are in `oracle/cases-cfn-lint-1.64.0.json` (a default run, and a run with `--include-checks I --include-experimental`).
 A leading `# flags:` comment says when the rule needs those flags. Some values are taken from cfn-lint's unit tests (MIT-0).
 
 ## Not here yet
@@ -15,8 +15,8 @@ A leading `# flags:` comment says when the rule needs those flags. Some values a
 
 ## Rules that cannot fire in 1.61.0
 
-Checked on cfn-lint 1.61.0. In 1.63.0, E8007 and W1019 fire again (cfnrs reports both); E1101, E3008, E3040, W2030 now
-have a case. `LEDGER.md` lists, for 1.63.0, the 15 rules still without an original case.
+Checked on cfn-lint 1.61.0. In 1.64.0, E1101, E2010, E3008, E3040, E8007, I2010, W1019, W1040 and W2030 fire and have
+a case or a test; E1052, E1103, E2003, E3011, E8002, W2031 and W3034 still never appear (`LEDGER.md`, no-original-case).
 
 Sixteen rule ids never appear in the output of the released 1.61.0, whatever the input. The finding either comes out
 under another id or not at all, so a port must report the id in the right-hand column, not the one on the left.

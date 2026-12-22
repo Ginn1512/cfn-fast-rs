@@ -1,0 +1,16 @@
+5008.json:12:3:12:9:W2001:Parameter Name not used.
+5008.json:46:3:46:9:W2001:Parameter Role not used.
+5008.json:53:5:53:11:W1030:{'Ref': 'Yes'} is not one of ['custom', 'dotnet10', 'dotnet6', 'dotnet8', 'dotnetcore1.0', 'dotnetcore2.0', 'dotnetcore2.1', 'dotnetcore3.1', 'go1.x', 'java11', 'java11.al2023', 'java17', 'java17.al2023', 'java21', 'java25', 'java8', 'java8.al2', 'java8.al2023', 'nodejs', 'nodejs10.x', 'nodejs12.x', 'nodejs14.x', 'nodejs16.x', 'nodejs18.x', 'nodejs20.x', 'nodejs22.x', 'nodejs24.x', 'nodejs26.x', 'nodejs4.3', 'nodejs4.3-edge', 'nodejs6.10', 'nodejs8.10', 'provided', 'provided.al2', 'provided.al2023', 'python2.7', 'python3.10', 'python3.11', 'python3.12', 'python3.13', 'python3.14', 'python3.15', 'python3.6', 'python3.7', 'python3.8', 'python3.9', 'ruby2.5', 'ruby2.7', 'ruby3.2', 'ruby3.3', 'ruby3.4', 'ruby4.0'] when 'Ref' is resolved at 'Resources/Fn/Properties/Runtime'
+5008.json:92:3:92:10:W8001:Condition IsDev not used
+5008.json:111:7:111:10:E1010:'B' is not one of ['Fn', 'L', 'G']
+5008.json:118:5:118:14:E1020:{'Ref': 'Subs'} is not of type 'integer'
+5008.json:119:6:119:11:W1030:{'Ref': 'Subs'} is not of type 'integer' when 'Ref' is resolved
+5008.json:122:6:122:15:W1031:{'Fn::Sub': '${Arn}'} is not of type 'integer' when 'Fn::Sub' is resolved
+5008.json:129:7:129:10:E3002:'A' does not match any of the regexes: '[a-zA-Z][a-zA-Z0-9_]+'
+5008.json:129:7:129:10:E3031:'A' does not match '^[a-zA-Z][a-zA-Z0-9_]+$'
+5008.json:136:7:136:19:W1035:{'Fn::Select': [1, {'Fn::GetAZs': ''}]} is not one of ['x86_64', 'arm64'] when 'Fn::Select' is resolved
+5008.json:149:5:149:22:E3012:'t3.micro' is not of type 'integer'
+5008.json:149:5:149:22:E3030:'t3.micro' is not one of [1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365, 400, 545, 731, 1096, 1827, 2192, 2557, 2922, 3288, 3653]
+5008.json:191:11:193:12:W1028:['Fn::If', 1] is not reachable. When setting condition 'IsProd' to True from current status False
+5008.json:206:8:206:17:W1031:{'Fn::Sub': '${Cidr}'} is not of type 'integer' when 'Fn::Sub' is resolved
+5008.json:223:8:223:23:W1034:{'Fn::FindInMap': ['M', {'Ref': 'AWS::Region'}, 'size']} is not a 'ipv4-network-non-strict' when 'Fn::FindInMap' is resolved

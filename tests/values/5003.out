@@ -1,0 +1,23 @@
+5003.json:7:5:7:10:W1035:{'Fn::Select': [0, {'Fn::Split': ['-', {'Ref': 'Env'}]}]} does not match '^arn:(aws[a-zA-Z-]*)?:iam::\\d{12}:role/?[a-zA-Z_0-9+=,.@\\-_/]+$' when 'Fn::Select' is resolved at 'Resources/Fn/Properties/Role'
+5003.json:7:5:7:10:W1035:{'Fn::Select': [0, {'Fn::Split': ['-', {'Ref': 'Env'}]}]} is not one of ['custom', 'dotnet10', 'dotnet6', 'dotnet8', 'dotnetcore1.0', 'dotnetcore2.0', 'dotnetcore2.1', 'dotnetcore3.1', 'go1.x', 'java11', 'java11.al2023', 'java17', 'java17.al2023', 'java21', 'java25', 'java8', 'java8.al2', 'java8.al2023', 'nodejs', 'nodejs10.x', 'nodejs12.x', 'nodejs14.x', 'nodejs16.x', 'nodejs18.x', 'nodejs20.x', 'nodejs22.x', 'nodejs24.x', 'nodejs26.x', 'nodejs4.3', 'nodejs4.3-edge', 'nodejs6.10', 'nodejs8.10', 'provided', 'provided.al2', 'provided.al2023', 'python2.7', 'python3.10', 'python3.11', 'python3.12', 'python3.13', 'python3.14', 'python3.15', 'python3.6', 'python3.7', 'python3.8', 'python3.9', 'ruby2.5', 'ruby2.7', 'ruby3.2', 'ruby3.3', 'ruby3.4', 'ruby4.0'] when 'Fn::Select' is resolved at 'Resources/Fn/Properties/Runtime'
+5003.json:8:5:8:11:W1035:{'Fn::Select': [0, {'Fn::Split': ['-', {'Ref': 'Env'}]}]} does not match '^arn:(aws[a-zA-Z-]*)?:iam::\\d{12}:role/?[a-zA-Z_0-9+=,.@\\-_/]+$' when 'Fn::Select' is resolved at 'Resources/Fn/Properties/Role'
+5003.json:8:5:8:11:W1035:{'Fn::Select': [0, {'Fn::Split': ['-', {'Ref': 'Env'}]}]} is not one of ['custom', 'dotnet10', 'dotnet6', 'dotnet8', 'dotnetcore1.0', 'dotnetcore2.0', 'dotnetcore2.1', 'dotnetcore3.1', 'go1.x', 'java11', 'java11.al2023', 'java17', 'java17.al2023', 'java21', 'java25', 'java8', 'java8.al2', 'java8.al2023', 'nodejs', 'nodejs10.x', 'nodejs12.x', 'nodejs14.x', 'nodejs16.x', 'nodejs18.x', 'nodejs20.x', 'nodejs22.x', 'nodejs24.x', 'nodejs26.x', 'nodejs4.3', 'nodejs4.3-edge', 'nodejs6.10', 'nodejs8.10', 'provided', 'provided.al2', 'provided.al2023', 'python2.7', 'python3.10', 'python3.11', 'python3.12', 'python3.13', 'python3.14', 'python3.15', 'python3.6', 'python3.7', 'python3.8', 'python3.9', 'ruby2.5', 'ruby2.7', 'ruby3.2', 'ruby3.3', 'ruby3.4', 'ruby4.0'] when 'Fn::Select' is resolved at 'Resources/Fn/Properties/Runtime'
+5003.json:16:3:16:9:W2001:Parameter Size not used.
+5003.json:28:3:28:8:W2001:Parameter Arn not used.
+5003.json:32:3:32:10:W2001:Parameter Class not used.
+5003.json:39:3:39:9:W2001:Parameter Subs not used.
+5003.json:43:3:43:9:W2501:Parameter Bare used as MasterUserPassword, therefore NoEcho should be True
+5003.json:50:3:50:8:W2001:Parameter Yes not used.
+5003.json:59:3:59:6:W7001:Mapping 'M' is defined but not used
+5003.json:84:3:84:11:W8001:Condition IsProd not used
+5003.json:105:5:105:22:E3012:'10.0.0.0/16' is not of type 'integer'
+5003.json:105:5:105:22:E3030:'10.0.0.0/16' is not one of [1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365, 400, 545, 731, 1096, 1827, 2192, 2557, 2922, 3288, 3653]
+5003.json:106:5:106:19:E1040:{'Fn::GetAtt': ['Fn', 'Arn']} with formats ['AWS::Lambda::Function.Arn'] does not match destination format of 'AWS::Logs::LogGroup.Name'
+5003.json:114:3:114:7:E3004:Circular Dependencies for resource Fn. Circular dependency with [Fn]
+5003.json:148:6:148:15:W1031:{'Fn::Sub': '${Cidr}'} is not of type 'integer' when 'Fn::Sub' is resolved
+5003.json:150:5:150:17:E3012:'t3.micro' is not of type 'integer'
+5003.json:156:7:156:10:E3002:'A' does not match any of the regexes: '[a-zA-Z][a-zA-Z0-9_]+'
+5003.json:156:7:156:10:E3031:'A' does not match '^[a-zA-Z][a-zA-Z0-9_]+$'
+5003.json:166:7:166:16:W1031:{'Fn::Sub': 'plain'} is not one of ['x86_64', 'arm64'] when 'Fn::Sub' is resolved
+5003.json:177:6:177:15:W1020:'Fn::Sub' isn't needed because there are no variables
+5003.json:196:5:196:25:W1011:Use dynamic references over parameters for secrets

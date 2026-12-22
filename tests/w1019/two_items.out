@@ -1,0 +1,5 @@
+two_items.yaml:5:7:5:16:W1019:Parameter 'V' not used in 'Fn::Sub'
+two_items.yaml:5:7:5:16:W1020:'Fn::Sub' isn't needed because there are no variables
+two_items.yaml:6:7:6:18:W1019:Parameter 'W' not used in 'Fn::Sub'
+two_items.yaml:6:7:6:18:W1020:'Fn::Sub' isn't needed because there are no variables
+two_items.yaml:9:11:9:16:W1019:Parameter 'Z' not used in 'Fn::Sub'

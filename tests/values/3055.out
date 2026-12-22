@@ -1,0 +1,19 @@
+3055.json:7:5:7:10:W1035:{'Fn::Select': [0, {'Fn::Split': ['-', {'Ref': 'Env'}]}]} does not match 'arn:(aws[a-zA-Z-]*)?:iam::(\\d{12}|[Aa][Ww][Ss]):policy/[a-zA-Z_0-9+=,.@\\-_/]+' when 'Fn::Select' is resolved at 'Resources/P/Properties/ManagedPolicyArns/0'
+3055.json:8:5:8:11:W1035:{'Fn::Select': [0, {'Fn::Split': ['-', {'Ref': 'Env'}]}]} does not match 'arn:(aws[a-zA-Z-]*)?:iam::(\\d{12}|[Aa][Ww][Ss]):policy/[a-zA-Z_0-9+=,.@\\-_/]+' when 'Fn::Select' is resolved at 'Resources/P/Properties/ManagedPolicyArns/0'
+3055.json:12:3:12:9:W2001:Parameter Name not used.
+3055.json:16:3:16:9:W2001:Parameter Size not used.
+3055.json:30:4:30:13:W1030:{'Ref': 'Arn'} is not one of [1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365, 400, 545, 731, 1096, 1827, 2192, 2557, 2922, 3288, 3653] when 'Ref' is resolved at 'Resources/L/Properties/RetentionInDays'
+3055.json:32:3:32:10:W2001:Parameter Class not used.
+3055.json:43:3:43:9:W2001:Parameter Bare not used.
+3055.json:46:3:46:9:W2001:Parameter Role not used.
+3055.json:51:4:51:10:W2506:'String' is not one of ['AWS::EC2::Image::Id', 'AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>']
+3055.json:84:3:84:11:W8001:Condition IsProd not used
+3055.json:92:3:92:10:W8001:Condition IsDev not used
+3055.json:109:6:109:11:W1030:{'Ref': 'Yes'} is not a 'AWS::EC2::Image.Id' with pattern '^ami-([0-9a-z]{8}|[0-9a-z]{17})$' when 'Ref' is resolved
+3055.json:111:5:111:15:E1031:Fn::ToJsonString is not supported without 'AWS::LanguageExtensions' transform
+3055.json:121:5:121:19:E3012:'arn:aws:iam::123456789012:role/r' is not of type 'boolean'
+3055.json:130:5:130:15:E1031:Fn::ToJsonString is not supported without 'AWS::LanguageExtensions' transform
+3055.json:138:5:138:25:E1020:{'Ref': 'Subs'} is not of type 'integer'
+3055.json:139:6:139:11:W1030:{'Ref': 'Subs'} is not of type 'integer' when 'Ref' is resolved
+3055.json:146:9:146:24:W1034:{'Fn::FindInMap': ['M', {'Ref': 'AWS::Region'}, 'name']} is not one of ['Allow', 'Deny'] when 'Fn::FindInMap' is resolved
+3055.json:184:6:184:11:W1030:{'Ref': 'Arn'} is not of type 'integer' when 'Ref' is resolved

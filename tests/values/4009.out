@@ -1,0 +1,9 @@
+4009.json:30:4:30:13:W1030:{'Ref': 'Arn'} is not one of ['Allow', 'Deny'] when 'Ref' is resolved at 'Resources/P/Properties/AssumeRolePolicyDocument/Statement/0/Effect'
+4009.json:134:8:134:17:W1031:{'Fn::Sub': '${Cidr}'} is not a 'ipv4-network-non-strict' when 'Fn::Sub' is resolved
+4009.json:154:10:154:14:E1022:'Fn' is not one of ['G', 'I', 'P']
+4009.json:162:6:162:11:W1030:{'Ref': 'AWS::StackName'} is not a 'AWS::EC2::Image.Id' with pattern '^ami-([0-9a-z]{8}|[0-9a-z]{17})$' when 'Ref' is resolved
+4009.json:164:5:164:15:E3012:['a'] is not of type 'string'
+4009.json:176:7:176:17:E3012:'t3.micro' is not of type 'boolean'
+4009.json:192:6:192:16:W1032:{'Fn::Join': ['', [{'Fn::Select': ['0', ['x', 'y']]}, 'a', {'Fn::ToJsonString': {'a': 'b', 'n': [1]}}]]} is not a 'AWS::IAM::Role.Name' with pattern '^(/[!-~]+/)?[a-zA-Z0-9_+=,.@-]{1,64}$' when 'Fn::Join' is resolved
+4009.json:192:6:192:16:W1032:{'Fn::Join': ['', [{'Fn::Select': ['0', ['x', 'y']]}, 'a', {'Fn::ToJsonString': {'a': 'b', 'n': [1]}}]]} does not match '^[\\w+=,.@-]+$' when 'Fn::Join' is resolved
+4009.json:252:7:252:25:W1040:{'Fn::ToJsonString': {'a': {'Ref': 'Env'}, 'n': [1]}} does not match 'arn:(aws[a-zA-Z-]*)?:iam::(\\d{12}|[Aa][Ww][Ss]):policy/[a-zA-Z_0-9+=,.@\\-_/]+' when 'Fn::ToJsonString' is resolved

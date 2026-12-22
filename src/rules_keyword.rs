@@ -11,10 +11,10 @@ use std::cell::RefCell;
 use std::sync::OnceLock;
 
 /// Rules this module reports: 0 extra on the fixtures, the public templates and the 11,921 mutants (cfn-lint 1.61.0).
-pub const PROVEN: &[&str] = &["E1150", "E1151", "E1152", "E1153", "E1154", "E1155", "E1156", "E1157", "E1158", "E1159", "E1160", "E1161", "E1162", "E1164", "E1165", "E2001", "E2533", "E3013", "E3023", "E3035", "E3036", "E3687", "W2531", "W2533", "W3002", "W3011", "W3045"];
+pub const PROVEN: &[&str] = &["E3732", "E1150", "E1151", "E1152", "E1153", "E1154", "E1155", "E1156", "E1157", "E1158", "E1159", "E1160", "E1161", "E1162", "E1164", "E1165", "E2001", "E2533", "E3013", "E3023", "E3035", "E3036", "E3687", "W2531", "W2533", "W3002", "W3011", "W3045"];
 /// Ported, reported only with `CFNRS_UNPROVEN` until they are exact on every yardstick, or when
 /// `data/keyword-rules-gate.tsv` (written by `scripts/dump_keyword_rules.py gate`) has them `on`.
-pub const UNPROVEN: &[&str] = &["E3732", "E2002", "E3503", "E3673", "E3701", "E3060", "E3064", "E3053", "E3057", "E3697", "E3027", "E2531", "E3005", "E3038", "E3056", "E3066", "E3041", "E3061", "E3504", "E3700", "E3716", "W1011", "W2002", "W3010", "W3671", "W3698", "W3699", "W3700", "W3704", "W3705", "W3037", "W2511", "E3514", "I3510", "W3701", "W2506", "W3660", "W2530", "E3059", "E3702", "E3703", "W4001", "E3049"];
+pub const UNPROVEN: &[&str] = &["E2002", "E3503", "E3673", "E3701", "E3060", "E3064", "E3053", "E3057", "E3697", "E3027", "E2531", "E3005", "E3038", "E3056", "E3066", "E3041", "E3061", "E3504", "E3700", "E3716", "W1011", "W2002", "W3010", "W3671", "W3698", "W3699", "W3700", "W3704", "W3705", "W3037", "W2511", "E3514", "I3510", "W3701", "W2506", "W3660", "W2530", "E3059", "E3702", "E3703", "W4001", "E3049"];
 
 static GATE: &str = include_str!("../data/keyword-rules-gate.tsv");
 

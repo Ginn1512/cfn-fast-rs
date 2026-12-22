@@ -1,0 +1,266 @@
+{
+ "AWSTemplateFormatVersion": "2010-09-09",
+ "Parameters": {
+  "Env": {
+   "Type": "String",
+   "AllowedValues": [
+    "dev",
+    "prod"
+   ],
+   "Default": "dev"
+  },
+  "Name": {
+   "Type": "String",
+   "Default": "my app"
+  },
+  "Size": {
+   "Type": "Number",
+   "Default": 7
+  },
+  "Big": {
+   "Type": "Number",
+   "Default": 999999
+  },
+  "Cidr": {
+   "Type": "String",
+   "Default": "10.0.0.0/33"
+  },
+  "Arn": {
+   "Type": "String",
+   "Default": "not-an-arn"
+  },
+  "Class": {
+   "Type": "String",
+   "AllowedValues": [
+    "t3.micro",
+    "t9.huge"
+   ]
+  },
+  "Subs": {
+   "Type": "CommaDelimitedList",
+   "Default": "a,b"
+  },
+  "Bare": {
+   "Type": "String"
+  },
+  "Role": {
+   "Type": "String",
+   "Default": "arn:aws:iam::123456789012:role/ok"
+  },
+  "Yes": {
+   "Type": "String",
+   "AllowedValues": [
+    "true",
+    "false"
+   ]
+  }
+ },
+ "Mappings": {
+  "M": {
+   "dev": {
+    "size": "99999",
+    "name": "bad name",
+    "list": [
+     "a"
+    ]
+   },
+   "prod": {
+    "size": "5",
+    "name": "ok",
+    "list": [
+     "b"
+    ]
+   },
+   "us-east-1": {
+    "size": "1",
+    "name": "n",
+    "list": [
+     "c"
+    ]
+   }
+  }
+ },
+ "Conditions": {
+  "IsProd": {
+   "Fn::Equals": [
+    {
+     "Ref": "Env"
+    },
+    "prod"
+   ]
+  },
+  "IsDev": {
+   "Fn::Equals": [
+    {
+     "Ref": "AWS::Region"
+    },
+    "us-west-2"
+   ]
+  }
+ },
+ "Resources": {
+  "G": {
+   "Type": "AWS::EC2::SecurityGroup",
+   "Properties": {
+    "GroupDescription": {
+     "Ref": "Big"
+    },
+    "SecurityGroupIngress": [
+     {
+      "IpProtocol": {
+       "Fn::If": [
+        "IsProd",
+        {
+         "Fn::If": [
+          "IsDev",
+          {
+           "Fn::GetAtt": [
+            "Fn",
+            "Arn"
+           ]
+          },
+          {
+           "Ref": "AWS::NoValue"
+          }
+         ]
+        },
+        {
+         "Ref": "AWS::NoValue"
+        }
+       ]
+      },
+      "FromPort": {
+       "Fn::ToJsonString": {
+        "a": {
+         "Ref": "Env"
+        },
+        "n": [
+         1
+        ]
+       }
+      },
+      "ToPort": {
+       "Ref": "Class"
+      },
+      "CidrIp": {
+       "Fn::Sub": "${Cidr}"
+      }
+     }
+    ]
+   }
+  },
+  "Fn": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Handler": "a.b",
+    "Runtime": {
+     "Ref": "Subs"
+    },
+    "Role": {
+     "Fn::GetAtt": [
+      "B",
+      "Arn"
+     ]
+    },
+    "Code": {
+     "ZipFile": "x"
+    },
+    "Timeout": {
+     "Ref": "Size"
+    },
+    "MemorySize": {
+     "Fn::Sub": "plain"
+    },
+    "KmsKeyArn": {
+     "Ref": "Cidr"
+    },
+    "Environment": {
+     "Variables": {
+      "A": {
+       "Fn::If": [
+        "IsDev",
+        {
+         "Ref": "Class"
+        },
+        {
+         "Fn::ToJsonString": {
+          "a": "b",
+          "n": [
+           1
+          ]
+         }
+        }
+       ]
+      }
+     }
+    },
+    "Architectures": [
+     {
+      "Fn::Select": [
+       0,
+       {
+        "Fn::Split": [
+         "-",
+         {
+          "Ref": "Env"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "D": {
+   "Type": "AWS::RDS::DBInstance",
+   "DeletionPolicy": "Delete",
+   "UpdateReplacePolicy": "Delete",
+   "Properties": {
+    "Engine": {
+     "Fn::Select": [
+      0,
+      {
+       "Fn::GetAZs": ""
+      }
+     ]
+    },
+    "DBInstanceClass": {
+     "Ref": "Class"
+    },
+    "AllocatedStorage": {
+     "Fn::Join": [
+      "-",
+      [
+       {
+        "Fn::Select": [
+         1,
+         {
+          "Fn::Split": [
+           ",",
+           {
+            "Ref": "Name"
+           }
+          ]
+         }
+        ]
+       },
+       "b",
+       {
+        "Fn::Sub": "${AWS::StackName}-${Name}"
+       }
+      ]
+     ]
+    },
+    "MasterUsername": {
+     "Ref": "Subs"
+    },
+    "MasterUserPassword": {
+     "Ref": "Bare"
+    },
+    "MultiAZ": {
+     "Ref": "Bare"
+    }
+   }
+  }
+ }
+}

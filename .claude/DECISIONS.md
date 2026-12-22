@@ -1,5 +1,7 @@
 # Quyết định của anh Ginn về CFN-Fast-RS (mới nhất trên cùng; điều nào hết hiệu lực thì gạch)
 
+- 22/12: "Tự phát hành luôn đi em" (bản 0.2.3 trên GitHub). PyPI và crates.io để riêng, chưa đăng: publish.yml đổi sang chạy tay.
+- 22/12: "Chỗ nào còn yếu và mọi thứ khác em tự làm luôn nha, bóc tách nó và làm cho thật hiệu quả đi."
 - 18/12: "Mình làm nhưng mà mình phải xài thì mình mới biết được tâm lý của khách hàng." Mọi thứ làm ra phải tự
   xài như khách trước khi đưa anh: mỗi bản cài mới đúng như README, chạy trên template lỗi thật, ghi chỗ khó hiểu,
   sửa, và đưa các ghi chú đó vào báo cáo cạnh các con số (luật trong CLAUDE.md).

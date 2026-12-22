@@ -1,15 +1,15 @@
 # Trạng thái CFN-Fast-RS (sửa trong cùng PR với mọi việc)
 
-Cập nhật: 19/12/2026
+Cập nhật: 22/12/2026
 
 ## Đang ở đâu
 - main: 0.2.1. Bám cfn-lint 1.64.0 (ra 17/12, nhánh claude/cfn-lint-1.64); 1.63.0 trước đó.
 - Đã Publish: v0.1.0, v0.1.1, v0.2.0, v0.2.1 (anh Publish 18:50 ngày 15/12).
-- Sổ lưu: 333 luật, 317 có bằng chứng, 1 chỉ qua kiểm đột biến (E3064), 15 chưa có ca gốc. extra 0.
+- Sổ lưu: 333 luật, 325 có bằng chứng, 1 chỉ qua kiểm đột biến (E3064), 7 không có ca gốc vì cfn-lint cũng không bao giờ in. extra 0.
 - Cargo.toml: 0.2.3 (19/12, bản theo cfn-lint 1.64.0; bản nháp v0.2.2 dựng từ f18d411 vẫn là bản 1.63.0 để anh bấm Publish).
   0.2.2 trước đó (chưa Publish). Có `include`: gói crates.io 92 tệp, 1,6 MiB nén, `cargo publish --dry-run` qua.
-- crates.io và PyPI: chưa đăng. Tên cfn-fast-rs và cfnrs còn trống ở cả hai nơi (kiểm 18/12, HTTP 404).
-  `.github/workflows/publish.yml` tự đăng cả hai khi anh bấm Publish release (PyPI cần bước 1 dưới, crates.io bước 2).
+- crates.io và PyPI: chưa đăng, anh để riêng (22/12). `.github/workflows/publish.yml` chỉ chạy khi bấm "Run workflow" kèm tag;
+  bấm Publish release KHÔNG đẩy lên đâu cả. PyPI cần bước 1 dưới, crates.io bước 2.
 - GitHub Marketplace: chưa. Bài ra mắt: chưa đăng, nháp còn số của 1.61.0.
 
 ## Chờ anh (Claude ghi kèm chữ sẵn cho từng ô)
@@ -21,9 +21,8 @@ Cập nhật: 19/12/2026
       vào https://crates.io/settings/tokens , New Token, tên `cfn-fast-rs-release`, chọn quyền `publish-new` và
       `publish-update`, Generate. Chép token vào repo: Settings > Secrets and variables > Actions >
       New repository secret, tên `CARGO_REGISTRY_TOKEN`. Không dán token vào chat.
-- [ ] 3. Khi Claude báo bản nháp v0.2.2 đã có ở Releases: mở nó, bấm Publish release. publish.yml sẽ đưa lên
-      PyPI rồi mới crates.io (kiểm tag trùng Cargo.toml trước; PyPI hỏng thì crates.io không chạy, vì crates.io
-      không xoá được bản đã đăng, chỉ yank). Đừng đánh dấu Pre-release: bản pre-release không được đưa lên đâu cả.
+- [ ] 3. Bản nháp v0.2.3: mở https://github.com/Ginn1512/cfn-fast-rs/releases , bấm cây bút ở "CFN-Fast-RS v0.2.3", bấm
+      Publish release. Ghi chú đã viết sẵn (docs/releases/v0.2.3.md). Hai bản nháp v0.2.2 cũ thì xoá được.
 - [ ] Marketplace: mở release v0.2.1, Edit, tick "Publish this Action to the GitHub Marketplace", chấp nhận
       thoả thuận, chọn danh mục "Code quality" và "Continuous integration", Update release.
 - [ ] Đăng bài ra mắt (Show HN, r/aws, r/rust, Discussions của cfn-lint) sau khi Claude đo lại số (mục 3).
@@ -42,15 +41,20 @@ Cập nhật: 19/12/2026
        1985/1985 đột biến, thừa 0; 316 tệp AWS y hệt từng byte (1266 dòng); compare 1107/1107 cả văn bản lẫn
        json; E3004 khớp trên 300 mẫu ngẫu nhiên × 2 bộ vùng. Còn: lô đột biến lớn với 1.64 chưa chạy.
 4. [ ] Workflow hằng ngày: thấy cfn-lint mới trên PyPI thì mở issue và chạy so.
-5. [ ] Bằng chứng 1.63.0: chạy tiếp đột biến (đích 1,67 triệu như 1.61.0), xong các lô PC/Oracle,
+5. [ ] Bằng chứng 1.64.0 (22/12: hết phần tìm ca; còn lô lớn, máy Oracle đang chấm 1.64.0; giảm phần sót của gen_values): chạy tiếp đột biến (đích 1,67 triệu như 1.61.0), xong các lô PC/Oracle,
        tìm ca cho E3716, E3732, E3733, E6103, W1019.
 6. [ ] Phân phối: ảnh Docker trên ghcr trong release.yml; npm. (Wheel PyPI đã có trong publish.yml.)
 7. [ ] Tính năng: --baseline, tắt luật trong tệp, --update-specs, --update-iam-policies, thứ tự SARIF.
-8. [ ] Sau khi v0.2.2 Publish: README ghim @v0.2.2 và thêm dòng `pip install cfn-fast-rs` / `cargo install cfn-fast-rs`;
-       workflow action thêm bước `uses: Ginn1512/cfn-fast-rs@v0.2.2` kiểm `cfnrs --version` ra 0.2.2.
+8. [ ] Sau khi v0.2.3 Publish: README ghim @v0.2.3 và thêm dòng `pip install cfn-fast-rs` / `cargo install cfn-fast-rs`;
+       workflow action thêm bước `uses: Ginn1512/cfn-fast-rs@v0.2.3` kiểm `cfnrs --version` ra 0.2.3.
 9. [ ] Ô Homepage của repo (đang trống) và dependabot cho Actions.
 
 ## Đã xong (mới nhất trên cùng)
+- 22/12: viết mẫu cho các luật "chưa có ca gốc" thì lộ lỗi thật: E3732 và E6103 đã viết mà còn khoá (UNPROVEN), E2010, I2010, W1040
+  chưa có, tên export viết bằng hàm bị im, và W1030-W1035 in thừa (149 trên 13.205 dòng của `scripts/gen_values.py`, bản nháp 0.2.3
+  cũ). Gốc của phần thừa: (1) lỗi enum/pattern/khoảng của giá trị từ tham số là cảnh báo W2030/W2031/W3034 nên nhánh `anyOf` vẫn
+  hợp lệ; (2) `Condition` so `AWS::Region` không thoả ở vùng đang kiểm thì bỏ mọi giá trị. Bài học: `mutate.py` bẻ hỏng cấu trúc,
+  không bẻ giá trị; thước mới `gen_values.py` giữ cấu trúc, làm sai giá trị. Còn sót 4,3 % dòng của thước này (0 thừa).
 - 19/12: sửa lỗi của release-check (PR #23): job verdict sửa ghi chú bản nháp mà không gửi lại tag_name, và GitHub
   xoá tag của bản nháp khi đó (đọc thành "untagged-..."). Hệ quả: release.yml không tìm được bản nháp cũ theo phiên bản
   nên tạo bản thứ hai, và cả hai bản nháp v0.2.2 mất tag. Phiên này không được sửa hay xoá release (GitHub từ chối),

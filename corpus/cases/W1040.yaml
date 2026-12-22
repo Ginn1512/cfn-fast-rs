@@ -1,0 +1,9 @@
+Transform: AWS::LanguageExtensions
+Resources:
+  Bucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !ToJsonString {A: b}
+      VersioningConfiguration:
+        Status:
+          Fn::ToJsonString: [Enabled]

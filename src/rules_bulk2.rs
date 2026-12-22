@@ -47,12 +47,6 @@ fn type_schema(t: &str) -> Json {
     Json::Obj(vec![("type".to_string(), Json::Str(t.to_string()))])
 }
 
-/// The value holds a `Ref`, `Fn::GetAtt` or `Fn::Sub` somewhere (E6102 validates a function with no resources: not
-/// ported, silent).
-fn has_ref(n: &Node) -> bool {
-    n.entries().iter().any(|(k, v)| matches!(py(k), Py::Str(s) if s == "Ref" || s == "Fn::GetAtt" || s == "Fn::Sub") || has_ref(v)) || n.items().iter().any(has_ref)
-}
-
 thread_local! {
     /// The template's `Conditions` is there but not a mapping.
     static NO_CONDITIONS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
@@ -147,11 +141,7 @@ pub fn validate<'t>(custom: &str, id: &'static str, schema: &Json, inst: Inst<'t
         // (`{"Fn::Join ": [...]}` with a trailing space, corpus/mut/000311.json; tests/e6102)
         "E6102" => {
             let functions: Vec<&str> = crate::schema::FUNCTIONS.iter().copied().filter(|f| *f != "Fn::GetStackOutput").collect();
-            let is_fn = matches!(inst.node.entries(), [(k, _)] if matches!(py(k), Py::Str(s) if functions.contains(&&*s)));
-            if is_fn && has_ref(inst.node) {
-                return Vec::new();
-            }
-            iter(&type_schema("string"), inst, &Ctx { functions, ..outer.clone() })
+            crate::fn_schema::without_resources(|| iter(&type_schema("string"), inst, &Ctx { functions, ..outer.clone() }))
         }
         "E3724" => {
             if !inst.node.is_map() {

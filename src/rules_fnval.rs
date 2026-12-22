@@ -20,7 +20,7 @@ use std::collections::HashSet;
 /// Ported, off by default until 0 extra on every corpus (see `rules::unproven`).
 pub const UNPROVEN: [&str; 0] = [];
 /// 0 extra on the fixtures, the public templates, the mutants and the run with every rule on (cfn-lint 1.61.0).
-pub const PROVEN: [&str; 22] = ["W1019", "E1050", "W2030", "W6001", "E1027", "W1100", "W1101", "W1051", "W1031", "W1020", "W8003", "W1030", "W1032", "W1033", "W1034", "W1035", "W1036", "I1022", "W1053", "W1054", "W1001", "W1028"];
+pub const PROVEN: [&str; 23] = ["W1040", "W1019", "E1050", "W2030", "W6001", "E1027", "W1100", "W1101", "W1051", "W1031", "W1020", "W8003", "W1030", "W1032", "W1033", "W1034", "W1035", "W1036", "I1022", "W1053", "W1054", "W1001", "W1028"];
 
 pub fn reported(rule: &str) -> bool {
     PROVEN.contains(&rule) || (crate::rules::unproven() && UNPROVEN.contains(&rule))
@@ -125,10 +125,14 @@ pub fn fn_sub<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, base: 
     if map.is_some() && !matches!(ctx.path.last(), Some(Seg::Key(_))) && above.is_none() {
         return base;
     }
-    let place = |e: &mut VError<'t>| {
+    // `tail`: the path steps json shows below the `Fn::Sub` (`[1, key, 'Fn::Sub']`, `[0, 'Fn::Sub']`)
+    let place = |e: &mut VError<'t>, tail: Vec<crate::rules::PathSeg>| {
         if let Some(a) = &above {
             e.path.push_back(Seg::Index(1));
             e.path_override = Some(a.clone());
+            e.json_below_override = ctx.path[a.len()..].iter().map(crate::rules_schema::path_seg).chain(tail).collect();
+        } else {
+            e.json_tail = tail;
         }
     };
     let mut out = Vec::new();
@@ -150,7 +154,7 @@ pub fn fn_sub<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, base: 
                 let mut e = VError::new(format!("Parameter {shown} not used in 'Fn::Sub'"));
                 e.keyword = Some("fn_sub".into());
                 e.rule = Some("W1019");
-                place(&mut e);
+                place(&mut e, vec![1usize.into(), crate::rules::seg_key(k), "Fn::Sub".into()]);
                 out.push(e);
             }
         }
@@ -178,7 +182,7 @@ pub fn fn_sub<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, base: 
     }
     e.keyword = Some("fn_sub".into());
     e.rule = Some("W1020");
-    place(&mut e);
+    place(&mut e, if map.is_some() { vec![0usize.into(), "Fn::Sub".into()] } else { Vec::new() });
     out.push(e);
     out
 }
@@ -199,7 +203,8 @@ fn w1031_quiet<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, entry
     let c = Ctx { strict_types: false, ..ctx.clone() };
     let mut quiet = true;
     for value in &values {
-        let errs = v.descend(Inst::of(&value.node), s, &c, Some(Seg::Key(entry)), None, None);
+        let from = if value.at.is_some() { crate::schema::SWAP_PARAMETER_VALUE } else { 0 };
+        let errs = v.descend(Inst::of(&value.node), s, &Ctx { swaps: c.swaps | from, ..c.clone() }, Some(Seg::Key(entry)), None, None);
         if errs.iter().any(|e| e.unknown || e.message.starts_with("This code may only work with 'package'")) || value.from_parameters {
             return None;
         }
@@ -327,7 +332,8 @@ pub fn fn_ref<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, mut ba
         return vec![e];
     }
     let Some(r) = crate::resolve::ref_value(name) else { return base };
-    let c = Ctx { strict_types: false, ..ctx.clone() };
+    let from = if r.from_parameters { crate::schema::SWAP_PARAMETER_VALUE } else { 0 };
+    let c = Ctx { strict_types: false, swaps: ctx.swaps | from, ..ctx.clone() };
     let scalar = |x: &String| Node { kind: Kind::Scalar { value: x.clone(), plain: false }, start: entry.1.start, end: entry.1.end };
     let mut out: Vec<VError<'t>> = Vec::new();
     let mut moved: Vec<Finding> = Vec::new();
@@ -352,8 +358,7 @@ pub fn fn_ref<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, mut ba
         // `pattern`, `enum` and the ranges hand a resolved value to W2031/W2030/W2034 (`rules/parameters/*.py`), which
         // set `path_override` to where the value comes from: the error moves to the parameter (`Default` key,
         // `AllowedValues` item) and the message adds "at '<usage>'"; elsewhere left silent
-        const OVERRIDE: [&str; 7] = ["pattern", "enum", "enumCaseInsensitive", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum"];
-        let overridden = |e: &VError| e.keyword.as_deref().is_some_and(|k| OVERRIDE.contains(&k));
+        let overridden = |e: &VError| e.keyword.as_deref().is_some_and(|k| crate::schema::PARAMETER_KEYWORDS.contains(&k));
         let at = r.at.get(i).copied().filter(|a| a.0 != Pos::default() && r.from_parameters && in_properties);
         // W3002's templated-path note (a resolved `AWS::Region` there is not reported by cfn-lint: mut2/lo/007793.json)
         // (a pseudo parameter has no `value_path`: its errors stay W1030 on the `Ref`)
@@ -380,6 +385,7 @@ pub fn fn_ref<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, mut ba
             n.path.push_back(Seg::Key(entry));
             n.keyword = Some("ref".into());
             n.rule = Some("W1030");
+            n.context = resolved_context(&e, "ref", "W1030", "Ref", &repr, &me, r.from_parameters);
             out.push(n);
         }
     }
@@ -466,6 +472,7 @@ fn resolved<'t>(v: &Validator, s: &Json, k: &str, inst: Inst<'t>, ctx: &Ctx<'t>,
         "fn_select" => ("W1035", "Fn::Select"),
         "fn_getazs" => ("W1036", "Fn::GetAZs"),
         "fn_sub" => ("W1031", "Fn::Sub"),
+        "fn_tojsonstring" => ("W1040", "Fn::ToJsonString"),
         _ => return base,
     };
     if !base.is_empty() || !reported(rule) || !crate::fn_schema::targets_known() || !constrains(s) {
@@ -482,8 +489,18 @@ fn resolved<'t>(v: &Validator, s: &Json, k: &str, inst: Inst<'t>, ctx: &Ctx<'t>,
     if ctx.path.len() > 1 && let Seg::Key((_, item)) = &ctx.path[1] && let Some(c) = item.get("Condition") {
         // `satisfiable` keeps every value unless a `Ref` inside is read by a condition (or the name is unknown)
         let c = c.as_str();
+        let mut names = crate::resolve::refs(inst.node);
         // the variables of `Fn::Sub` are not `Ref` nodes `refs` finds
-        if c.is_none() || k == "fn_sub" || crate::resolve::conditional("", c) || crate::resolve::refs(inst.node).iter().any(|n| crate::resolve::conditional(n, c)) {
+        if k == "fn_sub" {
+            let string = if entry.1.is_seq() { entry.1.items().first() } else { Some(&entry.1) };
+            let Some(vars) = string.and_then(Node::as_str).and_then(crate::resolve::sub_parameters) else { return base };
+            names.extend(vars);
+        }
+        // a condition on `AWS::Region` that cannot hold in the region checked drops every value
+        let region_off = c.is_some_and(|c| {
+            crate::rules_resources::condition_refs(c).is_none_or(|refs| refs.iter().any(|r| r == "AWS::Region")) && crate::rules_resources::region_pin(c, true) != Some(true)
+        });
+        if region_off || c.is_none() || crate::resolve::conditional("", c) || names.iter().any(|n| crate::resolve::conditional(n, c)) {
             return base;
         }
     }
@@ -500,9 +517,9 @@ fn resolved<'t>(v: &Validator, s: &Json, k: &str, inst: Inst<'t>, ctx: &Ctx<'t>,
     let mut out: Vec<VError<'t>> = Vec::new();
     for value in &values {
         // `descend(path=key)`: the function key is in the context path (W3010 and others stay quiet under it)
-        let errs = v.descend(Inst::of(&value.node), s, &c, Some(Seg::Key(entry)), None, None);
-        const OVERRIDE: [&str; 7] = ["pattern", "enum", "enumCaseInsensitive", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum"];
-        let overridden = |e: &VError| value.from_parameters && e.keyword.as_deref().is_some_and(|k| OVERRIDE.contains(&k));
+        let from = if value.at.is_some() { crate::schema::SWAP_PARAMETER_VALUE } else { 0 };
+        let errs = v.descend(Inst::of(&value.node), s, &Ctx { swaps: c.swaps | from, ..c.clone() }, Some(Seg::Key(entry)), None, None);
+        let overridden = |e: &VError| value.from_parameters && e.keyword.as_deref().is_some_and(|k| crate::schema::PARAMETER_KEYWORDS.contains(&k));
         // W2031/W2030/W2034 move an error of a value from `Parameters` to the parameter key (`path_override`)
         let at = value.at.filter(|_| in_properties);
         if errs.iter().any(|e| e.unknown || (overridden(e) && at.is_none()) || e.message.starts_with("This code may only work with 'package'")) {
@@ -528,20 +545,25 @@ fn resolved<'t>(v: &Validator, s: &Json, k: &str, inst: Inst<'t>, ctx: &Ctx<'t>,
             n.path.push_back(Seg::Key(entry));
             n.keyword = Some(k.to_string());
             n.rule = Some(rule);
-            // the IAM policy keywords hand each `anyOf` branch on as its own error (mut2/lo/011092.json)
-            if k == "fn_sub" && !e.context.is_empty() {
-                n.context = e.context.iter().map(|c| {
-                    let mut x = VError::new(format!("{} when '{name}' is resolved", c.message.replace(&repr, &me)));
-                    x.keyword = Some(k.to_string());
-                    x.rule = Some(rule);
-                    x
-                }).collect();
-            }
+            n.context = resolved_context(&e, k, rule, name, &repr, &me, from != 0);
             out.push(n);
         }
     }
     MOVED.with(|m| m.borrow_mut().extend(moved.drain(..).map(|f| (f, entry.0.start))));
     out
+}
+
+/// `BaseFn._clean_resolve_errors` on the errors under one (each branch of an `anyOf`): same rule, same ending. A child
+/// that `enum`, `pattern` or a range hands to the parameter (`path_override`) is left silent.
+fn resolved_context<'t>(e: &VError<'_>, k: &str, rule: &'static str, name: &str, repr: &str, me: &str, from_parameters: bool) -> Vec<VError<'t>> {
+    let kept = e.context.iter().filter(|c| !(from_parameters && c.keyword.as_deref().is_some_and(|k| crate::schema::PARAMETER_KEYWORDS.contains(&k))));
+    kept.map(|c| {
+        let mut x = VError::new(format!("{} when '{name}' is resolved", c.message.replace(repr, me)));
+        x.keyword = Some(k.to_string());
+        x.rule = Some(rule);
+        x.context = resolved_context(c, k, rule, name, repr, me, from_parameters);
+        x
+    }).collect()
 }
 
 /// `SubNotJoin.validate` on the value of `Fn::Join`; `false` also where cfn-lint would raise.

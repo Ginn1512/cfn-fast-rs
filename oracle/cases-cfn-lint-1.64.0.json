@@ -26,6 +26,7 @@
   "cases/E1700.json",
   "cases/E1701.json",
   "cases/E1702.json",
+  "cases/E2010.yaml",
   "cases/E2011.yaml",
   "cases/E2530.yaml",
   "cases/E3009.json",
@@ -117,6 +118,8 @@
   "cases/E3722.yaml",
   "cases/E3723.yaml",
   "cases/E3725.yaml",
+  "cases/E3732.yaml",
+  "cases/E3733.yaml",
   "cases/E4001.json",
   "cases/E4002.json",
   "cases/E6002.json",
@@ -125,12 +128,14 @@
   "cases/E6010.yaml",
   "cases/E6011.yaml",
   "cases/E6102.json",
+  "cases/E6103.yaml",
   "cases/E7002.yaml",
   "cases/E7010.yaml",
   "cases/E8005.json",
   "cases/E8006.json",
   "cases/I1003.yaml",
   "cases/I2003.yaml",
+  "cases/I2010.yaml",
   "cases/I2011.yaml",
   "cases/I2530.yaml",
   "cases/I3010.yaml",
@@ -140,10 +145,12 @@
   "cases/I6011.yaml",
   "cases/I7002.yaml",
   "cases/I7010.yaml",
+  "cases/W1019.yaml",
   "cases/W1031.json",
   "cases/W1032.json",
   "cases/W1033.yaml",
   "cases/W1035.yaml",
+  "cases/W1040.yaml",
   "cases/W1051.yaml",
   "cases/W1100.yaml",
   "cases/W2030.yaml",
@@ -174,7 +181,7 @@
  "runs": {
   "default": {
    "flags": [],
-   "seconds": 7.2,
+   "seconds": 6.3,
    "findings": [
     [
      "cases/E0001.json",
@@ -625,6 +632,15 @@
      1,
      1586,
      "{'Fn::Equals1': [{'Ref': 'PeerRoleARN'}, '']} is not of type 'boolean'"
+    ],
+    [
+     "cases/E2010.yaml",
+     "E2010",
+     2,
+     1,
+     2,
+     11,
+     "'Parameters' has more than 200 properties"
     ],
     [
      "cases/E2011.yaml",
@@ -2220,6 +2236,15 @@
      "SecurityGroup VpcId does not match Subnet VpcId in the LaunchTemplate"
     ],
     [
+     "cases/E3716.yaml",
+     "E3716",
+     10,
+     16,
+     10,
+     252,
+     "'arn:aws:lambda:us-east-1:123456789012:layer:llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll:1' is longer than 204 in 'us-east-1'"
+    ],
+    [
      "cases/E3717.json",
      "E1028",
      1,
@@ -2308,6 +2333,42 @@
      6,
      22,
      "600 is less than the minimum of 1200 for 'LUSTRE' file systems"
+    ],
+    [
+     "cases/E3732.yaml",
+     "E3732",
+     15,
+     7,
+     15,
+     14,
+     "'Entries' has 2 entries which exceeds 'MaxEntries' of 1"
+    ],
+    [
+     "cases/E3732.yaml",
+     "E3732",
+     24,
+     7,
+     24,
+     14,
+     "'Entries' has 3 entries which exceeds 'MaxEntries' of 1"
+    ],
+    [
+     "cases/E3733.yaml",
+     "E3733",
+     21,
+     5,
+     21,
+     10,
+     "'Disabled.ConfigurationEndPoint.Address' is not available on a cluster mode disabled replication group. 'ConfigurationEndPoint' is only returned when the replication group is clustered. Use 'PrimaryEndPoint' or 'ReadEndPoint' instead."
+    ],
+    [
+     "cases/E3733.yaml",
+     "E3733",
+     24,
+     7,
+     24,
+     17,
+     "'Disabled.ConfigurationEndPoint.Port' is not available on a cluster mode disabled replication group. 'ConfigurationEndPoint' is only returned when the replication group is clustered. Use 'PrimaryEndPoint' or 'ReadEndPoint' instead."
     ],
     [
      "cases/E4001.json",
@@ -2434,6 +2495,24 @@
      1,
      5960,
      "{} is not of type 'string'"
+    ],
+    [
+     "cases/E6103.yaml",
+     "E6103",
+     11,
+     14,
+     11,
+     18,
+     "Export name 'shared-topic' is also used by output(s) ['Second']. Export names must be unique within a template"
+    ],
+    [
+     "cases/E6103.yaml",
+     "E6103",
+     15,
+     7,
+     15,
+     11,
+     "Export name 'shared-topic' is also used by output(s) ['First']. Export names must be unique within a template"
     ],
     [
      "cases/E7002.yaml",
@@ -2652,6 +2731,24 @@
      "Mapping 'M' is defined but not used"
     ],
     [
+     "cases/W1019.yaml",
+     "W1019",
+     5,
+     7,
+     5,
+     16,
+     "Parameter 'Unused' not used in 'Fn::Sub'"
+    ],
+    [
+     "cases/W1019.yaml",
+     "W1019",
+     10,
+     9,
+     10,
+     17,
+     "Parameter 'Spare' not used in 'Fn::Sub'"
+    ],
+    [
      "cases/W1031.json",
      "E3710",
      1,
@@ -2830,6 +2927,33 @@
      5,
      17,
      "{'Fn::Select': [1, ['good', 'BAD_NAME']]} does not match '^(?!xn--|sthree-|amzn-s3-demo-)(?!.*(-s3alias|--ol-s3|\\\\.mrap|--x-s3|--table-s3)$)(?![0-9]{1,3}(\\\\.[0-9]{1,3}){3}$)([a-z0-9][a-z0-9.-]*[a-z0-9])?$' when 'Fn::Select' is resolved"
+    ],
+    [
+     "cases/W1040.yaml",
+     "W1040",
+     6,
+     7,
+     6,
+     17,
+     "{'Fn::ToJsonString': {'A': 'b'}} is not a 'AWS::S3::Bucket.Name' with pattern '^(?![.\\\\-])(?!.*\\\\.\\\\.)(?!.*\\\\-\\\\.)(?!.*\\\\.\\\\-)[a-z0-9.\\\\-]{3,63}(?<![.\\\\-])$' when 'Fn::ToJsonString' is resolved"
+    ],
+    [
+     "cases/W1040.yaml",
+     "W1040",
+     6,
+     7,
+     6,
+     17,
+     "{'Fn::ToJsonString': {'A': 'b'}} does not match '^(?!xn--|sthree-|amzn-s3-demo-)(?!.*(-s3alias|--ol-s3|\\\\.mrap|--x-s3|--table-s3)$)(?![0-9]{1,3}(\\\\.[0-9]{1,3}){3}$)([a-z0-9][a-z0-9.-]*[a-z0-9])?$' when 'Fn::ToJsonString' is resolved"
+    ],
+    [
+     "cases/W1040.yaml",
+     "W1040",
+     9,
+     11,
+     9,
+     27,
+     "{'Fn::ToJsonString': ['Enabled']} is not one of ['Enabled', 'Suspended'] when 'Fn::ToJsonString' is resolved"
     ],
     [
      "cases/W1051.yaml",
@@ -3316,7 +3440,7 @@
     "I",
     "--include-experimental"
    ],
-   "seconds": 7.1,
+   "seconds": 6.1,
    "findings": [
     [
      "cases/E0001.json",
@@ -4001,6 +4125,24 @@
      1,
      1983,
      "These architecture-relevant resources are missing Metadata.com.aws.cloudformation.Context: VPCPeeringConnection (AWS::EC2::VPCPeeringConnection). For each listed resource, add Metadata.com.aws.cloudformation.Context. Set 'why' to the resource's purpose or design rationale. If the rationale is not documented, set trust to {src: infer, conf: low, note: \"rationale not documented\"} instead of guessing. Add 'must' as a list only for known constraints whose violation would break the system; otherwise omit it. Leave unlisted resources unchanged."
+    ],
+    [
+     "cases/E2010.yaml",
+     "E2010",
+     2,
+     1,
+     2,
+     11,
+     "'Parameters' has more than 200 properties"
+    ],
+    [
+     "cases/E2010.yaml",
+     "I4010",
+     205,
+     3,
+     205,
+     4,
+     "These architecture-relevant resources are missing Metadata.com.aws.cloudformation.Context: T (AWS::SNS::Topic). For each listed resource, add Metadata.com.aws.cloudformation.Context. Set 'why' to the resource's purpose or design rationale. If the rationale is not documented, set trust to {src: infer, conf: low, note: \"rationale not documented\"} instead of guessing. Add 'must' as a list only for known constraints whose violation would break the system; otherwise omit it. Leave unlisted resources unchanged."
     ],
     [
      "cases/E2011.yaml",
@@ -7083,11 +7225,20 @@
     [
      "cases/E3716.yaml",
      "I4010",
-     2,
      3,
-     2,
+     3,
+     3,
      4,
      "These architecture-relevant resources are missing Metadata.com.aws.cloudformation.Context: F (AWS::Lambda::Function). For each listed resource, add Metadata.com.aws.cloudformation.Context. Set 'why' to the resource's purpose or design rationale. If the rationale is not documented, set trust to {src: infer, conf: low, note: \"rationale not documented\"} instead of guessing. Add 'must' as a list only for known constraints whose violation would break the system; otherwise omit it. Leave unlisted resources unchanged."
+    ],
+    [
+     "cases/E3716.yaml",
+     "E3716",
+     10,
+     16,
+     10,
+     252,
+     "'arn:aws:lambda:us-east-1:123456789012:layer:llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll:1' is longer than 204 in 'us-east-1'"
     ],
     [
      "cases/E3717.json",
@@ -7342,6 +7493,114 @@
      "600 is less than the minimum of 1200 for 'LUSTRE' file systems"
     ],
     [
+     "cases/E3732.yaml",
+     "I4010",
+     1,
+     1,
+     1,
+     2,
+     "This template is missing a top-level Metadata.com.aws.cloudformation.Context block describing its architecture. Add top-level Metadata.com.aws.cloudformation.Context and set 'arch' to a concise summary of the template's high-level resource and data flow. Add 'must' as a list only for known cross-cutting constraints; otherwise omit it. Do not guess or invent constraints."
+    ],
+    [
+     "cases/E3732.yaml",
+     "I4010",
+     2,
+     3,
+     2,
+     7,
+     "These architecture-relevant resources are missing Metadata.com.aws.cloudformation.Context: Fits (AWS::EC2::PrefixList), Exceeds (AWS::EC2::PrefixList), ExceedsAsString (AWS::EC2::PrefixList). For each listed resource, add Metadata.com.aws.cloudformation.Context. Set 'why' to the resource's purpose or design rationale. If the rationale is not documented, set trust to {src: infer, conf: low, note: \"rationale not documented\"} instead of guessing. Add 'must' as a list only for known constraints whose violation would break the system; otherwise omit it. Leave unlisted resources unchanged."
+    ],
+    [
+     "cases/E3732.yaml",
+     "E3732",
+     15,
+     7,
+     15,
+     14,
+     "'Entries' has 2 entries which exceeds 'MaxEntries' of 1"
+    ],
+    [
+     "cases/E3732.yaml",
+     "E3732",
+     24,
+     7,
+     24,
+     14,
+     "'Entries' has 3 entries which exceeds 'MaxEntries' of 1"
+    ],
+    [
+     "cases/E3733.yaml",
+     "I4010",
+     1,
+     1,
+     1,
+     2,
+     "This template is missing a top-level Metadata.com.aws.cloudformation.Context block describing its architecture. Add top-level Metadata.com.aws.cloudformation.Context and set 'arch' to a concise summary of the template's high-level resource and data flow. Add 'must' as a list only for known cross-cutting constraints; otherwise omit it. Do not guess or invent constraints."
+    ],
+    [
+     "cases/E3733.yaml",
+     "I3011",
+     2,
+     3,
+     2,
+     11,
+     "'DeletionPolicy' is a required property (The default action when replacing/removing a resource is to delete it. Set explicit values for stateful resource)"
+    ],
+    [
+     "cases/E3733.yaml",
+     "I3011",
+     2,
+     3,
+     2,
+     11,
+     "'UpdateReplacePolicy' is a required property (The default action when replacing/removing a resource is to delete it. Set explicit values for stateful resource)"
+    ],
+    [
+     "cases/E3733.yaml",
+     "I4010",
+     2,
+     3,
+     2,
+     11,
+     "These architecture-relevant resources are missing Metadata.com.aws.cloudformation.Context: Disabled (AWS::ElastiCache::ReplicationGroup), Enabled (AWS::ElastiCache::ReplicationGroup). For each listed resource, add Metadata.com.aws.cloudformation.Context. Set 'why' to the resource's purpose or design rationale. If the rationale is not documented, set trust to {src: infer, conf: low, note: \"rationale not documented\"} instead of guessing. Add 'must' as a list only for known constraints whose violation would break the system; otherwise omit it. Leave unlisted resources unchanged."
+    ],
+    [
+     "cases/E3733.yaml",
+     "I3011",
+     10,
+     3,
+     10,
+     10,
+     "'DeletionPolicy' is a required property (The default action when replacing/removing a resource is to delete it. Set explicit values for stateful resource)"
+    ],
+    [
+     "cases/E3733.yaml",
+     "I3011",
+     10,
+     3,
+     10,
+     10,
+     "'UpdateReplacePolicy' is a required property (The default action when replacing/removing a resource is to delete it. Set explicit values for stateful resource)"
+    ],
+    [
+     "cases/E3733.yaml",
+     "E3733",
+     21,
+     5,
+     21,
+     10,
+     "'Disabled.ConfigurationEndPoint.Address' is not available on a cluster mode disabled replication group. 'ConfigurationEndPoint' is only returned when the replication group is clustered. Use 'PrimaryEndPoint' or 'ReadEndPoint' instead."
+    ],
+    [
+     "cases/E3733.yaml",
+     "E3733",
+     24,
+     7,
+     24,
+     17,
+     "'Disabled.ConfigurationEndPoint.Port' is not available on a cluster mode disabled replication group. 'ConfigurationEndPoint' is only returned when the replication group is clustered. Use 'PrimaryEndPoint' or 'ReadEndPoint' instead."
+    ],
+    [
      "cases/E4001.json",
      "E4001",
      1,
@@ -7529,6 +7788,33 @@
      1,
      409,
      "These architecture-relevant resources are missing Metadata.com.aws.cloudformation.Context: VPC (AWS::EC2::VPC), PublicSubnetOne (AWS::EC2::Subnet), PublicSubnetTwo (AWS::EC2::Subnet), InternetGateway (AWS::EC2::InternetGateway), GatewayAttachement (AWS::EC2::VPCGatewayAttachment), PublicRouteTable (AWS::EC2::RouteTable), PublicRoute (AWS::EC2::Route), PublicSubnetOneRouteTableAssociation (AWS::EC2::SubnetRouteTableAssociation), PublicSubnetTwoRouteTableAssociation (AWS::EC2::SubnetRouteTableAssociation), ECSCluster (AWS::ECS::Cluster), FargateContainerSecurityGroup (AWS::EC2::SecurityGroup), EcsSecurityGroupIngressFromPublicALB (AWS::EC2::SecurityGroupIngress), EcsSecurityGroupIngressFromSelf (AWS::EC2::SecurityGroupIngress), PublicLoadBalancerSG (AWS::EC2::SecurityGroup), PublicLoadBalancer (AWS::ElasticLoadBalancingV2::LoadBalancer), DummyTargetGroupPublic (AWS::ElasticLoadBalancingV2::TargetGroup), PublicLoadBalancerListener (AWS::ElasticLoadBalancingV2::Listener), ECSRole (AWS::IAM::Role), ECSTaskExecutionRole (AWS::IAM::Role). For each listed resource, add Metadata.com.aws.cloudformation.Context. Set 'why' to the resource's purpose or design rationale. If the rationale is not documented, set trust to {src: infer, conf: low, note: \"rationale not documented\"} instead of guessing. Add 'must' as a list only for known constraints whose violation would break the system; otherwise omit it. Leave unlisted resources unchanged."
+    ],
+    [
+     "cases/E6103.yaml",
+     "I4010",
+     7,
+     3,
+     7,
+     8,
+     "These architecture-relevant resources are missing Metadata.com.aws.cloudformation.Context: Topic (AWS::SNS::Topic). For each listed resource, add Metadata.com.aws.cloudformation.Context. Set 'why' to the resource's purpose or design rationale. If the rationale is not documented, set trust to {src: infer, conf: low, note: \"rationale not documented\"} instead of guessing. Add 'must' as a list only for known constraints whose violation would break the system; otherwise omit it. Leave unlisted resources unchanged."
+    ],
+    [
+     "cases/E6103.yaml",
+     "E6103",
+     11,
+     14,
+     11,
+     18,
+     "Export name 'shared-topic' is also used by output(s) ['Second']. Export names must be unique within a template"
+    ],
+    [
+     "cases/E6103.yaml",
+     "E6103",
+     15,
+     7,
+     15,
+     11,
+     "Export name 'shared-topic' is also used by output(s) ['First']. Export names must be unique within a template"
     ],
     [
      "cases/E7002.yaml",
@@ -7891,6 +8177,24 @@
      "These architecture-relevant resources are missing Metadata.com.aws.cloudformation.Context: Topic (AWS::SNS::Topic). For each listed resource, add Metadata.com.aws.cloudformation.Context. Set 'why' to the resource's purpose or design rationale. If the rationale is not documented, set trust to {src: infer, conf: low, note: \"rationale not documented\"} instead of guessing. Add 'must' as a list only for known constraints whose violation would break the system; otherwise omit it. Leave unlisted resources unchanged."
     ],
     [
+     "cases/I2010.yaml",
+     "I2010",
+     2,
+     1,
+     2,
+     11,
+     "'Parameters' is approaching the limit of 200 properties"
+    ],
+    [
+     "cases/I2010.yaml",
+     "I4010",
+     189,
+     3,
+     189,
+     4,
+     "These architecture-relevant resources are missing Metadata.com.aws.cloudformation.Context: T (AWS::SNS::Topic). For each listed resource, add Metadata.com.aws.cloudformation.Context. Set 'why' to the resource's purpose or design rationale. If the rationale is not documented, set trust to {src: infer, conf: low, note: \"rationale not documented\"} instead of guessing. Add 'must' as a list only for known constraints whose violation would break the system; otherwise omit it. Leave unlisted resources unchanged."
+    ],
+    [
      "cases/I2011.yaml",
      "I2011",
      4,
@@ -8105,6 +8409,33 @@
      6,
      4,
      "Mapping 'M' is defined but not used"
+    ],
+    [
+     "cases/W1019.yaml",
+     "I4010",
+     2,
+     3,
+     2,
+     8,
+     "These architecture-relevant resources are missing Metadata.com.aws.cloudformation.Context: Topic (AWS::SNS::Topic). For each listed resource, add Metadata.com.aws.cloudformation.Context. Set 'why' to the resource's purpose or design rationale. If the rationale is not documented, set trust to {src: infer, conf: low, note: \"rationale not documented\"} instead of guessing. Add 'must' as a list only for known constraints whose violation would break the system; otherwise omit it. Leave unlisted resources unchanged."
+    ],
+    [
+     "cases/W1019.yaml",
+     "W1019",
+     5,
+     7,
+     5,
+     16,
+     "Parameter 'Unused' not used in 'Fn::Sub'"
+    ],
+    [
+     "cases/W1019.yaml",
+     "W1019",
+     10,
+     9,
+     10,
+     17,
+     "Parameter 'Spare' not used in 'Fn::Sub'"
     ],
     [
      "cases/W1031.json",
@@ -8402,6 +8733,42 @@
      5,
      17,
      "{'Fn::Select': [1, ['good', 'BAD_NAME']]} does not match '^(?!xn--|sthree-|amzn-s3-demo-)(?!.*(-s3alias|--ol-s3|\\\\.mrap|--x-s3|--table-s3)$)(?![0-9]{1,3}(\\\\.[0-9]{1,3}){3}$)([a-z0-9][a-z0-9.-]*[a-z0-9])?$' when 'Fn::Select' is resolved"
+    ],
+    [
+     "cases/W1040.yaml",
+     "I4010",
+     3,
+     3,
+     3,
+     9,
+     "These architecture-relevant resources are missing Metadata.com.aws.cloudformation.Context: Bucket (AWS::S3::Bucket). For each listed resource, add Metadata.com.aws.cloudformation.Context. Set 'why' to the resource's purpose or design rationale. If the rationale is not documented, set trust to {src: infer, conf: low, note: \"rationale not documented\"} instead of guessing. Add 'must' as a list only for known constraints whose violation would break the system; otherwise omit it. Leave unlisted resources unchanged."
+    ],
+    [
+     "cases/W1040.yaml",
+     "W1040",
+     6,
+     7,
+     6,
+     17,
+     "{'Fn::ToJsonString': {'A': 'b'}} is not a 'AWS::S3::Bucket.Name' with pattern '^(?![.\\\\-])(?!.*\\\\.\\\\.)(?!.*\\\\-\\\\.)(?!.*\\\\.\\\\-)[a-z0-9.\\\\-]{3,63}(?<![.\\\\-])$' when 'Fn::ToJsonString' is resolved"
+    ],
+    [
+     "cases/W1040.yaml",
+     "W1040",
+     6,
+     7,
+     6,
+     17,
+     "{'Fn::ToJsonString': {'A': 'b'}} does not match '^(?!xn--|sthree-|amzn-s3-demo-)(?!.*(-s3alias|--ol-s3|\\\\.mrap|--x-s3|--table-s3)$)(?![0-9]{1,3}(\\\\.[0-9]{1,3}){3}$)([a-z0-9][a-z0-9.-]*[a-z0-9])?$' when 'Fn::ToJsonString' is resolved"
+    ],
+    [
+     "cases/W1040.yaml",
+     "W1040",
+     9,
+     11,
+     9,
+     27,
+     "{'Fn::ToJsonString': ['Enabled']} is not one of ['Enabled', 'Suspended'] when 'Fn::ToJsonString' is resolved"
     ],
     [
      "cases/W1051.yaml",

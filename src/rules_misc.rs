@@ -11,9 +11,9 @@ use crate::schema::{Py, py};
 use std::cell::RefCell;
 
 /// Rules proven on every yardstick.
-pub const PROVEN: &[&str] = &["W2501", "E3007", "E5001", "E1032", "E3022", "E0002", "E3733"];
+pub const PROVEN: &[&str] = &["W2501", "E3007", "E5001", "E1032", "E3022", "E0002", "E3733", "E6103"];
 /// Ported, reported only with `CFNRS_UNPROVEN`.
-pub const UNPROVEN: &[&str] = &["E6103"];
+pub const UNPROVEN: &[&str] = &[];
 
 fn reported(rule: &str) -> bool {
     PROVEN.contains(&rule) || (crate::rules::unproven() && UNPROVEN.contains(&rule))
@@ -410,7 +410,7 @@ fn e6103(t: &Node, out: &mut Vec<Finding>) -> Option<()> {
             dups.sort();
             let list = dups.iter().map(|d| crate::load::py_repr(d)).collect::<Vec<_>>().join(", ");
             let message = format!("Export name {} is also used by output(s) [{list}]. Export names must be unique within a template", crate::load::py_repr(name));
-            found.push(finding("E6103", key, message));
+            found.push(finding("E6103", key, message).with_path(vec!["Outputs".into(), crate::rules::seg_key(k), "Export".into(), "Name".into()]));
         }
     }
     out.extend(found);
@@ -564,6 +564,10 @@ pub fn run(template: &Node, t: &Node, out: &mut Vec<Finding>) {
         // E1032 reads the template before any transform, so the SAM transform does not switch it off; the raises of
         // E1029 and W1001 read the transformed template, which keeps a resource that is not a mapping as it was
         raises = true;
+        // E6103 reads `Outputs` only, which the SAM transform leaves as written
+        if !crate::providers::rule_config_unported() {
+            checks.push(("E6103", t, e6103 as Check));
+        }
     } else {
         checks.clear();
     }

@@ -1,0 +1,22 @@
+5004.json:7:5:7:10:W1030:{'Ref': 'Env'} is not one of [1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365, 400, 545, 731, 1096, 1827, 2192, 2557, 2922, 3288, 3653] when 'Ref' is resolved at 'Resources/L/Properties/RetentionInDays'
+5004.json:8:5:8:11:W1030:{'Ref': 'Env'} is not one of [1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365, 400, 545, 731, 1096, 1827, 2192, 2557, 2922, 3288, 3653] when 'Ref' is resolved at 'Resources/L/Properties/RetentionInDays'
+5004.json:16:3:16:9:W2001:Parameter Size not used.
+5004.json:20:3:20:8:W2001:Parameter Big not used.
+5004.json:32:3:32:10:W2001:Parameter Class not used.
+5004.json:39:3:39:9:W2001:Parameter Subs not used.
+5004.json:43:3:43:9:W2001:Parameter Bare not used.
+5004.json:46:3:46:9:W2001:Parameter Role not used.
+5004.json:50:3:50:8:W2001:Parameter Yes not used.
+5004.json:92:3:92:10:W8001:Condition IsDev not used
+5004.json:107:6:107:15:W1031:{'Fn::Sub': '${AWS::StackName}-${Name}'} is not one of ['custom', 'dotnet10', 'dotnet6', 'dotnet8', 'dotnetcore1.0', 'dotnetcore2.0', 'dotnetcore2.1', 'dotnetcore3.1', 'go1.x', 'java11', 'java11.al2023', 'java17', 'java17.al2023', 'java21', 'java25', 'java8', 'java8.al2', 'java8.al2023', 'nodejs', 'nodejs10.x', 'nodejs12.x', 'nodejs14.x', 'nodejs16.x', 'nodejs18.x', 'nodejs20.x', 'nodejs22.x', 'nodejs24.x', 'nodejs26.x', 'nodejs4.3', 'nodejs4.3-edge', 'nodejs6.10', 'nodejs8.10', 'provided', 'provided.al2', 'provided.al2023', 'python2.7', 'python3.10', 'python3.11', 'python3.12', 'python3.13', 'python3.14', 'python3.15', 'python3.6', 'python3.7', 'python3.8', 'python3.9', 'ruby2.5', 'ruby2.7', 'ruby3.2', 'ruby3.3', 'ruby3.4', 'ruby4.0'] when 'Fn::Sub' is resolved
+5004.json:110:6:110:11:W1030:{'Ref': 'AWS::StackName'} does not match '^arn:(aws[a-zA-Z-]*)?:iam::\\d{12}:role/?[a-zA-Z_0-9+=,.@\\-_/]+$' when 'Ref' is resolved
+5004.json:116:6:116:15:W1031:{'Fn::Sub': '${AWS::StackName}-${Name}'} is not of type 'integer' when 'Fn::Sub' is resolved
+5004.json:118:5:118:17:E3012:'arn:aws:iam::123456789012:role/r' is not of type 'integer'
+5004.json:124:7:124:10:E3002:'A' does not match any of the regexes: '[a-zA-Z][a-zA-Z0-9_]+'
+5004.json:124:7:124:10:E3031:'A' does not match '^[a-zA-Z][a-zA-Z0-9_]+$'
+5004.json:131:7:131:16:W1031:{'Fn::Sub': '${Arn}'} is not one of ['x86_64', 'arm64'] when 'Fn::Sub' is resolved
+5004.json:140:6:140:11:W1030:{'Ref': 'Env'} is not of type 'integer' when 'Ref' is resolved
+5004.json:165:7:165:19:E1031:Fn::ToJsonString is not supported without 'AWS::LanguageExtensions' transform
+5004.json:184:7:184:15:E3012:'x' is not of type 'integer'
+5004.json:188:9:195:10:E1031:Fn::ToJsonString is not supported without 'AWS::LanguageExtensions' transform
+5004.json:197:10:197:15:W1030:{'Ref': 'Cidr'} is not a 'ipv4-network-non-strict' when 'Ref' is resolved

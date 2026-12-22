@@ -1,0 +1,263 @@
+{
+ "AWSTemplateFormatVersion": "2010-09-09",
+ "Parameters": {
+  "Env": {
+   "Type": "String",
+   "AllowedValues": [
+    "dev",
+    "prod"
+   ],
+   "Default": "dev"
+  },
+  "Name": {
+   "Type": "String",
+   "Default": "my app"
+  },
+  "Size": {
+   "Type": "Number",
+   "Default": 7
+  },
+  "Big": {
+   "Type": "Number",
+   "Default": 999999
+  },
+  "Cidr": {
+   "Type": "String",
+   "Default": "10.0.0.0/33"
+  },
+  "Arn": {
+   "Type": "String",
+   "Default": "not-an-arn"
+  },
+  "Class": {
+   "Type": "String",
+   "AllowedValues": [
+    "t3.micro",
+    "t9.huge"
+   ]
+  },
+  "Subs": {
+   "Type": "CommaDelimitedList",
+   "Default": "a,b"
+  },
+  "Bare": {
+   "Type": "String"
+  },
+  "Role": {
+   "Type": "String",
+   "Default": "arn:aws:iam::123456789012:role/ok"
+  },
+  "Yes": {
+   "Type": "String",
+   "AllowedValues": [
+    "true",
+    "false"
+   ]
+  }
+ },
+ "Mappings": {
+  "M": {
+   "dev": {
+    "size": "99999",
+    "name": "bad name",
+    "list": [
+     "a"
+    ]
+   },
+   "prod": {
+    "size": "5",
+    "name": "ok",
+    "list": [
+     "b"
+    ]
+   },
+   "us-east-1": {
+    "size": "1",
+    "name": "n",
+    "list": [
+     "c"
+    ]
+   }
+  }
+ },
+ "Conditions": {
+  "IsProd": {
+   "Fn::Equals": [
+    {
+     "Ref": "Env"
+    },
+    "prod"
+   ]
+  },
+  "IsDev": {
+   "Fn::Equals": [
+    {
+     "Ref": "AWS::Region"
+    },
+    "us-west-2"
+   ]
+  }
+ },
+ "Resources": {
+  "I": {
+   "Type": "AWS::EC2::Instance",
+   "Properties": {
+    "InstanceType": {
+     "Ref": "Role"
+    },
+    "ImageId": {
+     "Ref": "Class"
+    },
+    "SubnetId": {
+     "Ref": "Big"
+    },
+    "EbsOptimized": {
+     "Fn::GetAtt": [
+      "Fn",
+      "Arn"
+     ]
+    },
+    "SecurityGroupIds": [
+     {
+      "Ref": "Env"
+     }
+    ]
+   }
+  },
+  "G": {
+   "Type": "AWS::EC2::SecurityGroup",
+   "Properties": {
+    "GroupDescription": {
+     "Ref": "Subs"
+    },
+    "SecurityGroupIngress": [
+     {
+      "IpProtocol": {
+       "Fn::Select": [
+        0,
+        {
+         "Fn::Split": [
+          "-",
+          {
+           "Ref": "Env"
+          }
+         ]
+        }
+       ]
+      },
+      "FromPort": {
+       "Fn::GetAtt": [
+        "B",
+        "Arn"
+       ]
+      },
+      "ToPort": {
+       "Fn::If": [
+        "IsDev",
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::Select": [
+             1,
+             [
+              "x",
+              "y"
+             ]
+            ]
+           },
+           "b",
+           {
+            "Fn::If": [
+             "IsProd",
+             "t3.micro",
+             128
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "Ref": "AWS::NoValue"
+        }
+       ]
+      },
+      "CidrIp": {
+       "Ref": "AWS::AccountId"
+      }
+     }
+    ]
+   }
+  },
+  "Fn": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Handler": "a.b",
+    "Runtime": {
+     "Fn::ToJsonString": {
+      "a": "b",
+      "n": [
+       1
+      ]
+     }
+    },
+    "Role": {
+     "Ref": "Class"
+    },
+    "Code": {
+     "ZipFile": "x"
+    },
+    "Timeout": {
+     "Fn::Select": [
+      0,
+      {
+       "Fn::Split": [
+        "-",
+        {
+         "Ref": "Env"
+        }
+       ]
+      }
+     ]
+    },
+    "MemorySize": {
+     "Ref": "Role"
+    },
+    "KmsKeyArn": {
+     "Fn::Select": [
+      0,
+      {
+       "Fn::Split": [
+        "-",
+        {
+         "Ref": "Env"
+        }
+       ]
+      }
+     ]
+    },
+    "Environment": {
+     "Variables": {
+      "A": {
+       "Fn::ToJsonString": {
+        "a": {
+         "Ref": "Env"
+        },
+        "n": [
+         1
+        ]
+       }
+      }
+     }
+    },
+    "Architectures": [
+     {
+      "Ref": "Subs"
+     }
+    ]
+   }
+  }
+ },
+ "Transform": "AWS::LanguageExtensions"
+}

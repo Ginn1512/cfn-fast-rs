@@ -1,0 +1,2 @@
+sam.yaml:12:14:12:18:E6103:Export name 'shared-topic' is also used by output(s) ['Second']. Export names must be unique within a template
+sam.yaml:16:7:16:11:E6103:Export name 'shared-topic' is also used by output(s) ['First']. Export names must be unique within a template

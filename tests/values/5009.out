@@ -1,0 +1,18 @@
+5009.json:33:4:33:10:W2506:'String' is not one of ['AWS::EC2::Image::Id', 'AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>']
+5009.json:35:5:35:15:W1030:{'Ref': 'Class'} does not match '^arn:(aws[a-zA-Z-]*)?:iam::\\d{12}:role/?[a-zA-Z_0-9+=,.@\\-_/]+$' when 'Ref' is resolved at 'Resources/Fn/Properties/Role'
+5009.json:36:5:36:14:W1030:{'Ref': 'Class'} does not match '^arn:(aws[a-zA-Z-]*)?:iam::\\d{12}:role/?[a-zA-Z_0-9+=,.@\\-_/]+$' when 'Ref' is resolved at 'Resources/Fn/Properties/Role'
+5009.json:41:4:41:13:W1030:{'Ref': 'Subs'} is not one of ['x86_64', 'arm64'] when 'Ref' is resolved at 'Resources/Fn/Properties/Architectures/0'
+5009.json:59:3:59:6:W7001:Mapping 'M' is defined but not used
+5009.json:109:6:109:11:W1030:{'Ref': 'Class'} is not a 'AWS::EC2::Image.Id' with pattern '^ami-([0-9a-z]{8}|[0-9a-z]{17})$' when 'Ref' is resolved
+5009.json:112:6:112:11:W1030:{'Ref': 'Big'} is not a 'AWS::EC2::Subnet.Id' with pattern '^subnet-(([0-9A-Fa-f]{8})|([0-9A-Fa-f]{17}))$' when 'Ref' is resolved
+5009.json:130:5:130:23:E1020:{'Ref': 'Subs'} is not of type 'string'
+5009.json:131:6:131:11:W1030:{'Ref': 'Subs'} is not of type 'string' when 'Ref' is resolved
+5009.json:150:9:150:12:E1010:'B' is not one of ['I', 'G', 'Fn']
+5009.json:187:8:187:13:W1030:{'Ref': 'AWS::AccountId'} is not a 'ipv4-network-non-strict' when 'Ref' is resolved
+5009.json:198:6:198:24:W1040:{'Fn::ToJsonString': {'a': 'b', 'n': [1]}} is not one of ['custom', 'dotnet10', 'dotnet6', 'dotnet8', 'dotnetcore1.0', 'dotnetcore2.0', 'dotnetcore2.1', 'dotnetcore3.1', 'go1.x', 'java11', 'java11.al2023', 'java17', 'java17.al2023', 'java21', 'java25', 'java8', 'java8.al2', 'java8.al2023', 'nodejs', 'nodejs10.x', 'nodejs12.x', 'nodejs14.x', 'nodejs16.x', 'nodejs18.x', 'nodejs20.x', 'nodejs22.x', 'nodejs24.x', 'nodejs26.x', 'nodejs4.3', 'nodejs4.3-edge', 'nodejs6.10', 'nodejs8.10', 'provided', 'provided.al2', 'provided.al2023', 'python2.7', 'python3.10', 'python3.11', 'python3.12', 'python3.13', 'python3.14', 'python3.15', 'python3.6', 'python3.7', 'python3.8', 'python3.9', 'ruby2.5', 'ruby2.7', 'ruby3.2', 'ruby3.3', 'ruby3.4', 'ruby4.0'] when 'Fn::ToJsonString' is resolved
+5009.json:212:6:212:18:W1035:{'Fn::Select': [0, {'Fn::Split': ['-', {'Ref': 'Env'}]}]} is not of type 'integer' when 'Fn::Select' is resolved
+5009.json:225:6:225:11:W1030:{'Ref': 'Role'} is not of type 'integer' when 'Ref' is resolved
+5009.json:242:7:242:10:E3002:'A' does not match any of the regexes: '[a-zA-Z][a-zA-Z0-9_]+'
+5009.json:242:7:242:10:E3031:'A' does not match '^[a-zA-Z][a-zA-Z0-9_]+$'
+5009.json:255:6:257:7:E1020:{'Ref': 'Subs'} is not of type 'string'
+5009.json:256:7:256:12:W1030:{'Ref': 'Subs'} is not of type 'string' when 'Ref' is resolved

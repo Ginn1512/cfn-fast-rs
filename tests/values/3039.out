@@ -1,0 +1,13 @@
+3039.json:14:4:14:13:W1035:{'Fn::Select': ['0', {'Fn::Split': [',', {'Ref': 'Name'}]}]} is not one of ['dedicated', 'default', 'host'] when 'Fn::Select' is resolved at 'Resources/V/Properties/InstanceTenancy'
+3039.json:20:3:20:8:W2001:Parameter Big not used.
+3039.json:24:3:24:9:W2001:Parameter Cidr not used.
+3039.json:32:3:32:10:W2001:Parameter Class not used.
+3039.json:43:3:43:9:W2001:Parameter Bare not used.
+3039.json:46:3:46:9:W2001:Parameter Role not used.
+3039.json:50:3:50:8:W2001:Parameter Yes not used.
+3039.json:84:3:84:11:W8001:Condition IsProd not used
+3039.json:143:5:143:16:E1020:{'Ref': 'Subs'} is not of type 'string'
+3039.json:144:6:144:11:W1030:{'Ref': 'Subs'} is not of type 'string' when 'Ref' is resolved
+3039.json:146:5:146:23:E1031:Fn::ToJsonString is not supported without 'AWS::LanguageExtensions' transform
+3039.json:201:8:201:16:E3530:128 is not one of ['Allow', 'Deny']
+3039.json:203:9:203:18:E1031:Fn::ToJsonString is not supported without 'AWS::LanguageExtensions' transform

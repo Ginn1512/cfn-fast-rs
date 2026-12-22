@@ -1,0 +1,60 @@
+[
+    {
+        "Filename": "sam.yaml",
+        "Id": "9245964d-00aa-05c6-5bf5-c8f664b14994",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 18,
+                "LineNumber": 12
+            },
+            "Path": [
+                "Outputs",
+                "First",
+                "Export",
+                "Name"
+            ],
+            "Start": {
+                "ColumnNumber": 14,
+                "LineNumber": 12
+            }
+        },
+        "Message": "Export name 'shared-topic' is also used by output(s) ['Second']. Export names must be unique within a template",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Make sure no two outputs in the same template export the same name, which CloudFormation rejects at CreateStack",
+            "Id": "E6103",
+            "ShortDescription": "Validate that output export names are unique",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/outputs-section-structure.html"
+        }
+    },
+    {
+        "Filename": "sam.yaml",
+        "Id": "6d9667bd-32f8-00d3-cce7-1b6ab42e1fe9",
+        "Level": "Error",
+        "Location": {
+            "End": {
+                "ColumnNumber": 11,
+                "LineNumber": 16
+            },
+            "Path": [
+                "Outputs",
+                "Second",
+                "Export",
+                "Name"
+            ],
+            "Start": {
+                "ColumnNumber": 7,
+                "LineNumber": 16
+            }
+        },
+        "Message": "Export name 'shared-topic' is also used by output(s) ['First']. Export names must be unique within a template",
+        "ParentId": null,
+        "Rule": {
+            "Description": "Make sure no two outputs in the same template export the same name, which CloudFormation rejects at CreateStack",
+            "Id": "E6103",
+            "ShortDescription": "Validate that output export names are unique",
+            "Source": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/outputs-section-structure.html"
+        }
+    }
+]

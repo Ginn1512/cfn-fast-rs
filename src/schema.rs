@@ -1009,11 +1009,13 @@ pub struct VError<'t> {
     /// Last path steps that json shows but that point at nothing with a position: cfn-lint's `deque([fn.name, 0])`
     /// on a `!GetAtt a.b` whose parts carry no mark, its index (or `None`) on a string value, E3060's doubled path.
     pub json_tail: Vec<crate::rules::PathSeg>,
+    /// The same under a `path_override` (W1019 and W1020 of a two-item `Fn::Sub` inside a list item).
+    pub json_below_override: Vec<crate::rules::PathSeg>,
 }
 
 impl<'t> VError<'t> {
     pub fn new(message: impl Into<String>) -> Self {
-        VError { message: message.into(), keyword: None, path: VecDeque::new(), schema_path: VecDeque::new(), rule: None, unknown: false, context: Vec::new(), matches_type: false, path_override: None, json_tail: Vec::new() }
+        VError { message: message.into(), keyword: None, path: VecDeque::new(), schema_path: VecDeque::new(), rule: None, unknown: false, context: Vec::new(), matches_type: false, path_override: None, json_tail: Vec::new(), json_below_override: Vec::new() }
     }
 
     fn at(mut self, seg: Seg<'t>) -> Self {
@@ -1061,6 +1063,11 @@ pub const SWAP_PROPERTIES: u8 = 2;
 pub const SWAP_PLAIN_TYPE: u8 = 4;
 /// E6001's `_pattern_properties`: `patternProperties` adds the `cfnLint` keyword again (nothing else changes).
 pub const SWAP_PATTERN_LINT: u8 = 8;
+/// The value checked comes from `Parameters` (`context.path.value_path`): `enum`, `pattern` and the ranges are then the
+/// warnings W2030, W2031 and W3034, which leave a branch of an `anyOf` valid.
+pub const SWAP_PARAMETER_VALUE: u8 = 16;
+/// The keywords those three rules take over.
+pub const PARAMETER_KEYWORDS: [&str; 7] = ["pattern", "enum", "enumCaseInsensitive", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum"];
 
 /// cfn-lint's `TEMPLATED_PROPERTY_CFN_PATHS`: properties that `aws cloudformation package` fills in from a local path.
 const TEMPLATED: [&str; 12] = [
@@ -1590,7 +1597,8 @@ impl<'s, 'h> Validator<'s, 'h> {
                 for (i, s) in v.items().iter().enumerate() {
                     let mut errs = Vec::new();
                     for e in self.descend(inst, s, &c, None, Some(i.to_string()), None) {
-                        if e.rule.is_some_and(|r| !r.starts_with('E')) { &mut other } else { &mut errs }.push(e);
+                        let warning = ctx.swaps & SWAP_PARAMETER_VALUE != 0 && e.keyword.as_deref().is_some_and(|k| PARAMETER_KEYWORDS.contains(&k));
+                        if warning || e.rule.is_some_and(|r| !r.starts_with('E')) { &mut other } else { &mut errs }.push(e);
                     }
                     if errs.iter().any(|e| e.unknown) {
                         unknown = true;
@@ -1994,6 +2002,12 @@ impl<'s, 'h> Validator<'s, 'h> {
             "fn_getatt" if !ctx.unresolvable => ok(crate::fn_schema::fn_getatt(self.hooks, v, &self.resolve_type(v, 0), v.get("type").is_some(), inst, ctx)),
             // E1031 `ToJsonString.fn_tojsonstring` asks for the transform before anything else (src/transform.rs)
             "fn_tojsonstring" if !crate::fn_schema::lang_ext() => ok(crate::transform::fn_tojsonstring()),
+            // W1040: the JSON text of a literal object or list against the property's schema
+            // (what the argument's `cfnContext` cannot tell concerns an argument that is itself a function: no value then)
+            "fn_tojsonstring" if !ctx.unresolvable => {
+                let base = crate::fn_schema::base_fn(self.hooks, k, &self.resolve_type(v, 0), inst, ctx).into_iter().filter(|e| !e.unknown).collect();
+                ok(crate::rules_fnval::fn_value(self, v, k, inst, ctx, base))
+            }
             "fn_length" if !crate::fn_schema::lang_ext() => ok(crate::fn_schema::transform_error("Fn::Length").into_iter().collect()),
             // with the transform: `length.json` asks for a list or one of five functions (Linux lot 3028 lo/004604)
             "fn_length" if !ctx.unresolvable => {

@@ -1,11 +1,14 @@
 name: publish
-# Puts the version the maintainer has just published on GitHub onto PyPI (wheels with the `cfnrs` command) and
-# crates.io. Nothing here runs until a release is published by hand; on a pull request that touches packaging it only
-# builds and tests the wheels. A crates.io version can never be replaced, so every job first checks that the tag is
-# the version in Cargo.toml.
+# Puts a version already released on GitHub onto PyPI (wheels with the `cfnrs` command) and crates.io. It runs only by
+# hand ("Run workflow" with the tag): pressing Publish on a release never uploads anything (maintainer, 22/12: the two
+# registries are a separate step). On a pull request that touches packaging it only builds and tests the wheels. A
+# crates.io version can never be replaced, so every job first checks that the tag is the version in Cargo.toml.
 on:
-  release:
-    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Released version to upload, for example v0.2.3
+        required: true
   pull_request:
     # anything that changes what goes into a wheel, so a broken wheel shows before the release is public
     paths: [pyproject.toml, Cargo.toml, Cargo.lock, "src/**", "data/**", .github/workflows/publish.yml]
@@ -20,12 +23,14 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
       - name: Tag matches Cargo.toml
-        if: github.event_name == 'release'
+        if: github.event_name == 'workflow_dispatch'
         run: |
           want="v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
-          echo "Cargo.toml says $want, release is ${{ github.event.release.tag_name }}"
-          test "$want" = "${{ github.event.release.tag_name }}"
+          echo "Cargo.toml says $want, asked for ${{ inputs.tag }}"
+          test "$want" = "${{ inputs.tag }}"
   wheels:
     needs: version
     timeout-minutes: 40
@@ -38,10 +43,12 @@ jobs:
         # a release: GitHub's macOS runners are scarce since November 2026, and a pull request must not wait on one or
         # turn red because none came. macos.yml builds and tests the same wheel on main and every night, and
         # retry.yml re-runs this job if GitHub cancelled it for lack of a machine.
-        include: ${{ fromJSON(github.event_name == 'release' && '[{"os":"ubuntu-latest","target":"x86_64","manylinux":"2014"},{"os":"ubuntu-24.04-arm","target":"aarch64","manylinux":"2014"},{"os":"macos-latest","target":"universal2-apple-darwin"},{"os":"windows-latest","target":"x64"}]' || '[{"os":"ubuntu-latest","target":"x86_64","manylinux":"2014"},{"os":"ubuntu-24.04-arm","target":"aarch64","manylinux":"2014"},{"os":"windows-latest","target":"x64"}]') }}
+        include: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '[{"os":"ubuntu-latest","target":"x86_64","manylinux":"2014"},{"os":"ubuntu-24.04-arm","target":"aarch64","manylinux":"2014"},{"os":"macos-latest","target":"universal2-apple-darwin"},{"os":"windows-latest","target":"x64"}]' || '[{"os":"ubuntu-latest","target":"x86_64","manylinux":"2014"},{"os":"ubuntu-24.04-arm","target":"aarch64","manylinux":"2014"},{"os":"windows-latest","target":"x64"}]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -68,6 +75,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
       - uses: PyO3/maturin-action@v1
         with:
           command: sdist
@@ -78,8 +87,7 @@ jobs:
           path: dist
   pypi:
     # trusted publishing: no token in the repo; pypi.org trusts this workflow in the environment `pypi`.
-    # A pre-release is never uploaded: both registries would show it as a normal version.
-    if: github.event_name == 'release' && !github.event.release.prerelease
+    if: github.event_name == 'workflow_dispatch'
     needs: [wheels, sdist]
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -108,12 +116,14 @@ jobs:
   crates:
     # needs the secret CARGO_REGISTRY_TOKEN (crates.io API token, publish-new and publish-update). Runs after PyPI
     # succeeded: a crates.io version can never be replaced, so it goes last and only when everything else worked.
-    if: github.event_name == 'release' && !github.event.release.prerelease
+    if: github.event_name == 'workflow_dispatch'
     needs: [pypi]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
       - uses: dtolnay/rust-toolchain@stable
       - name: cargo publish
         env:

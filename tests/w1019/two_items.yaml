@@ -1,0 +1,9 @@
+Resources:
+  T:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub ["plain", {V: a}]
+      DisplayName: !Join ["-", [x, !Sub ["y", {W: b}]]]
+      Tags:
+        - Key: k
+          Value: !Sub ["${A}", {A: a, Z: b}]

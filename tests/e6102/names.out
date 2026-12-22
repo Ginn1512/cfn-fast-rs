@@ -1,0 +1,5 @@
+names.yaml:16:14:16:18:E1019:'Bucket' is not one of ['Env', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+names.yaml:19:14:19:18:E1019:'Bucket' is not one of []
+names.yaml:22:14:22:18:E1010:'Bucket' is not one of []
+names.yaml:26:7:26:11:W1019:Parameter 'B' not used in 'Fn::Sub'
+names.yaml:31:9:31:24:E1016:'Bucket.Arn' is not of type 'string'

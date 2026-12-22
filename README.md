@@ -33,7 +33,7 @@ the same way: 0.21 s · 38 MB on the 316 files, 1.48 s · 63 MB on the 1 MB temp
 
 | | cfn-lint 1.64.0 | cfnrs |
 |---|---|---|
-| rules | 333 | the same 333, same output (1502 of 1502 findings, 0 extra), plus 7 optional checks (`--extra-rules`) |
+| rules | 333 | the same 333, same output (1515 of 1515 findings, 0 extra), plus 7 optional checks (`--extra-rules`) |
 | output formats | 6 | the same 6 |
 | configuration | `.cfnlintrc`, `Metadata: cfn-lint`, `-x` | the same |
 | command-line options | 33 (4 of them not in `--help`) | 30: all but the maintainer commands `--update-specs`, `--update-iam-policies`, `--update-documentation` (the data of 1.64.0 is built in) |
@@ -57,7 +57,7 @@ Prebuilt binaries for Linux (x86_64, aarch64; static), macOS (Apple silicon, Int
 [release](https://github.com/Ginn1512/cfn-fast-rs/releases), with `SHA256SUMS`. One file, nothing else to install:
 
 ```bash
-curl -fsSLo cfnrs https://github.com/Ginn1512/cfn-fast-rs/releases/download/v0.2.1/cfnrs-x86_64-unknown-linux-musl
+curl -fsSLo cfnrs https://github.com/Ginn1512/cfn-fast-rs/releases/latest/download/cfnrs-x86_64-unknown-linux-musl
 chmod +x cfnrs && ./cfnrs --version
 ```
 
@@ -111,25 +111,28 @@ running cfn-lint 1.64.0 and cfnrs on the same files and comparing every line.
 
 <!-- ledger:start -->
 ```text
-cfn-lint 1.64.0 on 428 templates (260 fixtures + 168 single-rule cases): 1502 findings by default, 2614 with every rule enabled
-rules: 333 in cfn-lint · proven 317 · partial 0 · wrong 0 · mutants-only 1 · not-started 0 · no-original-case 15
-findings reproduced exactly: 1502/1502 = 100.0% · extra: 0 · missed in implemented rules: 0
-every rule switched on (--include-checks I --include-experimental): 2614/2614 exact · extra: 0 · missed in implemented rules: 0
+cfn-lint 1.64.0 on 435 templates (260 fixtures + 175 single-rule cases): 1515 findings by default, 2641 with every rule enabled
+rules: 333 in cfn-lint · proven 325 · partial 0 · wrong 0 · mutants-only 1 · not-started 0 · no-original-case 7
+findings reproduced exactly: 1515/1515 = 100.0% · extra: 0 · missed in implemented rules: 0
+every rule switched on (--include-checks I --include-experimental): 2641/2641 exact · extra: 0 · missed in implemented rules: 0
 command line: 27/29 flags, 6/6 output formats
 ```
 <!-- ledger:end -->
 
-- **cfn-lint's own fixtures** (`corpus/`), every rule: identical, as the block above says. 15 rules have no original
-  case yet. Ten of them could not fire in cfn-lint 1.61.0 (`corpus/cases/README.md` shows why, from cfn-lint's own code)
-  and appear in no 1.63.0 run either. Five are new or changed in 1.63.0 and wait for a case: E3716, E3732, E3733, E6103,
-  and W1019 (matched on 22 of 22 lines of the broken templates below, with its own tests in `tests/w1019`).
+- **cfn-lint's own fixtures** (`corpus/`), every rule: identical, as the block above says. 7 rules have no original
+  case, because cfn-lint itself never prints them: the finding comes out under another id (`corpus/cases/README.md`).
+- **Values that go through functions** (`scripts/gen_values.py`: parameters, `Fn::FindInMap`, `Fn::Select`, `Fn::Join`...,
+  most of them wrong): on 900 generated templates cfnrs prints no line cfn-lint does not, and 14,982 of its 15,653 lines
+  (95.7 %). What it leaves out is a warning about a value inside nested functions or conditions, or a property set
+  through `Fn::If`.
 - **On Linux, Windows and macOS**: CI installs cfn-lint 1.64.0 on each runner and compares every line of the fixture
   run (`scripts/compare.py`): 1,107 of 1,107 lines, same order, on all three systems. Linux and Windows run on every
   pull request; macOS on every change to main and every night, because GitHub's hosted macOS runners are scarce.
 - **Over a million broken templates.** `scripts/mutate.py` and a condition generator break templates in one place each,
   and cfn-lint judges every variant: cfn-lint 1.61.0 judged about 1.67 million on Linux, Windows and ARM machines,
-  cfn-lint 1.63.0 about 250,000 so far (1.29 million lines). cfnrs prints **no line cfn-lint does not** on any of them. It still misses about 0.1 % of cfn-lint's lines on these deliberately broken
-  templates (mostly exotic `Fn::If`, `AWS::LanguageExtensions` and SAM shapes); each one becomes a test when fixed.
+  cfn-lint 1.63.0 about 250,000 (1.29 million lines), cfn-lint 1.64.0 the first 4,000 (20,055 lines, 10 left out). cfnrs
+  prints **no line cfn-lint does not** on any of them. It still misses about 0.1 % of cfn-lint's lines on these
+  deliberately broken templates (mostly exotic `Fn::If`, `AWS::LanguageExtensions` and SAM shapes); each one becomes a test when fixed.
 - **Templates written by a language model** (about 1,900, run through cfn-lint 1.61.0): no extra line.
 - **The operating system matters, and is reproduced.** cfn-lint's output differs by system: the order of `E0002` lines
   follows the order the filesystem lists its rule files (NTFS on Windows, ext4 hashing on Linux, APFS name hashing on

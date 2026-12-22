@@ -1,0 +1,20 @@
+5018.json:12:3:12:9:W2001:Parameter Name not used.
+5018.json:22:4:22:13:W1030:{'Ref': 'Big'} is greater than the maximum of 5400 when 'Ref' is resolved at 'Resources/Fn/Properties/Timeout'
+5018.json:32:3:32:10:W2001:Parameter Class not used.
+5018.json:43:3:43:9:W2501:Parameter Bare used as MasterUserPassword, therefore NoEcho should be True
+5018.json:46:3:46:9:W2001:Parameter Role not used.
+5018.json:50:3:50:8:W2001:Parameter Yes not used.
+5018.json:84:3:84:11:W8001:Condition IsProd not used
+5018.json:107:5:107:13:E1031:Fn::ToJsonString is not supported without 'AWS::LanguageExtensions' transform
+5018.json:135:6:135:15:W1031:{'Fn::Sub': '${Arn}'} does not match '^[a-zA-Z][a-zA-Z0-9_]{0,127}$' when 'Fn::Sub' is resolved
+5018.json:137:5:137:25:W1011:Use dynamic references over parameters for secrets
+5018.json:140:5:140:14:E1020:{'Ref': 'Subs'} is not of type 'boolean'
+5018.json:149:5:149:14:E3030:'x' is not one of ['custom', 'dotnet10', 'dotnet6', 'dotnet8', 'dotnetcore1.0', 'dotnetcore2.0', 'dotnetcore2.1', 'dotnetcore3.1', 'go1.x', 'java11', 'java11.al2023', 'java17', 'java17.al2023', 'java21', 'java25', 'java8', 'java8.al2', 'java8.al2023', 'nodejs', 'nodejs10.x', 'nodejs12.x', 'nodejs14.x', 'nodejs16.x', 'nodejs18.x', 'nodejs20.x', 'nodejs22.x', 'nodejs24.x', 'nodejs26.x', 'nodejs4.3', 'nodejs4.3-edge', 'nodejs6.10', 'nodejs8.10', 'provided', 'provided.al2', 'provided.al2023', 'python2.7', 'python3.10', 'python3.11', 'python3.12', 'python3.13', 'python3.14', 'python3.15', 'python3.6', 'python3.7', 'python3.8', 'python3.9', 'ruby2.5', 'ruby2.7', 'ruby3.2', 'ruby3.3', 'ruby3.4', 'ruby4.0']
+5018.json:149:5:149:14:E3677:'x' does not match '^(nodejs.*|python.*)$'
+5018.json:152:7:152:10:E1010:'Q' is not one of ['D', 'Fn', 'G']
+5018.json:163:6:163:11:W1030:{'Ref': 'Env'} is not of type 'integer' when 'Ref' is resolved
+5018.json:180:7:180:10:E3002:'A' does not match any of the regexes: '[a-zA-Z][a-zA-Z0-9_]+'
+5018.json:180:7:180:10:E3031:'A' does not match '^[a-zA-Z][a-zA-Z0-9_]+$'
+5018.json:187:7:187:22:W1034:{'Fn::FindInMap': ['M', {'Ref': 'AWS::Region'}, 'name']} is not one of ['x86_64', 'arm64'] when 'Fn::FindInMap' is resolved
+5018.json:212:7:212:15:E1031:Fn::ToJsonString is not supported without 'AWS::LanguageExtensions' transform
+5018.json:223:8:223:17:W1031:{'Fn::Sub': '${Cidr}'} is not a 'ipv4-network-non-strict' when 'Fn::Sub' is resolved

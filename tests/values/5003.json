@@ -1,0 +1,216 @@
+{
+ "AWSTemplateFormatVersion": "2010-09-09",
+ "Parameters": {
+  "Env": {
+   "Type": "String",
+   "AllowedValues": [
+    "dev",
+    "prod"
+   ],
+   "Default": "dev"
+  },
+  "Name": {
+   "Type": "String",
+   "Default": "my app"
+  },
+  "Size": {
+   "Type": "Number",
+   "Default": 7
+  },
+  "Big": {
+   "Type": "Number",
+   "Default": 999999
+  },
+  "Cidr": {
+   "Type": "String",
+   "Default": "10.0.0.0/33"
+  },
+  "Arn": {
+   "Type": "String",
+   "Default": "not-an-arn"
+  },
+  "Class": {
+   "Type": "String",
+   "AllowedValues": [
+    "t3.micro",
+    "t9.huge"
+   ]
+  },
+  "Subs": {
+   "Type": "CommaDelimitedList",
+   "Default": "a,b"
+  },
+  "Bare": {
+   "Type": "String"
+  },
+  "Role": {
+   "Type": "String",
+   "Default": "arn:aws:iam::123456789012:role/ok"
+  },
+  "Yes": {
+   "Type": "String",
+   "AllowedValues": [
+    "true",
+    "false"
+   ]
+  }
+ },
+ "Mappings": {
+  "M": {
+   "dev": {
+    "size": "99999",
+    "name": "bad name",
+    "list": [
+     "a"
+    ]
+   },
+   "prod": {
+    "size": "5",
+    "name": "ok",
+    "list": [
+     "b"
+    ]
+   },
+   "us-east-1": {
+    "size": "1",
+    "name": "n",
+    "list": [
+     "c"
+    ]
+   }
+  }
+ },
+ "Conditions": {
+  "IsProd": {
+   "Fn::Equals": [
+    {
+     "Ref": "Env"
+    },
+    "prod"
+   ]
+  },
+  "IsDev": {
+   "Fn::Equals": [
+    {
+     "Ref": "AWS::Region"
+    },
+    "us-west-2"
+   ]
+  }
+ },
+ "Resources": {
+  "L": {
+   "Type": "AWS::Logs::LogGroup",
+   "Properties": {
+    "RetentionInDays": "10.0.0.0/16",
+    "LogGroupName": {
+     "Fn::GetAtt": [
+      "Fn",
+      "Arn"
+     ]
+    }
+   }
+  },
+  "Fn": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Handler": "a.b",
+    "Runtime": {
+     "Fn::Select": [
+      0,
+      {
+       "Fn::Split": [
+        "-",
+        {
+         "Ref": "Env"
+        }
+       ]
+      }
+     ]
+    },
+    "Role": {
+     "Fn::Select": [
+      0,
+      {
+       "Fn::Split": [
+        "-",
+        {
+         "Ref": "Env"
+        }
+       ]
+      }
+     ]
+    },
+    "Code": {
+     "ZipFile": "x"
+    },
+    "Timeout": {
+     "Fn::Sub": "${Cidr}"
+    },
+    "MemorySize": "t3.micro",
+    "KmsKeyArn": {
+     "Ref": "Big"
+    },
+    "Environment": {
+     "Variables": {
+      "A": {
+       "Fn::GetAtt": [
+        "Fn",
+        "Arn"
+       ]
+      }
+     }
+    },
+    "Architectures": [
+     {
+      "Fn::Sub": "plain"
+     }
+    ]
+   }
+  },
+  "D": {
+   "Type": "AWS::RDS::DBInstance",
+   "DeletionPolicy": "Delete",
+   "UpdateReplacePolicy": "Delete",
+   "Properties": {
+    "Engine": {
+     "Fn::Sub": "plain"
+    },
+    "DBInstanceClass": "arn:aws:iam::123456789012:role/r",
+    "AllocatedStorage": {
+     "Ref": "Role"
+    },
+    "MasterUsername": {
+     "Fn::Select": [
+      "0",
+      {
+       "Fn::Split": [
+        ",",
+        {
+         "Ref": "Name"
+        }
+       ]
+      }
+     ]
+    },
+    "MasterUserPassword": {
+     "Ref": "Bare"
+    },
+    "MultiAZ": {
+     "Fn::Select": [
+      0,
+      {
+       "Fn::Split": [
+        "-",
+        {
+         "Ref": "Env"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "Condition": "IsDev"
+  }
+ }
+}
