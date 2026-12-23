@@ -25,14 +25,6 @@ fn truthy(n: &Node) -> bool {
     }
 }
 
-fn mentions(n: &Node, word: &str) -> bool {
-    match &n.kind {
-        Kind::Scalar { .. } => n.as_str().is_some_and(|s| s.contains(word)),
-        Kind::Seq(s) => s.iter().any(|x| mentions(x, word)),
-        Kind::Map(m) => m.iter().any(|(k, v)| mentions(k, word) || mentions(v, word)),
-    }
-}
-
 fn has_key(n: &Node, key: &str) -> bool {
     match &n.kind {
         Kind::Scalar { .. } => false,
@@ -531,7 +523,7 @@ fn suppressed(t: &Node, resource: &Node) -> bool {
 
 /// E3019 on the template the rules run on.
 pub fn e3019(t: &Node, out: &mut Vec<Finding>) -> Option<()> {
-    if t.get("Transform").is_some_and(|x| mentions(x, "AWS::Serverless")) || has_key(t, "<<") || crate::providers::rule_config_unported() {
+    if has_key(t, "<<") || crate::providers::rule_config_unported() {
         return Some(());
     }
     let section = t.get("Resources").filter(|r| r.is_map())?;

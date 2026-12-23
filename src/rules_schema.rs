@@ -188,7 +188,7 @@ impl Hooks for Registry {
             }
         }
         // E2530 raises (see `e2530_raises`): the keyword stops there, so the rules cfn-lint loads after it say nothing
-        if keyword == "Resources/AWS::Lambda::Function/Properties" {
+        if matches!(keyword, "Resources/AWS::Lambda::Function/Properties" | "Resources/AWS::Serverless::Function/Properties") {
             // a resolved value: under the `Ref` mapping, or one step into `Fn::Sub`/`Fn::Join`/... (`descend(path=key)`)
             let resolved = matches!(ctx.path.last(), Some(Seg::Key(kv)) if kv.1.is_map() || kv.0.as_str().is_some_and(|k| k.starts_with("Fn::") && k != "Fn::If"));
             if let Some(name) = crate::rules_76::e2530_raises(inst, resolved) {
