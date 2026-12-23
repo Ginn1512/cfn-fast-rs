@@ -1,4 +1,5 @@
-"""Compare cfnrs with cfn-lint 1.64.0, line by line, on every template under corpus/templates.
+"""Compare cfnrs with cfn-lint 1.64.0, line by line, on every template under corpus/templates and every
+single-rule case under corpus/cases.
 
 Usage: python scripts/compare.py <path to cfnrs> [--json]   (cfn-lint must be on PATH)
 Prints matching lines, lines only cfn-lint printed ("missing") and lines only cfnrs printed ("extra"), per rule,
@@ -18,10 +19,11 @@ SKIP = ("README",)
 
 def templates():
     out = []
-    for d, _, files in os.walk(os.path.join(ROOT, "corpus", "templates")):
-        for f in files:
-            if f.endswith((".yaml", ".yml", ".json", ".template")) and not f.startswith(SKIP):
-                out.append(os.path.relpath(os.path.join(d, f), ROOT).replace(os.sep, "/"))
+    for sub in ("templates", "cases"):
+        for d, _, files in os.walk(os.path.join(ROOT, "corpus", sub)):
+            for f in files:
+                if f.endswith((".yaml", ".yml", ".json", ".template")) and not f.startswith(SKIP):
+                    out.append(os.path.relpath(os.path.join(d, f), ROOT).replace(os.sep, "/"))
     return sorted(out)
 
 
