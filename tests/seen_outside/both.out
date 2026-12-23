@@ -1,4 +1,0 @@
-ends_in_block.yaml:6:5:6:10:W1020:'Fn::Sub' isn't needed because there are no variables
-sam.yaml:3:3:3:11:W2501:Parameter password used as Password, therefore NoEcho should be True
-sam.yaml:15:11:17:3:E3003:'Username' is a required property
-sam.yaml:29:5:29:10:E6101:'NoSuch' is not one of ['FunctionArn', 'State', 'StateReason', 'CreatedAt', 'UpdatedAt'] in ['us-east-1']

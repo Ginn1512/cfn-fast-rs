@@ -282,7 +282,17 @@ fn w3045<'t>(inst: Inst<'t>) -> Vec<VError<'t>> {
         return Vec::new();
     }
     let Some(entry) = inst.node.entries().iter().rev().find(|(k, _)| str_of(k).as_deref() == Some("AccessControl")) else { return Vec::new() };
-    if has_if(&entry.1) || !truthy(&entry.1) {
+    // `get_object_without_conditions(instance, ["AccessControl"])`: one scenario with a value is enough (the lines of
+    // the others are identical); silent where the conditions are not followed
+    let set = if has_if(&entry.1) {
+        let only = Node { kind: Kind::Map(vec![(entry.0.clone(), entry.1.clone())]), start: inst.node.start, end: inst.node.end };
+        crate::resolve::conditions_root()
+            .and_then(|root| crate::rules_e3019::objects_of(&root, &only))
+            .is_some_and(|objects| objects.iter().filter_map(|o| o.get("AccessControl")).any(truthy))
+    } else {
+        truthy(&entry.1)
+    };
+    if !set {
         return Vec::new();
     }
     let mut e = VError::new("'AccessControl' is a legacy property. Consider using 'AWS::S3::BucketPolicy' instead");

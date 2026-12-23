@@ -383,9 +383,8 @@ fn run<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, out: &mut Vec
     let empty = Json::Obj(Vec::new());
     let spec = s.get("gather").unwrap_or(&empty);
     let schema = s.get("schema").unwrap_or(&empty);
-    // the scenarios cfn-lint builds for the resource's own `Fn::If`s (and the SAM transform's resources) are not
-    // followed here
-    if has_if(inst.node) || crate::rules_bulk2::serverless() {
+    // the scenarios cfn-lint builds for the resource's own `Fn::If`s are not followed here
+    if has_if(inst.node) {
         return Err(GiveUp);
     }
     let local: Vec<(&String, &Json)> = spec.entries().iter().filter(|(_, e)| e.get("reference").is_none()).map(|(k, e)| (k, e)).collect();

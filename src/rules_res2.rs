@@ -21,7 +21,7 @@ pub fn run(template: &Node, t: &Node, out: &mut Vec<Finding>) {
     if reported("E3039") {
         e3039(t, out);
     }
-    if reported("E3026") && template.get("Transform").is_none() && !crate::transform::applies(template) {
+    if reported("E3026") && template.get("Transform").is_none_or(crate::rules_sections::sam_only) && !crate::transform::applies(template) {
         e3026(t, out);
     }
 }
