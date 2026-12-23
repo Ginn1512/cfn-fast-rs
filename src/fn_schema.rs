@@ -1329,6 +1329,7 @@ fn getatt_resource(t: &Targets, value: &[Option<String>]) -> Option<(String, boo
         let list: Vec<String> = t.resources.iter().map(|r| py_repr(r)).collect();
         return Some((format!("{} is not one of [{}]", py_repr(name), list.join(", ")), false));
     };
+    let ty = attributes_type(ty);
     let Some(Some(attribute)) = value.get(1) else { return None };
     // a nested stack's outputs (Linux lot 3027 lo/002366: `GetAtt [Stack, ""]`)
     if stack_outputs(ty, t.default_region) {
@@ -1485,6 +1486,10 @@ fn walk_property(root: &Json, obj: &Json, path: &str, out: &mut Vec<String>, dep
 /// outputs, custom and module types; SAM types have their own schema in `providers/sam.json`), a type with no schema, regions set in the template, and names
 /// that are not plain (a regex character other than `.`).
 fn getatt_names(ty: &str, default_region: bool) -> Option<Vec<String>> {
+    let generated = attributes_type(ty);
+    if generated != ty {
+        return getatt_names(generated, default_region);
+    }
     let other = ["AWS::CloudFormation::Stack", "AWS::Serverless::Application", "AWS::ServiceCatalog::CloudFormationProvisionedProduct", "AWS::CloudFormation::CustomResource"];
     if default_region && ALL_PROPERTIES.contains(&ty) && crate::providers::has_type("us-east-1", ty) {
         let schema = crate::providers::schema("us-east-1", ty)?;
@@ -1517,6 +1522,15 @@ fn getatt_names(ty: &str, default_region: bool) -> Option<Vec<String>> {
         }
     }
     Some(out)
+}
+
+/// `Resource.attributes_type`: a SAM type whose transform keeps the logical id on the resource it generates answers
+/// `GetAtt` with that resource's attributes, while the SAM schema has no `readOnlyProperties` of its own.
+pub fn attributes_type(ty: &str) -> &str {
+    const GENERATED: [(&str, &str); 1] = [("AWS::Serverless::WebFunction", "AWS::Lambda::WebFunction")];
+    let Some((_, to)) = GENERATED.iter().find(|(from, _)| *from == ty) else { return ty };
+    let own = crate::providers::schema("us-east-1", ty).is_some_and(|s| matches!(s.get("readOnlyProperties"), Some(Json::Arr(a)) if !a.is_empty()));
+    if own { ty } else { to }
 }
 
 /// `re.fullmatch(key, name)` for a key of letters, digits, `_` and `.` (any character but a newline).
@@ -1771,11 +1785,12 @@ fn getatt_format<'t>(t: &Targets, schema: &Json, value: &[Option<String>]) -> Ve
         return Vec::new();
     }
     let Some((_, ty)) = t.types.iter().rev().find(|(n, _)| n == resource) else { return Vec::new() };
+    let ty = attributes_type(ty);
     if !default_schema_region(t, ty) {
         return Vec::new();
     }
     let skip = ["AWS::CloudFormation::CustomResource", "AWS::CloudFormation::Stack", "AWS::Serverless::Application", "AWS::ServiceCatalog::CloudFormationProvisionedProduct"];
-    if skip.contains(&ty.as_str()) || ty.starts_with("AWS::Serverless::") || ty.starts_with("Custom::") || (ty == "AWS::SSM::Parameter" && attr == "Value") {
+    if skip.contains(&ty) || ty.starts_with("AWS::Serverless::") || ty.starts_with("Custom::") || (ty == "AWS::SSM::Parameter" && attr == "Value") {
         return Vec::new();
     }
     let Some(names) = getatt_names(ty, true) else { return Vec::new() };
@@ -1896,6 +1911,7 @@ fn getatt_odd(t: &Targets, value: &Node) -> Option<(String, bool, bool)> {
         return None;
     }
     let (_, ty) = t.types.iter().rev().find(|(n, _)| *n == *name)?;
+    let ty = attributes_type(ty);
     let attrs = if stack_outputs(ty, t.default_region) { vec!["Outputs..*".to_string()] } else { getatt_names(ty, t.default_region)? };
     if attrs.is_empty() {
         return None;
@@ -1922,13 +1938,14 @@ fn getatt_odd(t: &Targets, value: &Node) -> Option<(String, bool, bool)> {
 fn getatt_type(t: &Targets, value: Option<&[Option<String>]>, types: &[String]) -> Option<String> {
     let [Some(name), Some(attribute)] = value? else { return None };
     let (_, ty) = t.types.iter().rev().find(|(n, _)| n == name)?;
+    let ty = attributes_type(ty);
     if !default_schema_region(t, ty) {
         return None;
     }
     if types.is_empty() || types.iter().any(|x| x == "boolean" || x == "integer") || attribute.contains('.') || !getatt_names(ty, t.default_region)?.contains(attribute) {
         return None;
     }
-    let own = crate::providers::schema("us-east-1", ty)?.get("properties")?.get(attribute)?.get("type")?.clone();
+    let own = crate::providers::schema("us-east-1", attributes_type(ty))?.get("properties")?.get(attribute)?.get("type")?.clone();
     let own: Vec<&str> = match &own {
         Json::Arr(a) => a.iter().filter_map(Json::as_str).collect(),
         x => vec![x.as_str()?],

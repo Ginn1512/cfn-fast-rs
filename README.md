@@ -134,6 +134,12 @@ command line: 27/29 flags, 6/6 output formats
   prints **no line cfn-lint does not** on any of them. It still misses about 0.1 % of cfn-lint's lines on these
   deliberately broken templates (mostly exotic `Fn::If`, `AWS::LanguageExtensions` and SAM shapes); each one becomes a test when fixed.
 - **Templates written by a language model** (about 1,900, run through cfn-lint 1.61.0): no extra line.
+- **Public templates nobody wrote for cfnrs**, each file run on its own (`scripts/outside.py`, which pins every
+  repository's commit): `aws-samples/serverless-patterns` (526 SAM and Lambda templates): 200 of cfn-lint's 203 lines,
+  no extra line; 392 templates from 11 other public repositories (AWS Config rules, the Security Reference
+  Architecture, widdix, quick starts...): 611 of 717, no extra line. The first run, on 23 December, found 49 extra lines
+  and 5 templates that crashed cfnrs; each cause is fixed and is a test now (`tests/outside`). Most of what is still
+  left out there is a warning about a parameter's value or a property set through `Fn::If`.
 - **The operating system matters, and is reproduced.** cfn-lint's output differs by system: the order of `E0002` lines
   follows the order the filesystem lists its rule files (NTFS on Windows, ext4 hashing on Linux, APFS name hashing on
   macOS), Windows prints `\r\n` and `\` in paths, and `glob` folds case there. cfnrs follows the system it runs on;
@@ -152,7 +158,9 @@ Full table: [LEDGER.md](LEDGER.md). What was learned by taking cfn-lint apart, a
   new data or rewrite its docs) are not implemented; the data of cfn-lint 1.64.0 is built in.
 - A SARIF report with two or more rules lists them in order of first appearance; cfn-lint lists them in the order of a
   Python `set`, which changes from run to run.
-- On templates broken on purpose, about 0.1 % of cfn-lint's lines are not reported yet (see above). Never an extra one.
+- Some of cfn-lint's lines are not reported yet: about 0.1 % on templates broken on purpose, 3 of 203 and 106 of 717 on
+  the two sets of public templates above. No extra line is known on any of these corpora; the public ones found 49 before the
+  fixes of 23 December, so a template unlike all of them can still find one.
 
 ## Extra checks (`--extra-rules`)
 
@@ -229,4 +237,4 @@ for it: any line where cfnrs and cfn-lint 1.64.0 disagree is a bug. See [CONTRIB
 ## Credits
 
 Rule ids, messages, resource schemas and the fixture templates come from cfn-lint (MIT-0). YAML parsing follows libyaml
-through `libyaml-safer` (MIT). This project is not affiliated with Amazon Web Services. MIT licence.
+through a copy of `libyaml-safer` 0.3.0 (MIT, in `src/libyaml` with three fixes). This project is not affiliated with Amazon Web Services. MIT licence.

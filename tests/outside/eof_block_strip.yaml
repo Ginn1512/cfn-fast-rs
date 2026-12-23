@@ -1,0 +1,6 @@
+Resources:
+  R:
+    Type: |-
+      Foo::Bar
+
+      baz

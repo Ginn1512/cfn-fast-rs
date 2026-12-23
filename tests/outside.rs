@@ -1,0 +1,51 @@
+//! Shapes first met on public templates nobody wrote for cfnrs (aws-samples/serverless-patterns, 526 files, 23/12),
+//! each checked file by file against cfn-lint 1.64.0: `<case>.out` is cfn-lint's parseable output and `<case>.code`
+//! its exit code, both recorded with `PYTHONHASHSEED=0` in this directory.
+//!
+//! - `eof_*`: a block scalar, or a `\` in a double-quoted one, on the last line with no line break after it. The YAML
+//!   parser used to panic there, which aborted the whole run, every other file's findings included.
+//! - `flow_tag_comma`: a tag followed by `,` in a flow collection (`[!Ref, b]`), another panic.
+//! - `sam_package_paths`: W3002 says nothing under the serverless transform, also with no `AWS::Serverless::` resource.
+//! - `webfunction`: `GetAtt` on `AWS::Serverless::WebFunction` answers with `AWS::Lambda::WebFunction`'s attributes.
+//! - `raise_*`: with a `Transform`, cfn-lint builds the resource graph outside any `try`; a shape that makes it raise
+//!   ends the run with a traceback, nothing printed and exit 1. `no_raise_*` are the near misses that do not.
+//! - `graph_dropped_by_output_sub`: an output's `Fn::Sub` whose variables are a number makes the graph build raise
+//!   (without a `Transform` the error is caught and the graph is dropped, so W3005 says nothing).
+use std::process::Command;
+
+fn dir() -> String {
+    format!("{}/tests/outside", env!("CARGO_MANIFEST_DIR"))
+}
+
+fn run(args: &[&str]) -> (String, String, i32) {
+    let o = Command::new(env!("CARGO_BIN_EXE_cfnrs")).current_dir(dir()).env("PYTHONHASHSEED", "0").args(args).output().unwrap();
+    (String::from_utf8_lossy(&o.stdout).into(), String::from_utf8_lossy(&o.stderr).into(), o.status.code().unwrap_or(-1))
+}
+
+#[test]
+fn each_case_answers_as_cfn_lint() {
+    let mut n = 0;
+    for e in std::fs::read_dir(dir()).unwrap() {
+        let p = e.unwrap().path();
+        let Some(stem) = p.file_name().and_then(|f| f.to_str()).and_then(|f| f.strip_suffix(".yaml")) else { continue };
+        let Ok(want) = std::fs::read_to_string(format!("{}/{stem}.out", dir())) else { continue };
+        let code: i32 = std::fs::read_to_string(format!("{}/{stem}.code", dir())).unwrap().trim().parse().unwrap();
+        let (out, err, got) = run(&["-f", "parseable", &format!("{stem}.yaml")]);
+        assert_eq!(out.lines().collect::<Vec<_>>(), want.lines().collect::<Vec<_>>(), "{stem}");
+        assert_eq!(got, code, "{stem}: {err}");
+        n += 1;
+    }
+    assert!(n >= 16, "{n} cases");
+}
+
+#[test]
+fn a_template_cfn_lint_dies_on_stops_the_run_unless_keep_going() {
+    let good = std::fs::read_to_string(format!("{}/webfunction.out", dir())).unwrap();
+    let (out, err, code) = run(&["-f", "parseable", "webfunction.yaml", "raise_resources_null.yaml"]);
+    assert_eq!((out.as_str(), code), ("", 1), "as cfn-lint: one such file hides every finding");
+    assert!(err.contains("raise_resources_null.yaml"), "{err}");
+    let (out, err, code) = run(&["--keep-going", "-f", "parseable", "raise_resources_null.yaml", "webfunction.yaml"]);
+    assert_eq!(out.lines().collect::<Vec<_>>(), good.lines().collect::<Vec<_>>());
+    assert_eq!(code, 2 | 32);
+    assert!(err.contains("Skipped raise_resources_null.yaml (--keep-going)"), "{err}");
+}

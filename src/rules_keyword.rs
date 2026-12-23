@@ -238,6 +238,10 @@ const TEMPLATED: [&str; 12] = [
 
 fn w3002<'t>(inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
     let Some(s) = inst.as_str() else { return Vec::new() };
+    // `if validator.cfn.has_serverless_transform(): return`, also when no `AWS::Serverless::` resource is declared
+    if TPL.with(|t| t.borrow().sam) {
+        return Vec::new();
+    }
     if matches!(ctx.path.last(), Some(Seg::Key((k, _))) if str_of(k).is_some_and(|k| FUNCTIONS.contains(&k.as_str()))) {
         return Vec::new();
     }

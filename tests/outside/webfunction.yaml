@@ -1,0 +1,17 @@
+Transform: AWS::Serverless-2016-10-31
+Resources:
+  Web:
+    Type: AWS::Serverless::WebFunction
+    Properties:
+      Runtime: nodejs24.x
+      CodeUri: src/
+      AuthType: ApplicationManaged
+      EndpointType: HomeRegion
+      AutoDeploymentMode: LatestRevision
+Outputs:
+  Arn:
+    Value: !GetAtt Web.FunctionArn
+  Bad:
+    Value: !GetAtt Web.Nope
+  Domain:
+    Value: !GetAtt WebEndpoint.DomainName

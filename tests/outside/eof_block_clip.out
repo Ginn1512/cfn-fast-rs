@@ -1,0 +1,1 @@
+eof_block_clip.yaml:3:5:3:9:E3006:Resource type 'Foo::Bar\nbaz' does not exist in 'us-east-1'

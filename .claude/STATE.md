@@ -1,6 +1,6 @@
 # Trạng thái CFN-Fast-RS (sửa trong cùng PR với mọi việc)
 
-Cập nhật: 22/12/2026
+Cập nhật: 23/12/2026
 
 ## Đang ở đâu
 - main: 0.2.1. Bám cfn-lint 1.64.0 (ra 17/12, nhánh claude/cfn-lint-1.64); 1.63.0 trước đó.
@@ -21,7 +21,7 @@ Cập nhật: 22/12/2026
       vào https://crates.io/settings/tokens , New Token, tên `cfn-fast-rs-release`, chọn quyền `publish-new` và
       `publish-update`, Generate. Chép token vào repo: Settings > Secrets and variables > Actions >
       New repository secret, tên `CARGO_REGISTRY_TOKEN`. Không dán token vào chat.
-- [ ] 3. Bản nháp v0.2.3: mở https://github.com/Ginn1512/cfn-fast-rs/releases , bấm cây bút ở "CFN-Fast-RS v0.2.3", bấm
+- [ ] 3. (23/12: KHOAN bấm, chờ dựng lại bản nháp có bản sửa mẫu ngoài, xem "Đã xong" 23/12.) Bản nháp v0.2.3: mở https://github.com/Ginn1512/cfn-fast-rs/releases , bấm cây bút ở "CFN-Fast-RS v0.2.3", bấm
       Publish release. Ghi chú đã viết sẵn (docs/releases/v0.2.3.md). Hai bản nháp v0.2.2 cũ thì xoá được.
 - [ ] Marketplace: mở release v0.2.1, Edit, tick "Publish this Action to the GitHub Marketplace", chấp nhận
       thoả thuận, chọn danh mục "Code quality" và "Continuous integration", Update release.
@@ -50,6 +50,19 @@ Cập nhật: 22/12/2026
 9. [ ] Ô Homepage của repo (đang trống) và dependabot cho Actions.
 
 ## Đã xong (mới nhất trên cùng)
+- 23/12: thử trên mẫu công khai không ai viết cho cfnrs, chạy TỪNG tệp (chạy 100 tệp một lần thì một tệp sập làm mất
+  hết cả lượt, ở cả cfn-lint lẫn cfnrs: số đo đầu tiên sai vì vậy). aws-samples/serverless-patterns @d6b7ed3, 526 tệp:
+  main 79908af khớp 200/203, thừa 49, sập 5 tệp; nhánh claude/outside-corpus khớp 200/203, thừa 0, sập 0. Gốc:
+  (1) bộ đọc YAML (libyaml-safer 0.3.0) panic ở khối chữ `>`/`|` cuối tệp không xuống dòng, ở `\` cuối tệp trong chuỗi
+  nháy kép, ở tag theo sau là `,` trong `[...]`; panic = "abort" nên cả lượt chạy chết. Bản sao trong src/libyaml (chỉ
+  phần đọc, MIT), sửa như libyaml 0.2.5; 27.000 tệp cắt hỏng ngẫu nhiên không còn sập. (2) W3002 thiếu
+  `has_serverless_transform` (25 dòng). (3) `Resource.attributes_type`: GetAtt của AWS::Serverless::WebFunction lấy
+  thuộc tính của AWS::Lambda::WebFunction (7 dòng). (4) có Transform thì cfn-lint dựng graph ngoài `try`: Resources hay
+  Parameters không phải mapping, hay Fn::Sub có biến là số (cả trong Outputs, Parameters) làm cfn-lint chết cả lượt,
+  exit 1, không in gì (17 dòng ở 5 tệp); cfnrs nay làm y vậy, `--keep-going` bỏ qua tệp đó. Fn::Sub trong Outputs làm
+  graph None cả khi không có Transform (W3005 im). Ca test: tests/outside. Còn: 4 dòng W2501 với SAM (phiên AI My Ginn
+  đang sửa); bộ thứ hai 392 mẫu từ 11 repo khác: khớp 611/717, thừa 0, phần thiếu là W1030 qua tham số, E3005/W1001 theo
+  điều kiện, E3026, W3045 dưới Fn::If.
 - 22/12: viết mẫu cho các luật "chưa có ca gốc" thì lộ lỗi thật: E3732 và E6103 đã viết mà còn khoá (UNPROVEN), E2010, I2010, W1040
   chưa có, tên export viết bằng hàm bị im, và W1030-W1035 in thừa (149 trên 13.205 dòng của `scripts/gen_values.py`, bản nháp 0.2.3
   cũ). Gốc của phần thừa: (1) lỗi enum/pattern/khoảng của giá trị từ tham số là cảnh báo W2030/W2031/W3034 nên nhánh `anyOf` vẫn
