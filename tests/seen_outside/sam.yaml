@@ -1,0 +1,29 @@
+Transform: AWS::Serverless-2016-10-31
+Parameters:
+  password:
+    Type: String
+Resources:
+  Broker:
+    Type: AWS::AmazonMQ::Broker
+    Properties:
+      BrokerName: b
+      DeploymentMode: SINGLE_INSTANCE
+      EngineType: RABBITMQ
+      HostInstanceType: mq.m5.large
+      PubliclyAccessible: true
+      Users:
+        - Password:
+            Ref: password
+  Web:
+    Type: AWS::Serverless::WebFunction
+    Properties:
+      CodeUri: web/
+  Stack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: ./nested.yaml
+Outputs:
+  WebArn:
+    Value: !GetAtt Web.FunctionArn
+  Bad:
+    Value: !GetAtt Web.NoSuch
