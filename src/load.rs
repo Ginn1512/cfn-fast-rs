@@ -660,9 +660,25 @@ fn timestamp_error(v: &str) -> Option<String> {
         .or_else(|| (second > 59).then(|| "second must be in 0..59".to_string()))
 }
 
+/// Whether the text ends inside a block scalar (`|`, `>`) with no line break after its last line: libyaml-safer
+/// panics there ("unexpected end of input"), where libyaml reads the scalar up to the end of the text.
+fn ends_in_block_scalar(text: &str) -> bool {
+    if text.ends_with(['\n', '\r', '\u{85}', '\u{2028}', '\u{2029}']) {
+        return false;
+    }
+    let closed = format!("{text}\n");
+    let mut input = closed.as_bytes();
+    let mut parser = Parser::new();
+    parser.set_input_string(&mut input);
+    let last = parser.by_ref().map_while(Result::ok).filter(|e| matches!(e.data, EventData::Scalar { .. })).last();
+    last.is_some_and(|e| matches!(e.data, EventData::Scalar { style: ScalarStyle::Literal | ScalarStyle::Folded, .. }) && e.end_mark.index as usize >= text.len())
+}
+
 impl Loader {
 fn document(&mut self, text: &str) -> Result<Option<Node>, Vec<Problem>> {
-    let mut input = text.as_bytes();
+    let open = ends_in_block_scalar(text);
+    let closed = if open { format!("{text}\n") } else { String::new() };
+    let mut input = if open { closed.as_bytes() } else { text.as_bytes() };
     let mut parser = Parser::new();
     parser.set_input_string(&mut input);
     let mut events = Vec::new();
@@ -723,6 +739,13 @@ fn document(&mut self, text: &str) -> Result<Option<Node>, Vec<Problem>> {
     }
     if let Some(at) = block_map_at {
         return Err(problem(at, 1, "exceeded maximum nesting depth".into()));
+    }
+    // the line break added above is not in the template: libyaml's value ends without one
+    if open
+        && let Some(EventData::Scalar { value, .. }) = events.iter_mut().rev().map(|e| &mut e.data).find(|d| matches!(d, EventData::Scalar { .. }))
+        && value.ends_with('\n')
+    {
+        value.pop();
     }
     // construction runs in document order: the first of a tag no constructor takes and the frame limit wins
     let undefined = undefined_tag(&events);

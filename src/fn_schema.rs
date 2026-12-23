@@ -1516,6 +1516,11 @@ fn getatt_names(ty: &str, default_region: bool) -> Option<Vec<String>> {
             }
         }
     }
+    // cfn-lint 1.64 `attributes_type`: SAM keeps the logical ID on the resource it generates, and its own schema has
+    // no attributes for this type
+    if out.is_empty() && ty == "AWS::Serverless::WebFunction" {
+        return getatt_names("AWS::Lambda::WebFunction", default_region);
+    }
     Some(out)
 }
 

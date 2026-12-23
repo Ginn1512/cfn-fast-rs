@@ -1,0 +1,7 @@
+Resources:
+  A:
+    Type: AWS::SNS::Topic
+Outputs:
+  O:
+    Value: !Sub |
+      no variables here

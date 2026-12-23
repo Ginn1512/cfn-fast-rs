@@ -38,7 +38,8 @@ fn has_key(n: &Node, key: &str) -> bool {
 }
 
 fn prepare(template: &Node) {
-    let off = template.get("Transform").is_some_and(|x| mentions(x, "AWS::Serverless")) || has_key(template, "<<") || crate::providers::rule_config_unported();
+    // cfn-lint 1.64 lints a SAM template as written (no translator), so these rules read it like any other
+    let off = has_key(template, "<<") || crate::providers::rule_config_unported();
     OFF.with(|o| *o.borrow_mut() = off);
 }
 
