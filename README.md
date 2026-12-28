@@ -75,6 +75,7 @@ Windows (PowerShell):
 $u = "https://github.com/Ginn1512/cfn-fast-rs/releases/latest/download"
 Invoke-WebRequest "$u/cfnrs-x86_64-pc-windows-msvc.exe" -OutFile cfnrs.exe
 .\cfnrs.exe --version
+(Get-FileHash .\cfnrs.exe).Hash   # compare with SHA256SUMS of the release
 ```
 
 The macOS files are not notarized by Apple. If you download one with a browser, macOS refuses to open it: check it
@@ -93,7 +94,7 @@ Exactly as cfn-lint: same flags, same configuration files (`.cfnlintrc`, `Metada
 ```bash
 cfnrs template.yaml
 cfnrs -f parseable -i W3005 -- "templates/**/*.yaml"
-cfnrs -f sarif -o results.sarif templates/      # default, quiet, parseable, pretty, json, junit, sarif
+cfnrs -f sarif --output-file results.sarif "templates/**/*.yaml"   # default, quiet, parseable, pretty, json, junit, sarif
 ```
 
 **GitHub Actions**

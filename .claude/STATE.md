@@ -54,6 +54,8 @@ Cập nhật: 29/12/2026
 - 29/12: Mac. README chỉ có lệnh tải tệp Linux nên dán trên Mac là hỏng: nay có khối cho macOS và Linux, khối cho Windows, CI chạy đúng khối in trong README.
   47 job Mac bị huỷ từ 14/12 thì 46 là GitHub không cấp máy M1, không phải lỗi mã: macos.yml sang `macos-15-intel`; release-check vẫn chạy cả hai loại Mac.
   Action chạy được trên Windows ARM (trước: "unsupported runner").
+  Action tải tệp thử lại ba lần: máy Mac Intel rớt mạng 30 giây là bước đỏ. PC (Windows PowerShell 5.1 thật, máy tiếng Việt) thử v0.2.1: tải, dấu tiếng Việt, mã thoát đều đúng;
+  nó bắt được lệnh mẫu README sai (`-o` là `--override-spec`), nay `tests/cli.rs::the_commands_of_the_readme_run` chạy mọi lệnh ở mục Use.
 - 22/12: viết mẫu cho các luật "chưa có ca gốc" thì lộ lỗi thật: E3732 và E6103 đã viết mà còn khoá (UNPROVEN), E2010, I2010, W1040
   chưa có, tên export viết bằng hàm bị im, và W1030-W1035 in thừa (149 trên 13.205 dòng của `scripts/gen_values.py`, bản nháp 0.2.3
   cũ). Gốc của phần thừa: (1) lỗi enum/pattern/khoảng của giá trị từ tham số là cảnh báo W2030/W2031/W3034 nên nhánh `anyOf` vẫn

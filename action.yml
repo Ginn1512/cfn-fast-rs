@@ -45,7 +45,12 @@ runs:
         fi
         echo "cfnrs release: $VERSION"
         tag_args=(); [ "$VERSION" != "latest" ] && tag_args=("$VERSION")
-        gh release download "${tag_args[@]}" --repo "${ACTION_REPO:-Ginn1512/cfn-fast-rs}" --pattern "$asset" --dir "$RUNNER_TEMP"
+        # hosted runners lose the network for a moment (seen on macOS: "error connecting to api.github.com")
+        for try in 1 2 3; do
+          gh release download "${tag_args[@]}" --repo "${ACTION_REPO:-Ginn1512/cfn-fast-rs}" --pattern "$asset" --dir "$RUNNER_TEMP" --clobber && break
+          [ "$try" = 3 ] && exit 1
+          sleep $((try * 10))
+        done
         mv "$RUNNER_TEMP/$asset" "$RUNNER_TEMP/cfnrs$([ "$RUNNER_OS" = Windows ] && echo .exe)"
         chmod +x "$RUNNER_TEMP"/cfnrs* && echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
     - name: Run cfnrs
