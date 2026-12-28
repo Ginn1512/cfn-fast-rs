@@ -16,12 +16,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest]
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Released action, clean template
+        if: matrix.os != 'windows-11-arm'  # v0.2.1 says "unsupported runner"; drop this line once the pin below moves on
         uses: Ginn1512/cfn-fast-rs@v0.2.1
         with:
           args: tests/action/sub/ok.yaml
@@ -38,3 +39,21 @@ jobs:
       - name: The bad template must have failed the step
         shell: bash
         run: test "${{ steps.bad.outcome }}" = failure
+      - name: README's install block for macOS and Linux, as a newcomer pastes it
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        shell: bash
+        run: |
+          python3 - <<'PY' > "$RUNNER_TEMP/install.sh"
+          import re
+          print(re.search(r"^macOS and Linux.*?^```bash\n(.*?)^```", open("README.md", encoding="utf-8").read(), re.S | re.M)[1])
+          PY
+          mkdir "$RUNNER_TEMP/new" && cd "$RUNNER_TEMP/new" && bash -e "$RUNNER_TEMP/install.sh"
+      - name: README's install block for Windows, as a newcomer pastes it
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        shell: pwsh
+        run: |
+          $t = [regex]::Match((Get-Content README.md -Raw), '(?ms)^Windows \(PowerShell\).*?^```powershell\r?\n(.*?)^```').Groups[1].Value
+          if (-not $t) { throw "no Windows block in README" }
+          New-Item -ItemType Directory "$env:RUNNER_TEMP/new" | Set-Location
+          Invoke-Expression $t
+          if ($LASTEXITCODE -ne 0) { exit 1 }

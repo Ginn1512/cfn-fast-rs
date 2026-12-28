@@ -56,10 +56,29 @@ The `Explode` macro example of aws-cloudformation-templates, run once with each 
 Prebuilt binaries for Linux (x86_64, aarch64; static), macOS (Apple silicon, Intel) and Windows are attached to each
 [release](https://github.com/Ginn1512/cfn-fast-rs/releases), with `SHA256SUMS`. One file, nothing else to install:
 
+macOS and Linux (picks the file for your machine):
+
 ```bash
-curl -fsSLo cfnrs https://github.com/Ginn1512/cfn-fast-rs/releases/latest/download/cfnrs-x86_64-unknown-linux-musl
-chmod +x cfnrs && ./cfnrs --version
+case "$(uname -sm)" in
+  "Darwin arm64")  t=aarch64-apple-darwin ;;
+  "Darwin x86_64") t=x86_64-apple-darwin ;;
+  "Linux aarch64") t=aarch64-unknown-linux-musl ;;
+  *)               t=x86_64-unknown-linux-musl ;;
+esac
+u=https://github.com/Ginn1512/cfn-fast-rs/releases/latest/download
+curl -fsSLo cfnrs "$u/cfnrs-$t" && chmod +x cfnrs && ./cfnrs --version
 ```
+
+Windows (PowerShell):
+
+```powershell
+$u = "https://github.com/Ginn1512/cfn-fast-rs/releases/latest/download"
+Invoke-WebRequest "$u/cfnrs-x86_64-pc-windows-msvc.exe" -OutFile cfnrs.exe
+.\cfnrs.exe --version
+```
+
+The macOS files are not notarized by Apple. If you download one with a browser, macOS refuses to open it: check it
+against `SHA256SUMS`, then run `xattr -d com.apple.quarantine <file>` and `chmod +x <file>`.
 
 Or build it (Rust 1.88 or newer):
 
@@ -127,7 +146,8 @@ command line: 27/29 flags, 6/6 output formats
   through `Fn::If`.
 - **On Linux, Windows and macOS**: CI installs cfn-lint 1.64.0 on each runner and compares every line of the fixture
   run (`scripts/compare.py`): 1,107 of 1,107 lines, same order, on all three systems. Linux and Windows run on every
-  pull request; macOS on every change to main and every night, because GitHub's hosted macOS runners are scarce.
+  pull request; macOS on every change to main and every night (Intel), and on Apple silicon and Intel before every
+  release, because GitHub's Apple silicon runners are scarce.
 - **Over a million broken templates.** `scripts/mutate.py` and a condition generator break templates in one place each,
   and cfn-lint judges every variant: cfn-lint 1.61.0 judged about 1.67 million on Linux, Windows and ARM machines,
   cfn-lint 1.63.0 about 250,000 (1.29 million lines), cfn-lint 1.64.0 the first 4,000 (20,055 lines, 10 left out). cfnrs

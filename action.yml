@@ -33,7 +33,7 @@ runs:
           Linux-ARM64) asset=cfnrs-aarch64-unknown-linux-musl ;;
           macOS-X64) asset=cfnrs-x86_64-apple-darwin ;;
           macOS-ARM64) asset=cfnrs-aarch64-apple-darwin ;;
-          Windows-X64) asset=cfnrs-x86_64-pc-windows-msvc.exe ;;
+          Windows-X64|Windows-ARM64) asset=cfnrs-x86_64-pc-windows-msvc.exe ;;
           *) echo "unsupported runner ${RUNNER_OS}-${RUNNER_ARCH}"; exit 1 ;;
         esac
         # pinned to a release tag (uses: Ginn1512/cfn-fast-rs@v0.2.2): that release's binary, not a newer one.
