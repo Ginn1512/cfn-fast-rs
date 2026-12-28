@@ -115,7 +115,7 @@ pub(crate) fn property_conditions(v: &Node) -> PySet {
 }
 
 /// The condition names of `get_conditions_scenarios_from_object`, in the order of `list(con)`.
-fn object_conditions(o: &Node) -> Result<Vec<String>, ()> {
+pub(crate) fn object_conditions(o: &Node) -> Result<Vec<String>, ()> {
     let mut con = PySet::new();
     let objs: Vec<&Node> = match &o.kind {
         Kind::Map(_) => vec![o],

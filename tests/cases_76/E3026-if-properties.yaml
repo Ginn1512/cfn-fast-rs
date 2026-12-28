@@ -1,0 +1,24 @@
+Parameters:
+  NumShards:
+    Type: Number
+    Default: 1
+Conditions:
+  HasClusterMode: !Not [!Equals [!Ref NumShards, 1]]
+Resources:
+  ParameterGroup:
+    Type: AWS::ElastiCache::ParameterGroup
+    Properties:
+      CacheParameterGroupFamily: redis7
+      Description: example
+      Properties: !If [HasClusterMode, {cluster-enabled: 'yes'}, {}]
+  ReplicationGroup:
+    Type: AWS::ElastiCache::ReplicationGroup
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+    Properties:
+      ReplicationGroupDescription: example
+      AutomaticFailoverEnabled: false
+      CacheNodeType: cache.r6g.large
+      CacheParameterGroupName: !Ref ParameterGroup
+      Engine: redis
+      NumNodeGroups: !Ref NumShards

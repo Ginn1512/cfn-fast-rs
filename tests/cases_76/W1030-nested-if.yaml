@@ -1,0 +1,52 @@
+Parameters:
+  Password:
+    Type: String
+    NoEcho: true
+    Default: ''
+  A:
+    Type: String
+  B:
+    Type: String
+Conditions:
+  Ca: !Equals [!Ref A, x]
+  Cb: !Equals [!Ref B, x]
+  West: !Equals [!Ref AWS::Region, us-west-2]
+  China: !Equals [!Ref AWS::Partition, aws-cn]
+Resources:
+  # issue 38
+  Nested:
+    Type: AWS::DocDB::DBCluster
+    Properties:
+      MasterUsername: exampleuser
+      MasterUserPassword: !If [Ca, !Ref AWS::NoValue, !If [Cb, examplepassword, !Ref Password]]
+  # dropped: the region is us-east-1, whichever Fn::If asks
+  OuterRegion:
+    Type: AWS::DocDB::DBCluster
+    Properties:
+      MasterUsername: exampleuser
+      MasterUserPassword: !If [West, !If [Cb, !Ref Password, examplepassword], examplepassword]
+  InnerPartition:
+    Type: AWS::DocDB::DBCluster
+    Properties:
+      MasterUsername: exampleuser
+      MasterUserPassword: !If [Ca, !If [China, !Ref Password, examplepassword], examplepassword]
+  OnePartition:
+    Type: AWS::DocDB::DBCluster
+    Properties:
+      MasterUsername: exampleuser
+      MasterUserPassword: !If [China, !Ref Password, examplepassword]
+  # an object or a list between the two, and an object under one Fn::If
+  Sg:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: d
+      SecurityGroupIngress:
+        - !If [Ca, {IpProtocol: tcp, FromPort: 1, ToPort: 2, CidrIp: !Ref AWS::Region}, !Ref AWS::NoValue]
+        - !If [Ca, {IpProtocol: tcp, FromPort: 1, ToPort: 2, CidrIp: !If [Cb, 10.0.0.0/8, !Ref AWS::Region]}, !Ref AWS::NoValue]
+  # `UpdatePolicy` resolves both Fn::If before the Ref is read: the inner one drops it
+  Asg:
+    Type: AWS::AutoScaling::AutoScalingGroup
+    UpdatePolicy: !If [Ca, !If [West, !Ref AWS::Region, {}], {}]
+    Properties:
+      MinSize: '1'
+      MaxSize: '1'

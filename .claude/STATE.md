@@ -51,6 +51,9 @@ Cập nhật: 29/12/2026
 9. [ ] Ô Homepage của repo (đang trống) và dependabot cho Actions.
 
 ## Đã xong (mới nhất trên cùng)
+- 29/12: #36, #37 (E3026 nhiều điều kiện, `Properties` là `Fn::If`) và #38 (W1030 trong `Fn::If` lồng). Gốc: hai chỗ thoát sớm trong `e3026_one`, và mỗi `Ref` chỉ xét một điều kiện.
+  Nay gom mọi điều kiện đang ghim rồi xét một lần (`rules_fnval::keeps_value`), theo đúng vùng đang kiểm (`region_pin`), nên hết cả dòng thừa W1030 khi `-r` vùng khác. Ca: tests/cases_76 (5 mẫu).
+  Còn sót đã biết: W1030 khi điều kiện so chính tham số đó hay hai `Ref`; W1032 trong `Fn::Join`; E3026 khi `CacheParameterGroupName` có `Fn::If` lồng.
 - 29/12: Mac. README chỉ có lệnh tải tệp Linux nên dán trên Mac là hỏng: nay có khối cho macOS và Linux, khối cho Windows, CI chạy đúng khối in trong README.
   47 job Mac bị huỷ từ 14/12 thì 46 là GitHub không cấp máy M1, không phải lỗi mã: macos.yml sang `macos-15-intel`; release-check vẫn chạy cả hai loại Mac.
   Action chạy được trên Windows ARM (trước: "unsupported runner").

@@ -284,44 +284,24 @@ pub fn fn_ref<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, mut ba
         && matches!(ctx.path[ctx.path.len() - 2], Seg::Key((k, _)) if k.as_str() == Some("Fn::Select"))
         && matches!(ctx.path[ctx.path.len() - 1], Seg::Index(0))
         && !ctx.path[..ctx.path.len() - 2].iter().any(|p| matches!(p, Seg::Key((k, _)) if k.as_str().is_some_and(|k| k.starts_with("Fn::") || k == "Ref")));
-    // the `Ref` is itself a branch of an `Fn::If`, or an item of a list that is one: reported when the condition
-    // compares only `AWS::Region` and the branch can hold in `us-east-1` (pc-3030 lo/004147), or compares neither
-    // `AWS::Region` nor this name: `Conditions.satisfiable` finds no parameter and keeps the value without solving,
-    // even for a branch W1028 calls unreachable (rut 13/14-W1030, tests/cases_76/W1030-if-branch)
-    let n = ctx.path.len();
-    let fn_key = |p: &Seg| matches!(p, Seg::Key((k, _)) if k.as_str().is_some_and(|k| k.starts_with("Fn::") || k == "Ref"));
-    let branch = |j: usize| match (ctx.path.get(j), ctx.path.get(j + 1)) {
-        (Some(Seg::Key((k, item))), Some(Seg::Index(i @ (1 | 2)))) if k.as_str() == Some("Fn::If") && !ctx.path[..j].iter().any(fn_key) => {
-            item.items().first().and_then(|c| c.as_str()).map(|c| (c, *i == 1))
-        }
-        _ => None,
-    };
-    let at = if n >= 2 { branch(n - 2) } else { None }
-        .or_else(|| if n >= 3 && matches!(ctx.path[n - 1], Seg::Index(_)) { branch(n - 3) } else { None });
-    let if_branch = at.is_some_and(|(c, b)| {
-        crate::rules_resources::region_pin(c, b) == Some(true)
-            || crate::rules_resources::condition_refs(c).is_some_and(|refs| !refs.iter().any(|r| r == name || r == "AWS::Region"))
-    });
-    if !select_index && !if_branch && ctx.path.iter().any(|p| matches!(p, Seg::Key((k, _)) if k.as_str().is_some_and(|k| k.starts_with("Fn::") || k == "Ref"))) {
-        return base;
-    }
-    // `Conditions.satisfiable(status, ref_values)` with the `Condition` pinned: values pass when its Equals compare
-    // neither this parameter nor `AWS::Region` (the other `ref_values` entry)
-    if ctx.path.len() > 1 && resource_condition(ctx) {
-        let c = match &ctx.path[1] { Seg::Key((_, item)) => item.get("Condition").and_then(|c| c.as_str()), Seg::Index(_) => None };
-        // only `AWS::Region` compared: the solver answers (pc-3030 lo/004147)
-        if !c.and_then(crate::rules_resources::condition_refs).is_some_and(|refs| !refs.iter().any(|r| r == name || r == "AWS::Region"))
-            && c.and_then(|c| crate::rules_resources::region_pin(c, true)) != Some(true)
-        {
-            return base;
+    // `Conditions.satisfiable(status, ref_values)` with every condition pinned here: the `Fn::If`s that `properties`
+    // resolved on the way (their key is not in the path; pc-213 lo/016344: an `UpdatePolicy` whose false branch is
+    // `Ref AWS::Region`, `IsProd` comparing the region), those the path names, even for a branch W1028 calls
+    // unreachable (rut 13/14-W1030, tests/cases_76/W1030-if-branch, W1030-nested-if), and the `Condition`
+    let mut pins: Vec<(Option<&str>, Option<bool>)> = if_pins(ctx, inst.node.start).collect();
+    for (j, p) in ctx.path.iter().enumerate().filter(|_| !select_index) {
+        match (p, ctx.path.get(j + 1)) {
+            (Seg::Key((k, item)), Some(Seg::Index(i @ (1 | 2)))) if k.as_str() == Some("Fn::If") => {
+                pins.push((item.items().first().and_then(|c| c.as_str()), Some(*i == 1)));
+            }
+            (Seg::Key((k, _)), _) if k.as_str().is_some_and(|k| k.starts_with("Fn::") || k == "Ref") => return base,
+            _ => {}
         }
     }
-    // an `Fn::If` that `properties` resolved on the way (its key is not in the path) pins its condition the same way
-    // (pc-213 lo/016344: an `UpdatePolicy` whose false branch is `Ref AWS::Region`, `IsProd` comparing the region)
-    if if_pins(ctx, inst.node.start).any(|(c, b)| {
-        !c.and_then(crate::rules_resources::condition_refs).is_some_and(|refs| !refs.iter().any(|r| r == name || r == "AWS::Region"))
-            && c.zip(b).and_then(|(c, b)| crate::rules_resources::region_pin(c, b)) != Some(true)
-    }) {
+    if ctx.path.len() > 1 && let Seg::Key((_, item)) = &ctx.path[1] && let Some(c) = item.get("Condition") {
+        pins.push((c.as_str(), Some(true)));
+    }
+    if !keeps_value(&pins, name) {
         return base;
     }
     // `resolve_value` raising: the exception ends the `ref` keyword, the later checks of `Ref.ref` never run
@@ -496,9 +476,9 @@ fn resolved<'t>(v: &Validator, s: &Json, k: &str, inst: Inst<'t>, ctx: &Ctx<'t>,
             let Some(vars) = string.and_then(Node::as_str).and_then(crate::resolve::sub_parameters) else { return base };
             names.extend(vars);
         }
-        // a condition on `AWS::Region` that cannot hold in the region checked drops every value
+        // a condition on `AWS::Region` that cannot hold in a region checked drops every value
         let region_off = c.is_some_and(|c| {
-            crate::rules_resources::condition_refs(c).is_none_or(|refs| refs.iter().any(|r| r == "AWS::Region")) && crate::rules_resources::region_pin(c, true) != Some(true)
+            crate::rules_resources::condition_refs(c).is_none_or(|refs| refs.iter().any(|r| r == "AWS::Region")) && !crate::rules_bulk::regions().iter().any(|r| crate::rules_resources::region_pin(c, true, r) == Some(true))
         });
         if region_off || c.is_none() || crate::resolve::conditional("", c) || names.iter().any(|n| crate::resolve::conditional(n, c)) {
             return base;
@@ -619,25 +599,37 @@ pub fn move_finding(f: Finding, origin: Pos) {
     });
 }
 
-/// The resource or output holding the `Ref` has a `Condition`.
-/// The conditions of the `Fn::If` values the path went through without naming their key (`None`: not a name).
-/// With the branch holding `at` (true, false; `None`: neither).
+/// The conditions of the `Fn::If` values (one in another too) the path went through without naming their key (`None`: not
+/// a name). With the branch holding `at` (true, false; `None`: neither).
 fn if_pins<'a>(ctx: &'a Ctx, at: Pos) -> impl Iterator<Item = (Option<&'a str>, Option<bool>)> {
     fn holds(n: &Node, at: Pos) -> bool {
         n.start == at || n.entries().iter().any(|(_, v)| holds(v, at)) || n.items().iter().any(|v| holds(v, at))
     }
-    ctx.path.iter().filter_map(move |p| match p {
-        Seg::Key((_, item)) if item.is_map() && item.entries().len() == 1 => item.get("Fn::If").map(|f| {
+    ctx.path.iter().flat_map(move |p| {
+        let mut pins = Vec::new();
+        let mut value = match p { Seg::Key((_, item)) => Some(item), Seg::Index(_) => None };
+        while let Some(f) = value.filter(|v| v.is_map() && v.entries().len() == 1).and_then(|v| v.get("Fn::If")) {
             let it = f.items();
-            let branch = if it.get(1).is_some_and(|n| holds(n, at)) { Some(true) } else if it.get(2).is_some_and(|n| holds(n, at)) { Some(false) } else { None };
-            (it.first().and_then(|c| c.as_str()), branch)
-        }),
-        _ => None,
+            let branch = [1, 2].into_iter().find(|i| it.get(*i).is_some_and(|n| holds(n, at)));
+            pins.push((it.first().and_then(|c| c.as_str()), branch.map(|i| i == 1)));
+            value = branch.map(|i| &it[i]);
+        }
+        pins
     })
 }
 
-fn resource_condition(ctx: &Ctx) -> bool {
-    matches!(&ctx.path[1], Seg::Key((_, item)) if item.get("Condition").is_some())
+/// Whether `Conditions.satisfiable(status, ref_values)` keeps the value of the parameter `name` under `pins`: a condition
+/// whose Equals compare neither `name` nor a pseudo parameter the region decides (the other `ref_values`) drops nothing,
+/// the others have to hold together in a region being checked (pc-3030 lo/004147), in each one when `name` is itself
+/// decided by the region. False where a condition is not followed here.
+fn keeps_value(pins: &[(Option<&str>, Option<bool>)], name: &str) -> bool {
+    use crate::rules_resources::{condition_refs, region_pin};
+    const BY_REGION: [&str; 5] = ["AWS::Region", "AWS::Partition", "AWS::URLSuffix", "AWS::StackId", "AWS::NotificationARNs"];
+    let free = |c: &str| condition_refs(c).is_some_and(|refs| !refs.iter().any(|r| r == name || BY_REGION.contains(&r.as_str())));
+    let pins: Vec<_> = pins.iter().filter(|(c, _)| !c.is_some_and(free)).collect();
+    let holds = |region: &String| pins.iter().all(|(c, b)| c.zip(*b).and_then(|(c, b)| region_pin(c, b, region)) == Some(true));
+    let regions = crate::rules_bulk::regions();
+    pins.is_empty() || (regions.iter().any(holds) && (!BY_REGION.contains(&name) || regions.iter().all(holds)))
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

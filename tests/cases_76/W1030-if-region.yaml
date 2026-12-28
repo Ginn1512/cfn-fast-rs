@@ -1,0 +1,18 @@
+Parameters:
+  Password: {Type: String, NoEcho: true, Default: ''}
+  A: {Type: String}
+Conditions:
+  Ca: !Equals [!Ref A, x]
+  East: !Equals [!Ref AWS::Region, us-east-1]
+Resources:
+  # the region checked is eu-west-1 (-r): `East` is false there
+  Kept:
+    Type: AWS::DocDB::DBCluster
+    Properties:
+      MasterUsername: exampleuser
+      MasterUserPassword: !If [East, examplepassword, !If [Ca, !Ref Password, examplepassword]]
+  Dropped:
+    Type: AWS::DocDB::DBCluster
+    Properties:
+      MasterUsername: exampleuser
+      MasterUserPassword: !If [East, !Ref Password, examplepassword]

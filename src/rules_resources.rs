@@ -388,27 +388,30 @@ pub fn satisfiable(pins: &[(String, bool)]) -> Option<bool> {
 }
 
 /// `Conditions.satisfiable(status, ref_values)` of a resolved value for one pinned condition whose Equals all compare
-/// `Ref AWS::Region` with a string (the region is `us-east-1`): whether the condition takes `value`. None where another
-/// `Ref` or a literal pair takes part (left to the caller).
-pub fn region_pin(name: &str, value: bool) -> Option<bool> {
-    fn eval(f: &F, atoms: &[(String, String)]) -> Option<bool> {
+/// `Ref AWS::Region`, `AWS::Partition` or `AWS::URLSuffix` with a string: whether the condition takes
+/// `value` in `region`. None where another `Ref` or a literal pair takes part (left to the caller).
+pub fn region_pin(name: &str, value: bool, region: &str) -> Option<bool> {
+    fn eval(f: &F, atoms: &[(String, String)], region: &str) -> Option<bool> {
         Some(match f {
             F::Atom(i) => {
                 let (r, v) = &atoms[*i];
-                if r != "AWS::Region" {
-                    return None;
+                let (partition, suffix) = crate::resolve::partition(region);
+                match r.as_str() {
+                    "AWS::Region" => v == region,
+                    "AWS::Partition" => v == partition,
+                    "AWS::URLSuffix" => v == suffix,
+                    _ => return None,
                 }
-                v == "us-east-1"
             }
-            F::Not(x) => !eval(x, atoms)?,
-            F::And(xs) => xs.iter().map(|x| eval(x, atoms)).collect::<Option<Vec<bool>>>()?.into_iter().all(|b| b),
-            F::Or(xs) => xs.iter().map(|x| eval(x, atoms)).collect::<Option<Vec<bool>>>()?.into_iter().any(|b| b),
+            F::Not(x) => !eval(x, atoms, region)?,
+            F::And(xs) => xs.iter().map(|x| eval(x, atoms, region)).collect::<Option<Vec<bool>>>()?.into_iter().all(|b| b),
+            F::Or(xs) => xs.iter().map(|x| eval(x, atoms, region)).collect::<Option<Vec<bool>>>()?.into_iter().any(|b| b),
         })
     }
     FACTS.with(|f| {
         let f = f.borrow();
         let formula = &f.iformulas.iter().find(|(m, _)| m == name)?.1;
-        eval(formula, &f.iatoms).map(|b| b == value)
+        eval(formula, &f.iatoms, region).map(|b| b == value)
     })
 }
 
@@ -569,7 +572,7 @@ fn e3006<'t>(inst: Inst<'t>) -> Vec<VError<'t>> {
     }
     let mut out = Vec::new();
     for region in facts().regions.unwrap_or_default() {
-        if let Some(c) = &cond && (region != "us-east-1" || region_pin(c, true) != Some(true)) {
+        if let Some(c) = &cond && (region != "us-east-1" || region_pin(c, true, &region) != Some(true)) {
             continue;
         }
         if !crate::providers::has_type_now(&region, &t) {

@@ -171,7 +171,7 @@ pub fn partition_of(region: &str) -> &'static str {
 }
 
 /// `helpers._partition_entry`: (`AWS::Partition`, `AWS::URLSuffix`) of a region, `^<prefix>\w+-\d+$`.
-fn partition(region: &str) -> (&'static str, &'static str) {
+pub fn partition(region: &str) -> (&'static str, &'static str) {
     const PARTITIONS: [(&str, &str, &str); 7] = [
         ("us-gov-", "aws-us-gov", "amazonaws.com"),
         ("cn-", "aws-cn", "amazonaws.com.cn"),
