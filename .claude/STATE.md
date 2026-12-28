@@ -1,12 +1,13 @@
 # Trạng thái CFN-Fast-RS (sửa trong cùng PR với mọi việc)
 
-Cập nhật: 22/12/2026
+Cập nhật: 29/12/2026
 
 ## Đang ở đâu
 - main: 0.2.1. Bám cfn-lint 1.64.0 (ra 17/12, nhánh claude/cfn-lint-1.64); 1.63.0 trước đó.
 - Đã Publish: v0.1.0, v0.1.1, v0.2.0, v0.2.1 (anh Publish 18:50 ngày 15/12).
 - Sổ lưu: 333 luật, 325 có bằng chứng, 1 chỉ qua kiểm đột biến (E3064), 7 không có ca gốc vì cfn-lint cũng không bao giờ in. extra 0.
-- Cargo.toml: 0.2.3 (19/12, bản theo cfn-lint 1.64.0; bản nháp v0.2.2 dựng từ f18d411 vẫn là bản 1.63.0 để anh bấm Publish).
+- Cargo.toml: 0.2.4 (29/12, gộp 0.2.2 và 0.2.3 chưa Publish; ghi chú docs/releases/v0.2.4.md). Người tải về vẫn nhận v0.2.1 tới khi anh Publish.
+  0.2.3 trước đó (19/12, bản theo cfn-lint 1.64.0; bản nháp v0.2.2 dựng từ f18d411 vẫn là bản 1.63.0 để anh bấm Publish).
   0.2.2 trước đó (chưa Publish). Có `include`: gói crates.io 92 tệp, 1,6 MiB nén, `cargo publish --dry-run` qua.
 - crates.io và PyPI: chưa đăng, anh để riêng (22/12). `.github/workflows/publish.yml` chỉ chạy khi bấm "Run workflow" kèm tag;
   bấm Publish release KHÔNG đẩy lên đâu cả. PyPI cần bước 1 dưới, crates.io bước 2.
@@ -21,8 +22,8 @@ Cập nhật: 22/12/2026
       vào https://crates.io/settings/tokens , New Token, tên `cfn-fast-rs-release`, chọn quyền `publish-new` và
       `publish-update`, Generate. Chép token vào repo: Settings > Secrets and variables > Actions >
       New repository secret, tên `CARGO_REGISTRY_TOKEN`. Không dán token vào chat.
-- [ ] 3. Bản nháp v0.2.3: mở https://github.com/Ginn1512/cfn-fast-rs/releases , bấm cây bút ở "CFN-Fast-RS v0.2.3", bấm
-      Publish release. Ghi chú đã viết sẵn (docs/releases/v0.2.3.md). Hai bản nháp v0.2.2 cũ thì xoá được.
+- [ ] 3. Bản nháp v0.2.4 (có sau khi PR #39 gộp và release.yml chạy): mở https://github.com/Ginn1512/cfn-fast-rs/releases , bấm cây bút ở
+      "CFN-Fast-RS v0.2.4", đọc dòng release-check trên cùng, bấm Publish release. Ba bản nháp cũ (v0.2.3 và hai v0.2.2) thì xoá được.
 - [ ] Marketplace: mở release v0.2.1, Edit, tick "Publish this Action to the GitHub Marketplace", chấp nhận
       thoả thuận, chọn danh mục "Code quality" và "Continuous integration", Update release.
 - [ ] Đăng bài ra mắt (Show HN, r/aws, r/rust, Discussions của cfn-lint) sau khi Claude đo lại số (mục 3).
@@ -45,11 +46,14 @@ Cập nhật: 22/12/2026
        tìm ca cho E3716, E3732, E3733, E6103, W1019.
 6. [ ] Phân phối: ảnh Docker trên ghcr trong release.yml; npm. (Wheel PyPI đã có trong publish.yml.)
 7. [ ] Tính năng: --baseline, tắt luật trong tệp, --update-specs, --update-iam-policies, thứ tự SARIF.
-8. [ ] Sau khi v0.2.3 Publish: README ghim @v0.2.3 và thêm dòng `pip install cfn-fast-rs` / `cargo install cfn-fast-rs`;
-       workflow action thêm bước `uses: Ginn1512/cfn-fast-rs@v0.2.3` kiểm `cfnrs --version` ra 0.2.3.
+8. [ ] Sau khi v0.2.4 Publish: README, action.yml và macos.yml ghim @v0.2.4 (bỏ dòng `if` windows-11-arm) và thêm dòng `pip install cfn-fast-rs` / `cargo install cfn-fast-rs`;
+       workflow action thêm bước `uses: Ginn1512/cfn-fast-rs@v0.2.3` kiểm `cfnrs --version` ra 0.2.4.
 9. [ ] Ô Homepage của repo (đang trống) và dependabot cho Actions.
 
 ## Đã xong (mới nhất trên cùng)
+- 29/12: Mac. README chỉ có lệnh tải tệp Linux nên dán trên Mac là hỏng: nay có khối cho macOS và Linux, khối cho Windows, CI chạy đúng khối in trong README.
+  47 job Mac bị huỷ từ 14/12 thì 46 là GitHub không cấp máy M1, không phải lỗi mã: macos.yml sang `macos-15-intel`; release-check vẫn chạy cả hai loại Mac.
+  Action chạy được trên Windows ARM (trước: "unsupported runner").
 - 22/12: viết mẫu cho các luật "chưa có ca gốc" thì lộ lỗi thật: E3732 và E6103 đã viết mà còn khoá (UNPROVEN), E2010, I2010, W1040
   chưa có, tên export viết bằng hàm bị im, và W1030-W1035 in thừa (149 trên 13.205 dòng của `scripts/gen_values.py`, bản nháp 0.2.3
   cũ). Gốc của phần thừa: (1) lỗi enum/pattern/khoảng của giá trị từ tham số là cảnh báo W2030/W2031/W3034 nên nhánh `anyOf` vẫn
