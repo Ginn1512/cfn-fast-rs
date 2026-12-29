@@ -19,6 +19,14 @@ Cập nhật: 29/12/2026
   Bộ kín thứ hai (2.877 mẫu, Duet gom, PC chấm một lần rồi mới mở) bắt thêm một ca treo (`dpll` không học từ mâu thuẫn) và 4 dòng thừa; đã sửa.
   Sót còn lại theo KQ 173: W1030 108, W1033 98, W1001 41, W1019 8. Bản phát hành sau: gom bộ kín mới, đừng dùng lại bộ này làm đề thi.
 
+- 29/12, hai người soát độc lập trên PR 41 (20.077 mẫu mới cho dòng thừa, 600 mẫu ép cho treo và chậm; máy sinh: nha-dat/ban-thu/soat-thua
+  ở kho TQHT). Đã sửa, mỗi ca một mẫu trong `tests/outside`: treo và sập khi hàm lồng hàm (`MOST_STEPS`), Join 500 mục, ForEach 100.000 tài
+  nguyên (60 giây còn 0,5), `Fn::If` bọc cả `UpdatePolicy` (W1028, W1019, W1020), vị trí của `!Sub` sau LanguageExtensions, W1019 cạnh lỗi
+  chuyển sang tham số, W8001 khi `Conditions` là một thẻ. PC nhận: E3707, E3054, E1041, E2530/I2530 (LỆNH 138).
+  Biết mà để 0.2.5: `Ref` lồng `Ref` lồng `Fn::If` in ở trong thay vì ở ngoài (E1020, E3024; chỉ gặp ở mẫu máy sinh); hàm viết trong khoá
+  `Condition` in I1022 thay E8007; SAM có Globals Runtime mà hàm không có Properties (vị trí I2530); sót W1031 khi `Fn::Sub` lồng đọc tham số mà
+  điều kiện của tài nguyên cũng đọc (x/we2.json); sót I3010 ở mẫu SAM 450 tới 500 tài nguyên; điều kiện tự gọi mình.
+
 ## Chờ anh (Claude ghi kèm chữ sẵn cho từng ô)
 - [ ] 1. PyPI (một lần): tạo tài khoản pypi.org nếu chưa có, bật xác thực hai bước, rồi vào
       https://pypi.org/manage/account/publishing/ , mục "Add a new pending publisher", chọn GitHub và điền:
