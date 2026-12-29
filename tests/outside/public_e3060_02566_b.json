@@ -1,0 +1,30 @@
+{
+ "Resources": {
+  "Fixed": {
+   "Type": "AWS::EC2::Subnet",
+   "Properties": {
+    "VpcId": {
+     "Ref": "Vpc"
+    },
+    "CidrBlock": "10.0.1.0/24"
+   }
+  },
+  "CollidesInProd": {
+   "Type": "AWS::EC2::Subnet",
+   "Properties": {
+    "VpcId": {
+     "Fn::GetAtt": [
+      "Vpc"
+     ]
+    },
+    "CidrBlock": {
+     "Fn::If": [
+      "IsProd",
+      "10.0.1.0/25",
+      "10.0.2.0/24"
+     ]
+    }
+   }
+  }
+ }
+}

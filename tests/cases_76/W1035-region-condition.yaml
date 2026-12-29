@@ -1,0 +1,22 @@
+# `Conditions.satisfiable`: the region checked also fixes AWS::URLSuffix and AWS::Partition, so `Never` drops the value
+Parameters:
+  E:
+    Type: String
+Conditions:
+  Never: !And [!Equals [a, !Ref AWS::URLSuffix], !Equals [!Ref E, a]]
+  Aws: !Equals [aws, !Ref AWS::Partition]
+Resources:
+  A:
+    Type: AWS::SNS::Subscription
+    Condition: Never
+    Properties:
+      Protocol: sqs
+      Endpoint: x
+      TopicArn: !Select ["0", ["", x]]
+  B:
+    Type: AWS::SNS::Subscription
+    Condition: Aws
+    Properties:
+      Protocol: sqs
+      Endpoint: x
+      TopicArn: !Select ["0", ["", x]]

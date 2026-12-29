@@ -1,0 +1,5 @@
+w8001_section_is_a_tag.yaml:1:1:1:11:E8005:{'Fn::Not': 'C1'} is not of type 'object'
+w8001_section_is_a_tag.yaml:1:1:1:11:E8005:'C1' is not of type 'array'
+w8001_section_is_a_tag.yaml:1:1:1:11:W8001:Condition Fn::Not not used
+w8001_section_is_a_tag.yaml:2:1:2:11:E2001:'Fn::Join' does not match any of the regexes: '^[a-zA-Z0-9]+$'
+w8001_section_is_a_tag.yaml:2:1:2:11:W2001:Parameter Fn::Join not used.

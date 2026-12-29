@@ -1,0 +1,17 @@
+{
+ "Resources": {
+  "M": {
+   "DependsOn": [
+    "L"
+   ],
+   "Properties": {
+    "D": {
+     "Fn::Sub": "a ${L.Arn} b ${L.Arn}"
+    }
+   }
+  },
+  "L": {
+   "Type": "AWS::Lambda::Function"
+  }
+ }
+}

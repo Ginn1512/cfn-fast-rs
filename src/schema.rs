@@ -679,7 +679,7 @@ fn equal_unbool(a: &Py, b: &Py) -> bool {
 }
 
 /// Python's `float(str)`.
-fn py_float_parse(s: &str) -> Option<f64> {
+pub fn py_float_parse(s: &str) -> Option<f64> {
     let t = s.trim_matches(|c: char| c.is_whitespace());
     let (neg, body) = match t.as_bytes().first()? {
         b'-' => (true, &t[1..]),
@@ -1026,11 +1026,28 @@ impl<'t> VError<'t> {
     fn unknown(message: impl Into<String>) -> Self {
         VError { unknown: true, ..VError::new(message) }
     }
+
+    /// `_is_warning_or_info`: a rule that is no error, or a keyword W2030, W2031 or W3034 takes over for a value that
+    /// comes from `Parameters`.
+    pub fn is_warning(&self, ctx: &Ctx) -> bool {
+        self.rule.is_some_and(|r| !r.starts_with('E')) || (ctx.swaps & SWAP_PARAMETER_VALUE != 0 && self.keyword.as_deref().is_some_and(|k| PARAMETER_KEYWORDS.contains(&k)))
+    }
 }
 
 /// How deep (`Ctx::path`) the schema walk goes, with how many keys: below where cfn-lint's own walk runs out of frames.
 pub const MAX_WALK: usize = 180;
 pub const MAX_WALK_KEYS: usize = 120;
+
+/// How deep the path was where conditions were pinned, and the pins there.
+pub type Assumed = (usize, Pins);
+
+/// `Conditions._pins` and `_hard_pins`: what the conditions are pinned to, and which of those are facts (a resource's
+/// `Condition`, an `Fn::If` branch) rather than the scenario being tried.
+#[derive(Clone, Default)]
+pub struct Pins {
+    pub all: Vec<(String, bool)>,
+    pub hard: Vec<(String, bool)>,
+}
 
 /// cfn-lint's `Context` and `FunctionFilter` switches that the keywords read.
 #[derive(Clone)]
@@ -1049,6 +1066,9 @@ pub struct Ctx<'t> {
     /// Keyword validators that rules swapped in on the way here ([`SWAP_RESOURCES`], [`SWAP_PROPERTIES`]): cfn-lint's
     /// `extend(validators=...)` keeps the swaps of the validator it extends, so they reach every rule called below.
     pub swaps: u8,
+    /// The length of `path` where the innermost condition scenario was built, and every condition pinned there
+    /// (`Conditions.evolve(assumed=True)`): read by `rules_resources::context_pins`.
+    pub assumed: Option<std::rc::Rc<Assumed>>,
 }
 
 /// Stands for the group keywords of a value whose `Fn::If` scenarios are not built (see `filter`).
@@ -1066,6 +1086,10 @@ pub const SWAP_PATTERN_LINT: u8 = 8;
 /// The value checked comes from `Parameters` (`context.path.value_path`): `enum`, `pattern` and the ranges are then the
 /// warnings W2030, W2031 and W3034, which leave a branch of an `anyOf` valid.
 pub const SWAP_PARAMETER_VALUE: u8 = 16;
+/// `Policy._unique_named_sids` (E3510, E3530): `uniqueKeys` takes any number of statements with an empty `Sid`.
+pub const SWAP_NAMED_SIDS: u8 = 32;
+/// A value a `Ref` resolved to: `FunctionFilter.filter` sees `Ref` in its path and looks for no pseudo-parameter there.
+pub const SWAP_IN_REF: u8 = 64;
 /// The keywords those three rules take over.
 pub const PARAMETER_KEYWORDS: [&str; 7] = ["pattern", "enum", "enumCaseInsensitive", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum"];
 
@@ -1097,6 +1121,7 @@ impl Ctx<'_> {
             add_cfn_lint_keyword: true,
             validate_dynamic_references: true,
             swaps: 0,
+            assumed: None,
         }
     }
 }
@@ -1411,7 +1436,7 @@ impl<'s, 'h> Validator<'s, 'h> {
                     return one(Sch::one("dynamicReferenceSpaces", Cow::Borrowed(schema)));
                 }
             }
-            if PSEUDOPARAMS.contains(&s) && !ctx.path.iter().any(|p| p.is("Ref")) {
+            if PSEUDOPARAMS.contains(&s) && ctx.swaps & SWAP_IN_REF == 0 && !ctx.path.iter().any(|p| p.is("Ref")) {
                 return one(Sch::one("rawPseudoParameter", Cow::Borrowed(schema)));
             }
         }
@@ -1424,18 +1449,18 @@ impl<'s, 'h> Validator<'s, 'h> {
             // cfn-lint's `evolve_from_instance`: one instance per scenario of the conditions used directly here, its
             // `Fn::If`s resolved and `{"Ref": "AWS::NoValue"}` dropped (with Fn::If and Ref among the functions), for
             // every group keyword. A scenario instance found again has only conditions it cannot pin: it stays as it
-            // is. Unknown where the solver is not ported or a value below a scenario has conditions of its own
-            // (cfn-lint enumerates those under the assumed pins): composite keywords give up on it.
+            // is. A value below a scenario enumerates its own conditions under the pins assumed there. Unknown where the
+            // solver is not ported: composite keywords give up on it.
             let (fn_if, novalue) = (ctx.functions.contains(&"Fn::If"), ctx.functions.contains(&"Ref"));
             let resolved = inst.flat && inst.scenario.is_some();
             if fn_if && !resolved && has_conditions(inst.node, true) {
                 let mut names = Vec::new();
                 direct_conditions(inst.node, true, &mut names);
 
-                let found = if inst.scenario.is_some() || self.hooks.conditions().is_none() {
+                let found = if self.hooks.conditions().is_none() || inst.scenario.is_some() && ctx.assumed.is_none() {
                     None
                 } else {
-                    crate::rules_resources::context_scenarios(&names, ctx).or_else(|| Some(self.hooks.scenarios(&names, ctx)?.into_iter().map(|b| (b, u32::MAX)).collect()))
+                    crate::rules_resources::context_scenarios(&names, ctx).or_else(|| Some(self.hooks.scenarios(&names, ctx).filter(|_| ctx.assumed.is_none())?.into_iter().map(|b| (b, u32::MAX)).collect()))
                 };
                 // `_build_conditions` zips `itertools.product([True, False])` with the conditions in the order of
                 // their Python set (bit i of a scenario stays `names[i]`, document order): visit them in that order
@@ -1460,7 +1485,8 @@ impl<'s, 'h> Validator<'s, 'h> {
                         for (bits, mask) in list {
                             let s = Inst { node: inst.node, flat: true, novalue, scenario: Some((inst.node, bits, mask)) };
                             if let Some(node) = s.pick(inst.node) {
-                                out.push((Inst { node, ..s }, group.clone(), ctx.clone()));
+                                let pinned = (0..names.len()).filter(|i| mask >> i & 1 == 1).map(|i| (names[i], bits >> i & 1 == 1));
+                                out.push((Inst { node, ..s }, group.clone(), crate::rules_resources::assume(ctx, pinned)));
                             }
                         }
                     }
@@ -1521,7 +1547,7 @@ impl<'s, 'h> Validator<'s, 'h> {
                 // E3010 (`rules/jsonschema/MaxProperties.py`); nearing the limit is I3010, not reported by default
                 "maxProperties" => {
                     // cfn-lint 1.63: "has N properties, more than the limit of M" (N after the SAM transform)
-                    return match count_obj().and_then(|_| crate::rules_resources::resource_count(inst.node)) {
+                    return match count_obj().filter(|_| !crate::rules_resources::count_unknown(inst.node)) {
                         Some(n) if n as f64 > num(v) => {
                             let path: Vec<String> = ctx.path.iter().map(|p| p.py().str()).collect();
                             msg(format!("{} has {n} properties, more than the limit of {}", py_repr(&path.join("/")), jrepr(v)))
@@ -1597,8 +1623,7 @@ impl<'s, 'h> Validator<'s, 'h> {
                 for (i, s) in v.items().iter().enumerate() {
                     let mut errs = Vec::new();
                     for e in self.descend(inst, s, &c, None, Some(i.to_string()), None) {
-                        let warning = ctx.swaps & SWAP_PARAMETER_VALUE != 0 && e.keyword.as_deref().is_some_and(|k| PARAMETER_KEYWORDS.contains(&k));
-                        if warning || e.rule.is_some_and(|r| !r.starts_with('E')) { &mut other } else { &mut errs }.push(e);
+                        if e.is_warning(ctx) { &mut other } else { &mut errs }.push(e);
                     }
                     if errs.iter().any(|e| e.unknown) {
                         unknown = true;
@@ -1952,6 +1977,9 @@ impl<'s, 'h> Validator<'s, 'h> {
                     let Kind::Map(m) = &item.kind else { continue };
                     let picked: Option<Vec<Py>> = keys.iter().map(|key| m.iter().rev().find(|(kk, _)| py_eq(&py(kk), key)).map(|(_, vv)| py(vv))).collect();
                     let Some(picked) = picked else { continue };
+                    if ctx.swaps & SWAP_NAMED_SIDS != 0 && keys.iter().zip(&picked).any(|(k, p)| matches!((k, p), (Py::Str(k), Py::Str(p)) if k == "Sid" && p.is_empty())) {
+                        continue;
+                    }
                     if seen.iter().any(|s| s.iter().zip(&picked).all(|(a, b)| equal(a, b))) {
                         return msg(format!("array items are not unique for keys {}", jrepr(v)));
                     }
@@ -1982,8 +2010,9 @@ impl<'s, 'h> Validator<'s, 'h> {
             "ref" if !ctx.unresolvable && crate::fn_schema::holds_function(inst) => ok(crate::fn_schema::ref_fn(self.hooks, inst, ctx)),
             "ref" if !ctx.unresolvable => {
                 let mut out = crate::rules_fnval::fn_ref(self, v, inst, ctx, self.hooks.fn_ref(&self.resolve_type(v, 0), inst));
+                out.extend(crate::fn_schema::ref_no_echo(&self.resolve_type(v, 0), inst, ctx));
                 out.extend(crate::rules_keyword::ref_child(inst, ctx));
-                out.extend(crate::fn_schema::ref_format(v, &self.resolve_type(v, 0), inst));
+                out.extend(crate::fn_schema::ref_format(v, &self.resolve_type(v, 0), inst, ctx));
                 ok(out)
             }
             // `cfnContext` and `dynamicValidation` (`_keywords_cfn.py`), as the function schemas use them
@@ -2035,7 +2064,7 @@ impl<'s, 'h> Validator<'s, 'h> {
                     // the format rules still run there: E1040 replaces the unknown error, E1041 follows it
                     let mut out = match k {
                         "fn_getatt" => crate::fn_schema::getatt_unresolvable(v, inst),
-                        "ref" => crate::fn_schema::ref_format(v, &self.resolve_type(v, 0), inst),
+                        "ref" => crate::fn_schema::ref_format(v, &self.resolve_type(v, 0), inst, ctx),
                         _ => Vec::new(),
                     };
                     if k != "fn_getatt" || out.is_empty() {
@@ -2374,7 +2403,7 @@ pub fn location(text: &Node, path: &[Seg]) -> Option<(crate::load::Pos, crate::l
         };
     }
     match (&text.kind, first) {
-        (Kind::Seq(s), Seg::Index(i)) => s.get(*i).filter(|n| !matches!(n.kind, Kind::Scalar { .. }) || matches!(py(n), Py::Str(_))).map(|n| (n.start, n.end)),
+        (Kind::Seq(s), Seg::Index(i)) => s.get(*i).filter(|n| !matches!(n.kind, Kind::Scalar { .. }) || matches!(py(n), Py::Str(_))).filter(|n| n.start != crate::load::Pos::default()).map(|n| (n.start, n.end)),
         (Kind::Map(m), _) => m.iter().rev().find(|(k, _)| key_matches(k, first)).and_then(key_position),
         _ => None,
     }

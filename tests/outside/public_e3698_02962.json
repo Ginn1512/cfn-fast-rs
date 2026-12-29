@@ -1,0 +1,26 @@
+{
+ "Resources": {
+  "Deployment1": {
+   "Type": "AWS::ApiGateway::Deployment",
+   "Properties": {
+    "RestApiId": {
+     "Fn::GetAtt": [
+      "RestApi1",
+      "RestApiId"
+     ]
+    }
+   }
+  },
+  "Stage1": {
+   "Type": "AWS::ApiGateway::Stage",
+   "Properties": {
+    "RestApiId": {
+     "Ref": "RestApi1"
+    },
+    "DeploymentId": {
+     "Ref": "Deployment1"
+    }
+   }
+  }
+ }
+}

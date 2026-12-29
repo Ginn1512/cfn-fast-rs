@@ -139,10 +139,12 @@ fn sub_names(s: &str, out: &mut Vec<String>) {
 /// A key of a top-level section as cfn-lint names and locates it. A key that is not a string (`123:`, `Yes:`) keeps
 /// its Python value in the message and, having no position of its own, is reported at the section's key.
 pub(crate) fn named(section: &(Node, Node)) -> impl Iterator<Item = (String, String, &Node, &Node)> {
-    section.1.entries().iter().filter_map(move |(key, _)| {
+    section.1.entries().iter().filter_map(move |entry| {
+        let key = &entry.0;
         let id = key.py_key()?;
         let (name, at) = match key.as_str() {
-            Some(text) => (text.to_string(), key),
+            // (nor has the key a tag makes: `Conditions: !Not "C1"`)
+            Some(text) => (text.to_string(), if crate::schema::key_position(entry).is_some() { key } else { &section.0 }),
             None => (crate::load::py_str(key), &section.0),
         };
         Some((id, name, at, key))
@@ -234,11 +236,16 @@ pub fn run_file(template: &Node, file: Option<&str>, keep: &dyn Fn(&str) -> bool
         } else {
             template
         };
-        let expanded;
+        // cfn-lint reads the conditions, which sorts them, before a transform and again after one
+        let (sorted, again, expanded);
         let mut t = base;
+        if let Some(n) = crate::rules_fn::sort_equals(t) {
+            sorted = n;
+            t = &sorted;
+        }
         let mut random = Vec::new();
-        if crate::transform::applies(base) {
-            match crate::transform::apply_named(base) {
+        if crate::transform::applies(t) {
+            match crate::transform::apply_named(t) {
                 Ok((n, names)) => {
                     expanded = n;
                     random = names;
@@ -246,6 +253,12 @@ pub fn run_file(template: &Node, file: Option<&str>, keep: &dyn Fn(&str) -> bool
                 }
                 Err(f) => return vec![Finding { path: None, parent: None, rule: "E0001", message: f.message, start: f.start, end: f.end }],
             }
+        }
+        if template.get("Transform").is_some_and(|x| !(x.is_seq() && x.items().is_empty()))
+            && let Some(n) = crate::rules_fn::sort_equals(t)
+        {
+            again = n;
+            t = &again;
         }
         w2001(template, &mut out);
         crate::rules_graph::w3005(t, &mut out);
@@ -283,7 +296,12 @@ pub fn run_file(template: &Node, file: Option<&str>, keep: &dyn Fn(&str) -> bool
             crate::rules_extra::run(t, &mut out);
         }
         // the template's own `Metadata: cfn-lint: config` (ignore_checks, include_checks)
-        out.retain(|f| keep(f.rule) && !random.iter().any(|n| f.message.contains(n.as_str())));
+        // (an always-true `Fn::Equals` below `Condition` is W8003 under the id E8007: gone when either is off)
+        let w8003 = keep("W8003");
+        out.retain(|f| keep(f.rule) && (w8003 || f.rule != "E8007" || !f.message.contains("] will always return ")) && !random.iter().any(|n| f.message.contains(n.as_str())));
+        // `runner._dedup`: the same match twice (two `${VPC...}` of one `Fn::Sub` for W3005) is printed once
+        let mut seen = std::collections::HashSet::new();
+        out.retain(|f| seen.insert((f.rule, f.message.clone(), f.start.line, f.start.col, f.end.line, f.end.col, f.parent.clone())));
         crate::osmode::order_e0002(&mut out);
     }
     // cfnrs's own fix suggestions (`--hints`, off by default)

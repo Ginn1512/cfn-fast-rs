@@ -1,0 +1,7 @@
+Conditions: !Not "C1"
+Parameters: !Join
+  - a
+  - b
+Resources:
+  V:
+    Type: AWS::SNS::Topic

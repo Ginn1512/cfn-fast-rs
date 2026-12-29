@@ -1,0 +1,50 @@
+{
+ "Resources": {
+  "TaskDef": {
+   "Type": "AWS::ECS::TaskDefinition",
+   "Properties": {
+    "ContainerDefinitions": [
+     {
+      "Name": "web",
+      "Image": "nginx:latest",
+      "PortMappings": [
+       {
+        "ContainerPort": 80,
+        "HostPort": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "TargetGroup": {
+   "Type": "AWS::ElasticLoadBalancingV2::TargetGroup",
+   "Properties": {
+    "HealthCheckPort": {
+     "Fn::If": [
+      "FixedHealthCheck",
+      "8080",
+      "traffic-port"
+     ]
+    }
+   }
+  },
+  "Service": {
+   "Type": "AWS::ECS::Service",
+   "Properties": {
+    "TaskDefinition": {
+     "Ref": "TaskDef"
+    },
+    "LoadBalancers": [
+     {
+      "ContainerName": "web",
+      "ContainerPort": 80,
+      "TargetGroupArn": {
+       "Ref": "TargetGroup"
+      }
+     }
+    ]
+   }
+  }
+ }
+}

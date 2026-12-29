@@ -1,0 +1,16 @@
+{
+ "Parameters": {
+  "A": {"Type": "String", "AllowedValues": ["Z", "ip"], "Default": "Z"},
+  "C": {"Type": "String", "AllowedValues": ["Z", "ip"], "Default": "Z"},
+  "N": {"Type": "String", "AllowedValues": ["0", "1"], "Default": "0"}
+ },
+ "Resources": {
+  "F1": {"Type": "AWS::Lambda::Function", "Properties": {"PackageType": {"Fn::Join": ["", [{"Ref": "A"}, {"Ref": "A"}]]}}},
+  "F2": {"Type": "AWS::Lambda::Function", "Properties": {"PackageType": {"Fn::Join": ["", [{"Ref": "A"}, {"Fn::Sub": "${A}"}]]}}},
+  "F3": {"Type": "AWS::Lambda::Function", "Properties": {"PackageType": {"Fn::Join": ["", [{"Fn::Sub": "${A}"}, {"Ref": "A"}]]}}},
+  "F4": {"Type": "AWS::Lambda::Function", "Properties": {"PackageType": {"Fn::Join": ["", [{"Ref": "A"}, {"Ref": "C"}]]}}},
+  "F5": {"Type": "AWS::Lambda::Function", "Properties": {"PackageType": {"Fn::Select": [{"Ref": "N"}, [{"Fn::Join": ["", [{"Ref": "N"}, "ip"]]}, "Zi", "Zip"]]}}},
+  "F6": {"Type": "AWS::Lambda::Function", "Properties": {"PackageType": {"Fn::Select": [{"Ref": "N"}, ["Zip", {"Fn::Join": ["", [{"Ref": "N"}, "ip"]]}]]}}},
+  "F7": {"Type": "AWS::Lambda::Function", "Properties": {"PackageType": {"Fn::Join": ["", [{"Ref": "C"}, {"Fn::Select": [{"Ref": "N"}, [{"Ref": "C"}, "x"]]}]]}}}
+ }
+}

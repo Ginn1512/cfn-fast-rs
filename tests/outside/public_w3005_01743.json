@@ -1,0 +1,17 @@
+{
+ "Resources": {
+  "VPCStack": {
+   "Properties": {}
+  },
+  "InfrastructureStack": {
+   "DependsOn": "VPCStack",
+   "Properties": {
+    "Parameters": {
+     "RDSSubnets": {
+      "Fn::Sub": "${VPCStack.Outputs.PrivateSubnet1AID},${VPCStack.Outputs.PrivateSubnet2AID}"
+     }
+    }
+   }
+  }
+ }
+}

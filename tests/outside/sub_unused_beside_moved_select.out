@@ -1,0 +1,1 @@
+sub_unused_beside_moved_select.json:5:13:5:22:W1030:{'Ref': 'NumA'} is greater than the maximum of 0 when 'Ref' is resolved at 'Resources/T/Properties/DisplayName/Fn::Sub/1/Y/Fn::Select/0'

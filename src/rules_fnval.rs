@@ -20,7 +20,7 @@ use std::collections::HashSet;
 /// Ported, off by default until 0 extra on every corpus (see `rules::unproven`).
 pub const UNPROVEN: [&str; 0] = [];
 /// 0 extra on the fixtures, the public templates, the mutants and the run with every rule on (cfn-lint 1.61.0).
-pub const PROVEN: [&str; 23] = ["W1040", "W1019", "E1050", "W2030", "W6001", "E1027", "W1100", "W1101", "W1051", "W1031", "W1020", "W8003", "W1030", "W1032", "W1033", "W1034", "W1035", "W1036", "I1022", "W1053", "W1054", "W1001", "W1028"];
+pub const PROVEN: [&str; 24] = ["W2010", "W1040", "W1019", "E1050", "W2030", "W6001", "E1027", "W1100", "W1101", "W1051", "W1031", "W1020", "W8003", "W1030", "W1032", "W1033", "W1034", "W1035", "W1036", "I1022", "W1053", "W1054", "W1001", "W1028"];
 
 pub fn reported(rule: &str) -> bool {
     PROVEN.contains(&rule) || (crate::rules::unproven() && UNPROVEN.contains(&rule))
@@ -90,9 +90,12 @@ fn has_variable(s: &str) -> bool {
 /// `s` the schema the `Fn::Sub` stands in for.
 pub fn fn_sub<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, base: Vec<VError<'t>>) -> Vec<VError<'t>> {
     // W1031 (`SubResolved`): `BaseFn.resolve`, part of `BaseFn.validate`; what it reports stops the child rules
-    if let (true, Some(entry)) = (base.is_empty(), inst.node.entries().first()) {
-        let r = resolved(v, s, "fn_sub", inst, ctx, Vec::new(), entry);
-        if !r.is_empty() {
+    // (`None`: what it reports is not known)
+    let mut w1031 = None;
+    // `${P}` of a `NoEcho` parameter, W2010, comes after it
+    if let (true, Some(entry)) = (base.iter().all(|e| e.rule == Some("W2010")), inst.node.entries().first()) {
+        w1031 = resolved(v, s, "fn_sub", inst, ctx, entry);
+        if let Some(r) = w1031.take_if(|r| !r.is_empty()) {
             return r;
         }
     }
@@ -111,40 +114,25 @@ pub fn fn_sub<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, base: 
         _ => (&entry.1, None),
     };
     let Some(Py::Str(text)) = Some(py(string)) else { return base };
-    // the variable map: a function there is checked by E1019 first; left silent
-    if map.is_some_and(|m| !m.is_map() || is_function(&Inst::of(m)).is_some()) {
+    // an index read from a parameter is checked against the list (W1030, which stops these rules): not always known here
+    if map.is_some_and(|m| !m.is_map() || select_by_parameter(m)) {
         return base;
     }
-    // the two-item form's findings name no node of the mapping (`[1, key, 'Fn::Sub']`, `[0, 'Fn::Sub']`): they sit
-    // on the key above it; under a list item (`Fn::Join`, `Fn::FindInMap`...) on the last key of the path (pc-209
-    // lo/012754: `"Fn::FindInMap"`), given as `path_override` (read once the error's own path is not empty)
-    let above: Option<Box<[Seg<'t>]>> = match ctx.path.iter().rposition(|p| matches!(p, Seg::Key(_))) {
-        Some(j) if map.is_some() && j + 1 < ctx.path.len() => Some(ctx.path[..=j].to_vec().into_boxed_slice()),
-        _ => None,
-    };
-    if map.is_some() && !matches!(ctx.path.last(), Some(Seg::Key(_))) && above.is_none() {
-        return base;
-    }
-    // `tail`: the path steps json shows below the `Fn::Sub` (`[1, key, 'Fn::Sub']`, `[0, 'Fn::Sub']`)
-    let place = |e: &mut VError<'t>, tail: Vec<crate::rules::PathSeg>| {
-        if let Some(a) = &above {
-            e.path.push_back(Seg::Index(1));
-            e.path_override = Some(a.clone());
-            e.json_below_override = ctx.path[a.len()..].iter().map(crate::rules_schema::path_seg).chain(tail).collect();
-        } else {
-            e.json_tail = tail;
-        }
-    };
+    // the two-item form's findings name no node of the mapping (`[1, key, 'Fn::Sub']`, `[0, 'Fn::Sub']`): looking the
+    // path up in the template ends on the key above it, under a list item (`Fn::Join`, `Fn::FindInMap`...) on the last
+    // key of the path (pc-209 lo/012754: `"Fn::FindInMap"`)
+    let sub = Seg::Key(crate::fn_schema::plain_key("Fn::Sub"));
     let mut out = Vec::new();
     // W1019 (`SubParametersUsed`, cfn-lint 1.63 hands it the whole value): each key of the map that no `${...}` of the
     // string names; its path `[1, key, 'Fn::Sub']` names no node of the mapping, so it sits on the key above
     if let Some(m) = map
         && reported("W1019")
-        && w1031_quiet(v, s, inst, ctx, entry) == Some(true)
+        && w1031.is_some()
     {
         let used = sub_variables(&text);
         let mut seen: Vec<String> = Vec::new();
-        for (k, _) in m.entries() {
+        for item in m.entries() {
+            let k = &item.0;
             let shown = py(k).repr();
             if seen.contains(&shown) {
                 continue;
@@ -154,7 +142,7 @@ pub fn fn_sub<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, base: 
                 let mut e = VError::new(format!("Parameter {shown} not used in 'Fn::Sub'"));
                 e.keyword = Some("fn_sub".into());
                 e.rule = Some("W1019");
-                place(&mut e, vec![1usize.into(), crate::rules::seg_key(k), "Fn::Sub".into()]);
+                e.path.extend([Seg::Index(1), Seg::Key(item), sub]);
                 out.push(e);
             }
         }
@@ -175,45 +163,19 @@ pub fn fn_sub<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, base: 
         }
     }
     let mut e = VError::new("'Fn::Sub' isn't needed because there are no variables");
-    // cfn-lint 1.63 hands the whole `Fn::Sub` value to W1020: the two-item form's path `[0, 'Fn::Sub']` names no
-    // node of the mapping, so the finding sits on the key above it
-    if map.is_none() {
-        e.path.push_back(Seg::Key(entry));
-    }
+    // cfn-lint 1.63 hands the whole `Fn::Sub` value to W1020
+    e.path.extend(map.map(|_| Seg::Index(0)));
+    e.path.push_back(sub);
     e.keyword = Some("fn_sub".into());
     e.rule = Some("W1020");
-    place(&mut e, if map.is_some() { vec![0usize.into(), "Fn::Sub".into()] } else { Vec::new() });
     out.push(e);
     out
 }
 
-/// Whether `BaseFn.resolve` (W1031) reports nothing for this `Fn::Sub`, so that its child rules run: `None` where
-/// that is not known (the same limits as [`resolved`]).
-fn w1031_quiet<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, entry: &'t (Node, Node)) -> Option<bool> {
-    if !constrains(s) {
-        return Some(true);
-    }
-    if ctx.path.iter().any(|p| matches!(p, Seg::Key((k, _)) if k.as_str().is_some_and(|k| k.starts_with("Fn::") || k == "Ref" || k == "Condition"))) {
-        return None;
-    }
-    if ctx.path.len() > 1 && let Seg::Key((_, item)) = &ctx.path[1] && item.get("Condition").is_some() {
-        return None;
-    }
-    let values = crate::resolve::value(inst.node)?;
-    let c = Ctx { strict_types: false, ..ctx.clone() };
-    let mut quiet = true;
-    for value in &values {
-        let from = if value.at.is_some() { crate::schema::SWAP_PARAMETER_VALUE } else { 0 };
-        let errs = v.descend(Inst::of(&value.node), s, &Ctx { swaps: c.swaps | from, ..c.clone() }, Some(Seg::Key(entry)), None, None);
-        if errs.iter().any(|e| e.unknown || e.message.starts_with("This code may only work with 'package'")) || value.from_parameters {
-            return None;
-        }
-        if errs.is_empty() {
-            return Some(true);
-        }
-        quiet = false;
-    }
-    Some(quiet)
+/// Whether an `Fn::Select` in `n` takes its index from a `Ref`.
+fn select_by_parameter(n: &Node) -> bool {
+    let here = matches!(is_function(&Inst::of(n)), Some(("Fn::Select", a)) if a.items().first().is_some_and(|i| matches!(is_function(&Inst::of(i)), Some(("Ref", _)))));
+    here || n.entries().iter().any(|(_, v)| select_by_parameter(v)) || n.items().iter().any(select_by_parameter)
 }
 
 /// Python's `\s` on a `str`.
@@ -277,31 +239,7 @@ pub fn fn_ref<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, mut ba
     if entry.1.start == Pos::default() || inst.node.start == Pos::default() {
         return base;
     }
-    // inside another function its `fix_errors` renames what comes out here; inside `Fn::If` the conditions may drop
-    // values and the error lands on the property: left silent. The index of an `Fn::Select` (only `fix_errors` renames the
-    // keyword there, the rule stays W1030) is the one place ported (pc-207 lo/000773)
-    let select_index = ctx.path.len() >= 2
-        && matches!(ctx.path[ctx.path.len() - 2], Seg::Key((k, _)) if k.as_str() == Some("Fn::Select"))
-        && matches!(ctx.path[ctx.path.len() - 1], Seg::Index(0))
-        && !ctx.path[..ctx.path.len() - 2].iter().any(|p| matches!(p, Seg::Key((k, _)) if k.as_str().is_some_and(|k| k.starts_with("Fn::") || k == "Ref")));
-    // `Conditions.satisfiable(status, ref_values)` with every condition pinned here: the `Fn::If`s that `properties`
-    // resolved on the way (their key is not in the path; pc-213 lo/016344: an `UpdatePolicy` whose false branch is
-    // `Ref AWS::Region`, `IsProd` comparing the region), those the path names, even for a branch W1028 calls
-    // unreachable (rut 13/14-W1030, tests/cases_76/W1030-if-branch, W1030-nested-if), and the `Condition`
-    let mut pins: Vec<(Option<&str>, Option<bool>)> = if_pins(ctx, inst.node.start).collect();
-    for (j, p) in ctx.path.iter().enumerate().filter(|_| !select_index) {
-        match (p, ctx.path.get(j + 1)) {
-            (Seg::Key((k, item)), Some(Seg::Index(i @ (1 | 2)))) if k.as_str() == Some("Fn::If") => {
-                pins.push((item.items().first().and_then(|c| c.as_str()), Some(*i == 1)));
-            }
-            (Seg::Key((k, _)), _) if k.as_str().is_some_and(|k| k.starts_with("Fn::") || k == "Ref") => return base,
-            _ => {}
-        }
-    }
-    if ctx.path.len() > 1 && let Seg::Key((_, item)) = &ctx.path[1] && let Some(c) = item.get("Condition") {
-        pins.push((c.as_str(), Some(true)));
-    }
-    if !keeps_value(&pins, name) {
+    if !keeps_value(&pins(ctx, inst.node.start), &[name.to_string()].into()) {
         return base;
     }
     // `resolve_value` raising: the exception ends the `ref` keyword, the later checks of `Ref.ref` never run
@@ -313,7 +251,7 @@ pub fn fn_ref<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, mut ba
     }
     let Some(r) = crate::resolve::ref_value(name) else { return base };
     let from = if r.from_parameters { crate::schema::SWAP_PARAMETER_VALUE } else { 0 };
-    let c = Ctx { strict_types: false, swaps: ctx.swaps | from, ..ctx.clone() };
+    let c = Ctx { strict_types: false, swaps: ctx.swaps | from | crate::schema::SWAP_IN_REF, ..ctx.clone() };
     let scalar = |x: &String| Node { kind: Kind::Scalar { value: x.clone(), plain: false }, start: entry.1.start, end: entry.1.end };
     let mut out: Vec<VError<'t>> = Vec::new();
     let mut moved: Vec<Finding> = Vec::new();
@@ -381,7 +319,7 @@ pub fn fn_ref<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, mut ba
 /// other functions, `Tags`, `AWS::CloudFormation::Init`), always under its own id ([`i1022_ids`]).
 pub fn fn_value<'t>(v: &Validator, s: &Json, k: &str, inst: Inst<'t>, ctx: &Ctx<'t>, base: Vec<VError<'t>>) -> Vec<VError<'t>> {
     let Some(entry) = inst.node.entries().first() else { return base };
-    let mut out = resolved(v, s, k, inst, ctx, base, entry);
+    let mut out = if base.is_empty() { resolved(v, s, k, inst, ctx, entry).unwrap_or_default() } else { base };
     // W6001, `ImportValue`'s child rule: an import anywhere under an output's `Value`
     if k == "fn_importvalue" && reported("W6001") && ctx.path.len() >= 3 && ctx.path[0].is("Outputs") && ctx.path[2].is("Value") {
         let mut e = VError::new(format!("The output value {} is an import from another output", inst.py().repr()));
@@ -444,7 +382,8 @@ fn i1022_ids(t: &Node, out: &mut Vec<Finding>) {
     });
 }
 
-fn resolved<'t>(v: &Validator, s: &Json, k: &str, inst: Inst<'t>, ctx: &Ctx<'t>, base: Vec<VError<'t>>, entry: &'t (Node, Node)) -> Vec<VError<'t>> {
+/// `BaseFn.resolve` of the function `k` (nothing where the schema constrains no value); `None` where not known.
+fn resolved<'t>(v: &Validator, s: &Json, k: &str, inst: Inst<'t>, ctx: &Ctx<'t>, entry: &'t (Node, Node)) -> Option<Vec<VError<'t>>> {
     let (rule, name) = match k {
         "fn_findinmap" => ("W1034", "Fn::FindInMap"),
         "fn_join" => ("W1032", "Fn::Join"),
@@ -453,38 +392,28 @@ fn resolved<'t>(v: &Validator, s: &Json, k: &str, inst: Inst<'t>, ctx: &Ctx<'t>,
         "fn_getazs" => ("W1036", "Fn::GetAZs"),
         "fn_sub" => ("W1031", "Fn::Sub"),
         "fn_tojsonstring" => ("W1040", "Fn::ToJsonString"),
-        _ => return base,
+        _ => return None,
     };
-    if !base.is_empty() || !reported(rule) || !crate::fn_schema::targets_known() || !constrains(s) {
-        return base;
+    // an error moved to a parameter from a `Ref` in here stops `BaseFn.validate` as any other
+    if MOVED.with(|m| m.borrow().iter().any(|(_, at)| (inst.node.start..=inst.node.end).contains(at))) {
+        return None;
     }
-    if entry.0.start == Pos::default() || inst.node.start == Pos::default() {
-        return base;
+    if !constrains(s) {
+        return Some(Vec::new());
     }
-    // inside another function its `fix_errors` renames what comes out here; `Fn::If` and a resource `Condition`
-    // make `satisfiable` drop values: left silent
-    if ctx.path.iter().any(|p| matches!(p, Seg::Key((k, _)) if k.as_str().is_some_and(|k| k.starts_with("Fn::") || k == "Ref" || k == "Condition"))) {
-        return base;
+    if !reported(rule) || !crate::fn_schema::targets_known() || entry.0.start == Pos::default() || inst.node.start == Pos::default() {
+        return None;
     }
-    if ctx.path.len() > 1 && let Seg::Key((_, item)) = &ctx.path[1] && let Some(c) = item.get("Condition") {
-        // `satisfiable` keeps every value unless a `Ref` inside is read by a condition (or the name is unknown)
-        let c = c.as_str();
-        let mut names = crate::resolve::refs(inst.node);
-        // the variables of `Fn::Sub` are not `Ref` nodes `refs` finds
-        if k == "fn_sub" {
-            let string = if entry.1.is_seq() { entry.1.items().first() } else { Some(&entry.1) };
-            let Some(vars) = string.and_then(Node::as_str).and_then(crate::resolve::sub_parameters) else { return base };
-            names.extend(vars);
-        }
-        // a condition on `AWS::Region` that cannot hold in a region checked drops every value
-        let region_off = c.is_some_and(|c| {
-            crate::rules_resources::condition_refs(c).is_none_or(|refs| refs.iter().any(|r| r == "AWS::Region")) && !crate::rules_bulk::regions().iter().any(|r| crate::rules_resources::region_pin(c, true, r) == Some(true))
-        });
-        if region_off || c.is_none() || crate::resolve::conditional("", c) || names.iter().any(|n| crate::resolve::conditional(n, c)) {
-            return base;
-        }
+    let mut names = crate::resolve::refs(inst.node);
+    let pins = pins(ctx, inst.node.start);
+    // a value that reads the region needs the conditions to hold in each one checked
+    if crate::resolve::reads_region(inst.node) {
+        names.insert("AWS::Region".to_string());
     }
-    let Some(values) = crate::resolve::value(inst.node) else { return base };
+    if !keeps_value(&pins, &names) || !crate::resolve::ifs_followed(inst.node, &names, !pins.is_empty()) {
+        return None;
+    }
+    let values = crate::resolve::value(inst.node)?;
     let in_properties = matches!(ctx.path.first(), Some(Seg::Key((k, _))) if k.as_str() == Some("Resources"))
         && matches!(ctx.path.get(2), Some(Seg::Key((k, _))) if k.as_str() == Some("Properties"));
     let usage: Vec<String> = ctx.path.iter().map(|p| match p {
@@ -499,14 +428,14 @@ fn resolved<'t>(v: &Validator, s: &Json, k: &str, inst: Inst<'t>, ctx: &Ctx<'t>,
         // `descend(path=key)`: the function key is in the context path (W3010 and others stay quiet under it)
         let from = if value.at.is_some() { crate::schema::SWAP_PARAMETER_VALUE } else { 0 };
         let errs = v.descend(Inst::of(&value.node), s, &Ctx { swaps: c.swaps | from, ..c.clone() }, Some(Seg::Key(entry)), None, None);
-        let overridden = |e: &VError| value.from_parameters && e.keyword.as_deref().is_some_and(|k| crate::schema::PARAMETER_KEYWORDS.contains(&k));
+        let overridden = |e: &VError| value.at.is_some() && e.keyword.as_deref().is_some_and(|k| crate::schema::PARAMETER_KEYWORDS.contains(&k));
         // W2031/W2030/W2034 move an error of a value from `Parameters` to the parameter key (`path_override`)
         let at = value.at.filter(|_| in_properties);
         if errs.iter().any(|e| e.unknown || (overridden(e) && at.is_none()) || e.message.starts_with("This code may only work with 'package'")) {
-            return base;
+            return None;
         }
         if errs.is_empty() && !value.from_parameters {
-            return base;
+            return Some(Vec::new());
         }
         let repr = py(&value.node).repr();
         for e in errs {
@@ -530,7 +459,7 @@ fn resolved<'t>(v: &Validator, s: &Json, k: &str, inst: Inst<'t>, ctx: &Ctx<'t>,
         }
     }
     MOVED.with(|m| m.borrow_mut().extend(moved.drain(..).map(|f| (f, entry.0.start))));
-    out
+    Some(out)
 }
 
 /// `BaseFn._clean_resolve_errors` on the errors under one (each branch of an `anyOf`): same rule, same ending. A child
@@ -618,72 +547,47 @@ fn if_pins<'a>(ctx: &'a Ctx, at: Pos) -> impl Iterator<Item = (Option<&'a str>, 
     })
 }
 
-/// Whether `Conditions.satisfiable(status, ref_values)` keeps the value of the parameter `name` under `pins`: a condition
-/// whose Equals compare neither `name` nor a pseudo parameter the region decides (the other `ref_values`) drops nothing,
-/// the others have to hold together in a region being checked (pc-3030 lo/004147), in each one when `name` is itself
+/// `Conditions.satisfiable(status, ref_values)` reads every condition pinned here: the `Fn::If`s that `properties`
+/// resolved on the way (their key is not in the path; pc-213 lo/016344: an `UpdatePolicy` whose false branch is
+/// `Ref AWS::Region`, `IsProd` comparing the region), those the path names, even for a branch W1028 calls
+/// unreachable (rut 13/14-W1030, tests/cases_76/W1030-if-branch, W1030-nested-if), and the `Condition`.
+fn pins<'a>(ctx: &'a Ctx, at: Pos) -> Vec<(Option<&'a str>, Option<bool>)> {
+    let mut pins: Vec<_> = if_pins(ctx, at).collect();
+    for w in ctx.path.windows(2) {
+        if let [Seg::Key((k, item)), Seg::Index(i @ (1 | 2))] = w && k.as_str() == Some("Fn::If") {
+            pins.push((item.items().first().and_then(|c| c.as_str()), Some(*i == 1)));
+        }
+    }
+    if ctx.path.len() > 1 && let Seg::Key((_, item)) = &ctx.path[1] && let Some(c) = item.get("Condition") {
+        pins.push((c.as_str(), Some(true)));
+    }
+    // a name `Conditions` does not have pins nothing (`Conditions.evolve` only reads its own names)
+    pins.retain(|(c, _)| !c.is_some_and(undefined));
+    pins
+}
+
+/// Whether the template's `Conditions` surely has no condition `name`.
+pub fn undefined(name: &str) -> bool {
+    crate::rules_resources::conditions().is_some_and(|names| !names.iter().any(|n| n == name))
+}
+
+/// Whether `Conditions.satisfiable(status, ref_values)` keeps the value of the parameters `names` under `pins`: a condition
+/// whose Equals compare neither of them nor a pseudo parameter the region decides (the other `ref_values`) drops nothing,
+/// the others have to hold together in a region being checked (pc-3030 lo/004147), in each one when a name is itself
 /// decided by the region. False where a condition is not followed here.
-fn keeps_value(pins: &[(Option<&str>, Option<bool>)], name: &str) -> bool {
+fn keeps_value(pins: &[(Option<&str>, Option<bool>)], names: &HashSet<String>) -> bool {
     use crate::rules_resources::{condition_refs, region_pin};
     const BY_REGION: [&str; 5] = ["AWS::Region", "AWS::Partition", "AWS::URLSuffix", "AWS::StackId", "AWS::NotificationARNs"];
-    let free = |c: &str| condition_refs(c).is_some_and(|refs| !refs.iter().any(|r| r == name || BY_REGION.contains(&r.as_str())));
+    let free = |c: &str| condition_refs(c).is_some_and(|refs| !refs.iter().any(|r| names.contains(r) || BY_REGION.contains(&r.as_str())));
     let pins: Vec<_> = pins.iter().filter(|(c, _)| !c.is_some_and(free)).collect();
     let holds = |region: &String| pins.iter().all(|(c, b)| c.zip(*b).and_then(|(c, b)| region_pin(c, b, region)) == Some(true));
     let regions = crate::rules_bulk::regions();
-    pins.is_empty() || (regions.iter().any(holds) && (!BY_REGION.contains(&name) || regions.iter().all(holds)))
+    pins.is_empty() || (regions.iter().any(holds) && (!names.iter().any(|n| BY_REGION.contains(&n.as_str())) || regions.iter().all(holds)))
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
 // W8003
 // ---------------------------------------------------------------------------------------------------------------------
-
-/// `_equals.py`'s `_sorted`, as a comparison of two values (the same as `rules_fn::equals_cmp`).
-fn equals_cmp(a: &Node, b: &Node) -> i32 {
-    if a.is_map() && b.is_map() {
-        return match (is_function(&Inst::of(a)), is_function(&Inst::of(b))) {
-            (None, Some(_)) => 1,
-            (Some(_), None) => -1,
-            (None, None) => 0,
-            (Some((ka, va)), Some((kb, vb))) => {
-                if ka == "Ref" && kb == "Ref" && va.as_str().is_some() && vb.as_str().is_some() {
-                    return if va.as_str() <= vb.as_str() { -1 } else { 1 };
-                }
-                if ka <= kb { -1 } else { 1 }
-            }
-        };
-    }
-    if py(a).str() <= py(b).str() { -1 } else { 1 }
-}
-
-/// The `Fn::Equals` lists `Condition.create_from_instance` swaps (`Err`: the ValueError that ends the walk).
-fn collect_swaps(n: &Node, out: &mut HashSet<*const Node>) -> Result<(), ()> {
-    let (name, value) = is_function(&Inst::of(n)).ok_or(())?;
-    if !matches!(name, "Fn::And" | "Fn::Or" | "Fn::Not" | "Fn::Equals" | "Condition") {
-        return Err(());
-    }
-    if name == "Condition" {
-        return if value.as_str().is_some() { Ok(()) } else { Err(()) };
-    }
-    if !value.is_seq() {
-        return Err(());
-    }
-    if name == "Fn::Equals" {
-        let items = value.items();
-        if items.len() != 2 {
-            return Err(());
-        }
-        if equals_cmp(&items[1], &items[0]) < 0 {
-            out.insert(value as *const Node);
-        }
-        return Ok(());
-    }
-    for item in value.items() {
-        collect_swaps(item, out)?;
-    }
-    if name == "Fn::Not" && value.items().len() != 1 {
-        return Err(());
-    }
-    Ok(())
-}
 
 const SAFE_PSEUDO: [&str; 6] = ["AWS::Region", "AWS::AccountId", "AWS::StackName", "AWS::StackId", "AWS::Partition", "AWS::URLSuffix"];
 const PSEUDO: [&str; 9] = ["AWS::Region", "AWS::AccountId", "AWS::StackName", "AWS::StackId", "AWS::Partition", "AWS::URLSuffix", "AWS::NoValue", "AWS::NotificationARNs", "AWS::TransformId"];
@@ -714,7 +618,7 @@ fn clean_item(t: &Node, n: &Node) -> bool {
 fn equals_string_clean(s: &str) -> bool {
     let (dynamic, spaces) = crate::schema::dyn_ref();
     if dynamic.search(s) {
-        let ctx = Ctx { path: Vec::new(), cfn_path: Vec::new(), functions: Vec::new(), strict_types: false, unresolvable: false, add_cfn_lint_keyword: false, validate_dynamic_references: true, swaps: 0 };
+        let ctx = Ctx { path: Vec::new(), cfn_path: Vec::new(), functions: Vec::new(), strict_types: false, unresolvable: false, add_cfn_lint_keyword: false, validate_dynamic_references: true, swaps: 0, assumed: None };
         return dynamic_reference(s, &ctx).is_empty();
     }
     !spaces.search(s)
@@ -756,38 +660,43 @@ fn useful_message(a: &Node, b: &Node) -> Option<String> {
 
 struct W8003<'a> {
     template: &'a Node,
-    swapped: HashSet<*const Node>,
+    /// `W8003`, or `E8007` below a `Condition` that holds a function (`Condition.validate` stamps every error).
+    rule: &'static str,
     out: &'a mut Vec<Finding>,
 }
 
 impl W8003<'_> {
     /// A condition value; `at` is where an error on the value itself is reported.
     /// `path` is where cfn-lint's validator stands on `n` (json's `Path`).
-    fn walk(&mut self, n: &Node, at: (Pos, Pos), depth: u8, rules: bool, path: &mut Vec<crate::rules::PathSeg>) {
+    fn walk(&mut self, n: &Node, at: (Pos, Pos), depth: u8, path: &mut Vec<crate::rules::PathSeg>) {
         let Some((name, value)) = is_function(&Inst::of(n)) else { return };
         if n.entries().len() != 1 || depth > 64 {
             return;
         }
         match name {
             "Fn::Equals" if value.is_seq() && value.items().len() == 2 => {
-                let items = value.items();
-                let (a, b) = if self.swapped.contains(&(value as *const Node)) { (&items[1], &items[0]) } else { (&items[0], &items[1]) };
+                let (a, b) = (&value.items()[0], &value.items()[1]);
                 if clean_item(self.template, a) && clean_item(self.template, b)
                     && let Some(message) = useful_message(a, b)
-                    // `Rules` are not sorted: only the order-free message there
-                    && (!rules || message.ends_with("True or False"))
                     // cfn-lint drops a match equal to one it has (conditions that Fn::ForEach copies share a place)
-                    && !self.out.iter().any(|f| f.rule == "W8003" && f.start == at.0 && f.end == at.1 && f.message == message)
+                    && !self.out.iter().any(|f| f.rule == self.rule && f.start == at.0 && f.end == at.1 && f.message == message)
                 {
-                    self.out.push(Finding { path: Some(path.clone()), parent: None, rule: "W8003", message, start: at.0, end: at.1 });
+                    self.out.push(Finding { path: Some(path.clone()), parent: None, rule: self.rule, message, start: at.0, end: at.1 });
                 }
             }
             "Fn::And" | "Fn::Or" | "Fn::Not" if value.is_seq() => {
                 for (i, item) in value.items().iter().enumerate() {
                     path.extend([name.into(), crate::rules::PathSeg::Num(i.to_string())]);
-                    self.walk(item, (item.start, item.end), depth + 1, rules, path);
+                    self.walk(item, (item.start, item.end), depth + 1, path);
                     path.truncate(path.len() - 2);
                 }
+            }
+            "Condition" if path.first() != Some(&"Rules".into()) => {
+                let (key, before) = (&n.entries()[0].0, std::mem::replace(&mut self.rule, "E8007"));
+                path.push(name.into());
+                self.walk(value, (key.start, key.end), depth + 1, path);
+                path.pop();
+                self.rule = before;
             }
             _ => {}
         }
@@ -1054,53 +963,17 @@ pub fn if_unreachable<'t>(name: &str, i: usize, entry: &'t (Node, Node), ctx: &C
     if !names.iter().any(|n| n == name) {
         return None;
     }
-    let mut pins: Vec<(String, bool)> = Vec::new();
-    let pin = |pins: &mut Vec<(String, bool)>, c: &str, v: bool| -> Option<()> {
-        if !names.iter().any(|n| n == c) || pins.iter().any(|p| p.0 == c) {
-            return Some(());
-        }
-        let mut next = pins.clone();
-        next.push((c.to_string(), v));
-        if crate::rules_resources::satisfiable(&next)? {
-            *pins = next;
-        }
-        Some(())
-    };
-    if let (Some(Seg::Key(sec)), Some(Seg::Key(src)), Some(Seg::Key(third))) = (ctx.path.first(), ctx.path.get(1), ctx.path.get(2)) {
-        let at = |n: &Node, s: &str| matches!(py(n), Py::Str(x) if x == s);
-        let cond = graph_child(&src.1, "Condition");
-        if at(&sec.0, "Resources") && at(&third.0, "Properties") {
-            if let Some(Py::Str(c)) = cond.map(py) {
-                pin(&mut pins, &c, true)?;
-            }
-        } else if at(&sec.0, "Outputs") && at(&third.0, "Value") {
-            match cond.map(py) {
-                Some(Py::Str(c)) => pin(&mut pins, &c, true)?,
-                Some(_) if cond.is_some_and(crate::graph::truthy) => return None,
-                _ => {}
-            }
-        }
-    }
-    for w in ctx.path.windows(2) {
-        if let [Seg::Key(e), Seg::Index(j @ (1 | 2))] = w
-            && matches!(py(&e.0), Py::Str(k) if k == "Fn::If")
-            && let Some(Py::Str(c)) = e.1.items().first().map(py)
-        {
-            pin(&mut pins, &c, *j == 1)?;
-        }
-    }
+    let crate::schema::Pins { all: pins, hard } = crate::rules_resources::context_pins(ctx, &names)?;
     let v = i == 1;
-    let current = pins.iter().find(|p| p.0 == name).map(|p| p.1);
-    if current == Some(v) {
+    let holds = |pins: &[(String, bool)]| match pins.iter().find(|p| p.0 == name) {
+        Some(p) => Some(p.1 == v),
+        None => crate::rules_resources::satisfiable(&[pins, &[(name.to_string(), v)]].concat()),
+    };
+    // (`Conditions.is_reachable` asks the facts alone: a scenario being tried makes no branch unreachable)
+    if holds(&pins)? || holds(&hard)? {
         return None;
     }
-    if current.is_none() {
-        let mut next = pins.clone();
-        next.push((name.to_string(), v));
-        if crate::rules_resources::satisfiable(&next)? {
-            return None;
-        }
-    }
+    let current = pins.iter().find(|p| p.0 == name).map(|p| p.1);
     let b = |x: bool| if x { "True" } else { "False" };
     let mut message = format!("['Fn::If', {i}] is not reachable. When setting condition {} to {}", py_repr(name), b(v));
     if let Some(c) = current {
@@ -1115,10 +988,6 @@ pub fn if_unreachable<'t>(name: &str, i: usize, entry: &'t (Node, Node), ctx: &C
     e.path.push_back(Seg::Index(i));
     e.rule = Some("W1028");
     Some(e)
-}
-
-fn graph_child<'a>(n: &'a Node, key: &str) -> Option<&'a Node> {
-    crate::graph::child(n, key)
 }
 
 /// W8003 over `Conditions` and `Rules` of the template as linted (`t`); W1001 and W1028 too.
@@ -1141,20 +1010,22 @@ pub fn run(t: &Node, out: &mut Vec<Finding>) {
     if !reported("W8003") {
         return;
     }
-    let mut w = W8003 { template: t, swapped: HashSet::new(), out };
+    let mut w = W8003 { template: t, rule: "W8003", out };
     if let Some(c) = t.get("Conditions").filter(|c| c.is_map()) {
-        for (k, v) in c.entries() {
-            if matches!(py(k), Py::Str(_)) {
-                let _ = collect_swaps(v, &mut w.swapped);
-            }
-        }
         // inside E8001's walk of the conditions: `additionalProperties`, a Python set (09/12 order check)
-        let keys: Vec<Option<String>> = c.entries().iter().map(|(k, _)| match py(k) { Py::Str(s) => Some(s.into_owned()), _ => None }).collect();
+        let entries: Vec<&(Node, Node)> = c.entries().iter().filter(|(k, _)| k.as_str() != Some("Fn::Transform")).collect();
+        let keys: Vec<Option<String>> = entries.iter().map(|(k, _)| match py(k) { Py::Str(s) => Some(s.into_owned()), _ => None }).collect();
         let order = crate::pyhash::set_order(&keys).filter(|o| o.len() == keys.len()).unwrap_or_else(|| (0..keys.len()).collect());
-        for i in order {
-            let (k, v) = &c.entries()[i];
+        // a section that is itself a condition function (one condition named `Condition`, `Fn::Not`...): `Fn::Equals` has
+        // the type error of the section and stops there
+        let function = crate::rules_fn::condition_function(c).map(|(name, _)| name);
+        if function.is_some_and(|f| f != "Fn::Equals") {
+            w.walk(c, (c.start, c.end), 0, &mut vec!["Conditions".into()]);
+        }
+        for i in order.into_iter().filter(|_| function.is_none()) {
+            let (k, v) = entries[i];
             if matches!(py(k), Py::Str(_)) {
-                w.walk(v, (k.start, k.end), 0, false, &mut vec!["Conditions".into(), crate::rules::seg_key(k)]);
+                w.walk(v, (k.start, k.end), 0, &mut vec!["Conditions".into(), crate::rules::seg_key(k)]);
             }
         }
     }
@@ -1165,13 +1036,13 @@ pub fn run(t: &Node, out: &mut Vec<Finding>) {
             continue;
         }
         if let Some((s, e, v)) = key(rule, "RuleCondition") {
-            w.walk(&v, (s, e), 0, true, &mut vec!["Rules".into(), crate::rules::seg_key(name), "RuleCondition".into()]);
+            w.walk(&v, (s, e), 0, &mut vec!["Rules".into(), crate::rules::seg_key(name), "RuleCondition".into()]);
         }
         let asserts = key(rule, "Assertions").map(|(_, _, v)| v).filter(Node::is_seq);
         for (i, a) in asserts.as_ref().map(Node::items).unwrap_or_default().iter().enumerate() {
             if let Some((s, e, v)) = a.is_map().then(|| key(a, "Assert")).flatten() {
                 let path = vec!["Rules".into(), crate::rules::seg_key(name), "Assertions".into(), crate::rules::PathSeg::Num(i.to_string()), "Assert".into()];
-                w.walk(&v, (s, e), 0, true, &mut path.clone());
+                w.walk(&v, (s, e), 0, &mut path.clone());
             }
         }
     }
@@ -1423,6 +1294,14 @@ mod tests {
         v
     }
 
+    /// cfn-lint prints W1030 on the index (80 is past the list) and so no W1019; cfnrs does not find that W1030 yet.
+    #[test]
+    fn no_unused_sub_parameter_beside_an_index_from_a_parameter() {
+        let text = r#"{"Parameters": {"N": {"Type": "Number", "AllowedValues": [0, 1, 80]}}, "Resources": {"T": {"Type": "AWS::AutoScaling::AutoScalingGroup", "UpdatePolicy": {"AutoScalingScheduledAction": {"IgnoreUnmodifiedGroupSizeProperties": {"Fn::Sub": ["${X}", {"X": "a", "Y": {"Fn::Select": [{"Ref": "N"}, ["a", "b"]]}}]}}}}}}"#;
+        assert_eq!(lint(text, "W1019"), [""; 0]);
+        assert_eq!(lint(&text.replace(r#"{"Ref": "N"}"#, "0"), "W1019").len(), 1);
+    }
+
     #[test]
     fn ref_resolved() {
         // tests/fnval/a.out: cfn-lint 1.61.0 (-f parseable, snip40), every W1030 line (50:7, a `Ref`
@@ -1536,6 +1415,16 @@ mod yaml_dyn_tests {
         ]);
         let bad = crate::load::load("Resources:\n  T:\n    Type: AWS::SNS::Topic\n    Properties:\n      <<: abc\n").err().unwrap();
         assert_eq!(bad[0].message, "Template could not be parsed: while constructing a mapping\n  in \"<unicode string>\", line 5, column 7\nexpected a mapping or list of mappings for merging, but found scalar\n  in \"<unicode string>\", line 5, column 11");
+    }
+
+    /// cfn-lint sorts the items of `Fn::Equals` before it reports: the literal, written second, is at index 0.
+    #[test]
+    fn raw_pseudo_parameter_path_follows_the_sort() {
+        let y = "Parameters: {P: {Type: String}}\nConditions:\n  C: {Fn::Not: [{Fn::Equals: [{Ref: P}, 'AWS::StackName']}]}\nResources: {T: {Type: AWS::SNS::Topic, Condition: C}}\n";
+        let t = crate::load::load(y).ok().flatten().unwrap();
+        let paths: Vec<String> = crate::rules::run(&t).iter().filter(|f| f.rule == "W1054").map(|f| format!("{:?}", f.path)).collect();
+        assert_eq!(paths.len(), 1);
+        assert!(paths[0].ends_with(r#"Key("Fn::Equals"), Num("0")])"#), "{}", paths[0]);
     }
 
     #[test]

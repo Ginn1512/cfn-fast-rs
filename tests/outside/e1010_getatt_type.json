@@ -1,0 +1,6 @@
+{
+ "Resources": {
+  "B": {"Type": "AWS::S3::Bucket"},
+  "I": {"Type": "AWS::EC2::Instance", "Properties": {"SecurityGroupIds": {"Fn::GetAtt": ["B", "Arn"]}, "ImageId": "ami-12345678"}}
+ }
+}

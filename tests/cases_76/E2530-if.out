@@ -1,0 +1,9 @@
+7:3:7:8:W8003:['a', 'b'] will always return False
+16:7:16:16:E2530:'SnapStart' enabled functions are not supported in ['cn-north-1']
+16:33:16:40:W2530:'SnapStart' is enabled but an 'AWS::Lambda::Version' resource is not attached
+23:30:23:39:W2531:Runtime 'python3.9' was deprecated on '2025-12-15'. Creation was disabled on '2027-07-29' and update on '2027-08-31'. Please consider updating to 'python3.14'
+24:19:24:26:E2530:'SnapStart' enabled functions are not supported in ['cn-north-1']
+24:19:24:26:E2530:'python3.9' is not supported for 'SnapStart' enabled functions
+24:19:24:26:W2530:'SnapStart' is enabled but an 'AWS::Lambda::Version' resource is not attached
+32:7:32:16:E2530:'SnapStart' enabled functions are not supported in ['cn-north-1']
+32:33:32:40:W2530:'SnapStart' is enabled but an 'AWS::Lambda::Version' resource is not attached

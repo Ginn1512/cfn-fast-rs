@@ -13,6 +13,22 @@ Cập nhật: 29/12/2026
   bấm Publish release KHÔNG đẩy lên đâu cả. PyPI cần bước 1 dưới, crates.io bước 2.
 - GitHub Marketplace: chưa. Bài ra mắt: chưa đăng, nháp còn số của 1.61.0.
 
+- 29/12, nhánh `claude/real-templates`: 3.246 mẫu thật từ 14 kho công khai (Duet gom, PC và Duet chạy) lộ 97 dòng thừa, 176 dòng
+  sót mà kho mẫu bẻ hỏng không có. Hai thợ và phiên PC sửa ba phần, ghép lại; 66 mẫu cắt nhỏ thành `tests/outside/public_*`. Mỗi bản
+  phải qua CẢ HAI thước: kho bẻ hỏng và mẫu thật. Còn sót có ý: W1019 (02953), W1030 (02396), E3019 (02637).
+  Bộ kín thứ hai (2.877 mẫu, Duet gom, PC chấm một lần rồi mới mở) bắt thêm một ca treo (`dpll` không học từ mâu thuẫn) và 4 dòng thừa; đã sửa.
+  Sót còn lại theo KQ 173: W1030 108, W1033 98, W1001 41, W1019 8. Bản phát hành sau: gom bộ kín mới, đừng dùng lại bộ này làm đề thi.
+
+- 29/12, hai người soát độc lập trên PR 41 (20.077 mẫu mới cho dòng thừa, 600 mẫu ép cho treo và chậm; máy sinh: nha-dat/ban-thu/soat-thua
+  ở kho TQHT). Đã sửa, mỗi ca một mẫu trong `tests/outside`: treo và sập khi hàm lồng hàm (`MOST_STEPS`), Join 500 mục, ForEach 100.000 tài
+  nguyên (60 giây còn 0,5), `Fn::If` bọc cả `UpdatePolicy` (W1028, W1019, W1020), vị trí của `!Sub` sau LanguageExtensions, W1019 cạnh lỗi
+  chuyển sang tham số, W8001 khi `Conditions` là một thẻ. PC nhận: E3707, E3054, E1041, E2530/I2530 (LỆNH 138).
+  Thước thứ ba, bắt buộc trước khi gộp: bộ của máy sinh này. Kho bẻ hỏng 459.000 mẫu và 6.123 mẫu thật đều nói thừa 0 ở bản có 14 dòng thừa.
+  Biết mà để 0.2.5: `Ref` lồng `Ref` lồng `Fn::If` in ở trong thay vì ở ngoài (E1020, E3024; chỉ gặp ở mẫu máy sinh); hàm viết trong khoá
+  `Condition` in I1022 thay E8007; SAM có Globals Runtime mà hàm không có Properties (vị trí I2530); sót W1030 tới W1036 khi điều kiện của tài nguyên vừa
+  đọc vùng vừa đọc tham số, hay đọc chính tham số trong giá trị (thử nới 29/12 thì thừa 14 dòng ở bộ người soát, đã gỡ:
+  `Conditions.satisfiable` của cfn-lint xét từng giá trị, phải viết trọn mới được nới); sót I3010 ở mẫu SAM 450 tới 500 tài nguyên; điều kiện tự gọi mình.
+
 ## Chờ anh (Claude ghi kèm chữ sẵn cho từng ô)
 - [ ] 1. PyPI (một lần): tạo tài khoản pypi.org nếu chưa có, bật xác thực hai bước, rồi vào
       https://pypi.org/manage/account/publishing/ , mục "Add a new pending publisher", chọn GitHub và điền:

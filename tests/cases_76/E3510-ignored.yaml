@@ -1,0 +1,11 @@
+# a resource's own `ignore_checks` also stops the IAM policy rules
+Resources:
+  Quiet:
+    Type: AWS::IAM::ManagedPolicy
+    Metadata: {cfn-lint: {config: {ignore_checks: [E3510]}}}
+    Properties:
+      PolicyDocument: {Version: 2012-10-17, Statement: [{Effect: Allow, Action: ["s3:Get*"], Resource: [foo]}]}
+  Told:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      PolicyDocument: {Version: 2012-10-17, Statement: [{Effect: Allow, Action: ["s3:Get*"], Resource: [foo]}]}

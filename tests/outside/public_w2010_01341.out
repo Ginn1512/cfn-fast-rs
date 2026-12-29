@@ -1,0 +1,5 @@
+public_w2010_01341.json:9:3:9:25:E3001:'Type' is a required property
+public_w2010_01341.json:16:10:16:19:E1019:'baselineDir' is not one of ['NexusAdminPassword', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+public_w2010_01341.json:16:10:16:19:E1019:'NexusAdminUserid' is not one of ['NexusAdminPassword', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+public_w2010_01341.json:16:10:16:19:E1019:'NexusAdminEmail' is not one of ['NexusAdminPassword', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+public_w2010_01341.json:16:10:16:19:W2010:Don't use 'NoEcho' parameter 'NexusAdminPassword' in resource metadata

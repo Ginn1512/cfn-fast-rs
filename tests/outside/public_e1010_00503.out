@@ -1,0 +1,7 @@
+public_e1010_00503.json:3:3:3:24:E3003:'VpcConfig' is a required property
+public_e1010_00503.json:4:4:4:10:E3038:'AWS::Serverless::CapacityProvider' type used without the serverless transform 'AWS::Serverless-2016-10-31'
+public_e1010_00503.json:6:3:6:27:E3003:'VpcConfig' is a required property
+public_e1010_00503.json:7:4:7:10:E3038:'AWS::Serverless::CapacityProvider' type used without the serverless transform 'AWS::Serverless-2016-10-31'
+public_e1010_00503.json:10:4:10:10:E3038:'AWS::Serverless::Function' type used without the serverless transform 'AWS::Serverless-2016-10-31'
+public_e1010_00503.json:11:4:11:16:W2533:Properties ['Handler', 'Runtime'] missing for zip file deployment at Resources/LMIFunction/Properties
+public_e1010_00503.json:13:6:13:11:E1010:Exception "'Arn'" raised while validating 'fn_getatt'

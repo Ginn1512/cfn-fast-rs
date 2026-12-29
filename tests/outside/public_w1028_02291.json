@@ -1,0 +1,22 @@
+{
+ "Conditions": {
+  "EncryptedProtocol": {
+   "Fn::Equals": [
+    "ALBProtocol",
+    "HTTPS"
+   ]
+  }
+ },
+ "Outputs": {
+  "ServerPorts": {
+   "Value": {
+    "Fn::If": [
+     "EncryptedProtocol",
+     443,
+     80
+    ]
+   },
+   "Condition": "DeployServers"
+  }
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "Parameters": {
+  "NodeType": {
+   "Default": "dc1.large",
+   "Type": "String"
+  }
+ },
+ "Resources": {
+  "RedshiftCluster": {
+   "Properties": {
+    "NodeType": {
+     "Ref": "NodeType"
+    }
+   },
+   "Type": "AWS::Redshift::Cluster"
+  }
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "Parameters": {
+  "QSS3BucketName": {
+   "Type": "String"
+  },
+  "QSS3KeyPrefix": {
+   "Type": "String"
+  }
+ },
+ "Conditions": {
+  "GovCloudCondition": {}
+ },
+ "Resources": {
+  "DuoStack": {
+   "Type": "AWS::CloudFormation::Stack",
+   "Properties": {
+    "TemplateURL": {
+     "Fn::Sub": [
+      "https://${QSS3BucketName}.s3.amazonaws.com/${QSS3KeyPrefix}templates/quickstart-duo-mfa.yaml",
+      {
+       "QSS3Region": {
+        "Fn::If": [
+         "GovCloudCondition",
+         "s3-us-gov-west-1",
+         "s3"
+        ]
+       }
+      }
+     ]
+    }
+   }
+  }
+ }
+}

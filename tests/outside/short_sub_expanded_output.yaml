@@ -1,0 +1,24 @@
+Transform: AWS::LanguageExtensions
+Resources:
+  Fea: {Type: AWS::SNS::Topic}
+Outputs:
+  Fn::ForEach::O:
+    - K
+    - [A, B]
+    - Of${K}:
+        Value: !GetAtt
+          - !Sub "Fe${K}"
+          - TopicArn
+      Og${K}:
+        Value: !GetAtt [!Sub "Fe${K}", TopicArn]
+      Oh${K}:
+        Value: !GetAtt
+          - Fn::Sub: "Fe${K}"
+          - Nope
+      Oi${K}:
+        Value:
+          Fn::GetAtt: [!Sub "Fe${K}", TopicArn]
+  P:
+    Value: !GetAtt [FeA, TopicArn]
+  P2:
+    Value: !Join ["", [!GetAtt [!Sub "FeA", TopicArn]]]

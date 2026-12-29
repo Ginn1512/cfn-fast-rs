@@ -1,0 +1,47 @@
+# a condition no `AllowedValues` can make true, where the values are numbers or booleans
+Metadata:
+  cfn-lint: {config: {ignore_checks: [W2530, W2531]}}
+Parameters:
+  N: {Type: Number, AllowedValues: [1, 2]}
+  B: {Type: String, AllowedValues: [true, false]}
+Conditions:
+  N1: !Equals [!Ref N, "1"]
+  N9: !Equals [!Ref N, "9"]
+  BYes: !Equals [!Ref B, "yes"]
+Resources:
+  Never:
+    Type: AWS::Lambda::Function
+    Properties:
+      Handler: a.b
+      Code: {ZipFile: x}
+      Role: arn:aws:iam::123456789012:role/r
+      Runtime: !If [N9, python3.9, python3.12]
+      SnapStart: {ApplyOn: PublishedVersions}
+  NeverEither:
+    Type: AWS::Lambda::Function
+    Properties:
+      Handler: a.b
+      Code: {ZipFile: x}
+      Role: arn:aws:iam::123456789012:role/r
+      Runtime: !If [BYes, python3.9, python3.12]
+      SnapStart: {ApplyOn: PublishedVersions}
+  Sometimes:
+    Type: AWS::Lambda::Function
+    Properties:
+      Handler: a.b
+      Code: {ZipFile: x}
+      Role: arn:aws:iam::123456789012:role/r
+      Runtime: !If [N1, python3.9, python3.12]
+      SnapStart: {ApplyOn: PublishedVersions}
+  B1:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Condition: N1
+    Properties: {BucketName: aaa}
+  B2:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Condition: N1
+    Properties: {BucketName: aaa}

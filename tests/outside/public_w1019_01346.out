@@ -1,0 +1,2 @@
+public_w1019_01346.json:37:3:37:25:E3001:'Type' is a required property
+public_w1019_01346.json:44:10:44:19:W2010:Don't use 'NoEcho' parameter 'GitAdminPassword' in resource metadata

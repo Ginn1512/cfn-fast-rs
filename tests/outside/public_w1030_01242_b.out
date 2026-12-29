@@ -1,0 +1,3 @@
+public_w1030_01242_b.json:10:4:10:15:E3015:'cCreatePeeringProduction' is not one of []
+public_w1030_01242_b.json:12:4:12:16:E3003:'RouteTableId' is a required property
+public_w1030_01242_b.json:14:6:14:11:W1030:{'Ref': 'pProductionCIDR'} is not a 'ipv4-network-non-strict' when 'Ref' is resolved

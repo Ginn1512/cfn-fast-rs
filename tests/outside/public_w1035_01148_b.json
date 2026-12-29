@@ -1,0 +1,24 @@
+{
+ "Parameters": {
+  "WebServerSubnets": {
+   "Default": "",
+   "Type": "List<AWS::EC2::Subnet::Id>"
+  }
+ },
+ "Rules": {},
+ "Resources": {
+  "WordpressEFSMountTarget1": {
+   "Type": "AWS::EFS::MountTarget",
+   "Properties": {
+    "SubnetId": {
+     "Fn::Select": [
+      "0",
+      {
+       "Ref": "WebServerSubnets"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

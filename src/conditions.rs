@@ -129,12 +129,20 @@ fn wi(l: i32) -> usize {
     l.unsigned_abs() as usize * 2 + usize::from(l < 0)
 }
 
-/// DPLL with unit propagation over two watched literals and chronological backtracking (false first).
+/// DPLL with unit propagation over two watched literals, false first, that learns from a conflict: the clause its first
+/// unique implication point gives is kept, and the search goes back to the level that clause speaks of. Without it a
+/// contradiction among a few conditions was found again under every assignment of the unrelated ones (twice the time
+/// for each condition more: convox/rack, 109 conditions, never ended).
 fn dpll(n: usize, clauses: &[Vec<i32>], assume: &[i32]) -> bool {
+    const NONE: usize = usize::MAX;
     let mut cl: Vec<Vec<i32>> = clauses.to_vec();
     let mut val = vec![0i8; n + 1];
+    // the clause that forced a variable, and the decision level it was set at
+    let (mut why, mut level) = (vec![NONE; n + 1], vec![0usize; n + 1]);
     let mut watch: Vec<Vec<u32>> = vec![Vec::new(); 2 * n + 2];
     let mut trail: Vec<i32> = Vec::new();
+    // where each decision level starts in the trail
+    let mut starts: Vec<usize> = Vec::new();
     let mut units: Vec<i32> = assume.to_vec();
     units.push(1);
     for (i, c) in cl.iter().enumerate() {
@@ -155,28 +163,24 @@ fn dpll(n: usize, clauses: &[Vec<i32>], assume: &[i32]) -> bool {
             }
         }
     }
-    let base = trail.len();
     let mut qhead = 0;
-    let mut levels: Vec<(usize, i32, bool)> = Vec::new();
     let mut next = 1usize;
+    let mut seen = vec![false; n + 1];
     loop {
-        let mut conflict = false;
-        while qhead < trail.len() && !conflict {
+        let mut conflict = NONE;
+        while qhead < trail.len() && conflict == NONE {
             let f = -trail[qhead];
             qhead += 1;
-            let ws = std::mem::take(&mut watch[wi(f)]);
-            let mut keep: Vec<u32> = Vec::with_capacity(ws.len());
-            for (k, &ci) in ws.iter().enumerate() {
-                if conflict {
-                    keep.extend_from_slice(&ws[k..]);
-                    break;
-                }
+            let list = std::mem::take(&mut watch[wi(f)]);
+            let mut kept: Vec<u32> = Vec::with_capacity(list.len());
+            for (at, &ci) in list.iter().enumerate() {
                 let c = &mut cl[ci as usize];
                 if c[0] == f {
                     c.swap(0, 1);
                 }
-                if lv(&val, c[0]) == 1 {
-                    keep.push(ci);
+                let other = c[0];
+                if lv(&val, other) == 1 {
+                    kept.push(ci);
                     continue;
                 }
                 if let Some(j) = (2..c.len()).find(|&j| lv(&val, c[j]) != -1) {
@@ -184,46 +188,84 @@ fn dpll(n: usize, clauses: &[Vec<i32>], assume: &[i32]) -> bool {
                     watch[wi(c[1])].push(ci);
                     continue;
                 }
-                keep.push(ci);
-                match lv(&val, c[0]) {
-                    -1 => conflict = true,
-                    0 => {
-                        let u = c[0];
-                        val[u.unsigned_abs() as usize] = if u > 0 { 1 } else { -1 };
-                        trail.push(u);
-                    }
-                    _ => {}
-                }
-            }
-            watch[wi(f)] = keep;
-        }
-        if conflict {
-            loop {
-                let Some((pos, lit, flipped)) = levels.pop() else { return false };
-                while trail.len() > pos {
-                    let l = trail.pop().unwrap_or(1);
-                    val[l.unsigned_abs() as usize] = 0;
-                }
-                qhead = pos.max(base).min(trail.len());
-                if !flipped {
-                    levels.push((pos, -lit, true));
-                    val[lit.unsigned_abs() as usize] = if lit > 0 { -1 } else { 1 };
-                    trail.push(-lit);
-                    next = 1;
+                kept.push(ci);
+                if lv(&val, other) == -1 {
+                    conflict = ci as usize;
+                    kept.extend_from_slice(&list[at + 1..]);
                     break;
                 }
+                let v = other.unsigned_abs() as usize;
+                val[v] = if other > 0 { 1 } else { -1 };
+                (why[v], level[v]) = (ci as usize, starts.len());
+                trail.push(other);
             }
+            watch[wi(f)] = kept;
+        }
+        if conflict == NONE {
+            while next <= n && val[next] != 0 {
+                next += 1;
+            }
+            if next > n {
+                return true;
+            }
+            starts.push(trail.len());
+            val[next] = -1;
+            (why[next], level[next]) = (NONE, starts.len());
+            trail.push(-(next as i32));
             continue;
         }
-        while next <= n && val[next] != 0 {
-            next += 1;
+        if starts.is_empty() {
+            return false;
         }
-        if next > n {
-            return true;
+        // resolve the conflict backwards along the trail until one literal of this level is left
+        let mut learnt: Vec<i32> = vec![0];
+        let (mut open, mut at, mut from) = (0usize, trail.len(), conflict);
+        let point = loop {
+            for &l in &cl[from] {
+                let v = l.unsigned_abs() as usize;
+                if !seen[v] && level[v] > 0 && lv(&val, l) == -1 {
+                    seen[v] = true;
+                    if level[v] == starts.len() { open += 1 } else { learnt.push(l) }
+                }
+            }
+            let l = loop {
+                at -= 1;
+                if seen[trail[at].unsigned_abs() as usize] {
+                    break trail[at];
+                }
+            };
+            let v = l.unsigned_abs() as usize;
+            open -= 1;
+            if open == 0 {
+                break l;
+            }
+            seen[v] = false;
+            from = why[v];
+        };
+        learnt[0] = -point;
+        for l in &learnt {
+            seen[l.unsigned_abs() as usize] = false;
         }
-        levels.push((trail.len(), -(next as i32), false));
-        val[next] = -1;
-        trail.push(-(next as i32));
+        // back to the last level the other literals were set at (0 when there is none)
+        let back = (1..learnt.len()).max_by_key(|&i| level[learnt[i].unsigned_abs() as usize]);
+        if let Some(i) = back {
+            learnt.swap(1, i);
+        }
+        let to = back.map_or(0, |_| level[learnt[1].unsigned_abs() as usize]);
+        for l in trail.drain(starts[to]..) {
+            val[l.unsigned_abs() as usize] = 0;
+        }
+        starts.truncate(to);
+        (qhead, next) = (trail.len(), 1);
+        let v = point.unsigned_abs() as usize;
+        val[v] = if point > 0 { -1 } else { 1 };
+        (why[v], level[v]) = (if learnt.len() > 1 { cl.len() } else { NONE }, to);
+        trail.push(-point);
+        if learnt.len() > 1 {
+            watch[wi(learnt[0])].push(cl.len() as u32);
+            watch[wi(learnt[1])].push(cl.len() as u32);
+            cl.push(learnt);
+        }
     }
 }
 
@@ -561,11 +603,30 @@ fn texpr(t: &T, val: &[E], sym: &[i32]) -> E {
     }
 }
 
+/// Whether `Conditions._init_rules` may keep a rule, which the solver then holds true everywhere: a rule without
+/// assertions, or with a function other than the condition ones (`Fn::Contains`...) in one of them, raises and is dropped.
+pub fn rules_built(template: &Node) -> bool {
+    fn assertion(n: &Node) -> bool {
+        matches!(n.entries(), [(k, v)] if match k.as_str() {
+            Some("Fn::And" | "Fn::Or" | "Fn::Not") => v.is_seq() && v.items().iter().all(assertion),
+            Some("Fn::Equals") => v.is_seq(),
+            Some("Condition") => true,
+            _ => false,
+        })
+    }
+    let built = |r: &Node| {
+        let assertions = last(r, "Assertions").filter(|a| crate::graph::truthy(a));
+        last(r, "RuleCondition").filter(|c| crate::graph::truthy(c)).is_none_or(assertion)
+            && assertions.is_some_and(|a| a.items().iter().all(|x| last(x, "Assert").is_some_and(assertion)))
+    };
+    template.get("Rules").is_some_and(|r| r.is_map() && r.entries().iter().any(|(_, v)| v.is_map() && built(v)))
+}
+
 /// `Conditions.__init__` for a template; `None` where not ported (`Rules` with assertions, a condition name that is
 /// not a string).
 fn build_tpl(template: &Node, allowed: &[(String, Vec<String>)]) -> Option<Tpl> {
     let conds = template.get("Conditions").filter(|c| c.is_map());
-    if conds.is_some() && template.get("Rules").is_some_and(|r| r.is_map() && r.entries().iter().any(|(_, v)| v.is_map())) {
+    if conds.is_some() && rules_built(template) {
         return None;
     }
     let Some(conds) = conds else { return Some(Tpl { cnf: Cnf::new(), names: Vec::new(), pseudo: Vec::new() }) };
@@ -1095,6 +1156,42 @@ mod tests {
         assert!(c.sat(&[-a]));
         assert!(!c.sat(&[-a, -b]));
         assert!(!c.sat(&[a, b]));
+    }
+
+    /// Against every assignment, on small random formulas (a linear congruential generator, so the same each time).
+    #[test]
+    fn dpll_agrees_with_every_assignment() {
+        let mut x = 7u64;
+        let mut roll = |m: u64| { x = x.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407); (x >> 33) % m };
+        let mut seen = [0usize; 2];
+        for _ in 0..4000 {
+            let n = 3 + roll(7) as usize;
+            let clauses = n + roll(3 * n as u64) as usize;
+            let mut lit = || { let v = 2 + roll(n as u64 - 1) as i32; if roll(2) == 0 { v } else { -v } };
+            let mut c = Cnf { n: n as u32, ..Cnf::default() };
+            (0..clauses).for_each(|i| c.clause((0..2 + i % 2).map(|_| lit()).collect()));
+            let assume = [lit(), lit()];
+            let holds = |bits: u32, l: i32| (bits >> l.unsigned_abs() & 1 == 1) == (l > 0);
+            let want = !c.empty && (0..1u32 << (n + 1)).any(|b| holds(b, 1) && assume.iter().all(|&l| holds(b, l)) && c.clauses.iter().all(|c| c.iter().any(|&l| holds(b, l))));
+            assert_eq!(c.sat(&assume), want, "{:?} {assume:?}", c.clauses);
+            seen[usize::from(want)] += 1;
+        }
+        assert!(seen.iter().all(|n| *n > 400), "{seen:?}");
+    }
+
+    /// A contradiction the search meets last, under sixty free pairs before it.
+    #[test]
+    fn dpll_does_not_try_unrelated_variables() {
+        let mut c = Cnf::new();
+        for _ in 0..60 {
+            let (a, b) = (c.var(), c.var());
+            c.clause(vec![a, b]);
+        }
+        let (p, q, r) = (c.var(), c.var(), c.var());
+        for s in 0..8 {
+            c.clause([p, q, r].iter().enumerate().map(|(i, v)| if s >> i & 1 == 0 { *v } else { -v }).collect());
+        }
+        assert!(!c.sat(&[]));
     }
 
     #[test]

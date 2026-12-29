@@ -1,0 +1,20 @@
+# `AllowedValues: [true, false]` are the texts "true" and "false" (`equals_string`): Made exists whenever Demo is false
+Parameters:
+  Demo: {Type: String, AllowedValues: [true, false]}
+  Other: {Type: String, AllowedValues: [true, false, maybe]}
+Conditions:
+  IsDemo: !Equals [!Ref Demo, "true"]
+  NotDemo: !Equals [!Ref Demo, "false"]
+  IsOther: !Equals [!Ref Other, "true"]
+  NotOther: !Equals [!Ref Other, "false"]
+Resources:
+  Made: {Type: AWS::SNS::Topic, Condition: NotDemo}
+  Maybe: {Type: AWS::SNS::Topic, Condition: NotOther}
+  Good:
+    Type: AWS::SNS::Topic
+    Properties:
+      DisplayName: !If [IsDemo, x, !Ref Made]
+  Bad:
+    Type: AWS::SNS::Topic
+    Properties:
+      DisplayName: !If [IsOther, x, !Ref Maybe]

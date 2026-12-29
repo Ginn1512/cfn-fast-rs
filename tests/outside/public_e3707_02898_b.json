@@ -1,0 +1,25 @@
+{
+ "Resources": {
+  "Cluster": {
+   "Type": "AWS::RDS::DBCluster",
+   "Properties": {
+    "Engine": "aurora-mysql"
+   }
+  },
+  "CorrelatedClusterOrEncryptedStandalone": {
+   "Type": "AWS::RDS::DBInstance",
+   "Properties": {
+    "Engine": "mysql",
+    "DBClusterIdentifier": {
+     "Fn::If": [
+      "UseClusterCondition",
+      {
+       "Ref": "Cluster"
+      },
+      {}
+     ]
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,16 @@
+# `build_scenerios_on_region`: only the region and the partition decide a condition
+Parameters:
+  P:
+    Type: String
+Conditions:
+  Plain: !Equals [!Ref P, "true"]
+  GovCloud: !Equals [!Ref AWS::Partition, aws-us-gov]
+  China: !Equals [!Ref AWS::Partition, aws-cn]
+  Virginia: !Equals [!Ref AWS::Region, us-east-1]
+  NotVirginia: !Not [!Condition Virginia]
+Resources:
+  A: {Type: AWS::Cognito::UserPool, Condition: Plain}
+  B: {Type: AWS::Cognito::UserPool, Condition: GovCloud}
+  C: {Type: AWS::Cognito::UserPool, Condition: China}
+  D: {Type: AWS::Cognito::UserPool, Condition: Virginia}
+  E: {Type: AWS::Cognito::UserPool, Condition: NotVirginia}

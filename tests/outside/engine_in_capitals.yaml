@@ -1,0 +1,22 @@
+# cfn-lint lowers `Engine` in place in E3025, E3062, E3682 and E3691: on Linux after E3707 has read it, elsewhere before
+Resources:
+  Cluster:
+    Type: AWS::RDS::DBCluster
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      Engine: Aurora-MySQL
+  Same:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      DBClusterIdentifier: !Ref Cluster
+      Engine: Aurora-MySQL
+  Lower:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      DBClusterIdentifier: !Ref Cluster
+      Engine: aurora-mysql

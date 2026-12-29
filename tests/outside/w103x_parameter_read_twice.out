@@ -1,0 +1,22 @@
+w103x_parameter_read_twice.json:5:50:5:53:W1035:{'Fn::Select': [{'Ref': 'N'}, [{'Fn::Join': ['', [{'Ref': 'N'}, 'ip']]}, 'Zi', 'Zip']]} is not one of ['Image', 'Zip'] when 'Fn::Select' is resolved at 'Resources/F5/Properties/PackageType'
+w103x_parameter_read_twice.json:8:43:8:55:E3003:'Code' is a required property
+w103x_parameter_read_twice.json:8:43:8:55:E3003:'Role' is a required property
+w103x_parameter_read_twice.json:8:74:8:84:W1032:{'Fn::Join': ['', [{'Ref': 'A'}, {'Ref': 'A'}]]} is not one of ['Image', 'Zip'] when 'Fn::Join' is resolved
+w103x_parameter_read_twice.json:9:43:9:55:E3003:'Code' is a required property
+w103x_parameter_read_twice.json:9:43:9:55:E3003:'Role' is a required property
+w103x_parameter_read_twice.json:9:74:9:84:W1032:{'Fn::Join': ['', [{'Ref': 'A'}, {'Fn::Sub': '${A}'}]]} is not one of ['Image', 'Zip'] when 'Fn::Join' is resolved
+w103x_parameter_read_twice.json:10:43:10:55:E3003:'Code' is a required property
+w103x_parameter_read_twice.json:10:43:10:55:E3003:'Role' is a required property
+w103x_parameter_read_twice.json:10:74:10:84:W1032:{'Fn::Join': ['', [{'Fn::Sub': '${A}'}, {'Ref': 'A'}]]} is not one of ['Image', 'Zip'] when 'Fn::Join' is resolved
+w103x_parameter_read_twice.json:11:43:11:55:E3003:'Code' is a required property
+w103x_parameter_read_twice.json:11:43:11:55:E3003:'Role' is a required property
+w103x_parameter_read_twice.json:11:74:11:84:W1032:{'Fn::Join': ['', [{'Ref': 'A'}, {'Ref': 'C'}]]} is not one of ['Image', 'Zip'] when 'Fn::Join' is resolved
+w103x_parameter_read_twice.json:12:43:12:55:E3003:'Code' is a required property
+w103x_parameter_read_twice.json:12:43:12:55:E3003:'Role' is a required property
+w103x_parameter_read_twice.json:12:74:12:86:W1035:{'Fn::Select': [{'Ref': 'N'}, [{'Fn::Join': ['', [{'Ref': 'N'}, 'ip']]}, 'Zi', 'Zip']]} is not one of ['Image', 'Zip'] when 'Fn::Select' is resolved
+w103x_parameter_read_twice.json:13:43:13:55:E3003:'Code' is a required property
+w103x_parameter_read_twice.json:13:43:13:55:E3003:'Role' is a required property
+w103x_parameter_read_twice.json:13:74:13:86:W1035:{'Fn::Select': [{'Ref': 'N'}, ['Zip', {'Fn::Join': ['', [{'Ref': 'N'}, 'ip']]}]]} is not one of ['Image', 'Zip'] when 'Fn::Select' is resolved
+w103x_parameter_read_twice.json:14:43:14:55:E3003:'Code' is a required property
+w103x_parameter_read_twice.json:14:43:14:55:E3003:'Role' is a required property
+w103x_parameter_read_twice.json:14:74:14:84:W1032:{'Fn::Join': ['', [{'Ref': 'C'}, {'Fn::Select': [{'Ref': 'N'}, [{'Ref': 'C'}, 'x']]}]]} is not one of ['Image', 'Zip'] when 'Fn::Join' is resolved

@@ -1,0 +1,28 @@
+{
+ "Parameters": {
+  "NexusAdminPassword": {
+   "Type": "String",
+   "NoEcho": "true"
+  }
+ },
+ "Resources": {
+  "TalendServerInstance": {
+   "Metadata": {
+    "AWS::CloudFormation::Init": {
+     "Install": {
+      "commands": {
+       "05-create-nexus-user": {
+        "command": {
+         "Fn::Sub": [
+          "${baselineDir}/nexus/create-nexus-user.sh \"${NexusAdminUserid}\" \"${NexusAdminPassword}\" \"${NexusAdminEmail}\" ",
+          {}
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

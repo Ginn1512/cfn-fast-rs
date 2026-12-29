@@ -1,0 +1,41 @@
+# `get_object_without_conditions(properties, ["Runtime", "SnapStart"])`
+Parameters:
+  P:
+    Type: String
+Conditions:
+  Enabled: !Equals [!Ref P, "on"]
+  Never: !Equals [a, b]
+Resources:
+  Snap:
+    Type: AWS::Lambda::Function
+    Properties:
+      Handler: index.handler
+      Role: arn:aws:iam::123456789012:role/lambda
+      Code: {S3Bucket: bucket, S3Key: code.zip}
+      Runtime: python3.12
+      SnapStart: !If [Enabled, {ApplyOn: PublishedVersions}, !Ref AWS::NoValue]
+  Runtime:
+    Type: AWS::Lambda::Function
+    Properties:
+      Handler: index.handler
+      Role: arn:aws:iam::123456789012:role/lambda
+      Code: {S3Bucket: bucket, S3Key: code.zip}
+      Runtime: !If [Enabled, python3.9, java21]
+      SnapStart: {ApplyOn: PublishedVersions}
+  NoSnap:
+    Type: AWS::Lambda::Function
+    Properties:
+      Handler: index.handler
+      Role: arn:aws:iam::123456789012:role/lambda
+      Code: {S3Bucket: bucket, S3Key: code.zip}
+      Runtime: java21
+      SnapStart: !If [Enabled, {ApplyOn: PublishedVersions}, !Ref AWS::NoValue]
+  Skipped:
+    Type: AWS::Lambda::Function
+    Condition: Never
+    Properties:
+      Handler: index.handler
+      Role: arn:aws:iam::123456789012:role/lambda
+      Code: {S3Bucket: bucket, S3Key: code.zip}
+      Runtime: python3.9
+      SnapStart: {ApplyOn: PublishedVersions}

@@ -1,0 +1,5 @@
+public_e8001_00683.json:1:1:14:2:E1001:'Resources' is a required property
+public_e8001_00683.json:3:2:3:14:E8007:{'Condition': {}} is not of type 'object'
+public_e8001_00683.json:10:5:10:16:E8007:{} is not one of ['Condition']
+public_e8001_00683.json:10:5:10:16:E8007:{} is not of type 'string'
+public_e8001_00683.json:10:5:10:16:W8001:Condition Condition not used

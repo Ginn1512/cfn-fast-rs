@@ -1,0 +1,13 @@
+Metadata:
+  com.aws.cloudformation.Context:
+    arch: x
+    ref:
+      - s3://bucket/context.json
+      - {at: s3://bucket/more.json, has: names, scope: shared}
+      - 7
+      - {has: names}
+      - {at: 1}
+      - {at: x, other: y}
+Resources:
+  Topic:
+    Type: AWS::SNS::Topic

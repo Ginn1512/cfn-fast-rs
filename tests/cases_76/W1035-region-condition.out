@@ -1,0 +1,1 @@
+22:7:22:15:W1035:{'Fn::Select': ['0', ['', 'x']]} is not a 'AWS::SNS::Topic.Arn' with pattern '^arn:aws[a-zA-Z-]*:sns:[a-z0-9-]+:\\d{12}:.+$' when 'Fn::Select' is resolved

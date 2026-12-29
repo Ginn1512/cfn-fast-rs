@@ -1,0 +1,15 @@
+{
+ "Parameters": {
+  "NoEchoList": {
+   "Type": "CommaDelimitedList",
+   "NoEcho": true
+  }
+ },
+ "Outputs": {
+  "Fn::ForEach::UniqueLoopName": [
+   {
+    "Ref": "NoEchoList"
+   }
+  ]
+ }
+}

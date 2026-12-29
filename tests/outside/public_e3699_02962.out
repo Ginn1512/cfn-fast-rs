@@ -1,0 +1,6 @@
+public_e3699_02962.json:5:4:5:16:E3003:'Type' is a required property
+public_e3699_02962.json:5:4:5:16:E3003:'Name' is a required property
+public_e3699_02962.json:8:7:8:17:E1010:'RestApi1' is not one of ['Authorizer1', 'Method1']
+public_e3699_02962.json:16:4:16:16:E3003:'ResourceId' is a required property
+public_e3699_02962.json:16:4:16:16:E3003:'HttpMethod' is a required property
+public_e3699_02962.json:18:6:18:11:E1020:'RestApi1' is not one of ['Authorizer1', 'Method1', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']

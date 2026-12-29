@@ -73,6 +73,8 @@ fn schema(i: usize) -> &'static Json {
 }
 
 fn clear_path(e: &mut VError) {
+    // (json still shows where inside the policy)
+    e.json_tail = e.path.iter().map(crate::rules_schema::path_seg).collect();
     e.path.clear();
     e.context.iter_mut().for_each(clear_path);
 }
@@ -85,14 +87,15 @@ pub fn cfn_lint<'t>(keyword: &str, inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<
         return Vec::new();
     }
     let schema = schema(i);
-    let c = Ctx { add_cfn_lint_keyword: false, ..ctx.clone() };
+    let sids = if matches!(rule.id, "E3510" | "E3530") { crate::schema::SWAP_NAMED_SIDS } else { 0 };
+    let c = Ctx { add_cfn_lint_keyword: false, swaps: ctx.swaps | sids, ..ctx.clone() };
     let mut errs = match inst.as_str() {
         Some(text) => {
             // `json.loads`: anything that is not JSON is skipped
             if parse_json(text).is_err() {
                 return Vec::new();
             }
-            let Ok(Some(node)) = crate::load::load(text) else { return Vec::new() };
+            let Ok(Some(node)) = crate::load::load_root(text) else { return Vec::new() };
             let node: &'t crate::load::Node = Box::leak(Box::new(node));
             let c = Ctx { functions: Vec::new(), path: Vec::new(), ..c };
             let mut errs = Validator::new(schema, &crate::rules_schema::Registry).iter_errors(Inst::of(node), schema, &c);

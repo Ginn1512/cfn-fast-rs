@@ -1,0 +1,23 @@
+# values under YAML's own tags are read as `SafeConstructor` reads them
+Resources:
+  Number:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !!int 12
+  Text:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !!str 12
+  Word:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !!bool Yes
+  Function:
+    Type: AWS::Lambda::Function
+    Properties:
+      Role: arn:aws:iam::123456789012:role/x
+      Code: {ZipFile: x}
+      Handler: a.b
+      Runtime: python3.12
+      Timeout: !!int "0x1F"
+      MemorySize: !!float 5

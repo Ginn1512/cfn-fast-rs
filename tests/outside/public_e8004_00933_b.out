@@ -1,0 +1,4 @@
+public_e8004_00933_b.json:1:1:9:2:E1001:'Resources' is a required property
+public_e8004_00933_b.json:3:3:3:21:W8001:Condition ComplexCondition not used
+public_e8004_00933_b.json:4:4:4:13:E8004:True is not a valid Fn::And operand; operands must be a condition or a condition function
+public_e8004_00933_b.json:4:4:4:13:E8004:expected minimum item count: 2, found: 1

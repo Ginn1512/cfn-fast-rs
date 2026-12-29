@@ -8,7 +8,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 
 /// 1-indexed line and column, as cfn-lint reports them.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Pos {
     pub line: usize,
     pub col: usize,
@@ -259,7 +259,9 @@ impl Loader {
         self.count(counted && !matches!(ev.data, EventData::Alias { .. }), 1);
         let (mut node, anchor, tag) = match ev.data {
             EventData::Scalar { anchor, tag, value, style, .. } => {
-                let plain = matches!(style, ScalarStyle::Plain) && tag.is_none();
+                let read = tag.as_deref().and_then(|t| typed(t, &value)).and_then(Result::ok);
+                let plain = read.is_some() || matches!(style, ScalarStyle::Plain) && tag.is_none();
+                let value = read.unwrap_or(value);
                 (Node { kind: Kind::Scalar { value, plain }, start, end }, anchor, tag)
             }
             EventData::SequenceStart { anchor, tag, .. } => {
@@ -575,10 +577,72 @@ fn undefined_tag(events: &[crate::libyaml::Event]) -> Option<(usize, String)> {
             Some(t) => SAFE.contains(&t),
             None => tag.starts_with('!'),
         };
+        if let EventData::Scalar { tag: Some(tag), value, .. } = &e.data
+            && let Some(Err(m)) = typed(tag, value)
+        {
+            return Some((i, format!("Template could not be parsed: {m}")));
+        }
         (!known).then(|| {
             let at = pos(&e.start_mark);
             (i, format!("Template could not be parsed: could not determine a constructor for the tag {}\n  in \"<unicode string>\", line {}, column {}", py_repr(tag), at.line, at.col))
         })
+    })
+}
+
+/// A value written under `!!int`, `!!float`, `!!bool`, `!!null` or `!!timestamp`, as `SafeConstructor` reads it: the plain
+/// text that stands for the same value, or `str()` of what it raises. `None` for the other tags.
+fn typed(tag: &str, value: &str) -> Option<Result<String, String>> {
+    // `int(text, base)`: spaces around and a second sign are fine
+    let int = |s: &str, base: u32| {
+        let t = s.trim();
+        let digits = t.strip_prefix(['+', '-']).unwrap_or(t);
+        let ok = !digits.is_empty() && digits.chars().all(|c| c.is_digit(base));
+        let n = ok.then(|| i128::from_str_radix(digits, base).ok()).flatten().map(|n| if t.starts_with('-') { -n } else { n });
+        n.ok_or_else(|| format!("invalid literal for int() with base {base}: {}", py_repr(s)))
+    };
+    let float = |s: &str| crate::schema::py_float_parse(s).ok_or_else(|| format!("could not convert string to float: {}", py_repr(s)));
+    let v = value.replace('_', "");
+    let negative = v.starts_with('-');
+    let body = v.strip_prefix(['+', '-']).unwrap_or(&v);
+    let empty = || Err("string index out of range".to_string());
+    Some(match tag.strip_prefix("tag:yaml.org,2002:")? {
+        "int" if body.is_empty() => empty(),
+        "int" => {
+            let n = match body.get(..2) {
+                _ if body == "0" => Ok(0),
+                Some("0b") => int(&body[2..], 2),
+                Some("0x") => int(&body[2..], 16),
+                _ if body.starts_with('0') => int(body, 8),
+                _ if body.contains(':') => body.split(':').try_fold(0i128, |n, part| Ok(n.saturating_mul(60).saturating_add(int(part, 10)?))),
+                _ => int(body, 10),
+            };
+            n.map(|n| if negative { -n } else { n }.to_string())
+        }
+        "float" if v.is_empty() => empty(),
+        "float" => {
+            let body = body.to_lowercase();
+            let x = match body.as_str() {
+                ".inf" => Ok(f64::INFINITY),
+                ".nan" => Ok(f64::NAN),
+                _ if body.contains(':') => body.split(':').try_fold(0.0, |x, part| Ok(x * 60.0 + float(part)?)),
+                _ => float(&body),
+            };
+            x.map(|x| if negative { -x } else { x }).map(|x| match crate::schema::py_float(x) {
+                s if s.ends_with("inf") || s == "nan" => s.replace("inf", ".inf").replace("nan", ".nan"),
+                s if s.contains('.') => s,
+                s => s.replacen('e', ".0e", 1),
+            })
+        }
+        "bool" => match value.to_lowercase().as_str() {
+            "yes" | "true" | "on" => Ok("true".into()),
+            "no" | "false" | "off" => Ok("false".into()),
+            other => Err(py_repr(other)),
+        },
+        "null" => Ok("null".into()),
+        "timestamp" if matches!(crate::schema::scalar(value, true), crate::schema::Py::Date(..) | crate::schema::Py::DateTime(_)) => Ok(value.to_string()),
+        "timestamp" if timestamp_error(value).is_none() => Err("'NoneType' object has no attribute 'groupdict'".into()),
+        "timestamp" => Err(timestamp_error(value).unwrap_or_default()),
+        _ => return None,
     })
 }
 

@@ -1,0 +1,3 @@
+public_w1032_tay_join_rong.json:13:6:13:16:W1032:{'Fn::Join': ['', [{'Ref': 'P'}, '']]} is not a 'AWS::Logs::LogGroup.Name' with pattern '^[\\.\\-_\\/#A-Za-z0-9]{1,512}\\Z' when 'Fn::Join' is resolved
+public_w1032_tay_join_rong.json:13:6:13:16:W1032:{'Fn::Join': ['', [{'Ref': 'P'}, '']]} is shorter than 1 when 'Fn::Join' is resolved
+public_w1032_tay_join_rong.json:13:6:13:16:W1032:{'Fn::Join': ['', [{'Ref': 'P'}, '']]} does not match '^[\\.\\-_/#A-Za-z0-9]+$' when 'Fn::Join' is resolved

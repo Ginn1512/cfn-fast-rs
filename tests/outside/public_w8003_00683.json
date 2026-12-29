@@ -1,0 +1,21 @@
+{
+ "Transform": "AWS::LanguageExtensions",
+ "Conditions": {
+  "Fn::ForEach::Instances": [
+   "VariableName",
+   [
+    1.1
+   ],
+   {
+    "Condition": {
+     "Fn::Equals": [
+      "1",
+      {
+       "Ref": "VariableName"
+      }
+     ]
+    }
+   }
+  ]
+ }
+}
