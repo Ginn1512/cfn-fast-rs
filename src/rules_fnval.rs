@@ -477,11 +477,13 @@ fn resolved<'t>(v: &Validator, s: &Json, k: &str, inst: Inst<'t>, ctx: &Ctx<'t>,
             let Some(vars) = string.and_then(Node::as_str).and_then(crate::resolve::sub_parameters) else { return base };
             names.extend(vars);
         }
-        // a condition on `AWS::Region` that cannot hold in a region checked drops every value
+        // a condition on the region (or what follows from it) that cannot hold in a region checked drops every value
         let region_off = c.is_some_and(|c| {
-            crate::rules_resources::condition_refs(c).is_none_or(|refs| refs.iter().any(|r| r == "AWS::Region")) && !crate::rules_bulk::regions().iter().any(|r| crate::rules_resources::region_pin(c, true, r) == Some(true))
+            crate::rules_resources::condition_refs(c).is_none_or(|refs| refs.iter().any(|r| matches!(r.as_str(), "AWS::Region" | "AWS::Partition" | "AWS::URLSuffix" | "AWS::StackId" | "AWS::NotificationARNs"))) && !crate::rules_bulk::regions().iter().any(|r| crate::rules_resources::region_pin(c, true, r) == Some(true))
         });
-        if region_off || c.is_none() || crate::resolve::conditional("", c) || names.iter().any(|n| crate::resolve::conditional(n, c)) {
+        // with several regions, one the condition excludes drops only its own values: not ported
+        let mixed = crate::resolve::reads_region(inst.node) && c.is_none_or(|c| crate::rules_resources::condition_refs(c).is_none_or(|refs| refs.iter().any(|r| r.starts_with("AWS::"))));
+        if mixed || region_off || c.is_none() || crate::resolve::conditional("", c) || names.iter().any(|n| crate::resolve::conditional(n, c)) {
             return base;
         }
     }
@@ -716,7 +718,7 @@ struct W8003<'a> {
 impl W8003<'_> {
     /// A condition value; `at` is where an error on the value itself is reported.
     /// `path` is where cfn-lint's validator stands on `n` (json's `Path`).
-    fn walk(&mut self, n: &Node, at: (Pos, Pos), depth: u8, rules: bool, path: &mut Vec<crate::rules::PathSeg>) {
+    fn walk(&mut self, n: &Node, at: (Pos, Pos), depth: u8, path: &mut Vec<crate::rules::PathSeg>) {
         let Some((name, value)) = is_function(&Inst::of(n)) else { return };
         if n.entries().len() != 1 || depth > 64 {
             return;
@@ -726,8 +728,6 @@ impl W8003<'_> {
                 let (a, b) = (&value.items()[0], &value.items()[1]);
                 if clean_item(self.template, a) && clean_item(self.template, b)
                     && let Some(message) = useful_message(a, b)
-                    // `Rules` are not sorted: only the order-free message there
-                    && (!rules || message.ends_with("True or False"))
                     // cfn-lint drops a match equal to one it has (conditions that Fn::ForEach copies share a place)
                     && !self.out.iter().any(|f| f.rule == self.rule && f.start == at.0 && f.end == at.1 && f.message == message)
                 {
@@ -737,14 +737,14 @@ impl W8003<'_> {
             "Fn::And" | "Fn::Or" | "Fn::Not" if value.is_seq() => {
                 for (i, item) in value.items().iter().enumerate() {
                     path.extend([name.into(), crate::rules::PathSeg::Num(i.to_string())]);
-                    self.walk(item, (item.start, item.end), depth + 1, rules, path);
+                    self.walk(item, (item.start, item.end), depth + 1, path);
                     path.truncate(path.len() - 2);
                 }
             }
-            "Condition" if !rules => {
+            "Condition" if path.first() != Some(&"Rules".into()) => {
                 let (key, before) = (&n.entries()[0].0, std::mem::replace(&mut self.rule, "E8007"));
                 path.push(name.into());
-                self.walk(value, (key.start, key.end), depth + 1, rules, path);
+                self.walk(value, (key.start, key.end), depth + 1, path);
                 path.pop();
                 self.rule = before;
             }
@@ -1110,12 +1110,12 @@ pub fn run(t: &Node, out: &mut Vec<Finding>) {
         // the type error of the section and stops there
         let function = crate::rules_fn::condition_function(c).map(|(name, _)| name);
         if function.is_some_and(|f| f != "Fn::Equals") {
-            w.walk(c, (c.start, c.end), 0, false, &mut vec!["Conditions".into()]);
+            w.walk(c, (c.start, c.end), 0, &mut vec!["Conditions".into()]);
         }
         for i in order.into_iter().filter(|_| function.is_none()) {
             let (k, v) = entries[i];
             if matches!(py(k), Py::Str(_)) {
-                w.walk(v, (k.start, k.end), 0, false, &mut vec!["Conditions".into(), crate::rules::seg_key(k)]);
+                w.walk(v, (k.start, k.end), 0, &mut vec!["Conditions".into(), crate::rules::seg_key(k)]);
             }
         }
     }
@@ -1126,13 +1126,13 @@ pub fn run(t: &Node, out: &mut Vec<Finding>) {
             continue;
         }
         if let Some((s, e, v)) = key(rule, "RuleCondition") {
-            w.walk(&v, (s, e), 0, true, &mut vec!["Rules".into(), crate::rules::seg_key(name), "RuleCondition".into()]);
+            w.walk(&v, (s, e), 0, &mut vec!["Rules".into(), crate::rules::seg_key(name), "RuleCondition".into()]);
         }
         let asserts = key(rule, "Assertions").map(|(_, _, v)| v).filter(Node::is_seq);
         for (i, a) in asserts.as_ref().map(Node::items).unwrap_or_default().iter().enumerate() {
             if let Some((s, e, v)) = a.is_map().then(|| key(a, "Assert")).flatten() {
                 let path = vec!["Rules".into(), crate::rules::seg_key(name), "Assertions".into(), crate::rules::PathSeg::Num(i.to_string()), "Assert".into()];
-                w.walk(&v, (s, e), 0, true, &mut path.clone());
+                w.walk(&v, (s, e), 0, &mut path.clone());
             }
         }
     }
@@ -1497,6 +1497,16 @@ mod yaml_dyn_tests {
         ]);
         let bad = crate::load::load("Resources:\n  T:\n    Type: AWS::SNS::Topic\n    Properties:\n      <<: abc\n").err().unwrap();
         assert_eq!(bad[0].message, "Template could not be parsed: while constructing a mapping\n  in \"<unicode string>\", line 5, column 7\nexpected a mapping or list of mappings for merging, but found scalar\n  in \"<unicode string>\", line 5, column 11");
+    }
+
+    /// cfn-lint sorts the items of `Fn::Equals` before it reports: the literal, written second, is at index 0.
+    #[test]
+    fn raw_pseudo_parameter_path_follows_the_sort() {
+        let y = "Parameters: {P: {Type: String}}\nConditions:\n  C: {Fn::Not: [{Fn::Equals: [{Ref: P}, 'AWS::StackName']}]}\nResources: {T: {Type: AWS::SNS::Topic, Condition: C}}\n";
+        let t = crate::load::load(y).ok().flatten().unwrap();
+        let paths: Vec<String> = crate::rules::run(&t).iter().filter(|f| f.rule == "W1054").map(|f| format!("{:?}", f.path)).collect();
+        assert_eq!(paths.len(), 1);
+        assert!(paths[0].ends_with(r#"Key("Fn::Equals"), Num("0")])"#), "{}", paths[0]);
     }
 
     #[test]

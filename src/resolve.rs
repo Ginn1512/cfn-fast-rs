@@ -317,7 +317,7 @@ fn seq(items: Vec<Node>) -> Node {
     Node { kind: Kind::Seq(items), start: Pos::default(), end: Pos::default() }
 }
 
-/// `Validator.resolve_value(instance)` with one region (each function value is yielded once, `_RESOLVE_MAX_YIELDS`
+/// `Validator.resolve_value(instance)` (each function value is yielded once, `_RESOLVE_MAX_YIELDS`
 /// not reached); `None` when part of it is not ported (or would make cfn-lint raise).
 pub fn value(n: &Node) -> Option<Vec<Value>> {
     let regions = TEMPLATE.with(|c| c.borrow().as_ref().filter(|t| !t.unsupported).and_then(|t| t.regions.as_ref().map(Vec::len)));
@@ -325,8 +325,75 @@ pub fn value(n: &Node) -> Option<Vec<Value>> {
     match regions {
         Some(1) => resolve(n, 0).filter(|v| v.len() <= 512),
         Some(r) if r > 1 && region_free(n) => resolve(n, 0).filter(|v| v.len() * r <= 512),
+        Some(r) if r > 1 => regional(n, r),
         _ => None,
     }
+}
+
+/// `resolve_value` of a value that reads the region being checked, with several (`count`) of them. The first function
+/// resolved settles the region for the rest of an expression, so it is resolved once per region; the variables of an
+/// `Fn::Sub` are each resolved from the start (`_sub_parameter_expansion`), so there every pair of regions is tried.
+/// `None` for the mixes of the two that are not ported.
+fn regional(n: &Node, count: usize) -> Option<Vec<Value>> {
+    if let Some(("Fn::Sub", arg)) = is_function(&Inst::of(n)) {
+        let map = arg.items().get(1).filter(|m| m.is_map());
+        let one = |v: &Node| { let mut k = (0, false); region_reads(v, &mut k); k.0 <= 1 && !k.1 };
+        if !map.is_none_or(|m| m.entries().iter().all(|(_, v)| one(v))) {
+            return None;
+        }
+        // what cfn-lint yields before it stops at 512: a value that does not read the region comes once per region
+        let string = if arg.is_seq() { arg.items().first() } else { Some(arg) };
+        let mut names = string.and_then(Node::as_str).and_then(sub_parameters)?;
+        names.sort();
+        names.dedup();
+        let given = |k: &String| map.and_then(|m| m.get(k));
+        let settled = names.iter().any(|k| given(k).is_none() && k == "AWS::Region");
+        let free = names.iter().filter(|k| given(k).is_none() && !k.starts_with("AWS::")).count()
+            + map.map_or(0, |m| m.entries().iter().filter(|(_, v)| { let mut k = (0, false); region_reads(v, &mut k); k.0 == 0 && is_function(&Inst::of(v)).is_some() }).count())
+            + names.iter().filter(|k| given(k).is_none() && matches!(k.as_str(), "AWS::AccountId" | "AWS::StackName")).count()
+            + usize::from(!settled);
+        return resolve(n, 0).filter(|v| count.checked_pow(free as u32).and_then(|c| c.checked_mul(v.len().max(1))).is_some_and(|c| c <= 512));
+    }
+    let mut reads = (0, false);
+    region_reads(n, &mut reads);
+    if reads.0 > 1 && reads.1 {
+        return None;
+    }
+    let regions = TEMPLATE.with(|c| c.borrow().as_ref()?.regions.clone())?;
+    let set = |r: Vec<String>| TEMPLATE.with(|c| if let Some(t) = c.borrow_mut().as_mut() { t.regions = Some(r) });
+    let values: Vec<Option<Vec<Value>>> = regions.iter().map(|r| { set(vec![r.clone()]); resolve(n, 0) }).collect();
+    set(regions);
+    let values: Vec<Value> = values.into_iter().collect::<Option<Vec<_>>>()?.into_iter().flatten().collect();
+    (values.len() * count <= 512).then_some(values)
+}
+
+/// How many places in `n` read the region, and whether one of them leaves it open for what follows (the variables of an
+/// `Fn::Sub`, `Fn::GetAZs: ""`).
+fn region_reads(n: &Node, found: &mut (usize, bool)) {
+    let regional = |s: &str| matches!(s, "AWS::Region" | "AWS::Partition" | "AWS::URLSuffix" | "AWS::StackId" | "AWS::NotificationARNs");
+    match is_function(&Inst::of(n)) {
+        Some(("Ref", a)) => found.0 += usize::from(a.as_str().is_some_and(regional)),
+        Some(("Fn::GetAZs", a)) if a.as_str() == Some("") => *found = (found.0 + 1, true),
+        Some(("Fn::Sub", a)) => {
+            let s = if a.is_seq() { a.items().first() } else { Some(a) };
+            let k = s.and_then(Node::as_str).and_then(sub_parameters).map_or(2, |v| v.iter().filter(|v| regional(v)).count());
+            *found = (found.0 + k, found.1 || k > 0);
+            let before = found.0;
+            a.items().iter().skip(1).for_each(|m| m.entries().iter().for_each(|(_, v)| region_reads(v, found)));
+            found.1 |= found.0 > before;
+        }
+        _ => {
+            n.entries().iter().for_each(|(_, v)| region_reads(v, found));
+            n.items().iter().for_each(|v| region_reads(v, found));
+        }
+    }
+}
+
+/// Whether a resolved value of `n` can differ from one region checked to another.
+pub fn reads_region(n: &Node) -> bool {
+    let mut found = (0, false);
+    region_reads(n, &mut found);
+    found.0 > 0 && TEMPLATE.with(|c| c.borrow().as_ref().is_none_or(|t| t.regions.as_ref().is_none_or(|r| r.len() > 1)))
 }
 
 /// Whether `n` resolves the same in every region: only `Fn::Sub` and `Ref` to template parameters.

@@ -36,7 +36,20 @@ fn size(file: Option<&str>, out: &mut Vec<Finding>) {
     out.push(Finding { path: Some(vec![PathSeg::Key("Template".into())]), parent: None, rule, message, start: at, end: crate::load::Pos { line: 1, col: 2 } });
 }
 
-/// A condition or a removed value inside: cfn-lint splits the object into scenarios (not ported, so left silent).
+/// `get_object_without_conditions(properties, ["Runtime", "SnapStart"])`: the two properties in each scenario of the
+/// conditions they use (src/rules_e3019.rs), or as they are written; `None` where those are not followed.
+pub fn snap_scenarios(props: &Node) -> Option<Vec<Node>> {
+    let pairs: Vec<(Node, Node)> = ["Runtime", "SnapStart"].iter().filter_map(|k| props.entry(k).cloned()).collect();
+    let both = Node { kind: crate::load::Kind::Map(pairs), start: props.start, end: props.end };
+    if conditional(&both) { crate::rules_e3019::objects_of(&crate::resolve::conditions_root()?, &both) } else { Some(vec![both]) }
+}
+
+/// A resource whose own condition can never be true: its properties are not checked (`Unsatisfiable`).
+pub fn never(resource: &Node) -> bool {
+    resource.get("Condition").and_then(Node::as_str).is_some_and(|c| crate::rules_resources::satisfiable(&[(c.to_string(), true)]) == Some(false))
+}
+
+/// A condition or a removed value inside: cfn-lint splits the object into scenarios.
 fn conditional(n: &Node) -> bool {
     n.entries().iter().any(|(k, v)| matches!(k.as_str(), Some("Fn::If")) || (k.as_str() == Some("Ref") && v.as_str() == Some("AWS::NoValue")) || conditional(v))
         || n.items().iter().any(conditional)
@@ -92,20 +105,26 @@ fn e2530(template: &Node, t: &Node, out: &mut Vec<Finding>) {
         if props.entries().iter().any(|(k, _)| k.as_str().is_none_or(|k| k.starts_with("Fn::"))) {
             continue;
         }
-        let runtime = props.get("Runtime");
-        let Some(snap) = props.get("SnapStart") else { continue };
-        if runtime.is_some_and(conditional) || conditional(snap) || !snap.is_map() || snap.entries().is_empty() {
+        let Some((snap_key, snap)) = props.entry("SnapStart").filter(|_| !never(res)) else { continue };
+        // an error of a value under `Fn::If` has no place of its own: it lands on the `SnapStart` key
+        let key = snap.entry("ApplyOn").map_or(snap_key, |(k, _)| k);
+        let on = |o: &Node| o.get("SnapStart").is_some_and(|s| s.is_map() && s.get("ApplyOn").and_then(Node::as_str) == Some("PublishedVersions"));
+        let scenarios: Vec<Node> = snap_scenarios(props).unwrap_or_default().into_iter().filter(on).collect();
+        if scenarios.is_empty() {
             continue;
         }
-        let Some((key, _)) = snap.entry("ApplyOn").filter(|(_, v)| v.as_str() == Some("PublishedVersions")) else { continue };
         let path = vec![PathSeg::Key("Resources".into()), PathSeg::Key(id.into()), PathSeg::Key("Properties".into()), PathSeg::Key("SnapStart".into()), PathSeg::Key("ApplyOn".into())];
         let push = |message: String, out: &mut Vec<Finding>| out.push(Finding { path: Some(path.clone()), parent: None, rule: "E2530", message, start: key.start, end: key.end });
         let missing: Vec<String> = regions.iter().filter(|r| !SNAP_REGIONS.contains(&r.as_str())).map(|r| crate::load::py_repr(r)).collect();
         if !missing.is_empty() {
             push(format!("'SnapStart' enabled functions are not supported in [{}]", missing.join(", ")), out);
         }
-        if let Some(r) = runtime.and_then(Node::as_str).filter(|r| !runtime_valid(r)) {
-            push(format!("{} is not supported for 'SnapStart' enabled functions", crate::load::py_repr(r)), out);
+        let mut said: Vec<&str> = Vec::new();
+        for r in scenarios.iter().filter_map(|o| o.get("Runtime").and_then(Node::as_str)).filter(|r| !runtime_valid(r)) {
+            if !said.contains(&r) {
+                push(format!("{} is not supported for 'SnapStart' enabled functions", crate::load::py_repr(r)), out);
+                said.push(r);
+            }
         }
     }
 }

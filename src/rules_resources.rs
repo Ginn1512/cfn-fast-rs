@@ -560,16 +560,17 @@ fn str_of(n: &Node) -> Option<String> {
 fn e3006<'t>(inst: Inst<'t>) -> Vec<VError<'t>> {
     let Some(entry) = get(inst.node, "Type") else { return Vec::new() };
     let Some(t) = str_of(&entry.1) else { return Vec::new() };
-    // `build_scenerios_on_region`: [True, False] for a name that is no condition (reported, rut 15-E3006); a condition
-    // on `AWS::Region` alone is decided for us-east-1 (`region_pin`); anything else is left silent
+    // `build_scenerios_on_region`: [True, False] for a name that is no condition (reported, rut 15-E3006) and for a
+    // condition that reads neither `AWS::Region` nor `AWS::Partition`; one on those alone is decided for the region
+    // (`region_pin`); anything else is left silent
     let cond = get(inst.node, "Condition").and_then(|(_, c)| str_of(c)).filter(|c| conditions().is_none_or(|k| k.contains(c)));
-    let cond = cond.filter(|_| facts().region_conditions);
+    let cond = cond.filter(|c| facts().region_conditions && condition_refs(c).is_none_or(|refs| refs.iter().any(|r| r == "AWS::Region" || r == "AWS::Partition")));
     if t.starts_with("Custom::") || t.ends_with("::MODULE") {
         return Vec::new();
     }
     let mut out = Vec::new();
     for region in facts().regions.unwrap_or_default() {
-        if let Some(c) = &cond && (region != "us-east-1" || region_pin(c, true, &region) != Some(true)) {
+        if let Some(c) = &cond && region_pin(c, true, &region) != Some(true) {
             continue;
         }
         if !crate::providers::has_type_now(&region, &t) {

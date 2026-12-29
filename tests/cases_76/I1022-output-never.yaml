@@ -1,0 +1,14 @@
+# an output whose condition can never be true is not checked
+Conditions:
+  Never: !Equals ["1", "0"]
+  Maybe: !Equals [!Ref AWS::Region, us-east-1]
+Resources:
+  Topic:
+    Type: AWS::SNS::Topic
+Outputs:
+  A:
+    Condition: Never
+    Value: !Join ["", [a, !Ref Topic]]
+  B:
+    Condition: Maybe
+    Value: !Join ["", [b, !Ref Topic]]

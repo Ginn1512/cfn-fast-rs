@@ -1,0 +1,10 @@
+# `Rules` are not sorted: the items of the message stay as they are written
+Rules:
+  A:
+    RuleCondition: !Equals [b, a]
+    Assertions:
+      - Assert: !Equals [a, a]
+      - Assert: !Not [!Equals [z, 1]]
+Resources:
+  Topic:
+    Type: AWS::SNS::Topic

@@ -1,0 +1,4 @@
+4:5:4:8:W4012:Template: 'ref.2' does not match expected shape. 7 is not valid under any of the given schemas. Fix the field to match the expected shape: array of ref entries (each a URI string or {at, has?, scope?} object).
+8:9:8:21:W4012:Template: 'ref.3' does not match expected shape. {'has': 'names'} is not valid under any of the given schemas. Fix the field to match the expected shape: array of ref entries (each a URI string or {at, has?, scope?} object).
+9:9:9:16:W4012:Template: 'ref.4' does not match expected shape. {'at': 1} is not valid under any of the given schemas. Fix the field to match the expected shape: array of ref entries (each a URI string or {at, has?, scope?} object).
+10:9:10:26:W4012:Template: 'ref.5' does not match expected shape. {'at': 'x', 'other': 'y'} is not valid under any of the given schemas. Fix the field to match the expected shape: array of ref entries (each a URI string or {at, has?, scope?} object).

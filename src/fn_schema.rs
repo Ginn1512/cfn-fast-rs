@@ -519,8 +519,10 @@ pub fn prepare(template: &Node) {
 }
 
 /// The parameters `Parameter.no_echo` is set for: `NoEcho in ["true", "True", "TRUE", True]` (1 equals `True` in Python).
+/// `Parameter.__post_init__` returns before it reads `NoEcho` of a type that starts with `AWS::SSM::Parameter::`.
 fn no_echo_names(parameters: Option<&Node>) -> Vec<String> {
-    let on = |p: &Node| p.is_map() && p.get("NoEcho").map(py).is_some_and(|x| matches!(&x, Py::Str(s) if matches!(&**s, "true" | "True" | "TRUE")) || equal(&x, &Py::Int(1)) || matches!(x, Py::Bool(true)));
+    let ssm = |p: &Node| p.get("Type").and_then(str_of).is_some_and(|t| t.starts_with("AWS::SSM::Parameter::"));
+    let on = |p: &Node| p.is_map() && !ssm(p) && p.get("NoEcho").map(py).is_some_and(|x| matches!(&x, Py::Str(s) if matches!(&**s, "true" | "True" | "TRUE")) || equal(&x, &Py::Int(1)) || matches!(x, Py::Bool(true)));
     parameters.map(Node::entries).unwrap_or_default().iter().filter(|(_, p)| on(p)).filter_map(|(k, _)| str_of(k)).collect()
 }
 
