@@ -1,0 +1,1 @@
+{"Conditions": {"C1": {"Fn::Equals": [{"Fn::Sub": ["${Condition}-${Y}", {"Condition": {"Fn::Join": ["", ["a", "b"]]}, "Y": "z"}]}, "x"]}}, "Resources": {"T": {"Type": "AWS::SNS::Topic", "Condition": "C1"}}}

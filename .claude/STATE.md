@@ -33,6 +33,10 @@ Cập nhật: 29/12/2026
   không có `Properties`, điều kiện tự phủ định, `True == 1`, đếm tài nguyên sau SAM transform (I3010, E3010). Bộ người soát
   19.837 mẫu: thừa 83 còn 4, sót 11.106 còn 10.990. Còn: E8007 trong `Rules` (`{"Condition": "Nope"}` ở `Assert`), 4 dòng thừa cũ
   (E1041 1, E1020 ['x'] trong Ref lồng Ref 2, W1032 1; đều có từ 0.2.4), W1030 tới W1036.
+  Người soát độc lập đọc mã, thấy một dòng thừa mới mà cả ba thước không bắt được (biến của `Fn::Sub` tên `Condition` in E8007); mẫu ngẫu nhiên
+  nhắm đúng chỗ vừa đổi bắt thêm một (`Fn::If` có `AWS::NoValue` dưới `Ref` trong `Conditions`, nay để im). Sửa xong: 2.940 mẫu, hai hạt, thừa 0
+  ở chế độ mặc định. Còn, có từ trước và rất hiếm: `Conditions` chỉ có một điều kiện tên `Condition` (cfn-lint in E8007, ta in I1022); sót I2530 khi
+  `AutoPublishAlias` nằm ở `Globals`. Máy sinh: kho TQHT, nha-dat/ban-thu/soat-thua/sinh-025.py.
 
 ## Chờ anh (Claude ghi kèm chữ sẵn cho từng ô)
 - [ ] 1. PyPI (một lần): tạo tài khoản pypi.org nếu chưa có, bật xác thực hai bước, rồi vào

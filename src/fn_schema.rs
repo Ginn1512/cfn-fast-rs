@@ -1136,6 +1136,10 @@ pub fn holds_function(inst: Inst) -> bool {
     inst.node.entries().first().is_some_and(|e| crate::schema::is_function(&Inst::of(&e.1)).is_some())
 }
 
+fn has_novalue(n: &Node) -> bool {
+    crate::schema::is_novalue(n) || n.items().iter().any(has_novalue) || n.entries().iter().any(|e| has_novalue(&e.1))
+}
+
 /// `Ref.ref` → `BaseFn.validate` on a value that is itself a function: `FunctionFilter` runs that function on the
 /// root of `ref.json` (no `type`, so no output-type check) before its `cfnContext` could narrow the functions, and
 /// `Ref.fix_errors` names every error `ref` (E1020). Only the functions whose own check is ported are followed, and
@@ -1174,6 +1178,10 @@ pub fn ref_fn<'t>(hooks: &dyn Hooks, inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VErro
         let Some(t) = t else { return Vec::new() };
         // in `Conditions` no `Fn::If` is allowed and the context knows no condition to split on: a plain object
         let split = name == "Fn::If" && !ctx.path.first().is_some_and(|p| p.is("Conditions"));
+        // shortcut: cfn-lint prints that object without its `AWS::NoValue` parts; silent until the text is rebuilt so
+        if name == "Fn::If" && !split && has_novalue(&entry.1) {
+            return Vec::new();
+        }
         let mut out = if split { ref_if(&t, entry, ctx) } else { ref_value(&t, entry, &entry.1) }.unwrap_or_default();
         // `BaseFn.validate` runs the function itself first: its rule asks for the transform (E1030, E1031 keep their id)
         // (inside another function's arguments it is a plain object: its rule never runs)

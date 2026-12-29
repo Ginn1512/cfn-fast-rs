@@ -347,7 +347,9 @@ pub fn fn_value<'t>(v: &Validator, s: &Json, k: &str, inst: Inst<'t>, ctx: &Ctx<
             }));
             let first = &entry.1.items()[0];
             // under the `Condition` function, `Condition.validate` stamps E8007 on every error from below
-            let stamped = !metadata && ctx.path.iter().skip(2).any(|p| p.is("Condition"));
+            // (a variable of `Fn::Sub` can have that name too: no function)
+            let at: Vec<_> = ctx.path.iter().collect();
+            let stamped = !metadata && (2..at.len()).any(|i| at[i].is("Condition") && !at[i - 2].is("Fn::Sub"));
             let rule = if stamped { "E8007" } else { "I1022" };
             let f = Finding { path: Some(path.collect()), parent: None, rule, message: I1022_MESSAGE.into(), start: first.start, end: first.end };
             let at = f.start;
