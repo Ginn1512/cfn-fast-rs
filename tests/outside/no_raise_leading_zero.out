@@ -1,0 +1,1 @@
+no_raise_leading_zero.yaml:9:27:9:29:E1019:'08' is not of type 'object'

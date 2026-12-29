@@ -1,0 +1,2 @@
+no_raise_no_transform.yaml:1:1:2:1:E1001:'Resources' is a required property
+no_raise_no_transform.yaml:1:1:1:10:E3001:None is not of type 'object'

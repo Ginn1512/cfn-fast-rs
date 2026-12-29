@@ -1,0 +1,7 @@
+Resources:
+  T:
+    Type: AWS::SNS::Topic
+Outputs:
+  Url:
+    Value: !Sub >-
+      https://${T}.example.com/${AWS::Region}

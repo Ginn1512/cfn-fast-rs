@@ -1,0 +1,21 @@
+Resources:
+  B:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: 098765432109
+  C:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: 1e3
+  D:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: 1:30
+  E:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: 0x_f
+  F:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: 0o17

@@ -1,0 +1,5 @@
+Resources:
+  B:
+    Type: =
+    <<: {A: 1}
+    =: 2
