@@ -187,6 +187,9 @@ Full table: [LEDGER.md](LEDGER.md). What was learned by taking cfn-lint apart, a
   new data or rewrite its docs) are not implemented; the data of cfn-lint 1.64.0 is built in.
 - A SARIF report with two or more rules lists them in order of first appearance; cfn-lint lists them in the order of a
   Python `set`, which changes from run to run.
+- On some templates cfn-lint itself stops with a Python traceback and reports nothing, for example a SAM template with
+  both `200:` and `default:` under OpenAPI `responses`. cfnrs stops the same way when the resource graph is the reason,
+  and otherwise goes on and reports what it finds.
 - On templates broken on purpose, about 0.1 % of cfn-lint's lines are not reported yet (see above); none is added on the templates measured.
 - On generated templates whose wrong values go through functions (`Fn::FindInMap`, `Fn::Select`, `Fn::Join`, nested
   conditions), 4.3 % of its lines, all warnings about such a value, are not reported yet.
