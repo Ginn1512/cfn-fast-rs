@@ -90,7 +90,9 @@ jobs:
           import re
           print(re.search(r"^macOS and Linux.*?^```bash\n(.*?)^```", open("README.md", encoding="utf-8").read(), re.S | re.M)[1])
           PY
-          mkdir "$RUNNER_TEMP/new" && cd "$RUNNER_TEMP/new" && bash -e "$RUNNER_TEMP/install.sh"
+          mkdir "$RUNNER_TEMP/new" && cd "$RUNNER_TEMP/new"
+          # a hosted runner can lose its network for a moment
+          for try in 1 2 3; do bash -e "$RUNNER_TEMP/install.sh" && break; [ "$try" = 3 ] && exit 1; sleep 10; done
       - name: README's line for a file downloaded with a browser
         if: ${{ !cancelled() }}
         shell: bash
