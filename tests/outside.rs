@@ -20,8 +20,9 @@
 //! - `if_in_policy_*`: an `Fn::If` that is a whole `UpdatePolicy`: the scenario tried is no fact for W1028, and W1019 and
 //!   W1020 sit on the policy's key. `short_sub_*`: the text of a `!Sub` that `AWS::LanguageExtensions` expands has no
 //!   position. `sub_unused_beside_moved_select`: an error moved to a parameter stops W1019. `foreach_too_many`: nested
-//!   loops of 100,000 resources (E0001), which used to take minutes. `w1031_region_and_parameter`: a condition on both.
+//!   loops of 100,000 resources (E0001), which used to take minutes.
 //!   `w1035_select_beside_ifs`: only the item an `Fn::Select` picks is read. `w8001_section_is_a_tag`: its key has no place.
+//!   `w1030_condition_that_cannot_hold`: no value where the resource never exists.
 //!   All found by a reviewer's generator (29/12).
 //! - `engine_in_capitals`, `contains_under_if`, `sg_ref_other_branch`, `allowed_values_not_text`: values read under the
 //!   wrong conditions, or before another rule changed them, found by feeding variants to both tools (29/12).

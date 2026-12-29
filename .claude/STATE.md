@@ -23,9 +23,11 @@ Cập nhật: 29/12/2026
   ở kho TQHT). Đã sửa, mỗi ca một mẫu trong `tests/outside`: treo và sập khi hàm lồng hàm (`MOST_STEPS`), Join 500 mục, ForEach 100.000 tài
   nguyên (60 giây còn 0,5), `Fn::If` bọc cả `UpdatePolicy` (W1028, W1019, W1020), vị trí của `!Sub` sau LanguageExtensions, W1019 cạnh lỗi
   chuyển sang tham số, W8001 khi `Conditions` là một thẻ. PC nhận: E3707, E3054, E1041, E2530/I2530 (LỆNH 138).
+  Thước thứ ba, bắt buộc trước khi gộp: bộ của máy sinh này. Kho bẻ hỏng 459.000 mẫu và 6.123 mẫu thật đều nói thừa 0 ở bản có 14 dòng thừa.
   Biết mà để 0.2.5: `Ref` lồng `Ref` lồng `Fn::If` in ở trong thay vì ở ngoài (E1020, E3024; chỉ gặp ở mẫu máy sinh); hàm viết trong khoá
-  `Condition` in I1022 thay E8007; SAM có Globals Runtime mà hàm không có Properties (vị trí I2530); sót W1031 khi `Fn::Sub` lồng đọc tham số mà
-  điều kiện của tài nguyên cũng đọc (x/we2.json); sót I3010 ở mẫu SAM 450 tới 500 tài nguyên; điều kiện tự gọi mình.
+  `Condition` in I1022 thay E8007; SAM có Globals Runtime mà hàm không có Properties (vị trí I2530); sót W1030 tới W1036 khi điều kiện của tài nguyên vừa
+  đọc vùng vừa đọc tham số, hay đọc chính tham số trong giá trị (thử nới 29/12 thì thừa 14 dòng ở bộ người soát, đã gỡ:
+  `Conditions.satisfiable` của cfn-lint xét từng giá trị, phải viết trọn mới được nới); sót I3010 ở mẫu SAM 450 tới 500 tài nguyên; điều kiện tự gọi mình.
 
 ## Chờ anh (Claude ghi kèm chữ sẵn cho từng ô)
 - [ ] 1. PyPI (một lần): tạo tài khoản pypi.org nếu chưa có, bật xác thực hai bước, rồi vào

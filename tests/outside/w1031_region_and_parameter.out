@@ -1,1 +1,0 @@
-w1031_region_and_parameter.json:39:6:39:15:W1031:{'Fn::Sub': '${AWS::StackName}-${Name}'} is not a 'ipv4-network-non-strict' when 'Fn::Sub' is resolved

@@ -398,72 +398,46 @@ pub fn satisfiable(pins: &[(String, bool)]) -> Option<bool> {
 /// `Ref AWS::Region`, `AWS::Partition` or `AWS::URLSuffix` with a string: whether the condition takes
 /// `value` in `region`. None where another `Ref` or a literal pair takes part (left to the caller).
 pub fn region_pin(name: &str, value: bool, region: &str) -> Option<bool> {
-    region_pins(&[(name, value)], region, |_| false)
-}
-
-/// The same for several conditions at once. An Equals on a `Ref` that is `free` (no value of it is given) may hold or
-/// not, though not two of one `Ref`.
-pub fn region_pins(pins: &[(&str, bool)], region: &str, free: impl Fn(&str) -> bool) -> Option<bool> {
-    fn eval(f: &F, atom: &dyn Fn(usize) -> Option<bool>) -> Option<bool> {
+    fn eval(f: &F, atoms: &[(String, String)], region: &str) -> Option<bool> {
         Some(match f {
-            F::Atom(i) => atom(*i)?,
-            F::Not(x) => !eval(x, atom)?,
-            F::And(xs) => xs.iter().map(|x| eval(x, atom)).collect::<Option<Vec<bool>>>()?.into_iter().all(|b| b),
-            F::Or(xs) => xs.iter().map(|x| eval(x, atom)).collect::<Option<Vec<bool>>>()?.into_iter().any(|b| b),
+            F::Atom(i) => {
+                let (r, v) = &atoms[*i];
+                let (partition, suffix) = crate::resolve::partition(region);
+                match r.as_str() {
+                    "AWS::Region" => v == region,
+                    "AWS::Partition" => v == partition,
+                    "AWS::URLSuffix" => v == suffix,
+                    _ => return None,
+                }
+            }
+            F::Not(x) => !eval(x, atoms, region)?,
+            F::And(xs) => xs.iter().map(|x| eval(x, atoms, region)).collect::<Option<Vec<bool>>>()?.into_iter().all(|b| b),
+            F::Or(xs) => xs.iter().map(|x| eval(x, atoms, region)).collect::<Option<Vec<bool>>>()?.into_iter().any(|b| b),
         })
     }
     FACTS.with(|f| {
         let f = f.borrow();
-        let formulas = pins.iter().map(|(name, value)| Some((&f.iformulas.iter().find(|(m, _)| m == name)?.1, *value))).collect::<Option<Vec<_>>>()?;
-        let mut open = Vec::new();
-        formulas.iter().for_each(|(f, _)| atoms(f, &mut open));
-        open.retain(|&i| free(&f.iatoms[i].0));
-        open.sort_unstable();
-        open.dedup();
-        if open.len() > 8 {
-            return None;
-        }
-        let (partition, suffix) = crate::resolve::partition(region);
-        for set in 0..1u32 << open.len() {
-            let on = |k: usize| set >> k & 1 == 1;
-            if (0..open.len()).any(|a| on(a) && (0..a).any(|b| on(b) && f.iatoms[open[a]].0 == f.iatoms[open[b]].0)) {
-                continue;
-            }
-            let atom = |i: usize| {
-                let (r, v) = &f.iatoms[i];
-                match r.as_str() {
-                    "AWS::Region" => Some(v == region),
-                    "AWS::Partition" => Some(v == partition),
-                    "AWS::URLSuffix" => Some(v == suffix),
-                    _ => open.iter().position(|o| *o == i).map(on),
-                }
-            };
-            if formulas.iter().map(|(f, value)| eval(f, &atom).map(|b| b == *value)).collect::<Option<Vec<bool>>>()?.into_iter().all(|b| b) {
-                return Some(true);
-            }
-        }
-        Some(false)
+        let formula = &f.iformulas.iter().find(|(m, _)| m == name)?.1;
+        eval(formula, &f.iatoms, region).map(|b| b == value)
     })
-}
-
-/// The Equals of a condition, by number.
-fn atoms(f: &F, out: &mut Vec<usize>) {
-    match f {
-        F::Atom(i) => out.push(*i),
-        F::Not(x) => atoms(x, out),
-        F::And(xs) | F::Or(xs) => xs.iter().for_each(|x| atoms(x, out)),
-    }
 }
 
 /// The `Ref` names a condition's Equals compare (through nested `Condition`s), for `Conditions.satisfiable` of a
 /// resolved value (W1030). None where the condition is not ported or an Equals holds something other than a `Ref`
 /// (cfn-lint raises `UnknownSatisfisfaction` there and yields nothing).
 pub fn condition_refs(name: &str) -> Option<Vec<String>> {
+    fn walk(f: &F, out: &mut Vec<usize>) {
+        match f {
+            F::Atom(i) => out.push(*i),
+            F::Not(x) => walk(x, out),
+            F::And(xs) | F::Or(xs) => xs.iter().for_each(|x| walk(x, out)),
+        }
+    }
     FACTS.with(|f| {
         let f = f.borrow();
-        let mut found = Vec::new();
-        atoms(&f.iformulas.iter().find(|(m, _)| m == name)?.1, &mut found);
-        found.iter().filter_map(|&i| {
+        let mut atoms = Vec::new();
+        walk(&f.iformulas.iter().find(|(m, _)| m == name)?.1, &mut atoms);
+        atoms.iter().filter_map(|&i| {
             let r = &f.iatoms[i].0;
             match r.strip_prefix('\0') {
                 None => Some(Some(r.clone())),
