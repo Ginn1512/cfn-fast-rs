@@ -63,7 +63,7 @@ jobs:
           "$RUNNER_TEMP/w/bin/cfnrs" -f parseable -- corpus/templates/good/conditions.yaml && echo "clean template: exit 0"
       - name: Released action, clean template
         if: ${{ !cancelled() }}
-        uses: Ginn1512/cfn-fast-rs@v0.2.1
+        uses: Ginn1512/cfn-fast-rs@v0.2.4
         with:
           args: tests/action/sub/ok.yaml
       - name: This action, clean templates only

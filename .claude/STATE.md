@@ -62,7 +62,8 @@ Cập nhật: 29/12/2026
        tìm ca cho E3716, E3732, E3733, E6103, W1019.
 6. [ ] Phân phối: ảnh Docker trên ghcr trong release.yml; npm. (Wheel PyPI đã có trong publish.yml.)
 7. [ ] Tính năng: --baseline, tắt luật trong tệp, --update-specs, --update-iam-policies, thứ tự SARIF.
-8. [ ] Sau khi v0.2.4 Publish: README, action.yml và macos.yml ghim @v0.2.4 (bỏ dòng `if` windows-11-arm) và thêm dòng `pip install cfn-fast-rs` / `cargo install cfn-fast-rs`;
+8. [x] Sau khi v0.2.4 Publish: README, action.yml và macos.yml ghim @v0.2.4 (bỏ dòng `if` windows-11-arm); README thêm giờ chạy đo trên Windows (380,4 và 4,19 giây, 3.148 tệp) và số sót 362 trên 24.198 (PC, đúng tệp của bản nháp).
+   [ ] Còn: dòng `pip install cfn-fast-rs` / `cargo install cfn-fast-rs` khi gói đã lên PyPI, crates.io;
        workflow action thêm bước `uses: Ginn1512/cfn-fast-rs@v0.2.3` kiểm `cfnrs --version` ra 0.2.4.
 9. [ ] Ô Homepage của repo (đang trống) và dependabot cho Actions.
 
