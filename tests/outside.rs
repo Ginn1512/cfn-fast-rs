@@ -7,6 +7,8 @@
 //! - `flow_tag_comma`: a tag followed by `,` in a flow collection (`[!Ref, b]`), another panic.
 //! - `eof_odd_*`: odd endings first written to try the fixes: a byte order mark, CRLF, a block scalar in a list (its
 //!   end position), tags before `,` in flow mappings and nested flow collections.
+//! - `alias_*`, `anchor_*`: what PyYAML refuses past its parser (an alias to nothing, an anchor used twice, a node inside
+//!   itself), found by feeding cut and shuffled templates to both tools (29/12); `repr_*`: characters Python escapes.
 //! - `sam_package_paths`: W3002 says nothing under the serverless transform, also with no `AWS::Serverless::` resource.
 //! - `webfunction`: `GetAtt` on `AWS::Serverless::WebFunction` answers with `AWS::Lambda::WebFunction`'s attributes.
 //! - `raise_*`: with a `Transform`, cfn-lint builds the resource graph outside any `try`; a shape that makes it raise

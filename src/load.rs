@@ -107,6 +107,27 @@ fn problem(start: Pos, width: usize, message: String) -> Vec<Problem> {
 /// cfn-lint rejects a template that grows past this many nodes once YAML aliases are expanded.
 const MAX_EXPANDED_NODES: u64 = 250_000;
 
+/// Python's `str.isprintable()` of a character: not a control, format or private-use one, nor a space other than ` `.
+/// shortcut: code points Unicode has not assigned count as printable, until a template brings one up.
+fn printable(c: char) -> bool {
+    !(c.is_control()
+        || (c.is_whitespace() && c != ' ')
+        || matches!(c, '\u{ad}' | '\u{600}'..='\u{605}' | '\u{61c}' | '\u{6dd}' | '\u{70f}' | '\u{890}'..='\u{891}' | '\u{8e2}' | '\u{180e}'
+            | '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{2064}' | '\u{2066}'..='\u{206f}' | '\u{e000}'..='\u{f8ff}'
+            | '\u{feff}' | '\u{fff9}'..='\u{fffb}' | '\u{110bd}' | '\u{110cd}' | '\u{13430}'..='\u{1343f}' | '\u{1bca0}'..='\u{1bca3}'
+            | '\u{1d173}'..='\u{1d17a}' | '\u{e0001}'..='\u{e007f}' | '\u{f0000}'..))
+}
+
+/// `str()` of a `Mark` in PyYAML's errors.
+fn marked(at: &Pos) -> String {
+    format!("\n  in \"<unicode string>\", line {}, column {}", at.line, at.col)
+}
+
+/// An error PyYAML raises past its parser: cfn-lint reports `str()` of it on the first character.
+fn yaml_error(message: String) -> Vec<Problem> {
+    problem(Pos { line: 1, col: 1 }, 0, format!("Template could not be parsed: {message}"))
+}
+
 /// Python's `repr()` of a string, which cfn-lint puts in its messages.
 pub fn py_repr(s: &str) -> String {
     let quote = if s.contains('\'') && !s.contains('"') { '"' } else { '\'' };
@@ -120,6 +141,12 @@ pub fn py_repr(s: &str) -> String {
                 out.push('\\');
                 out.push(c);
             }
+            '\r' => out.push_str("\\r"),
+            c if !printable(c) => out.push_str(&match u32::from(c) {
+                n @ ..0x100 => format!("\\x{n:02x}"),
+                n @ ..0x1_0000 => format!("\\u{n:04x}"),
+                n => format!("\\U{n:08x}"),
+            }),
             c => out.push(c),
         }
     }
@@ -225,6 +252,8 @@ struct Loader {
     events: std::vec::IntoIter<crate::libyaml::Event>,
     /// Anchored nodes with their expanded size (nodes counted the way cfn-lint's alias guard counts them).
     anchors: HashMap<String, (Node, u64)>,
+    /// Where each anchor of the document starts.
+    anchor_at: HashMap<String, Pos>,
     /// Value nodes of the template so far, aliases expanded. Mapping keys are not counted, as in cfn-lint.
     total: u64,
     too_big: bool,
@@ -356,7 +385,8 @@ impl Loader {
                 // An alias is the same object in cfn-lint. Here it would be a copy, so it is only copied while the
                 // template still fits: past the limit the template is rejected anyway and nothing reads the copy.
                 let Some((node, size)) = self.anchors.get(&anchor) else {
-                    return Err(problem(start, 1, "found undefined alias".into()));
+                    // the anchor exists (`document` checked), so the alias sits inside the node it names
+                    return Err(yaml_error(format!("found unconstructable recursive node{}", marked(self.anchor_at.get(&anchor).unwrap_or(&start)))));
                 };
                 if counted && (self.too_big || self.total + size > MAX_EXPANDED_NODES) {
                     self.too_big = true;
@@ -453,7 +483,7 @@ pub fn load_root(text: &str) -> Result<Option<Node>, Vec<Problem>> {
 }
 
 fn parse(text: &str) -> (Result<Option<Node>, Vec<Problem>>, Marks) {
-    let mut l = Loader { marks: Marks::default(), events: Vec::new().into_iter(), anchors: HashMap::new(), total: 0, too_big: false };
+    let mut l = Loader { marks: Marks::default(), events: Vec::new().into_iter(), anchors: HashMap::new(), anchor_at: HashMap::new(), total: 0, too_big: false };
     let mut root = l.document(text);
     // PyYAML builds a `datetime` for every plain scalar its timestamp resolver matches; an impossible date (month 18)
     // raises while the document is constructed, so cfn-lint reports E0000 and nothing else (seen in a Gemma template)
@@ -673,6 +703,8 @@ fn document(&mut self, text: &str) -> Result<Option<Node>, Vec<Problem>> {
     // its bracket); measured on cfn-lint 1.61.0 (tests/nesting)
     let mut depth = 0usize;
     let mut block_map_at: Option<Pos> = None;
+    // PyYAML composes the first document event by event: a bad anchor or alias there comes before a later parser error
+    let mut composed = false;
     for r in &mut parser {
         match r {
             Ok(e) => {
@@ -682,6 +714,21 @@ fn document(&mut self, text: &str) -> Result<Option<Node>, Vec<Problem>> {
                         _ => at,
                     };
                     return Err(problem(at, 1, "exceeded maximum nesting depth".into()));
+                }
+                match &e.data {
+                    _ if composed => {}
+                    EventData::DocumentEnd { .. } => composed = true,
+                    EventData::Alias { anchor } if !self.anchor_at.contains_key(anchor) => {
+                        return Err(yaml_error(format!("found undefined alias{}", marked(&pos(&e.start_mark)))));
+                    }
+                    EventData::Scalar { anchor: Some(anchor), .. } | EventData::SequenceStart { anchor: Some(anchor), .. } | EventData::MappingStart { anchor: Some(anchor), .. } => {
+                        let at = pos(&e.start_mark);
+                        if let Some(first) = self.anchor_at.get(anchor) {
+                            return Err(yaml_error(format!("found duplicate anchor; first occurrence{}\nsecond occurrence{}", marked(first), marked(&at))));
+                        }
+                        self.anchor_at.insert(anchor.clone(), at);
+                    }
+                    _ => {}
                 }
                 match &e.data {
                     EventData::SequenceStart { style, .. } => {

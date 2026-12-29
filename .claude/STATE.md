@@ -51,6 +51,9 @@ Cập nhật: 29/12/2026
 9. [ ] Ô Homepage của repo (đang trống) và dependabot cho Actions.
 
 ## Đã xong (mới nhất trên cùng)
+- 29/12: nhánh `claude/outside-combined` (Claude Duet) gộp vào: phần đọc YAML của libyaml-safer 0.3.0 nằm trong `src/libyaml` (MIT, so với bản gốc chỉ khác ba chỗ vá sập), template có Transform mà cfn-lint
+  chết giữa chừng thì cfnrs cũng dừng, mã 1. Bắn YAML cắt vụn, đảo ký tự: 61.000 tệp không sập (trước: 14 trên 6.000), so từng tệp 1.300 với cfn-lint còn lệch 4 (khoá null trong flow, E8003 với ngày tháng,
+  E3028 "maximum recursion depth", E1010 dừng sớm). Cùng đợt sửa: bí danh không có, neo trùng, neo trong chính nó, `repr()` ký tự ẩn (`load.rs::printable`). Ca: tests/outside.
 - 29/12: bản 0.2.4 so với toàn bộ 377 lô máy Oracle chấm bằng cfn-lint 1.64.0 (436.000 mẫu, 2.231.967 dòng): sót 1.992, thừa 0. Lượt đầu thừa 1 (seed 6471 lo/000184):
   1.64 đổi `Default`/`AllowedValues` đúng sai sang `true` (`equals_string`), nay `resolve.rs::value_text`. Lệnh: `python -m tools.cfnlint_so_lo` ở kho TQHT. Sót nhiều nhất: E6101 243, E3030 158, E3003 156, E1011 127, E1020 124.
   PC làm người mới: mười chỗ README, `-l` xuống dòng kiểu Windows, ống đóng sớm không còn sập. Việc kế: 0.2.5 gợi ý cho năm lỗi người mới hay gặp (40 mẫu ở nhánh `claude/pc-ket-qua`, nha-dat/cfnrs-windows/goi-y).
