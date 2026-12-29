@@ -587,11 +587,17 @@ pub fn undefined(name: &str) -> bool {
 /// the others have to hold together in a region being checked (pc-3030 lo/004147), in each one when a name is itself
 /// decided by the region. False where a condition is not followed here.
 fn keeps_value(pins: &[(Option<&str>, Option<bool>)], names: &HashSet<String>) -> bool {
-    use crate::rules_resources::{condition_refs, region_pin};
+    use crate::rules_resources::{condition_refs, region_pins, satisfiable};
     const BY_REGION: [&str; 5] = ["AWS::Region", "AWS::Partition", "AWS::URLSuffix", "AWS::StackId", "AWS::NotificationARNs"];
-    let free = |c: &str| condition_refs(c).is_some_and(|refs| !refs.iter().any(|r| names.contains(r) || BY_REGION.contains(&r.as_str())));
+    let given = |r: &str| names.contains(r) || BY_REGION.contains(&r);
+    let free = |c: &str| condition_refs(c).is_some_and(|refs| !refs.iter().any(|r| given(r)));
     let pins: Vec<_> = pins.iter().filter(|(c, _)| !c.is_some_and(free)).collect();
-    let holds = |region: &String| pins.iter().all(|(c, b)| c.zip(*b).and_then(|(c, b)| region_pin(c, b, region)) == Some(true));
+    let Some(named) = pins.iter().map(|(c, b)| c.zip(*b)).collect::<Option<Vec<_>>>() else { return false };
+    // (`AllowedValues` may leave a free parameter no value: the context's solver knows)
+    if !named.is_empty() && satisfiable(&named.iter().map(|(c, b)| (c.to_string(), *b)).collect::<Vec<_>>()) == Some(false) {
+        return false;
+    }
+    let holds = |region: &String| region_pins(&named, region, |r| !r.starts_with('\0') && !given(r)) == Some(true);
     let regions = crate::rules_bulk::regions();
     pins.is_empty() || (regions.iter().any(holds) && (!names.iter().any(|n| BY_REGION.contains(&n.as_str())) || regions.iter().all(holds)))
 }

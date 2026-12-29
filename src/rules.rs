@@ -139,10 +139,12 @@ fn sub_names(s: &str, out: &mut Vec<String>) {
 /// A key of a top-level section as cfn-lint names and locates it. A key that is not a string (`123:`, `Yes:`) keeps
 /// its Python value in the message and, having no position of its own, is reported at the section's key.
 pub(crate) fn named(section: &(Node, Node)) -> impl Iterator<Item = (String, String, &Node, &Node)> {
-    section.1.entries().iter().filter_map(move |(key, _)| {
+    section.1.entries().iter().filter_map(move |entry| {
+        let key = &entry.0;
         let id = key.py_key()?;
         let (name, at) = match key.as_str() {
-            Some(text) => (text.to_string(), key),
+            // (nor has the key a tag makes: `Conditions: !Not "C1"`)
+            Some(text) => (text.to_string(), if crate::schema::key_position(entry).is_some() { key } else { &section.0 }),
             None => (crate::load::py_str(key), &section.0),
         };
         Some((id, name, at, key))

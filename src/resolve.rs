@@ -58,7 +58,7 @@ struct Template {
 }
 
 /// Functions resolved and values made for one value before it is given up (cfn-lint reads at most 512 values of one).
-const MOST_STEPS: usize = 20_000;
+const MOST_STEPS: usize = 500_000;
 
 thread_local! {
     static STEPS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
@@ -455,6 +455,16 @@ fn tied(n: &Node) -> Vec<(String, usize)> {
 fn if_names<'a>(n: &'a Node, out: &mut Vec<&'a Node>) {
     if let Some(("Fn::If", a)) = is_function(&Inst::of(n)) {
         out.extend(a.items().first());
+    }
+    // an index written out picks one item, the others are not read
+    if let [(k, v)] = n.entries()
+        && k.as_str() == Some("Fn::Select")
+        && let [index, list] = v.items()
+        && let Some(Some(index)) = py_int(index)
+        && list.is_seq()
+    {
+        usize::try_from(index).ok().and_then(|i| list.items().get(i)).into_iter().for_each(|v| if_names(v, out));
+        return;
     }
     n.entries().iter().for_each(|(_, v)| if_names(v, out));
     n.items().iter().for_each(|v| if_names(v, out));
