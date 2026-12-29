@@ -114,7 +114,8 @@ pub fn fn_sub<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, base: 
         _ => (&entry.1, None),
     };
     let Some(Py::Str(text)) = Some(py(string)) else { return base };
-    if map.is_some_and(|m| !m.is_map()) {
+    // an index read from a parameter is checked against the list (W1030, which stops these rules): not always known here
+    if map.is_some_and(|m| !m.is_map() || select_by_parameter(m)) {
         return base;
     }
     // the two-item form's findings name no node of the mapping (`[1, key, 'Fn::Sub']`, `[0, 'Fn::Sub']`): looking the
@@ -169,6 +170,12 @@ pub fn fn_sub<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, base: 
     e.rule = Some("W1020");
     out.push(e);
     out
+}
+
+/// Whether an `Fn::Select` in `n` takes its index from a `Ref`.
+fn select_by_parameter(n: &Node) -> bool {
+    let here = matches!(is_function(&Inst::of(n)), Some(("Fn::Select", a)) if a.items().first().is_some_and(|i| matches!(is_function(&Inst::of(i)), Some(("Ref", _)))));
+    here || n.entries().iter().any(|(_, v)| select_by_parameter(v)) || n.items().iter().any(select_by_parameter)
 }
 
 /// Python's `\s` on a `str`.
@@ -1285,6 +1292,14 @@ mod tests {
         let mut v: Vec<String> = crate::rules::run(&t).iter().filter(|f| f.rule == rule).map(|f| format!("{}:{}:{}:{}:{}", f.start.line, f.start.col, f.end.line, f.end.col, f.message)).collect();
         v.sort();
         v
+    }
+
+    /// cfn-lint prints W1030 on the index (80 is past the list) and so no W1019; cfnrs does not find that W1030 yet.
+    #[test]
+    fn no_unused_sub_parameter_beside_an_index_from_a_parameter() {
+        let text = r#"{"Parameters": {"N": {"Type": "Number", "AllowedValues": [0, 1, 80]}}, "Resources": {"T": {"Type": "AWS::AutoScaling::AutoScalingGroup", "UpdatePolicy": {"AutoScalingScheduledAction": {"IgnoreUnmodifiedGroupSizeProperties": {"Fn::Sub": ["${X}", {"X": "a", "Y": {"Fn::Select": [{"Ref": "N"}, ["a", "b"]]}}]}}}}}}"#;
+        assert_eq!(lint(text, "W1019"), [""; 0]);
+        assert_eq!(lint(&text.replace(r#"{"Ref": "N"}"#, "0"), "W1019").len(), 1);
     }
 
     #[test]
