@@ -20,7 +20,7 @@ use std::collections::HashSet;
 /// Ported, off by default until 0 extra on every corpus (see `rules::unproven`).
 pub const UNPROVEN: [&str; 0] = [];
 /// 0 extra on the fixtures, the public templates, the mutants and the run with every rule on (cfn-lint 1.61.0).
-pub const PROVEN: [&str; 23] = ["W1040", "W1019", "E1050", "W2030", "W6001", "E1027", "W1100", "W1101", "W1051", "W1031", "W1020", "W8003", "W1030", "W1032", "W1033", "W1034", "W1035", "W1036", "I1022", "W1053", "W1054", "W1001", "W1028"];
+pub const PROVEN: [&str; 24] = ["W2010", "W1040", "W1019", "E1050", "W2030", "W6001", "E1027", "W1100", "W1101", "W1051", "W1031", "W1020", "W8003", "W1030", "W1032", "W1033", "W1034", "W1035", "W1036", "I1022", "W1053", "W1054", "W1001", "W1028"];
 
 pub fn reported(rule: &str) -> bool {
     PROVEN.contains(&rule) || (crate::rules::unproven() && UNPROVEN.contains(&rule))
@@ -90,7 +90,8 @@ fn has_variable(s: &str) -> bool {
 /// `s` the schema the `Fn::Sub` stands in for.
 pub fn fn_sub<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, base: Vec<VError<'t>>) -> Vec<VError<'t>> {
     // W1031 (`SubResolved`): `BaseFn.resolve`, part of `BaseFn.validate`; what it reports stops the child rules
-    if let (true, Some(entry)) = (base.is_empty(), inst.node.entries().first()) {
+    // (`${P}` of a `NoEcho` parameter, W2010, comes after it)
+    if let (true, Some(entry)) = (base.iter().all(|e| e.rule == Some("W2010")), inst.node.entries().first()) {
         let r = resolved(v, s, "fn_sub", inst, ctx, Vec::new(), entry);
         if !r.is_empty() {
             return r;
@@ -636,55 +637,6 @@ fn keeps_value(pins: &[(Option<&str>, Option<bool>)], name: &str) -> bool {
 // W8003
 // ---------------------------------------------------------------------------------------------------------------------
 
-/// `_equals.py`'s `_sorted`, as a comparison of two values (the same as `rules_fn::equals_cmp`).
-fn equals_cmp(a: &Node, b: &Node) -> i32 {
-    if a.is_map() && b.is_map() {
-        return match (is_function(&Inst::of(a)), is_function(&Inst::of(b))) {
-            (None, Some(_)) => 1,
-            (Some(_), None) => -1,
-            (None, None) => 0,
-            (Some((ka, va)), Some((kb, vb))) => {
-                if ka == "Ref" && kb == "Ref" && va.as_str().is_some() && vb.as_str().is_some() {
-                    return if va.as_str() <= vb.as_str() { -1 } else { 1 };
-                }
-                if ka <= kb { -1 } else { 1 }
-            }
-        };
-    }
-    if py(a).str() <= py(b).str() { -1 } else { 1 }
-}
-
-/// The `Fn::Equals` lists `Condition.create_from_instance` swaps (`Err`: the ValueError that ends the walk).
-fn collect_swaps(n: &Node, out: &mut HashSet<*const Node>) -> Result<(), ()> {
-    let (name, value) = is_function(&Inst::of(n)).ok_or(())?;
-    if !matches!(name, "Fn::And" | "Fn::Or" | "Fn::Not" | "Fn::Equals" | "Condition") {
-        return Err(());
-    }
-    if name == "Condition" {
-        return if value.as_str().is_some() { Ok(()) } else { Err(()) };
-    }
-    if !value.is_seq() {
-        return Err(());
-    }
-    if name == "Fn::Equals" {
-        let items = value.items();
-        if items.len() != 2 {
-            return Err(());
-        }
-        if equals_cmp(&items[1], &items[0]) < 0 {
-            out.insert(value as *const Node);
-        }
-        return Ok(());
-    }
-    for item in value.items() {
-        collect_swaps(item, out)?;
-    }
-    if name == "Fn::Not" && value.items().len() != 1 {
-        return Err(());
-    }
-    Ok(())
-}
-
 const SAFE_PSEUDO: [&str; 6] = ["AWS::Region", "AWS::AccountId", "AWS::StackName", "AWS::StackId", "AWS::Partition", "AWS::URLSuffix"];
 const PSEUDO: [&str; 9] = ["AWS::Region", "AWS::AccountId", "AWS::StackName", "AWS::StackId", "AWS::Partition", "AWS::URLSuffix", "AWS::NoValue", "AWS::NotificationARNs", "AWS::TransformId"];
 
@@ -756,7 +708,8 @@ fn useful_message(a: &Node, b: &Node) -> Option<String> {
 
 struct W8003<'a> {
     template: &'a Node,
-    swapped: HashSet<*const Node>,
+    /// `W8003`, or `E8007` below a `Condition` that holds a function (`Condition.validate` stamps every error).
+    rule: &'static str,
     out: &'a mut Vec<Finding>,
 }
 
@@ -770,16 +723,15 @@ impl W8003<'_> {
         }
         match name {
             "Fn::Equals" if value.is_seq() && value.items().len() == 2 => {
-                let items = value.items();
-                let (a, b) = if self.swapped.contains(&(value as *const Node)) { (&items[1], &items[0]) } else { (&items[0], &items[1]) };
+                let (a, b) = (&value.items()[0], &value.items()[1]);
                 if clean_item(self.template, a) && clean_item(self.template, b)
                     && let Some(message) = useful_message(a, b)
                     // `Rules` are not sorted: only the order-free message there
                     && (!rules || message.ends_with("True or False"))
                     // cfn-lint drops a match equal to one it has (conditions that Fn::ForEach copies share a place)
-                    && !self.out.iter().any(|f| f.rule == "W8003" && f.start == at.0 && f.end == at.1 && f.message == message)
+                    && !self.out.iter().any(|f| f.rule == self.rule && f.start == at.0 && f.end == at.1 && f.message == message)
                 {
-                    self.out.push(Finding { path: Some(path.clone()), parent: None, rule: "W8003", message, start: at.0, end: at.1 });
+                    self.out.push(Finding { path: Some(path.clone()), parent: None, rule: self.rule, message, start: at.0, end: at.1 });
                 }
             }
             "Fn::And" | "Fn::Or" | "Fn::Not" if value.is_seq() => {
@@ -788,6 +740,13 @@ impl W8003<'_> {
                     self.walk(item, (item.start, item.end), depth + 1, rules, path);
                     path.truncate(path.len() - 2);
                 }
+            }
+            "Condition" if !rules => {
+                let (key, before) = (&n.entries()[0].0, std::mem::replace(&mut self.rule, "E8007"));
+                path.push(name.into());
+                self.walk(value, (key.start, key.end), depth + 1, rules, path);
+                path.pop();
+                self.rule = before;
             }
             _ => {}
         }
@@ -1141,18 +1100,20 @@ pub fn run(t: &Node, out: &mut Vec<Finding>) {
     if !reported("W8003") {
         return;
     }
-    let mut w = W8003 { template: t, swapped: HashSet::new(), out };
+    let mut w = W8003 { template: t, rule: "W8003", out };
     if let Some(c) = t.get("Conditions").filter(|c| c.is_map()) {
-        for (k, v) in c.entries() {
-            if matches!(py(k), Py::Str(_)) {
-                let _ = collect_swaps(v, &mut w.swapped);
-            }
-        }
         // inside E8001's walk of the conditions: `additionalProperties`, a Python set (09/12 order check)
-        let keys: Vec<Option<String>> = c.entries().iter().map(|(k, _)| match py(k) { Py::Str(s) => Some(s.into_owned()), _ => None }).collect();
+        let entries: Vec<&(Node, Node)> = c.entries().iter().filter(|(k, _)| k.as_str() != Some("Fn::Transform")).collect();
+        let keys: Vec<Option<String>> = entries.iter().map(|(k, _)| match py(k) { Py::Str(s) => Some(s.into_owned()), _ => None }).collect();
         let order = crate::pyhash::set_order(&keys).filter(|o| o.len() == keys.len()).unwrap_or_else(|| (0..keys.len()).collect());
-        for i in order {
-            let (k, v) = &c.entries()[i];
+        // a section that is itself a condition function (one condition named `Condition`, `Fn::Not`...): `Fn::Equals` has
+        // the type error of the section and stops there
+        let function = crate::rules_fn::condition_function(c).map(|(name, _)| name);
+        if function.is_some_and(|f| f != "Fn::Equals") {
+            w.walk(c, (c.start, c.end), 0, false, &mut vec!["Conditions".into()]);
+        }
+        for i in order.into_iter().filter(|_| function.is_none()) {
+            let (k, v) = entries[i];
             if matches!(py(k), Py::Str(_)) {
                 w.walk(v, (k.start, k.end), 0, false, &mut vec!["Conditions".into(), crate::rules::seg_key(k)]);
             }

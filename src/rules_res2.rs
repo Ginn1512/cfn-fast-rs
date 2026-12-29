@@ -646,11 +646,7 @@ pub fn tagging<'t>(v: &Validator<'_, '_>, t: &Json, inst: Inst<'t>, ctx: &Ctx<'t
         .map(|mut e| {
             // `err.validator = "tagging"`: the error is E3024's, whichever keyword (a function's too) produced it
             e.keyword = Some("tagging".into());
-            // a child rule that cfn-lint set on the error itself (W1020 from `Fn::Sub`) stays; the ids this engine
-            // puts on function errors ahead of time are the parent's to replace
-            if !matches!(e.rule, Some(r) if r.starts_with("W10") || r == "E1031" || r == "E1030") {
-                e.rule = None;
-            }
+            e.rule = e.rule.filter(|r| crate::fn_schema::stamped(r));
             e
         })
         .collect()

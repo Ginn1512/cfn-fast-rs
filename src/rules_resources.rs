@@ -32,13 +32,10 @@ thread_local! {
 }
 
 /// cfn-lint 1.63 E3010 counts `Resources` after the SAM transform (`post_sam_transform_resource_count`) when the
-/// template has it; that count is not ported, so `None` there when a serverless resource is listed.
-pub fn resource_count(resources: &Node) -> Option<usize> {
+/// template has it; that count is not ported: true there when a serverless resource is listed.
+pub fn count_unknown(resources: &Node) -> bool {
     let serverless = |(_, v): &(Node, Node)| matches!(v.get("Type").filter(|_| v.is_map()).map(py), Some(Py::Str(t)) if t.starts_with("AWS::Serverless::"));
-    if SAM.with(|c| c.get()) && resources.entries().iter().any(serverless) {
-        return None;
-    }
-    Some(resources.entries().len())
+    SAM.with(|c| c.get()) && resources.entries().iter().any(serverless)
 }
 
 /// What the rules need from the whole template, set by [`prepare`] before the walk.

@@ -7,7 +7,6 @@ use crate::pyre::Regex;
 use crate::rules::Finding;
 use crate::schema::{Py, Seg, equal, key_position, py};
 use std::borrow::Cow;
-use std::collections::HashSet;
 
 /// Rules ported but still off by default (see `rules::unproven`). W7001, E2015, E1029, E8001 and E8003-E8006 are proven
 /// (0 extra on the four checks, cfn-lint 1.61.0) and live in `rules::IMPLEMENTED`.
@@ -315,7 +314,6 @@ pub fn e2015(t: &Node, out: &mut Vec<Finding>) {
 // ---------------------------------------------------------------------------------------------------------------------
 
 struct Walk<'t> {
-    swapped: HashSet<*const Node>,
     names: Vec<Py<'t>>,
     dynamic: (Regex, Regex),
     template: &'t Node,
@@ -326,13 +324,29 @@ struct Walk<'t> {
 
 const CONDITION_FUNCTIONS: [&str; 5] = ["Fn::And", "Fn::Or", "Fn::Not", "Fn::Equals", "Condition"];
 
-fn condition_function(n: &Node) -> Option<(&str, &(Node, Node))> {
+fn function_rule(name: &str) -> &'static str {
+    match name {
+        "Fn::Equals" => "E8003",
+        "Fn::And" => "E8004",
+        "Fn::Not" => "E8005",
+        "Fn::Or" => "E8006",
+        _ => "E8007",
+    }
+}
+
+pub fn condition_function(n: &Node) -> Option<(&str, &(Node, Node))> {
     let e = n.entries();
     if e.len() != 1 {
         return None;
     }
     let name = e[0].0.as_str().filter(|_| matches!(py(&e[0].0), Py::Str(_)))?;
     CONDITION_FUNCTIONS.contains(&name).then_some((name, &e[0]))
+}
+
+/// A `Fn::Transform` where `Conditions` allows it (not inside `Fn::And`, `Fn::Or`, `Fn::Not` or `Fn::Equals`, whose
+/// schemas have their own functions): the macro writes the value, nothing is checked.
+fn transform(n: &Node, path: &[Seg]) -> bool {
+    matches!(n.entries(), [(k, _)] if k.as_str() == Some("Fn::Transform")) && !path.iter().any(|p| ["Fn::And", "Fn::Or", "Fn::Not", "Fn::Equals"].iter().any(|f| p.is(f)))
 }
 
 /// `type: boolean` with `strict_types` off: a boolean or one of the strings CloudFormation reads as one.
@@ -363,7 +377,7 @@ impl<'t> Walk<'t> {
 
     /// A value that must be a condition: a boolean or one of the five functions.
     fn slot(&mut self, n: &'t Node, path: &mut Vec<Seg<'t>>, owner: Option<&'static str>) {
-        if self.handed_off(n, path) {
+        if self.handed_off(n, path) || transform(n, path) {
             return;
         }
         if let Some((name, entry)) = condition_function(n) {
@@ -374,13 +388,7 @@ impl<'t> Walk<'t> {
     }
 
     fn function(&mut self, name: &str, entry: &'t (Node, Node), path: &mut Vec<Seg<'t>>, owner: Option<&'static str>) {
-        let rule = owner.unwrap_or(match name {
-            "Fn::Equals" => "E8003",
-            "Fn::And" => "E8004",
-            "Fn::Not" => "E8005",
-            "Fn::Or" => "E8006",
-            _ => "E8001",
-        });
+        let rule = owner.unwrap_or(function_rule(name));
         path.push(Seg::Key(entry));
         let v = &entry.1;
         let (max, min) = match name {
@@ -390,26 +398,13 @@ impl<'t> Walk<'t> {
             _ => (0, 0),
         };
         if name == "Condition" {
-            self.condition(v, path, rule);
+            self.condition(v, path);
         } else if v.is_seq() {
-            let items = ordered(v, &self.swapped);
-            for (i, item) in items.iter().copied().enumerate() {
+            let items = v.items();
+            for (i, item) in items.iter().enumerate() {
                 path.push(Seg::Index(i));
                 if name == "Fn::Equals" {
-                    let mut at = path.clone();
-                    if let Some(raw) = v.items().iter().position(|x| std::ptr::eq(x, item)) {
-                        at.pop();
-                        at.push(Seg::Index(raw));
-                    }
-                    let before = self.found.len();
-                    crate::fn_schema::equals_item(self.template, item, &at, false, rule, &mut self.found);
-                    // the position comes from the item, json's path from the list cfn-lint sorted in place
-                    let prefix: Vec<_> = at.iter().map(crate::rules_schema::path_seg).collect();
-                    for f in &mut self.found[before..] {
-                        if let Some(p) = f.path.as_mut().filter(|p| p.starts_with(&prefix)) {
-                            p[at.len() - 1] = crate::rules::PathSeg::Num(i.to_string());
-                        }
-                    }
+                    crate::fn_schema::equals_item(self.template, item, path, false, rule, &mut self.found);
                     if !self.handed_off(item, path) && condition_function_of_string(item).is_none() && !string_like(item) {
                         self.err(rule, format!("{} is not of type 'string'", py(item).repr()), path, Some(item));
                     }
@@ -431,11 +426,20 @@ impl<'t> Walk<'t> {
         path.pop();
     }
 
-    fn condition(&mut self, v: &'t Node, path: &[Seg<'t>], _rule: &'static str) {
+    fn condition(&mut self, v: &'t Node, path: &mut Vec<Seg<'t>>) {
         // cfn-lint 1.63 `Condition.validate` stamps its errors with E8007 before the enclosing Fn::And/Or/Not or the
-        // Conditions section rule can rewrite them (1.61 reported them as E8004/E8005/E8006/E8001)
+        // Conditions section rule can rewrite them (1.61 reported them as E8004/E8005/E8006/E8001), those of a condition
+        // function written where the name goes too
         let rule = "E8007";
-        if condition_function(v).is_some() || self.handed_off(v, path) {
+        if let Some((name, entry)) = condition_function(v) {
+            let before = self.found.len();
+            self.function(name, entry, path, Some(rule));
+            for f in self.found[before..].iter_mut().filter(|f| f.parent.is_none()) {
+                f.rule = rule;
+            }
+            return;
+        }
+        if self.handed_off(v, path) || transform(v, path) {
             return;
         }
         let p = py(v);
@@ -461,75 +465,81 @@ fn position(path: &[Seg], leaf: Option<&Node>) -> (Pos, Pos) {
     own.or_else(|| path.iter().rev().skip(1).find_map(|s| if let Seg::Key(entry) = s { key_position(entry) } else { None })).unwrap_or((Pos { line: 1, col: 1 }, Pos { line: 1, col: 2 }))
 }
 
-/// The items of a list in the order cfn-lint sees them: it sorts the two items of a condition's Fn::Equals in place.
-fn ordered<'t>(list: &'t Node, swapped: &HashSet<*const Node>) -> Vec<&'t Node> {
-    let items: Vec<&Node> = list.items().iter().collect();
-    if swapped.contains(&(list as *const Node)) && items.len() == 2 { vec![items[1], items[0]] } else { items }
-}
-
-/// `_equals.py`'s `_sorted`, as a comparison of two values.
-fn equals_cmp(a: &Node, b: &Node) -> i32 {
+/// `_equals.py`'s `_sorted(b, a) < 0`: whether `list.sort` puts `b` before `a`. The comparison says "before" for two
+/// equal texts (`"0"` and 0) and for two functions of the same name but `Ref`: sorting those again swaps them back.
+fn sorts_before(b: &Node, a: &Node) -> bool {
     use crate::schema::{Inst, is_function};
-    if a.is_map() && b.is_map() {
-        let (fa, fb) = (is_function(&Inst::of(a)), is_function(&Inst::of(b)));
-        return match (fa, fb) {
-            (None, Some(_)) => 1,
-            (Some(_), None) => -1,
-            (None, None) => 0,
-            (Some((ka, va)), Some((kb, vb))) => {
-                if ka == "Ref" && kb == "Ref" && va.as_str().is_some() && vb.as_str().is_some() {
-                    return if va.as_str() <= vb.as_str() { -1 } else { 1 };
-                }
-                if ka <= kb { -1 } else { 1 }
-            }
+    if b.is_map() && a.is_map() {
+        return match (is_function(&Inst::of(b)), is_function(&Inst::of(a))) {
+            (None, _) => false,
+            (Some(_), None) => true,
+            (Some(("Ref", x)), Some(("Ref", y))) if x.as_str().is_some() && y.as_str().is_some() => x.as_str() <= y.as_str(),
+            (Some((x, _)), Some((y, _))) => x <= y,
         };
     }
-    if py(a).str() <= py(b).str() { -1 } else { 1 }
+    py(b).str() <= py(a).str()
 }
 
-/// Collects the Fn::Equals lists that cfn-lint's `Condition.create_from_instance` sorts. `Err` stands for the
-/// ValueError that stops the walk of the enclosing condition.
-fn collect_swaps(n: &Node, out: &mut HashSet<*const Node>) -> Result<(), ()> {
-    use crate::schema::{Inst, is_function};
-    let (name, value) = is_function(&Inst::of(n)).ok_or(())?;
-    if !matches!(name, "Fn::And" | "Fn::Or" | "Fn::Not" | "Fn::Equals" | "Condition") {
-        return Err(());
-    }
+/// `Condition.create_from_instance`: sorts the two items of each `Fn::Equals` it meets, those of the conditions it names
+/// too. `Err` is the ValueError that ends the walk. `conditions` holds the others (`None`: being read further up).
+/// shortcut: past `budget` steps a condition named by another is not sorted again; cfn-lint takes minutes there.
+fn sort_condition(n: &mut Node, conditions: &mut [(String, Option<Node>)], budget: &mut u32, changed: &mut bool) -> Result<(), ()> {
+    use crate::load::Kind;
+    let Kind::Map(m) = &mut n.kind else { return Err(()) };
+    let [(key, value)] = m.as_mut_slice() else { return Err(()) };
+    let Py::Str(name) = py(key) else { return Err(()) };
     if name == "Condition" {
-        return if value.as_str().is_some() { Ok(()) } else { Err(()) };
-    }
-    if !value.is_seq() {
-        return Err(());
-    }
-    if name == "Fn::Equals" {
-        let items = value.items();
-        if items.len() != 2 {
-            return Err(());
-        }
-        if equals_cmp(&items[1], &items[0]) < 0 {
-            out.insert(value as *const Node);
+        let target = value.as_str().ok_or(())?;
+        if let Some(i) = conditions.iter().position(|(c, _)| c == target).filter(|_| *budget > 0)
+            && let Some(mut other) = conditions[i].1.take()
+        {
+            *budget -= 1;
+            let _ = sort_condition(&mut other, conditions, budget, changed);
+            conditions[i].1 = Some(other);
         }
         return Ok(());
     }
-    for item in value.items() {
-        collect_swaps(item, out)?;
-    }
-    if name == "Fn::Not" && value.items().len() != 1 {
+    if !matches!(&*name, "Fn::And" | "Fn::Or" | "Fn::Not" | "Fn::Equals") {
         return Err(());
     }
-    Ok(())
+    let Kind::Seq(items) = &mut value.kind else { return Err(()) };
+    if name == "Fn::Equals" {
+        let [a, b] = items.as_mut_slice() else { return Err(()) };
+        if sorts_before(b, a) {
+            std::mem::swap(a, b);
+            *changed = true;
+        }
+        return if a.is_seq() || b.is_seq() { Err(()) } else { Ok(()) };
+    }
+    for item in items.iter_mut() {
+        sort_condition(item, conditions, budget, changed)?;
+    }
+    if name == "Fn::Not" && items.len() != 1 { Err(()) } else { Ok(()) }
 }
 
-fn swapped_equals(t: &Node) -> HashSet<*const Node> {
-    let mut out = HashSet::new();
-    if let Some(c) = t.get("Conditions").filter(|c| c.is_map()) {
-        for (k, v) in c.entries() {
-            if matches!(py(k), Py::Str(_)) {
-                let _ = collect_swaps(v, &mut out);
-            }
+/// The template once cfn-lint has read its conditions (`create_context_for_template`): the `Fn::Equals` of `Conditions`
+/// are sorted in place, so every rule after that, its messages and its positions see the new order. `None`: no change.
+pub fn sort_equals(t: &Node) -> Option<Node> {
+    let c = t.get("Conditions").filter(|c| c.is_map())?;
+    let mut values: Vec<(String, Option<Node>)> = c.entries().iter().map(|(k, v)| (if matches!(py(k), Py::Str(_)) { k.as_str().unwrap_or_default().to_string() } else { String::new() }, Some(v.clone()))).collect();
+    let (mut budget, mut changed) = (100_000, false);
+    for i in (0..values.len()).filter(|i| matches!(py(&c.entries()[*i].0), Py::Str(_))) {
+        if let Some(mut v) = values[i].1.take() {
+            let _ = sort_condition(&mut v, &mut values, &mut budget, &mut changed);
+            values[i].1 = Some(v);
         }
     }
-    out
+    if !changed {
+        return None;
+    }
+    let mut sorted = t.clone();
+    let crate::load::Kind::Map(m) = &mut sorted.kind else { return None };
+    let section = m.iter_mut().rev().find(|(k, _)| k.as_str() == Some("Conditions"))?;
+    let crate::load::Kind::Map(m) = &mut section.1.kind else { return None };
+    for (e, (_, v)) in m.iter_mut().zip(values) {
+        e.1 = v?;
+    }
+    Some(sorted)
 }
 
 /// Items of Fn::Equals may be one of eight functions, which other rules check; only the other values are typed here.
@@ -546,28 +556,25 @@ pub fn conditions(t: &Node, out: &mut Vec<Finding>) {
     // the context's condition names (rules_resources::conditions): none at all when a parameter's scalar `AllowedValues`
     // makes `Conditions.create_from_instance` raise (Linux lot 3022 lo/004645: "'isPrimary' is not one of []")
     let names = if crate::rules_resources::conditions().is_some_and(|n| n.is_empty()) { Vec::new() } else { c.entries().iter().map(|(k, _)| py(k)).collect() };
-    let mut w = Walk { swapped: swapped_equals(t), names, dynamic: dynamic_patterns(), template: t, found: Vec::new() };
+    let mut w = Walk { names, dynamic: dynamic_patterns(), template: t, found: Vec::new() };
     let mut path = vec![Seg::Key(section)];
-    if let Some((name, _)) = condition_function(c) {
-        let rule = match name {
-            "Fn::Equals" => "E8003",
-            "Fn::And" => "E8004",
-            "Fn::Not" => "E8005",
-            "Fn::Or" => "E8006",
-            _ => "E8001",
-        };
-        w.err(rule, format!("{} is not of type 'object'", py(c).repr()), &path, None);
-    } else if w.handed_off(c, &path) {
+    // a section of one condition named like a condition function is that function (`FunctionFilter.filter`)
+    if let Some((name, entry)) = condition_function(c) {
+        w.err(function_rule(name), format!("{} is not of type 'object'", py(c).repr()), &path, None);
+        w.function(name, entry, &mut path, None);
+    } else if w.handed_off(c, &path) || transform(c, &path) {
         return;
     } else if !c.is_map() {
         w.err("E8001", format!("{} is not of type 'object'", py(c).repr()), &path, None);
     } else {
         // `conditions.json` has no `properties`: every condition is an extra of `additionalProperties`, a Python
-        // set, so the errors come in the set's order (09/12 trial: one-line JSON prints them in that order)
-        let keys: Vec<Option<String>> = c.entries().iter().map(|(k, _)| match py(k) { Py::Str(s) => Some(s.into_owned()), _ => None }).collect();
+        // set, so the errors come in the set's order (09/12 trial: one-line JSON prints them in that order); a
+        // `Fn::Transform` key is no extra
+        let entries: Vec<&(Node, Node)> = c.entries().iter().filter(|(k, _)| k.as_str() != Some("Fn::Transform")).collect();
+        let keys: Vec<Option<String>> = entries.iter().map(|(k, _)| match py(k) { Py::Str(s) => Some(s.into_owned()), _ => None }).collect();
         let order = crate::pyhash::set_order(&keys).filter(|o| o.len() == keys.len()).unwrap_or_else(|| (0..keys.len()).collect());
         for i in order {
-            let entry = &c.entries()[i];
+            let entry = entries[i];
             path.push(Seg::Key(entry));
             w.slot(&entry.1, &mut path, None);
             path.pop();
@@ -643,7 +650,6 @@ struct Leaf<'t> {
 }
 
 struct Strings<'t> {
-    swapped: HashSet<*const Node>,
     path: Vec<El<'t>>,
     segs: Vec<Seg<'t>>,
     found: Vec<Leaf<'t>>,
@@ -662,7 +668,7 @@ impl<'t> Strings<'t> {
                 }
             }
             crate::load::Kind::Seq(_) => {
-                for (i, v) in ordered(n, &self.swapped).into_iter().enumerate() {
+                for (i, v) in n.items().iter().enumerate() {
                     self.path.push(El::I(i));
                     self.segs.push(Seg::Index(i));
                     self.walk(v);
@@ -717,7 +723,7 @@ pub fn e1029(t: &Node, out: &mut Vec<Finding>) {
             }
         }
     }
-    let mut strings = Strings { swapped: swapped_equals(t), path: Vec::new(), segs: Vec::new(), found: Vec::new() };
+    let mut strings = Strings { path: Vec::new(), segs: Vec::new(), found: Vec::new() };
     strings.walk(t);
     let main = strings.found.len();
     // `match_values` walks `cfn.template.get("Globals", {})` a second time, its paths starting below `Globals`
@@ -1081,6 +1087,7 @@ mod tests {
 
     fn lint(text: &str) -> Vec<String> {
         let t = load(text).ok().flatten().unwrap();
+        let t = sort_equals(&t).unwrap_or(t);
         let mut out = Vec::new();
         w7001(&t, &t, &mut out);
         e2015(&t, &mut out);

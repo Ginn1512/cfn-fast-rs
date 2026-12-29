@@ -12,7 +12,7 @@ use crate::schema::{Py, py};
 /// Rules proven on every yardstick.
 pub const PROVEN: &[&str] = &[
     "I4010", "W4011", "I3100", "I3042", "E6010", "I6010", "E7010", "I7010", "E6011", "I6011", "E7002", "I7002", "E2011", "I2011",
-    "E1003", "I1003", "I3010", "I3012", "W2010", "E2529", "E3050", "I2530", "W4012", "E2010", "I2010",
+    "E1003", "I1003", "I3010", "I3012", "E2529", "E3050", "I2530", "W4012", "E2010", "I2010",
 ];
 /// Ported, reported only with `CFNRS_UNPROVEN`.
 pub const UNPROVEN: &[&str] = &[];
@@ -584,117 +584,6 @@ fn limits(t: &Node, out: &mut Vec<Finding>) {
     }
 }
 
-/// W2010 `NoEcho` (on `Ref`, and the `${Name}` of `Fn::Sub`): a parameter with `NoEcho` named in a resource's
-/// `Metadata`, the template's `Metadata` or `Outputs`. The match is at the `Ref` under the function.
-fn w2010(t: &Node, out: &mut Vec<Finding>) {
-    let Some((_, params)) = section_any(t, "Parameters").filter(|(_, p)| p.is_map()) else { return };
-    // with whether the `Ref` that `Fn::Sub` builds for `${Name}` (schema type string) gets to W2010: cfn-lint's Ref
-    // stops at "is not of type 'string'" first when the parameter's type is not a scalar one (pc_74)
-    let secret: Vec<(&str, bool)> = params
-        .entries()
-        .iter()
-        .filter(|(_, p)| p.is_map() && p.get("Type").is_some_and(|x| matches!(py(x), Py::Str(_))))
-        .filter(|(_, p)| p.get("NoEcho").is_some_and(|x| matches!(py(x), Py::Bool(true)) || matches!(py(x), Py::Str(_)) && matches!(sval(x), Some("true" | "True"))))
-        .filter_map(|(k, p)| Some((sval(k)?, p.get("Type").and_then(sval).is_some_and(crate::fn_schema::single_type))))
-        .collect();
-    if secret.is_empty() {
-        return;
-    }
-    fn walk<'t>(n: &'t Node, path: &mut Vec<Step<'t>>, secret: &[(&str, bool)], hits: &mut Vec<(Vec<Step<'t>>, String)>) {
-        match &n.kind {
-            Kind::Map(m) if m.len() == 1 && sval(&m[0].0) == Some("Ref") => {
-                if let Some(p) = sval(&m[0].1).filter(|p| matches!(py(&m[0].1), Py::Str(_)) && secret.iter().any(|(s, _)| s == p)) {
-                    let mut at = path.clone();
-                    at.push(Step::Key(&m[0].0));
-                    hits.push((at, p.to_string()));
-                }
-            }
-            Kind::Map(m) if m.len() == 1 && sval(&m[0].0) == Some("Fn::Sub") => {
-                let v = &m[0].1;
-                let (text, vars) = match &v.kind {
-                    Kind::Scalar { .. } => (Some(v), None),
-                    Kind::Seq(s) if s.len() == 2 => (Some(&s[0]), Some(&s[1])),
-                    _ => (None, None),
-                };
-                // cfn-lint 1.61.0 reads the names of the list form's text without W2010 (snip43/noecho.yaml)
-                let text = text.filter(|_| vars.is_none());
-                let s = text.filter(|x| matches!(py(x), Py::Str(_))).and_then(sval).unwrap_or("");
-                let mut rest = s;
-                while let Some(i) = rest.find("${") {
-                    rest = &rest[i + 2..];
-                    let Some(j) = rest.find('}') else { break };
-                    let name = &rest[..j];
-                    if !name.starts_with('!') && secret.contains(&(name, true)) && !vars.is_some_and(|v| v.get(name).is_some()) {
-                        let mut at = path.clone();
-                        at.push(Step::Key(&m[0].0));
-                        hits.push((at, name.to_string()));
-                    }
-                }
-                if let Some(v) = vars.filter(|v| v.is_map()) {
-                    path.push(Step::Key(&m[0].0));
-                    path.push(Step::Index(1));
-                    walk(v, path, secret, hits);
-                    path.truncate(path.len() - 2);
-                }
-            }
-            // `Fn::Join` checks its arguments by position: [0] the delimiter (a string: anything else fails its type and
-            // is not walked), [1] the list. With one argument the list sits at [0] and its `Ref`s are never reached
-            // (Linux lot 3016 lo/004785)
-            Kind::Map(m) if m.len() == 1 && sval(&m[0].0) == Some("Fn::Join") => {
-                if let Some(list) = m[0].1.items().get(1).filter(|_| m[0].1.is_seq()) {
-                    path.push(Step::Key(&m[0].0));
-                    path.push(Step::Index(1));
-                    walk(list, path, secret, hits);
-                    path.truncate(path.len() - 2);
-                }
-            }
-            Kind::Map(m) => {
-                for (k, v) in m {
-                    path.push(Step::Key(k));
-                    walk(v, path, secret, hits);
-                    path.pop();
-                }
-            }
-            Kind::Seq(s) => {
-                for (i, v) in s.iter().enumerate() {
-                    path.push(Step::Index(i));
-                    walk(v, path, secret, hits);
-                    path.pop();
-                }
-            }
-            Kind::Scalar { .. } => {}
-        }
-    }
-    let mut hits = Vec::new();
-    let mut where_: Vec<(usize, &str)> = Vec::new();
-    if let Some((rk, resources)) = section_any(t, "Resources").filter(|(_, r)| r.is_map()) {
-        // only through the patternProperties '^[a-zA-Z0-9]+$' of Resources (`$` also before a final newline, pc_70)
-        let named = |k: &Node| sval(k).map(|n| n.strip_suffix('\n').unwrap_or(n)).is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_alphanumeric()));
-        for (name, r) in resources.entries().iter().filter(|(k, r)| r.is_map() && named(k)) {
-            if let Some((mk, m)) = r.entries().iter().rev().find(|(k, _)| sval(k) == Some("Metadata")).map(|(k, v)| (k, v)) {
-                walk(m, &mut vec![Step::Key(rk), Step::Key(name), Step::Key(mk)], &secret, &mut hits);
-                where_.push((hits.len(), "in resource metadata"));
-            }
-        }
-    }
-    // the template's own `Metadata` is not validated with functions (snip43/noecho.yaml): Outputs only
-    if let Some((k, v)) = section_any(t, "Outputs") {
-        walk(v, &mut vec![Step::Key(k)], &secret, &mut hits);
-        where_.push((hits.len(), "in 'Outputs'"));
-    }
-    let mut seen = std::collections::HashSet::new();
-    let mut from = 0;
-    for (to, place) in where_ {
-        for (path, p) in &hits[from..to] {
-            let f = found(t, "W2010", path, format!("Don't use 'NoEcho' parameter {} {place}", crate::load::py_repr(p)));
-            if seen.insert((f.start.line, f.start.col, f.message.clone())) {
-                out.push(f);
-            }
-        }
-        from = to;
-    }
-}
-
 /// The resources of type `ty` (`cfn.get_resources(ty)`): `(key, resource)`.
 fn of_type<'t>(t: &'t Node, ty: &str) -> Vec<(&'t Node, &'t Node)> {
     let Some((_, r)) = section_any(t, "Resources").filter(|(_, r)| r.is_map()) else { return Vec::new() };
@@ -950,9 +839,6 @@ pub fn run(template: &Node, t: &Node, out: &mut Vec<Finding>) {
     if !crate::transform::applies(template) {
         limits(t, out);
         if template.get("Transform").is_none_or(sam_only) && t.get("Metadata").and_then(|m| m.get("cfn-lint")).is_none() {
-            if reported("W2010") {
-                w2010(t, out);
-            }
             if reported("E2529") {
                 e2529(t, out);
             }

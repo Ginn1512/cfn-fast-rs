@@ -1026,6 +1026,12 @@ impl<'t> VError<'t> {
     fn unknown(message: impl Into<String>) -> Self {
         VError { unknown: true, ..VError::new(message) }
     }
+
+    /// `_is_warning_or_info`: a rule that is no error, or a keyword W2030, W2031 or W3034 takes over for a value that
+    /// comes from `Parameters`.
+    pub fn is_warning(&self, ctx: &Ctx) -> bool {
+        self.rule.is_some_and(|r| !r.starts_with('E')) || (ctx.swaps & SWAP_PARAMETER_VALUE != 0 && self.keyword.as_deref().is_some_and(|k| PARAMETER_KEYWORDS.contains(&k)))
+    }
 }
 
 /// How deep (`Ctx::path`) the schema walk goes, with how many keys: below where cfn-lint's own walk runs out of frames.
@@ -1066,6 +1072,8 @@ pub const SWAP_PATTERN_LINT: u8 = 8;
 /// The value checked comes from `Parameters` (`context.path.value_path`): `enum`, `pattern` and the ranges are then the
 /// warnings W2030, W2031 and W3034, which leave a branch of an `anyOf` valid.
 pub const SWAP_PARAMETER_VALUE: u8 = 16;
+/// `Policy._unique_named_sids` (E3510, E3530): `uniqueKeys` takes any number of statements with an empty `Sid`.
+pub const SWAP_NAMED_SIDS: u8 = 32;
 /// The keywords those three rules take over.
 pub const PARAMETER_KEYWORDS: [&str; 7] = ["pattern", "enum", "enumCaseInsensitive", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum"];
 
@@ -1521,7 +1529,7 @@ impl<'s, 'h> Validator<'s, 'h> {
                 // E3010 (`rules/jsonschema/MaxProperties.py`); nearing the limit is I3010, not reported by default
                 "maxProperties" => {
                     // cfn-lint 1.63: "has N properties, more than the limit of M" (N after the SAM transform)
-                    return match count_obj().and_then(|_| crate::rules_resources::resource_count(inst.node)) {
+                    return match count_obj().filter(|_| !crate::rules_resources::count_unknown(inst.node)) {
                         Some(n) if n as f64 > num(v) => {
                             let path: Vec<String> = ctx.path.iter().map(|p| p.py().str()).collect();
                             msg(format!("{} has {n} properties, more than the limit of {}", py_repr(&path.join("/")), jrepr(v)))
@@ -1597,8 +1605,7 @@ impl<'s, 'h> Validator<'s, 'h> {
                 for (i, s) in v.items().iter().enumerate() {
                     let mut errs = Vec::new();
                     for e in self.descend(inst, s, &c, None, Some(i.to_string()), None) {
-                        let warning = ctx.swaps & SWAP_PARAMETER_VALUE != 0 && e.keyword.as_deref().is_some_and(|k| PARAMETER_KEYWORDS.contains(&k));
-                        if warning || e.rule.is_some_and(|r| !r.starts_with('E')) { &mut other } else { &mut errs }.push(e);
+                        if e.is_warning(ctx) { &mut other } else { &mut errs }.push(e);
                     }
                     if errs.iter().any(|e| e.unknown) {
                         unknown = true;
@@ -1952,6 +1959,9 @@ impl<'s, 'h> Validator<'s, 'h> {
                     let Kind::Map(m) = &item.kind else { continue };
                     let picked: Option<Vec<Py>> = keys.iter().map(|key| m.iter().rev().find(|(kk, _)| py_eq(&py(kk), key)).map(|(_, vv)| py(vv))).collect();
                     let Some(picked) = picked else { continue };
+                    if ctx.swaps & SWAP_NAMED_SIDS != 0 && keys.iter().zip(&picked).any(|(k, p)| matches!((k, p), (Py::Str(k), Py::Str(p)) if k == "Sid" && p.is_empty())) {
+                        continue;
+                    }
                     if seen.iter().any(|s| s.iter().zip(&picked).all(|(a, b)| equal(a, b))) {
                         return msg(format!("array items are not unique for keys {}", jrepr(v)));
                     }
@@ -1982,6 +1992,7 @@ impl<'s, 'h> Validator<'s, 'h> {
             "ref" if !ctx.unresolvable && crate::fn_schema::holds_function(inst) => ok(crate::fn_schema::ref_fn(self.hooks, inst, ctx)),
             "ref" if !ctx.unresolvable => {
                 let mut out = crate::rules_fnval::fn_ref(self, v, inst, ctx, self.hooks.fn_ref(&self.resolve_type(v, 0), inst));
+                out.extend(crate::fn_schema::ref_no_echo(&self.resolve_type(v, 0), inst, ctx));
                 out.extend(crate::rules_keyword::ref_child(inst, ctx));
                 out.extend(crate::fn_schema::ref_format(v, &self.resolve_type(v, 0), inst));
                 ok(out)
