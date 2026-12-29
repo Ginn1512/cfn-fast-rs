@@ -1,0 +1,7 @@
+if_in_policy_sub_unused.json:24:6:24:18:W3010:Avoid hardcoding availability zones 'us-east-1a'
+if_in_policy_sub_unused.json:27:6:27:16:W1019:Parameter 'X' not used in 'Fn::Sub'
+if_in_policy_sub_unused.json:27:6:27:16:W1019:Parameter 'Y' not used in 'Fn::Sub'
+if_in_policy_sub_unused.json:27:6:27:16:W1020:'Fn::Sub' isn't needed because there are no variables
+if_in_policy_sub_unused.json:44:4:44:18:W1019:Parameter 'X' not used in 'Fn::Sub'
+if_in_policy_sub_unused.json:44:4:44:18:W1019:Parameter 'Y' not used in 'Fn::Sub'
+if_in_policy_sub_unused.json:44:4:44:18:W1020:'Fn::Sub' isn't needed because there are no variables

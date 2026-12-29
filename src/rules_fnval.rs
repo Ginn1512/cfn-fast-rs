@@ -117,26 +117,10 @@ pub fn fn_sub<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, base: 
     if map.is_some_and(|m| !m.is_map()) {
         return base;
     }
-    // the two-item form's findings name no node of the mapping (`[1, key, 'Fn::Sub']`, `[0, 'Fn::Sub']`): they sit
-    // on the key above it; under a list item (`Fn::Join`, `Fn::FindInMap`...) on the last key of the path (pc-209
-    // lo/012754: `"Fn::FindInMap"`), given as `path_override` (read once the error's own path is not empty)
-    let above: Option<Box<[Seg<'t>]>> = match ctx.path.iter().rposition(|p| matches!(p, Seg::Key(_))) {
-        Some(j) if map.is_some() && j + 1 < ctx.path.len() => Some(ctx.path[..=j].to_vec().into_boxed_slice()),
-        _ => None,
-    };
-    if map.is_some() && !matches!(ctx.path.last(), Some(Seg::Key(_))) && above.is_none() {
-        return base;
-    }
-    // `tail`: the path steps json shows below the `Fn::Sub` (`[1, key, 'Fn::Sub']`, `[0, 'Fn::Sub']`)
-    let place = |e: &mut VError<'t>, tail: Vec<crate::rules::PathSeg>| {
-        if let Some(a) = &above {
-            e.path.push_back(Seg::Index(1));
-            e.path_override = Some(a.clone());
-            e.json_below_override = ctx.path[a.len()..].iter().map(crate::rules_schema::path_seg).chain(tail).collect();
-        } else {
-            e.json_tail = tail;
-        }
-    };
+    // the two-item form's findings name no node of the mapping (`[1, key, 'Fn::Sub']`, `[0, 'Fn::Sub']`): looking the
+    // path up in the template ends on the key above it, under a list item (`Fn::Join`, `Fn::FindInMap`...) on the last
+    // key of the path (pc-209 lo/012754: `"Fn::FindInMap"`)
+    let sub = Seg::Key(crate::fn_schema::plain_key("Fn::Sub"));
     let mut out = Vec::new();
     // W1019 (`SubParametersUsed`, cfn-lint 1.63 hands it the whole value): each key of the map that no `${...}` of the
     // string names; its path `[1, key, 'Fn::Sub']` names no node of the mapping, so it sits on the key above
@@ -146,7 +130,8 @@ pub fn fn_sub<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, base: 
     {
         let used = sub_variables(&text);
         let mut seen: Vec<String> = Vec::new();
-        for (k, _) in m.entries() {
+        for item in m.entries() {
+            let k = &item.0;
             let shown = py(k).repr();
             if seen.contains(&shown) {
                 continue;
@@ -156,7 +141,7 @@ pub fn fn_sub<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, base: 
                 let mut e = VError::new(format!("Parameter {shown} not used in 'Fn::Sub'"));
                 e.keyword = Some("fn_sub".into());
                 e.rule = Some("W1019");
-                place(&mut e, vec![1usize.into(), crate::rules::seg_key(k), "Fn::Sub".into()]);
+                e.path.extend([Seg::Index(1), Seg::Key(item), sub]);
                 out.push(e);
             }
         }
@@ -177,14 +162,11 @@ pub fn fn_sub<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, base: 
         }
     }
     let mut e = VError::new("'Fn::Sub' isn't needed because there are no variables");
-    // cfn-lint 1.63 hands the whole `Fn::Sub` value to W1020: the two-item form's path `[0, 'Fn::Sub']` names no
-    // node of the mapping, so the finding sits on the key above it
-    if map.is_none() {
-        e.path.push_back(Seg::Key(crate::fn_schema::plain_key("Fn::Sub")));
-    }
+    // cfn-lint 1.63 hands the whole `Fn::Sub` value to W1020
+    e.path.extend(map.map(|_| Seg::Index(0)));
+    e.path.push_back(sub);
     e.keyword = Some("fn_sub".into());
     e.rule = Some("W1020");
-    place(&mut e, if map.is_some() { vec![0usize.into(), "Fn::Sub".into()] } else { Vec::new() });
     out.push(e);
     out
 }
