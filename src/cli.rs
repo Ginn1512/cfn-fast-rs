@@ -6,10 +6,18 @@ use std::cell::{Cell, RefCell};
 use std::collections::BTreeSet;
 use std::io::{IsTerminal, Read, Write};
 
-/// Standard output as Python writes it: `\r\n` for `\n` on Windows (crate::osmode), and no panic when the reader has
-/// closed the pipe (`cfnrs -l | head`). Everything below that prints goes through these two.
+/// Standard output as Python writes it: `\r\n` for `\n` on Windows (crate::osmode). A reader that has closed the pipe is
+/// fine (`cfnrs -l | head`), a full disk is not. Everything below that prints goes through these two.
 macro_rules! print {
-    ($($t:tt)*) => {{ let _ = write!(std::io::stdout().lock(), "{}", crate::osmode::text(&format!($($t)*))); }};
+    ($($t:tt)*) => {{
+        let mut o = std::io::stdout().lock();
+        if let Err(e) = write!(o, "{}", crate::osmode::text(&format!($($t)*))).and_then(|()| o.flush())
+            && e.kind() != std::io::ErrorKind::BrokenPipe
+        {
+            eprintln!("cfnrs: cannot write the output: {e}");
+            std::process::exit(1);
+        }
+    }};
 }
 macro_rules! println {
     ($($t:tt)*) => { print!("{}\n", format_args!($($t)*)) };
@@ -1189,7 +1197,10 @@ fn emit(cfg: &Config, mut m: Vec<Match>, templates: usize, used: &BTreeSet<&'sta
         if out.is_empty() {
             println!("{text}");
         } else {
-            let _ = std::fs::write(out, crate::osmode::text(&text).as_bytes());
+            if let Err(e) = std::fs::write(&out, crate::osmode::text(&text).as_bytes()) {
+                eprintln!("cfnrs: cannot write {out}: {e}");
+                return 1;
+            }
         }
     }
     format::exit_code(&m, cfg.args.scalar("non_zero_exit_code").unwrap_or("informational"))
@@ -1325,7 +1336,8 @@ pub fn run(argv: &[String]) -> i32 {
     let bad_ok = cfg.flag("ignore_bad_template", true, true);
     let mut templates: Option<Vec<String>> = None;
     let mut cfg_error: Option<String> = None;
-    if !given.is_empty() {
+    // a single `-` asks for standard input
+    if !given.is_empty() && given != ["-"] {
         let ignored: Vec<String> = glob_all(&cfg.list("ignore_templates", false, true), false, bad_ok, &mut None);
         let found = glob_all(&given, true, bad_ok, &mut cfg_error);
         templates = Some(found.into_iter().filter(|f| !ignored.contains(f)).collect());

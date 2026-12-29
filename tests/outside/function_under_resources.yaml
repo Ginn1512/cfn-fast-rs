@@ -1,0 +1,5 @@
+Transform: MyMacro
+Resources:
+  B:
+    Type: AWS::S3::Bucket
+  Fn::GetAtt: B.Arn

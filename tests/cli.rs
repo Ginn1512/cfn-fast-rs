@@ -96,3 +96,29 @@ fn lists_and_help_end_their_lines_as_windows_does() {
         assert_eq!(windows.replace('\\', "/"), linux.replace('\\', "/").replace('\n', "\r\n"), "{args:?}");
     }
 }
+
+/// A single `-` asks for standard input, wherever templates are named (cfn-lint: `if filenames == ["-"]`).
+#[test]
+fn a_dash_is_standard_input() {
+    let bad = std::fs::read(format!("{}/corpus/templates/bad/duplicate.yaml", env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let run = |args: &[&str]| {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_cfnrs")).args(["-f", "parseable"]).args(args).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().unwrap();
+        child.stdin.take().unwrap().write_all(&bad).unwrap();
+        let out = child.wait_with_output().unwrap();
+        (String::from_utf8(out.stdout).unwrap(), out.status.code())
+    };
+    let piped = run(&[]);
+    assert!(piped.0.contains("E0000"), "{piped:?}");
+    for args in [&["-"][..], &["-t", "-"], &["--", "-"]] {
+        assert_eq!(run(args), piped, "{args:?}");
+    }
+}
+
+/// A report that cannot be written fails the run: a pipeline must not go on as if it were there.
+#[test]
+fn an_output_file_that_cannot_be_written_is_an_error() {
+    let dir = std::env::temp_dir().join(format!("cfnrs-no-such-folder-{}", std::process::id())).join("report.json");
+    let out = Command::new(env!("CARGO_BIN_EXE_cfnrs")).args(["-f", "json", "--output-file", dir.to_str().unwrap(), "templates/good/generic.yaml"]).current_dir(format!("{}/corpus", env!("CARGO_MANIFEST_DIR"))).output().unwrap();
+    assert_eq!(out.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("cannot write"), "{out:?}");
+}

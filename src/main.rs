@@ -12,6 +12,7 @@ mod format;
 mod formats;
 mod graph;
 mod jsonpatch;
+mod json_error;
 mod libyaml;
 mod load;
 mod lzma;

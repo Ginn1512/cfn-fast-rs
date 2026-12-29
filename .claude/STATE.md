@@ -51,6 +51,8 @@ Cập nhật: 29/12/2026
 9. [ ] Ô Homepage của repo (đang trống) và dependabot cho Actions.
 
 ## Đã xong (mới nhất trên cùng)
+- 29/12: hai người soát độc lập trước 0.2.4 (7.900 mẫu): dừng oan cả lượt khi gặp `08` hay ngày tháng, sập khi hàm đặt thẳng dưới `Resources` (`graph.rs`), `cfnrs -`, JSON `\\d` (`json_error.rs`), `--output-file` hỏng mà im,
+  `=` và `<<` làm giá trị. `as_str` nay dùng chung bộ đọc số của `schema::scalar`. Còn sót đã biết: W1001 khi `Fn::GetAtt` đặt thẳng dưới `Resources`, E3724, `MinValue: true` ở tham số danh sách (thừa một E1019), Unicode chưa gán.
 - 29/12: nhánh `claude/outside-combined` (Claude Duet) gộp vào: phần đọc YAML của libyaml-safer 0.3.0 nằm trong `src/libyaml` (MIT, so với bản gốc chỉ khác ba chỗ vá sập), template có Transform mà cfn-lint
   chết giữa chừng thì cfnrs cũng dừng, mã 1. Bắn YAML cắt vụn, đảo ký tự: 61.000 tệp không sập (trước: 14 trên 6.000), so từng tệp 1.300 với cfn-lint còn lệch 4 (khoá null trong flow, E8003 với ngày tháng,
   E3028 "maximum recursion depth", E1010 dừng sớm). Cùng đợt sửa: bí danh không có, neo trùng, neo trong chính nó, `repr()` ký tự ẩn (`load.rs::printable`). Ca: tests/outside.

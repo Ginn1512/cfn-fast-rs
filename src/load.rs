@@ -171,38 +171,15 @@ pub fn py_str(n: &Node) -> String {
 
 /// Plain scalars that YAML 1.1 resolves to null, bool, int or float instead of a string.
 fn is_yaml11_non_string(v: &str) -> bool {
-    // PyYAML's resolver: `y` and `n` alone stay strings, unlike the YAML 1.1 text.
-    // Two checks that settle most scalars without allocating: a word of the list has at most five letters, and a
-    // number starts with a digit, a sign, a dot or an underscore (`e`/`E` kept for the slow path: `e.1` reads as a float below).
+    // PyYAML's resolver: `y` and `n` alone stay strings, unlike the YAML 1.1 text. Most scalars are settled by their
+    // first character: a number starts with a digit, a sign or a dot, and a word of the list has at most five letters.
     let Some(&first) = v.as_bytes().first() else { return true };
-    if first.is_ascii_alphabetic() && !matches!(first, b'e' | b'E') && v.len() > 5 {
-        return false;
+    if first.is_ascii_digit() || matches!(first, b'+' | b'-' | b'.') {
+        // the one reader of numbers (`08` and `1e3` are strings, `1:30` is not); a date answers as a string here
+        return matches!(crate::schema::scalar(v, true), crate::schema::Py::Int(_) | crate::schema::Py::BigInt(_) | crate::schema::Py::Float(_));
     }
-    if !(first.is_ascii_alphanumeric() || matches!(first, b'~' | b'+' | b'-' | b'.' | b'_')) {
-        return false;
-    }
-    const WORDS: [&str; 9] = ["", "~", "null", "true", "false", "yes", "no", "on", "off"];
-    // letters only and no word of the list: a string (the keys looked up all the time; no allocation, 09/12)
-    if v.bytes().all(|b| b.is_ascii_alphabetic()) && !WORDS.iter().any(|w| w.eq_ignore_ascii_case(v)) {
-        return false;
-    }
-    let low = v.to_ascii_lowercase();
-    if WORDS.contains(&low.as_str()) && (v == low || v == v.to_ascii_uppercase() || is_capitalized(v)) {
-        return true;
-    }
-    let digits = v.strip_prefix(['-', '+']).unwrap_or(v).replace('_', "");
-    if digits.is_empty() {
-        return false;
-    }
-    if digits.chars().all(|c| c.is_ascii_digit()) {
-        return true;
-    }
-    if let Some(hex) = digits.strip_prefix("0x") {
-        return !hex.is_empty() && hex.chars().all(|c| c.is_ascii_hexdigit());
-    }
-    let has_digit = digits.chars().any(|c| c.is_ascii_digit());
-    let float_like = digits.contains('.') && digits.chars().all(|c| c.is_ascii_digit() || matches!(c, '.' | 'e' | 'E' | '-' | '+'));
-    (has_digit && float_like) || matches!(low.trim_start_matches(['-', '+']), ".inf" | ".nan")
+    const WORDS: [&str; 8] = ["~", "null", "true", "false", "yes", "no", "on", "off"];
+    v.len() <= 5 && WORDS.iter().any(|w| w.eq_ignore_ascii_case(v)) && (v.bytes().all(|b| !b.is_ascii_uppercase()) || v.bytes().all(|b| !b.is_ascii_lowercase()) || is_capitalized(v))
 }
 
 fn is_capitalized(v: &str) -> bool {
@@ -472,6 +449,8 @@ pub fn load(text: &str) -> Result<Option<Node>, Vec<Problem>> {
     let (root, marks) = parse(text);
     MARKS.with(|m| *m.borrow_mut() = marks);
     match root? {
+        // `---` alone, `null`: the same as an empty file
+        Some(root) if matches!(crate::schema::py(&root), crate::schema::Py::None) => Ok(None),
         Some(root) if !root.is_map() => Err(problem(top, 1, "Template needs to be an object.".into())),
         root => Ok(root),
     }
@@ -485,6 +464,13 @@ pub fn load_root(text: &str) -> Result<Option<Node>, Vec<Problem>> {
 fn parse(text: &str) -> (Result<Option<Node>, Vec<Problem>>, Marks) {
     let mut l = Loader { marks: Marks::default(), events: Vec::new().into_iter(), anchors: HashMap::new(), anchor_at: HashMap::new(), total: 0, too_big: false };
     let mut root = l.document(text);
+    if let Err(problems) = &mut root
+        && let [p] = problems.as_mut_slice()
+        && p.message == "found unknown escape character"
+        && let Some(json) = crate::json_error::find(text)
+    {
+        *p = json;
+    }
     // PyYAML builds a `datetime` for every plain scalar its timestamp resolver matches; an impossible date (month 18)
     // raises while the document is constructed, so cfn-lint reports E0000 and nothing else (seen in a Gemma template)
     if let Ok(Some(r)) = &root
@@ -561,8 +547,27 @@ fn python_recursion(events: &[crate::libyaml::Event]) -> Option<usize> {
 /// with `!`; `construct_undefined` raises, and cfn-lint reports `str()` of the `ConstructorError`.
 fn undefined_tag(events: &[crate::libyaml::Event]) -> Option<(usize, String)> {
     const SAFE: [&str; 12] = ["null", "bool", "int", "float", "binary", "timestamp", "omap", "pairs", "set", "str", "seq", "map"];
+    // open collections: `Some(true)` for a mapping whose next node is a key
+    let mut open: Vec<Option<bool>> = Vec::new();
     events.iter().enumerate().find_map(|(i, e)| {
+        if matches!(e.data, EventData::SequenceEnd | EventData::MappingEnd) {
+            open.pop();
+        }
+        let key = open.last() == Some(&Some(true));
+        if let Some(Some(k)) = open.last_mut()
+            && matches!(e.data, EventData::Scalar { .. } | EventData::Alias { .. } | EventData::SequenceStart { .. } | EventData::MappingStart { .. })
+        {
+            *k = !*k;
+        }
+        match e.data {
+            EventData::SequenceStart { .. } => open.push(None),
+            EventData::MappingStart { .. } => open.push(Some(true)),
+            _ => {}
+        }
         let tag = match &e.data {
+            // YAML 1.1 gives these two words a tag of their own, which only a mapping key may have
+            EventData::Scalar { tag: None, value, style: ScalarStyle::Plain, .. } if !key && value == "=" => "tag:yaml.org,2002:value",
+            EventData::Scalar { tag: None, value, style: ScalarStyle::Plain, .. } if !key && value == "<<" => "tag:yaml.org,2002:merge",
             EventData::Scalar { tag, .. } | EventData::SequenceStart { tag, .. } | EventData::MappingStart { tag, .. } => tag.as_deref()?,
             _ => return None,
         };

@@ -163,7 +163,7 @@ command line: 27/29 flags, 6/6 output formats
   release, because GitHub's Apple silicon runners are scarce.
 - **Over a million broken templates.** `scripts/mutate.py` and a condition generator break templates in one place each,
   and cfn-lint judges every variant: cfn-lint 1.61.0 judged about 1.67 million on Linux, Windows and ARM machines,
-  cfn-lint 1.63.0 about 250,000 (1.29 million lines), cfn-lint 1.64.0 another 436,000 (2,231,967 lines: 1,992 left out, none added). cfnrs
+  cfn-lint 1.63.0 about 250,000 (1.29 million lines), cfn-lint 1.64.0 another 444,000 (2,272,799 lines: 2,028 left out, none added). cfnrs
   prints **no line cfn-lint does not** on any of them. It still misses about 0.1 % of cfn-lint's lines on these
   deliberately broken templates (mostly exotic `Fn::If`, `AWS::LanguageExtensions` and SAM shapes); each one becomes a test when fixed.
 - **Templates written by a language model** (about 1,900, run through cfn-lint 1.61.0): no extra line.
@@ -185,7 +185,7 @@ Full table: [LEDGER.md](LEDGER.md). What was learned by taking cfn-lint apart, a
   new data or rewrite its docs) are not implemented; the data of cfn-lint 1.64.0 is built in.
 - A SARIF report with two or more rules lists them in order of first appearance; cfn-lint lists them in the order of a
   Python `set`, which changes from run to run.
-- On templates broken on purpose, about 0.1 % of cfn-lint's lines are not reported yet (see above). Never an extra one.
+- On templates broken on purpose, about 0.1 % of cfn-lint's lines are not reported yet (see above); none is added on the templates measured.
 - On generated templates whose wrong values go through functions (`Fn::FindInMap`, `Fn::Select`, `Fn::Join`, nested
   conditions), 4.3 % of its lines, all warnings about such a value, are not reported yet.
 
@@ -205,8 +205,9 @@ exit code 4):
 | W9106 | an unknown key in a rule or an assertion of `Rules`, with a "did you mean" |
 | W9107 | a condition defined exactly like an earlier one |
 
-`--keep-going` (cfnrs only): a template whose `Metadata` names a region cfn-lint does not know is skipped with the same
-error line instead of stopping the whole run; the exit code then also carries 32.
+`--keep-going` (cfnrs only): a template that stops cfn-lint's whole run (its `Metadata` names a region cfn-lint does not
+know, or cfn-lint dies on it with a Python error) is skipped with an error line, and the others are reported; the exit
+code then also carries 32.
 
 ## Fix suggestions (`--hints`)
 

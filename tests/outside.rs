@@ -9,6 +9,8 @@
 //!   end position), tags before `,` in flow mappings and nested flow collections.
 //! - `alias_*`, `anchor_*`: what PyYAML refuses past its parser (an alias to nothing, an anchor used twice, a node inside
 //!   itself), found by feeding cut and shuffled templates to both tools (29/12); `repr_*`: characters Python escapes.
+//! - `json_*`: an escape YAML does not have makes cfn-lint read the file again as JSON and report what stops that reader;
+//!   `word_*`: a plain `=` or `<<` as a value; `numbers_as_pyyaml`, `function_under_resources`: found by a reviewer.
 //! - `sam_package_paths`: W3002 says nothing under the serverless transform, also with no `AWS::Serverless::` resource.
 //! - `webfunction`: `GetAtt` on `AWS::Serverless::WebFunction` answers with `AWS::Lambda::WebFunction`'s attributes.
 //! - `raise_*`: with a `Transform`, cfn-lint builds the resource graph outside any `try`; a shape that makes it raise
@@ -31,10 +33,11 @@ fn each_case_answers_as_cfn_lint() {
     let mut n = 0;
     for e in std::fs::read_dir(dir()).unwrap() {
         let p = e.unwrap().path();
-        let Some(stem) = p.file_name().and_then(|f| f.to_str()).and_then(|f| f.strip_suffix(".yaml")) else { continue };
+        let Some(name) = p.file_name().and_then(|f| f.to_str()) else { continue };
+        let Some(stem) = name.strip_suffix(".yaml").or_else(|| name.strip_suffix(".json")) else { continue };
         let Ok(want) = std::fs::read_to_string(format!("{}/{stem}.out", dir())) else { continue };
         let code: i32 = std::fs::read_to_string(format!("{}/{stem}.code", dir())).unwrap().trim().parse().unwrap();
-        let (out, err, got) = run(&["-f", "parseable", &format!("{stem}.yaml")]);
+        let (out, err, got) = run(&["-f", "parseable", name]);
         assert_eq!(out.lines().collect::<Vec<_>>(), want.lines().collect::<Vec<_>>(), "{stem}");
         assert_eq!(got, code, "{stem}: {err}");
         n += 1;

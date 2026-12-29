@@ -156,7 +156,7 @@ impl Graph {
         // `format` raise, and so does a `Parameters` section that is not a mapping. Any exception leaves no graph.
         let label_raises = |section: &Node, typed: bool| {
             section.entries().iter().any(|(k, v)| {
-                let ty = v.get("Type").and_then(Node::as_str);
+                let ty = v.get("Type").filter(|t| matches!(crate::schema::py(t), crate::schema::Py::Str(_))).and_then(Node::as_str); // not a date
                 (!typed || v.is_map() && (ty.is_some() || v.get("Type").is_none()))
                     && (kstr(k).is_some_and(format_raises) || typed && ty.is_some_and(format_raises))
             })
@@ -194,9 +194,10 @@ impl Graph {
                 edges.push(Edge { from: from.into(), to: to.into(), label: Label::DependsOn, path: vec!["DependsOn".into()] });
             }
         }
-        // `path` is [section, name, ..., key]; only Resources can start an edge we keep.
+        // `path` is [section, name, ..., key]; only Resources can start an edge we keep. A function straight under
+        // `Resources` has no name: its key is the source, as `ref_path[:2]` gives, and the path is empty.
         let mut add = |path: &[String], to: &str, label: Label| {
-            edges.push(Edge { from: path[1].clone(), to: to.into(), label, path: path[2..path.len() - 1].to_vec() });
+            edges.push(Edge { from: path[1].clone(), to: to.into(), label, path: path.get(2..path.len() - 1).unwrap_or_default().to_vec() });
         };
         for (path, value) in deep(t, "Ref") {
             if path[0] == "Resources"
