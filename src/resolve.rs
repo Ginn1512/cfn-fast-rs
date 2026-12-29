@@ -419,8 +419,9 @@ fn zones(region: &str) -> Option<Node> {
     Some(seq(letters.chars().map(|c| text(format!("{region}{c}"))).collect()))
 }
 
-/// The first parameter of several values read twice in `n`: it has one value at a time (`ref_values`).
-fn tied(n: &Node) -> Option<String> {
+/// The parameters of several values read twice in `n`, each with its number of values: one has one value at a time
+/// (`ref_values`).
+fn tied(n: &Node) -> Vec<(String, usize)> {
     fn reads(n: &Node, name: &str) -> usize {
         match &n.kind {
             Kind::Map(m) => m.iter().map(|(_, v)| reads(v, name)).sum(),
@@ -428,7 +429,11 @@ fn tied(n: &Node) -> Option<String> {
             Kind::Scalar { .. } => n.as_str().map_or(0, |s| usize::from(s == name || sub_parameters(s).is_none_or(|v| v.iter().any(|v| v == name)))),
         }
     }
-    TEMPLATE.with(|c| c.borrow().as_ref()?.parameters.iter().filter(|(name, values)| values.as_ref().is_none_or(|v| v.len() > 1) && reads(n, name) > 1).map(|(name, _)| name.clone()).min())
+    let mut found: Vec<(String, usize)> = TEMPLATE.with(|c| c.borrow().as_ref().map_or_else(Vec::new, |t| {
+        t.parameters.iter().map(|(name, values)| (name, values.as_ref().map_or(usize::MAX, Vec::len))).filter(|(name, n_values)| *n_values > 1 && reads(n, name) > 1).map(|(name, n)| (name.clone(), n)).collect()
+    }));
+    found.sort();
+    found
 }
 
 /// The conditions of the `Fn::If`s in `n`.
@@ -499,9 +504,14 @@ fn resolve(n: &Node, depth: usize) -> Option<Vec<Value>> {
     }
     let mut out = Vec::new();
     let two = arg.is_seq() && arg.items().len() == 2;
-    if two && matches!(name, "Fn::Select" | "Fn::Join") && let Some(tied) = tied(arg) {
-        let set = |v: Option<Vec<(Val, At)>>| TEMPLATE.with(|c| c.borrow_mut().as_mut()?.parameters.insert(tied.clone(), v)?);
-        let values = TEMPLATE.with(|c| c.borrow().as_ref()?.parameters.get(&tied)?.clone())?;
+    let tied = if two && matches!(name, "Fn::Select" | "Fn::Join") { tied(arg) } else { Vec::new() };
+    if let Some((first, _)) = tied.first() {
+        // every combination is resolved on its own; cfn-lint stops at 512 values
+        if tied.iter().try_fold(1usize, |all, (_, n)| all.checked_mul(*n)).is_none_or(|all| all > 512) {
+            return None;
+        }
+        let set = |v: Option<Vec<(Val, At)>>| TEMPLATE.with(|c| c.borrow_mut().as_mut()?.parameters.insert(first.clone(), v)?);
+        let values = TEMPLATE.with(|c| c.borrow().as_ref()?.parameters.get(first)?.clone())?;
         let found: Vec<Option<Vec<Value>>> = values.iter().map(|v| { set(Some(vec![v.clone()])); resolve(n, depth + 1) }).collect();
         set(Some(values));
         return Some(found.into_iter().collect::<Option<Vec<_>>>()?.into_iter().flatten().collect());
