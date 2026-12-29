@@ -3,7 +3,7 @@
 //! The parser is a Rust port of libyaml, the library cfn-lint itself parses with, so positions and syntax-error
 //! messages are the same by construction. CloudFormation short tags are rewritten the way cfn-lint does it:
 //! `!Ref x` -> `{"Ref": x}`, `!Sub x` -> `{"Fn::Sub": x}`.
-use libyaml_safer::{ErrorKind, EventData, MappingStyle, Mark, Parser, ScalarStyle, SequenceStyle};
+use crate::libyaml::{ErrorKind, EventData, MappingStyle, Mark, Parser, ScalarStyle, SequenceStyle};
 use std::cell::RefCell;
 use std::collections::HashMap;
 
@@ -107,6 +107,27 @@ fn problem(start: Pos, width: usize, message: String) -> Vec<Problem> {
 /// cfn-lint rejects a template that grows past this many nodes once YAML aliases are expanded.
 const MAX_EXPANDED_NODES: u64 = 250_000;
 
+/// Python's `str.isprintable()` of a character: not a control, format or private-use one, nor a space other than ` `.
+/// shortcut: code points Unicode has not assigned count as printable, until a template brings one up.
+fn printable(c: char) -> bool {
+    !(c.is_control()
+        || (c.is_whitespace() && c != ' ')
+        || matches!(c, '\u{ad}' | '\u{600}'..='\u{605}' | '\u{61c}' | '\u{6dd}' | '\u{70f}' | '\u{890}'..='\u{891}' | '\u{8e2}' | '\u{180e}'
+            | '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{2064}' | '\u{2066}'..='\u{206f}' | '\u{e000}'..='\u{f8ff}'
+            | '\u{feff}' | '\u{fff9}'..='\u{fffb}' | '\u{110bd}' | '\u{110cd}' | '\u{13430}'..='\u{1343f}' | '\u{1bca0}'..='\u{1bca3}'
+            | '\u{1d173}'..='\u{1d17a}' | '\u{e0001}'..='\u{e007f}' | '\u{f0000}'..))
+}
+
+/// `str()` of a `Mark` in PyYAML's errors.
+fn marked(at: &Pos) -> String {
+    format!("\n  in \"<unicode string>\", line {}, column {}", at.line, at.col)
+}
+
+/// An error PyYAML raises past its parser: cfn-lint reports `str()` of it on the first character.
+fn yaml_error(message: String) -> Vec<Problem> {
+    problem(Pos { line: 1, col: 1 }, 0, format!("Template could not be parsed: {message}"))
+}
+
 /// Python's `repr()` of a string, which cfn-lint puts in its messages.
 pub fn py_repr(s: &str) -> String {
     let quote = if s.contains('\'') && !s.contains('"') { '"' } else { '\'' };
@@ -120,6 +141,12 @@ pub fn py_repr(s: &str) -> String {
                 out.push('\\');
                 out.push(c);
             }
+            '\r' => out.push_str("\\r"),
+            c if !printable(c) => out.push_str(&match u32::from(c) {
+                n @ ..0x100 => format!("\\x{n:02x}"),
+                n @ ..0x1_0000 => format!("\\u{n:04x}"),
+                n => format!("\\U{n:08x}"),
+            }),
             c => out.push(c),
         }
     }
@@ -144,38 +171,15 @@ pub fn py_str(n: &Node) -> String {
 
 /// Plain scalars that YAML 1.1 resolves to null, bool, int or float instead of a string.
 fn is_yaml11_non_string(v: &str) -> bool {
-    // PyYAML's resolver: `y` and `n` alone stay strings, unlike the YAML 1.1 text.
-    // Two checks that settle most scalars without allocating: a word of the list has at most five letters, and a
-    // number starts with a digit, a sign, a dot or an underscore (`e`/`E` kept for the slow path: `e.1` reads as a float below).
+    // PyYAML's resolver: `y` and `n` alone stay strings, unlike the YAML 1.1 text. Most scalars are settled by their
+    // first character: a number starts with a digit, a sign or a dot, and a word of the list has at most five letters.
     let Some(&first) = v.as_bytes().first() else { return true };
-    if first.is_ascii_alphabetic() && !matches!(first, b'e' | b'E') && v.len() > 5 {
-        return false;
+    if first.is_ascii_digit() || matches!(first, b'+' | b'-' | b'.') {
+        // the one reader of numbers (`08` and `1e3` are strings, `1:30` is not); a date answers as a string here
+        return matches!(crate::schema::scalar(v, true), crate::schema::Py::Int(_) | crate::schema::Py::BigInt(_) | crate::schema::Py::Float(_));
     }
-    if !(first.is_ascii_alphanumeric() || matches!(first, b'~' | b'+' | b'-' | b'.' | b'_')) {
-        return false;
-    }
-    const WORDS: [&str; 9] = ["", "~", "null", "true", "false", "yes", "no", "on", "off"];
-    // letters only and no word of the list: a string (the keys looked up all the time; no allocation, 09/12)
-    if v.bytes().all(|b| b.is_ascii_alphabetic()) && !WORDS.iter().any(|w| w.eq_ignore_ascii_case(v)) {
-        return false;
-    }
-    let low = v.to_ascii_lowercase();
-    if WORDS.contains(&low.as_str()) && (v == low || v == v.to_ascii_uppercase() || is_capitalized(v)) {
-        return true;
-    }
-    let digits = v.strip_prefix(['-', '+']).unwrap_or(v).replace('_', "");
-    if digits.is_empty() {
-        return false;
-    }
-    if digits.chars().all(|c| c.is_ascii_digit()) {
-        return true;
-    }
-    if let Some(hex) = digits.strip_prefix("0x") {
-        return !hex.is_empty() && hex.chars().all(|c| c.is_ascii_hexdigit());
-    }
-    let has_digit = digits.chars().any(|c| c.is_ascii_digit());
-    let float_like = digits.contains('.') && digits.chars().all(|c| c.is_ascii_digit() || matches!(c, '.' | 'e' | 'E' | '-' | '+'));
-    (has_digit && float_like) || matches!(low.trim_start_matches(['-', '+']), ".inf" | ".nan")
+    const WORDS: [&str; 8] = ["~", "null", "true", "false", "yes", "no", "on", "off"];
+    v.len() <= 5 && WORDS.iter().any(|w| w.eq_ignore_ascii_case(v)) && (v.bytes().all(|b| !b.is_ascii_uppercase()) || v.bytes().all(|b| !b.is_ascii_lowercase()) || is_capitalized(v))
 }
 
 fn is_capitalized(v: &str) -> bool {
@@ -222,9 +226,11 @@ fn yaml_kind(n: &Node) -> &'static str {
 
 struct Loader {
     marks: Marks,
-    events: std::vec::IntoIter<libyaml_safer::Event>,
+    events: std::vec::IntoIter<crate::libyaml::Event>,
     /// Anchored nodes with their expanded size (nodes counted the way cfn-lint's alias guard counts them).
     anchors: HashMap<String, (Node, u64)>,
+    /// Where each anchor of the document starts.
+    anchor_at: HashMap<String, Pos>,
     /// Value nodes of the template so far, aliases expanded. Mapping keys are not counted, as in cfn-lint.
     total: u64,
     too_big: bool,
@@ -233,7 +239,7 @@ struct Loader {
 type Loaded = Result<Node, Vec<Problem>>;
 
 impl Loader {
-    fn next(&mut self) -> Result<libyaml_safer::Event, Vec<Problem>> {
+    fn next(&mut self) -> Result<crate::libyaml::Event, Vec<Problem>> {
         self.events.next().ok_or_else(|| problem(Pos { line: 1, col: 1 }, 1, "unexpected end of document".into()))
     }
 
@@ -247,7 +253,7 @@ impl Loader {
     }
 
     /// Builds one node. `counted` is false for mapping keys, which the alias guard does not count.
-    fn node(&mut self, ev: libyaml_safer::Event, counted: bool) -> Loaded {
+    fn node(&mut self, ev: crate::libyaml::Event, counted: bool) -> Loaded {
         let (start, end) = (pos(&ev.start_mark), pos(&ev.end_mark));
         let before = self.total;
         self.count(counted && !matches!(ev.data, EventData::Alias { .. }), 1);
@@ -270,7 +276,7 @@ impl Loader {
             EventData::MappingStart { anchor, tag, style, .. } => {
                 // a single-pair mapping in a flow sequence (`[a: b]`) starts on a zero-width KEY token; PyYAML ends it
                 // where the next token (`,` or `]`) starts, libyaml-safer where that token ends
-                let pair = matches!(style, libyaml_safer::MappingStyle::Flow) && start == end;
+                let pair = matches!(style, crate::libyaml::MappingStyle::Flow) && start == end;
                 let mut entries: Vec<(Node, Node)> = Vec::new();
                 let mut duplicates: Vec<Problem> = Vec::new();
                 // PyYAML's flatten_mapping: entries of `<<` values (a mapping or a list of them, the later ones
@@ -356,7 +362,8 @@ impl Loader {
                 // An alias is the same object in cfn-lint. Here it would be a copy, so it is only copied while the
                 // template still fits: past the limit the template is rejected anyway and nothing reads the copy.
                 let Some((node, size)) = self.anchors.get(&anchor) else {
-                    return Err(problem(start, 1, "found undefined alias".into()));
+                    // the anchor exists (`document` checked), so the alias sits inside the node it names
+                    return Err(yaml_error(format!("found unconstructable recursive node{}", marked(self.anchor_at.get(&anchor).unwrap_or(&start)))));
                 };
                 if counted && (self.too_big || self.total + size > MAX_EXPANDED_NODES) {
                     self.too_big = true;
@@ -442,6 +449,8 @@ pub fn load(text: &str) -> Result<Option<Node>, Vec<Problem>> {
     let (root, marks) = parse(text);
     MARKS.with(|m| *m.borrow_mut() = marks);
     match root? {
+        // `---` alone, `null`: the same as an empty file
+        Some(root) if matches!(crate::schema::py(&root), crate::schema::Py::None) => Ok(None),
         Some(root) if !root.is_map() => Err(problem(top, 1, "Template needs to be an object.".into())),
         root => Ok(root),
     }
@@ -453,8 +462,15 @@ pub fn load_root(text: &str) -> Result<Option<Node>, Vec<Problem>> {
 }
 
 fn parse(text: &str) -> (Result<Option<Node>, Vec<Problem>>, Marks) {
-    let mut l = Loader { marks: Marks::default(), events: Vec::new().into_iter(), anchors: HashMap::new(), total: 0, too_big: false };
+    let mut l = Loader { marks: Marks::default(), events: Vec::new().into_iter(), anchors: HashMap::new(), anchor_at: HashMap::new(), total: 0, too_big: false };
     let mut root = l.document(text);
+    if let Err(problems) = &mut root
+        && let [p] = problems.as_mut_slice()
+        && p.message == "found unknown escape character"
+        && let Some(json) = crate::json_error::find(text)
+    {
+        *p = json;
+    }
     // PyYAML builds a `datetime` for every plain scalar its timestamp resolver matches; an impossible date (month 18)
     // raises while the document is constructed, so cfn-lint reports E0000 and nothing else (seen in a Gemma template)
     if let Ok(Some(r)) = &root
@@ -474,7 +490,7 @@ fn parse(text: &str) -> (Result<Option<Node>, Vec<Problem>>, Marks) {
 /// `construct_mapping`); a node then reaches 17 more for a string, 16 for a number, bool, null, timestamp or tagged
 /// scalar, 16 for an empty plain sequence, 18 for an empty plain mapping, 15 / 17 for an empty tagged sequence /
 /// mapping, 13 for an alias. Past 1000 the load fails.
-fn python_recursion(events: &[libyaml_safer::Event]) -> Option<usize> {
+fn python_recursion(events: &[crate::libyaml::Event]) -> Option<usize> {
     const LIMIT: usize = 1000;
     // (frames of the level, has a child, plain sequence / plain mapping / tagged)
     let mut stack: Vec<(usize, bool, u8)> = Vec::new();
@@ -529,10 +545,29 @@ fn python_recursion(events: &[libyaml_safer::Event]) -> Option<usize> {
 /// The first node (document order, the order PyYAML constructs in) whose tag no constructor of cfn-lint's loader
 /// takes: a `tag:yaml.org,2002:` tag outside `SafeConstructor`'s (`!!python/...`), or a verbatim one not starting
 /// with `!`; `construct_undefined` raises, and cfn-lint reports `str()` of the `ConstructorError`.
-fn undefined_tag(events: &[libyaml_safer::Event]) -> Option<(usize, String)> {
+fn undefined_tag(events: &[crate::libyaml::Event]) -> Option<(usize, String)> {
     const SAFE: [&str; 12] = ["null", "bool", "int", "float", "binary", "timestamp", "omap", "pairs", "set", "str", "seq", "map"];
+    // open collections: `Some(true)` for a mapping whose next node is a key
+    let mut open: Vec<Option<bool>> = Vec::new();
     events.iter().enumerate().find_map(|(i, e)| {
+        if matches!(e.data, EventData::SequenceEnd | EventData::MappingEnd) {
+            open.pop();
+        }
+        let key = open.last() == Some(&Some(true));
+        if let Some(Some(k)) = open.last_mut()
+            && matches!(e.data, EventData::Scalar { .. } | EventData::Alias { .. } | EventData::SequenceStart { .. } | EventData::MappingStart { .. })
+        {
+            *k = !*k;
+        }
+        match e.data {
+            EventData::SequenceStart { .. } => open.push(None),
+            EventData::MappingStart { .. } => open.push(Some(true)),
+            _ => {}
+        }
         let tag = match &e.data {
+            // YAML 1.1 gives these two words a tag of their own, which only a mapping key may have
+            EventData::Scalar { tag: None, value, style: ScalarStyle::Plain, .. } if !key && value == "=" => "tag:yaml.org,2002:value",
+            EventData::Scalar { tag: None, value, style: ScalarStyle::Plain, .. } if !key && value == "<<" => "tag:yaml.org,2002:merge",
             EventData::Scalar { tag, .. } | EventData::SequenceStart { tag, .. } | EventData::MappingStart { tag, .. } => tag.as_deref()?,
             _ => return None,
         };
@@ -662,6 +697,8 @@ fn timestamp_error(v: &str) -> Option<String> {
 
 impl Loader {
 fn document(&mut self, text: &str) -> Result<Option<Node>, Vec<Problem>> {
+    // a block scalar on the last line with no line break after it is read as libyaml reads it: `src/libyaml` no longer
+    // panics there (adding a line break instead moved the scalar's end to the next line)
     let mut input = text.as_bytes();
     let mut parser = Parser::new();
     parser.set_input_string(&mut input);
@@ -671,6 +708,8 @@ fn document(&mut self, text: &str) -> Result<Option<Node>, Vec<Problem>> {
     // its bracket); measured on cfn-lint 1.61.0 (tests/nesting)
     let mut depth = 0usize;
     let mut block_map_at: Option<Pos> = None;
+    // PyYAML composes the first document event by event: a bad anchor or alias there comes before a later parser error
+    let mut composed = false;
     for r in &mut parser {
         match r {
             Ok(e) => {
@@ -680,6 +719,21 @@ fn document(&mut self, text: &str) -> Result<Option<Node>, Vec<Problem>> {
                         _ => at,
                     };
                     return Err(problem(at, 1, "exceeded maximum nesting depth".into()));
+                }
+                match &e.data {
+                    _ if composed => {}
+                    EventData::DocumentEnd { .. } => composed = true,
+                    EventData::Alias { anchor } if !self.anchor_at.contains_key(anchor) => {
+                        return Err(yaml_error(format!("found undefined alias{}", marked(&pos(&e.start_mark)))));
+                    }
+                    EventData::Scalar { anchor: Some(anchor), .. } | EventData::SequenceStart { anchor: Some(anchor), .. } | EventData::MappingStart { anchor: Some(anchor), .. } => {
+                        let at = pos(&e.start_mark);
+                        if let Some(first) = self.anchor_at.get(anchor) {
+                            return Err(yaml_error(format!("found duplicate anchor; first occurrence{}\nsecond occurrence{}", marked(first), marked(&at))));
+                        }
+                        self.anchor_at.insert(anchor.clone(), at);
+                    }
+                    _ => {}
                 }
                 match &e.data {
                     EventData::SequenceStart { style, .. } => {

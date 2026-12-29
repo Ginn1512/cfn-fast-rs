@@ -1,0 +1,13 @@
+ends_in_block.yaml:6:5:6:10:W1020:'Fn::Sub' isn't needed because there are no variables
+sam.yaml:3:3:3:11:W2501:Parameter password used as Password, therefore NoEcho should be True
+sam.yaml:15:11:17:3:E3003:'Username' is a required property
+sam.yaml:29:5:29:10:E6101:'NoSuch' is not one of ['FunctionArn', 'State', 'StateReason', 'CreatedAt', 'UpdatedAt'] in ['us-east-1']
+sam_gates.yaml:15:9:15:16:E2530:'python3.11' is not supported for 'SnapStart' enabled functions
+sam_gates.yaml:15:9:15:16:W2530:'SnapStart' is enabled but 'AutoPublishAlias' is not configured
+sam_gates.yaml:18:5:18:15:E1101:Exception "'str_node' object has no attribute 'get'" raised while validating 'cfnLint'
+sam_gates.yaml:22:7:22:16:E3012:'PublishedVersions' is not of type 'object'
+sam_gates.yaml:25:5:25:15:E3045:A bucket with 'AccessControl' set should also have at least one 'OwnershipControl' configured
+sam_gates.yaml:26:7:26:17:E3019:Primary identifiers {'BucketName': 'one-name'} should have unique values across the resources {'Bucket', 'Again'}
+sam_gates.yaml:27:7:27:20:W3045:'AccessControl' is a legacy property. Consider using 'AWS::S3::BucketPolicy' instead
+sam_gates.yaml:31:7:31:17:E3019:Primary identifiers {'BucketName': 'one-name'} should have unique values across the resources {'Bucket', 'Again'}
+sam_gates.yaml:36:7:36:30:E3026:"AutomaticFailoverEnabled" must be misssing or True when setting up a cluster at Resources/Cache/Properties/CacheParameterGroupName/Ref/AutomaticFailoverEnabled

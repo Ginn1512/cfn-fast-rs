@@ -1,0 +1,1 @@
+anchor_across_documents.yaml:1:1:1:1:E0000:Template could not be parsed: expected a single document in the stream   in "<unicode string>", line 1, column 1 but found another document   in "<unicode string>", line 2, column 1

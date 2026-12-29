@@ -1,0 +1,6 @@
+Transform: AWS::LanguageExtensions
+Resources:
+  B:
+    Type: AWS::S3::Bucket
+  'T{':
+    Type: 2020-01-01

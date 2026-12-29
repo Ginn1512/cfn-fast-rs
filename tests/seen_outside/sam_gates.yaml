@@ -1,0 +1,45 @@
+Transform: AWS::Serverless-2016-10-31
+Parameters:
+  Mode:
+    Type: String
+Conditions:
+  Logs: !Equals [!Ref Mode, logs]
+Resources:
+  Old:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: app.handler
+      Runtime: python3.11
+      SnapStart:
+        ApplyOn: PublishedVersions
+  Text:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: app.handler
+      Runtime: python3.13
+      SnapStart: PublishedVersions
+  Bucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: one-name
+      AccessControl: !If [Logs, LogDeliveryWrite, !Ref AWS::NoValue]
+  Again:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: one-name
+  Cache:
+    Type: AWS::ElastiCache::ReplicationGroup
+    Properties:
+      ReplicationGroupDescription: d
+      CacheParameterGroupName: !Ref Group
+      AutomaticFailoverEnabled: false
+      NumNodeGroups: 2
+  Group:
+    Type: AWS::ElastiCache::ParameterGroup
+    Properties:
+      CacheParameterGroupFamily: redis7
+      Description: d
+      Properties:
+        cluster-enabled: "yes"

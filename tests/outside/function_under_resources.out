@@ -1,0 +1,2 @@
+function_under_resources.yaml:1:1:1:2:E0002:Unknown exception while processing rule E1029: "'str_node' object has no attribute 'get'"
+function_under_resources.yaml:5:3:5:13:E3001:'Fn::GetAtt' does not match any of the regexes: '^[a-zA-Z0-9]+$'

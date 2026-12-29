@@ -1,0 +1,1 @@
+word_merge_in_a_list.yaml:1:1:1:1:E0000:Template could not be parsed: could not determine a constructor for the tag 'tag:yaml.org,2002:merge'   in "<unicode string>", line 2, column 7

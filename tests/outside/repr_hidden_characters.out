@@ -1,0 +1,1 @@
+repr_hidden_characters.yaml:3:5:3:9:E3006:Resource type 'AWS\ufeff::S3\xa0::\r\x07Bucket\u200b😀\U000e0001' does not exist in 'us-east-1'

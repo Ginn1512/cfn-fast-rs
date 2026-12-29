@@ -1,0 +1,9 @@
+Transform: AWS::LanguageExtensions
+Resources:
+  B:
+    Type: AWS::S3::Bucket
+  T:
+    Type: AWS::SNS::Topic
+    Properties:
+      DisplayName:
+        Fn::Sub: ['${x}', 08]

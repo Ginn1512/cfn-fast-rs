@@ -1,0 +1,2 @@
+flow_tag_comma.yaml:3:5:3:9:E3001:[{'Ref': ''}, 'b'] is not of type 'string'
+flow_tag_comma.yaml:6:18:6:27:E3012:[{'Fn::Sub': ''}, 'x'] is not of type 'string'

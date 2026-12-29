@@ -1,0 +1,11 @@
+Resources:
+  A:
+    Type: AWS::SNS::Topic
+  T:
+    Type: AWS::SNS::Topic
+    DependsOn: A
+    Properties:
+      TopicName: !Ref A
+Outputs:
+  O:
+    Value: !Sub ["${a}", 1]

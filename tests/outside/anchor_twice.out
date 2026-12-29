@@ -1,0 +1,1 @@
+anchor_twice.yaml:1:1:1:1:E0000:Template could not be parsed: found duplicate anchor; first occurrence   in "<unicode string>", line 1, column 4 second occurrence   in "<unicode string>", line 2, column 4

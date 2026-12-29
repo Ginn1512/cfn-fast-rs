@@ -1,0 +1,1 @@
+alias_undefined_then_error.yaml:1:1:1:1:E0000:Template could not be parsed: found undefined alias   in "<unicode string>", line 1, column 4

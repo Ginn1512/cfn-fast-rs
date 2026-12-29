@@ -1,12 +1,13 @@
 # Trạng thái CFN-Fast-RS (sửa trong cùng PR với mọi việc)
 
-Cập nhật: 22/12/2026
+Cập nhật: 29/12/2026
 
 ## Đang ở đâu
 - main: 0.2.1. Bám cfn-lint 1.64.0 (ra 17/12, nhánh claude/cfn-lint-1.64); 1.63.0 trước đó.
 - Đã Publish: v0.1.0, v0.1.1, v0.2.0, v0.2.1 (anh Publish 18:50 ngày 15/12).
 - Sổ lưu: 333 luật, 325 có bằng chứng, 1 chỉ qua kiểm đột biến (E3064), 7 không có ca gốc vì cfn-lint cũng không bao giờ in. extra 0.
-- Cargo.toml: 0.2.3 (19/12, bản theo cfn-lint 1.64.0; bản nháp v0.2.2 dựng từ f18d411 vẫn là bản 1.63.0 để anh bấm Publish).
+- Cargo.toml: 0.2.4 (29/12, gộp 0.2.2 và 0.2.3 chưa Publish; ghi chú docs/releases/v0.2.4.md). Người tải về vẫn nhận v0.2.1 tới khi anh Publish.
+  0.2.3 trước đó (19/12, bản theo cfn-lint 1.64.0; bản nháp v0.2.2 dựng từ f18d411 vẫn là bản 1.63.0 để anh bấm Publish).
   0.2.2 trước đó (chưa Publish). Có `include`: gói crates.io 92 tệp, 1,6 MiB nén, `cargo publish --dry-run` qua.
 - crates.io và PyPI: chưa đăng, anh để riêng (22/12). `.github/workflows/publish.yml` chỉ chạy khi bấm "Run workflow" kèm tag;
   bấm Publish release KHÔNG đẩy lên đâu cả. PyPI cần bước 1 dưới, crates.io bước 2.
@@ -21,8 +22,8 @@ Cập nhật: 22/12/2026
       vào https://crates.io/settings/tokens , New Token, tên `cfn-fast-rs-release`, chọn quyền `publish-new` và
       `publish-update`, Generate. Chép token vào repo: Settings > Secrets and variables > Actions >
       New repository secret, tên `CARGO_REGISTRY_TOKEN`. Không dán token vào chat.
-- [ ] 3. Bản nháp v0.2.3: mở https://github.com/Ginn1512/cfn-fast-rs/releases , bấm cây bút ở "CFN-Fast-RS v0.2.3", bấm
-      Publish release. Ghi chú đã viết sẵn (docs/releases/v0.2.3.md). Hai bản nháp v0.2.2 cũ thì xoá được.
+- [ ] 3. Bản nháp v0.2.4 (có sau khi PR #39 gộp và release.yml chạy): mở https://github.com/Ginn1512/cfn-fast-rs/releases , bấm cây bút ở
+      "CFN-Fast-RS v0.2.4", đọc dòng release-check trên cùng, bấm Publish release. Ba bản nháp cũ (v0.2.3 và hai v0.2.2) thì xoá được.
 - [ ] Marketplace: mở release v0.2.1, Edit, tick "Publish this Action to the GitHub Marketplace", chấp nhận
       thoả thuận, chọn danh mục "Code quality" và "Continuous integration", Update release.
 - [ ] Đăng bài ra mắt (Show HN, r/aws, r/rust, Discussions của cfn-lint) sau khi Claude đo lại số (mục 3).
@@ -45,11 +46,27 @@ Cập nhật: 22/12/2026
        tìm ca cho E3716, E3732, E3733, E6103, W1019.
 6. [ ] Phân phối: ảnh Docker trên ghcr trong release.yml; npm. (Wheel PyPI đã có trong publish.yml.)
 7. [ ] Tính năng: --baseline, tắt luật trong tệp, --update-specs, --update-iam-policies, thứ tự SARIF.
-8. [ ] Sau khi v0.2.3 Publish: README ghim @v0.2.3 và thêm dòng `pip install cfn-fast-rs` / `cargo install cfn-fast-rs`;
-       workflow action thêm bước `uses: Ginn1512/cfn-fast-rs@v0.2.3` kiểm `cfnrs --version` ra 0.2.3.
+8. [ ] Sau khi v0.2.4 Publish: README, action.yml và macos.yml ghim @v0.2.4 (bỏ dòng `if` windows-11-arm) và thêm dòng `pip install cfn-fast-rs` / `cargo install cfn-fast-rs`;
+       workflow action thêm bước `uses: Ginn1512/cfn-fast-rs@v0.2.3` kiểm `cfnrs --version` ra 0.2.4.
 9. [ ] Ô Homepage của repo (đang trống) và dependabot cho Actions.
 
 ## Đã xong (mới nhất trên cùng)
+- 29/12: hai người soát độc lập trước 0.2.4 (7.900 mẫu): dừng oan cả lượt khi gặp `08` hay ngày tháng, sập khi hàm đặt thẳng dưới `Resources` (`graph.rs`), `cfnrs -`, JSON `\\d` (`json_error.rs`), `--output-file` hỏng mà im,
+  `=` và `<<` làm giá trị. `as_str` nay dùng chung bộ đọc số của `schema::scalar`. Còn sót đã biết: W1001 khi `Fn::GetAtt` đặt thẳng dưới `Resources`, E3724, `MinValue: true` ở tham số danh sách (thừa một E1019), Unicode chưa gán.
+- 29/12: nhánh `claude/outside-combined` (Claude Duet) gộp vào: phần đọc YAML của libyaml-safer 0.3.0 nằm trong `src/libyaml` (MIT, so với bản gốc chỉ khác ba chỗ vá sập), template có Transform mà cfn-lint
+  chết giữa chừng thì cfnrs cũng dừng, mã 1. Bắn YAML cắt vụn, đảo ký tự: 61.000 tệp không sập (trước: 14 trên 6.000), so từng tệp 1.300 với cfn-lint còn lệch 4 (khoá null trong flow, E8003 với ngày tháng,
+  E3028 "maximum recursion depth", E1010 dừng sớm). Cùng đợt sửa: bí danh không có, neo trùng, neo trong chính nó, `repr()` ký tự ẩn (`load.rs::printable`). Ca: tests/outside.
+- 29/12: bản 0.2.4 so với toàn bộ 377 lô máy Oracle chấm bằng cfn-lint 1.64.0 (436.000 mẫu, 2.231.967 dòng): sót 1.992, thừa 0. Lượt đầu thừa 1 (seed 6471 lo/000184):
+  1.64 đổi `Default`/`AllowedValues` đúng sai sang `true` (`equals_string`), nay `resolve.rs::value_text`. Lệnh: `python -m tools.cfnlint_so_lo` ở kho TQHT. Sót nhiều nhất: E6101 243, E3030 158, E3003 156, E1011 127, E1020 124.
+  PC làm người mới: mười chỗ README, `-l` xuống dòng kiểu Windows, ống đóng sớm không còn sập. Việc kế: 0.2.5 gợi ý cho năm lỗi người mới hay gặp (40 mẫu ở nhánh `claude/pc-ket-qua`, nha-dat/cfnrs-windows/goi-y).
+- 29/12: #36, #37 (E3026 nhiều điều kiện, `Properties` là `Fn::If`) và #38 (W1030 trong `Fn::If` lồng). Gốc: hai chỗ thoát sớm trong `e3026_one`, và mỗi `Ref` chỉ xét một điều kiện.
+  Nay gom mọi điều kiện đang ghim rồi xét một lần (`rules_fnval::keeps_value`), theo đúng vùng đang kiểm (`region_pin`), nên hết cả dòng thừa W1030 khi `-r` vùng khác. Ca: tests/cases_76 (5 mẫu).
+  Còn sót đã biết: W1030 khi điều kiện so chính tham số đó hay hai `Ref`; W1032 trong `Fn::Join`; E3026 khi `CacheParameterGroupName` có `Fn::If` lồng.
+- 29/12: Mac. README chỉ có lệnh tải tệp Linux nên dán trên Mac là hỏng: nay có khối cho macOS và Linux, khối cho Windows, CI chạy đúng khối in trong README.
+  47 job Mac bị huỷ từ 14/12 thì 46 là GitHub không cấp máy M1, không phải lỗi mã: macos.yml sang `macos-15-intel`; release-check vẫn chạy cả hai loại Mac.
+  Action chạy được trên Windows ARM (trước: "unsupported runner").
+  Action tải tệp thử lại ba lần: máy Mac Intel rớt mạng 30 giây là bước đỏ. PC (Windows PowerShell 5.1 thật, máy tiếng Việt) thử v0.2.1: tải, dấu tiếng Việt, mã thoát đều đúng;
+  nó bắt được lệnh mẫu README sai (`-o` là `--override-spec`), nay `tests/cli.rs::the_commands_of_the_readme_run` chạy mọi lệnh ở mục Use.
 - 22/12: viết mẫu cho các luật "chưa có ca gốc" thì lộ lỗi thật: E3732 và E6103 đã viết mà còn khoá (UNPROVEN), E2010, I2010, W1040
   chưa có, tên export viết bằng hàm bị im, và W1030-W1035 in thừa (149 trên 13.205 dòng của `scripts/gen_values.py`, bản nháp 0.2.3
   cũ). Gốc của phần thừa: (1) lỗi enum/pattern/khoảng của giá trị từ tham số là cảnh báo W2030/W2031/W3034 nên nhánh `anyOf` vẫn

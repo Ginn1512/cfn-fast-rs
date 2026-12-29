@@ -12,3 +12,5 @@ data/schema-rules.bin packs, for the cfn-lint 1.61.0 rules built only on CfnLint
 (src/cfnlint/rules/**), each rule's id, keywords, settings and schema (the schemas from src/cfnlint/data/schemas,
 minified, every key and value kept, LZMA-compressed); scripts/dump_schema_rules.py rebuilds it from an installed cfn-lint.
 Copyright Amazon.com, Inc. or its affiliates. Licensed MIT-0.
+src/libyaml/ is the parser half of libyaml-safer 0.3.0 (https://github.com/simonask/libyaml-safer), Copyright Simon Ask
+Ulsnes, licensed MIT (src/libyaml/LICENSE-MIT), with the changes listed at the top of src/libyaml/mod.rs.

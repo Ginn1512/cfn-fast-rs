@@ -73,20 +73,19 @@ pub fn e2530_raises(inst: crate::schema::Inst, resolved: bool) -> Option<&'stati
         .map(|s| if s.is_seq() { "list" } else { crate::rules_solo::type_name(s) })
 }
 
-/// E2530 on `Resources/AWS::Lambda::Function/Properties`; `validator.context.regions` is `-r` (or the configuration file),
-/// else us-east-1; a template naming its own regions in `Metadata` is left out, so are SAM templates (their positions).
+/// E2530 on the properties of `AWS::Lambda::Function` and `AWS::Serverless::Function`; `validator.context.regions` is `-r` (or the configuration file),
+/// else us-east-1; a template naming its own regions in `Metadata` is left out.
 fn e2530(template: &Node, t: &Node, out: &mut Vec<Finding>) {
-    let sam = template.get("Transform").is_some_and(|x| x.items().iter().chain(Some(x)).any(|n| n.as_str() == Some("AWS::Serverless-2016-10-31")));
     let own = template.get("Metadata").and_then(|m| m.get("cfn-lint")).and_then(|c| c.get("config")).is_some_and(|c| c.get("regions").is_some());
     let cli = crate::providers::cli_regions();
-    if sam || (cli.is_empty() && own) {
+    if cli.is_empty() && own {
         return;
     }
     let regions = if cli.is_empty() { vec!["us-east-1".to_string()] } else { cli };
     let Some(resources) = t.get("Resources").filter(|r| r.is_map()) else { return };
     for (name, res) in resources.entries() {
         let Some(id) = name.as_str() else { continue };
-        if !resources.get(id).is_some_and(|last| std::ptr::eq(last, res)) || res.get("Type").and_then(Node::as_str) != Some("AWS::Lambda::Function") {
+        if !resources.get(id).is_some_and(|last| std::ptr::eq(last, res)) || !matches!(res.get("Type").and_then(Node::as_str), Some("AWS::Lambda::Function" | "AWS::Serverless::Function")) {
             continue;
         }
         let Some(props) = res.get("Properties").filter(|p| p.is_map()) else { continue };

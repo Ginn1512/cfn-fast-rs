@@ -1,6 +1,7 @@
 //! Rules with no case among cfn-lint's fixtures (branch 76): every tests/cases_76/<name>.yaml is checked with the flags in
 //! <name>.args (run from this directory, the template first: cfnrs reads `--` as standard input) and compared with <name>.out, what cfn-lint 1.61.0 printed for it
-//! (snip76b, PYTHONHASHSEED=0), kept to the rules this build implements. E1002/I1002 need a template of
+//! (snip76b, PYTHONHASHSEED=0; W1030-nested-if, W1030-if-region and E3026-*: cfn-lint 1.64.0, issues 36, 37, 38 and real templates like
+//! them), kept to the rules this build implements. E1002/I1002 need a template of
 //! about 1 MB: it is written at test time, not stored.
 use std::process::Command;
 

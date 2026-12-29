@@ -1,7 +1,7 @@
 # The same two hooks as cfn-lint's, so switching is one line: `repo:` and `id:` (cfn-lint -> cfnrs, cfn-lint-rc -> cfnrs-rc).
 - id: cfnrs
   name: CFN-Fast-RS (cfn-lint compatible)
-  description: Lint CloudFormation templates with cfnrs, line-for-line compatible with cfn-lint 1.63.0
+  description: Lint CloudFormation templates with cfnrs, line-for-line compatible with cfn-lint
   entry: cfnrs
   language: rust
   files: \.(json|yml|yaml)$

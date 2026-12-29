@@ -3,9 +3,11 @@
 [![ci](https://github.com/Ginn1512/cfn-fast-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/Ginn1512/cfn-fast-rs/actions/workflows/ci.yml)
 [![licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-**A drop-in, line-for-line compatible replacement for [cfn-lint](https://github.com/aws-cloudformation/cfn-lint), written in Rust.**
-Same rule ids, same messages, same line and column, same order, same exit code: swap `cfn-lint` for `cfnrs` and nothing
-else in your pipeline changes, except that it finishes in a fraction of the time.
+**Checks AWS CloudFormation and SAM templates for mistakes before you deploy them. A drop-in replacement for
+[cfn-lint](https://github.com/aws-cloudformation/cfn-lint), written in Rust.**
+Same rule ids, same messages, same line and column, same order, same exit code, in a fraction of the time. On cfn-lint's
+own fixtures and 316 AWS sample files the output is the same byte for byte; on templates broken on purpose it can miss a
+line now and then ([Known differences](#known-differences)).
 
 Package `cfn-fast-rs`, command `cfnrs`. Matches cfn-lint **1.64.0**.
 
@@ -54,12 +56,38 @@ The `Explode` macro example of aws-cloudformation-templates, run once with each 
 ## Install
 
 Prebuilt binaries for Linux (x86_64, aarch64; static), macOS (Apple silicon, Intel) and Windows are attached to each
-[release](https://github.com/Ginn1512/cfn-fast-rs/releases), with `SHA256SUMS`. One file, nothing else to install:
+[release](https://github.com/Ginn1512/cfn-fast-rs/releases), with `SHA256SUMS`. One file, nothing else to install: no
+Python, and no network when it runs, since the resource data of cfn-lint 1.64.0 is inside:
+
+macOS and Linux, or Git Bash on Windows (picks the file for your machine):
 
 ```bash
-curl -fsSLo cfnrs https://github.com/Ginn1512/cfn-fast-rs/releases/latest/download/cfnrs-x86_64-unknown-linux-musl
-chmod +x cfnrs && ./cfnrs --version
+case "$(uname -sm)" in
+  "Darwin arm64")  t=aarch64-apple-darwin ;;
+  "Darwin x86_64") t=x86_64-apple-darwin ;;
+  "Linux aarch64") t=aarch64-unknown-linux-musl ;;
+  MINGW*|MSYS*)    t=x86_64-pc-windows-msvc.exe ;;
+  *)               t=x86_64-unknown-linux-musl ;;
+esac
+u=https://github.com/Ginn1512/cfn-fast-rs/releases/latest/download
+curl -fsSLo cfnrs "$u/cfnrs-$t" && chmod +x cfnrs && ./cfnrs --version
 ```
+
+Windows (PowerShell):
+
+```powershell
+$u = "https://github.com/Ginn1512/cfn-fast-rs/releases/latest/download"
+Invoke-WebRequest "$u/cfnrs-x86_64-pc-windows-msvc.exe" -OutFile cfnrs.exe
+.\cfnrs.exe --version
+(Get-FileHash .\cfnrs.exe).Hash   # the same as in SHA256SUMS, upper or lower case does not matter
+```
+
+On a Mac, use the `curl` block above: macOS blocks a file downloaded with a browser ("Apple could not verify"), because
+these are not signed by Apple. Already downloaded it? Check it against `SHA256SUMS`, then
+`chmod +x cfnrs-aarch64-apple-darwin && xattr -d com.apple.quarantine cfnrs-aarch64-apple-darwin`.
+
+Move the file to a folder on your `PATH` to type just `cfnrs`, as below; until then it is `./cfnrs` (macOS, Linux) or
+`.\cfnrs.exe` (Windows).
 
 Or build it (Rust 1.88 or newer):
 
@@ -74,8 +102,11 @@ Exactly as cfn-lint: same flags, same configuration files (`.cfnlintrc`, `Metada
 ```bash
 cfnrs template.yaml
 cfnrs -f parseable -i W3005 -- "templates/**/*.yaml"
-cfnrs -f sarif -o results.sarif templates/      # default, quiet, parseable, pretty, json, junit, sarif
+cfnrs -f sarif --output-file results.sarif "templates/**/*.yaml"   # default, quiet, parseable, pretty, json, junit, sarif
 ```
+
+Exit code: 0 when nothing is found, else 2 for errors, 4 for warnings and 8 for informational findings, added together, as
+in cfn-lint. `--non-zero-exit-code error` fails a pipeline on errors only.
 
 **GitHub Actions**
 
@@ -87,7 +118,8 @@ cfnrs -f sarif -o results.sarif templates/      # default, quiet, parseable, pre
 
 **VS Code**: the official [CloudFormation Linter extension](https://marketplace.visualstudio.com/items?itemName=kddejong.vscode-cfn-lint)
 runs whatever `cfnLint.path` names with `--format json`, which cfnrs prints exactly as cfn-lint does. Set it to `cfnrs`
-(for `--hints` there, point it at a small script that runs `cfnrs --hints "$@"`):
+(for `--hints` there, point it at a small script that runs `cfnrs --hints "$@"`, on Windows a `.cmd` file with
+`@cfnrs --hints %*`):
 
 ```json
 "cfnLint.path": "cfnrs"
@@ -106,8 +138,10 @@ repos:
 
 ## How compatibility is proven
 
-cfn-lint itself is the oracle; nothing counts until its output is reproduced exactly. Every number below comes from
-running cfn-lint 1.64.0 and cfnrs on the same files and comparing every line.
+Every number below comes from running cfn-lint 1.64.0 and cfnrs on the same files and comparing every line. Of cfn-lint's
+333 rules, 325 are checked against its real output on templates written for them; the other 8 are rules cfn-lint never
+prints under their own id, or that only the broken templates below bring up. The block is printed by `scripts/ledger.py`
+(its "flags" counts the options proven by a test, not the ones accepted).
 
 <!-- ledger:start -->
 ```text
@@ -127,11 +161,11 @@ command line: 27/29 flags, 6/6 output formats
   through `Fn::If`.
 - **On Linux, Windows and macOS**: CI installs cfn-lint 1.64.0 on each runner and compares every line of the fixture
   run and of the single-rule cases (`scripts/compare.py`, text and json): 1,546 of 1,546 lines, same order, on all
-  three systems. Linux and Windows run on every
-  pull request; macOS on every change to main and every night, because GitHub's hosted macOS runners are scarce.
+  three systems. Linux and Windows run on every pull request; macOS on every change to main and every night (Intel),
+  and on Apple silicon and Intel before every release, because GitHub's Apple silicon runners are scarce.
 - **Over a million broken templates.** `scripts/mutate.py` and a condition generator break templates in one place each,
   and cfn-lint judges every variant: cfn-lint 1.61.0 judged about 1.67 million on Linux, Windows and ARM machines,
-  cfn-lint 1.63.0 about 250,000 (1.29 million lines), cfn-lint 1.64.0 the first 4,000 (20,055 lines, 10 left out). cfnrs
+  cfn-lint 1.63.0 about 250,000 (1.29 million lines), cfn-lint 1.64.0 another 444,000 (2,272,799 lines: 2,028 left out, none added). cfnrs
   prints **no line cfn-lint does not** on any of them. It still misses about 0.1 % of cfn-lint's lines on these
   deliberately broken templates (mostly exotic `Fn::If`, `AWS::LanguageExtensions` and SAM shapes); each one becomes a test when fixed.
 - **Templates written by a language model** (about 1,900, run through cfn-lint 1.61.0): no extra line.
@@ -153,7 +187,12 @@ Full table: [LEDGER.md](LEDGER.md). What was learned by taking cfn-lint apart, a
   new data or rewrite its docs) are not implemented; the data of cfn-lint 1.64.0 is built in.
 - A SARIF report with two or more rules lists them in order of first appearance; cfn-lint lists them in the order of a
   Python `set`, which changes from run to run.
-- On templates broken on purpose, about 0.1 % of cfn-lint's lines are not reported yet (see above). Never an extra one.
+- On some templates cfn-lint itself stops with a Python traceback and reports nothing, for example a SAM template with
+  both `200:` and `default:` under OpenAPI `responses`. cfnrs stops the same way when the resource graph is the reason,
+  and otherwise goes on and reports what it finds.
+- On templates broken on purpose, about 0.1 % of cfn-lint's lines are not reported yet (see above); none is added on the templates measured.
+- On generated templates whose wrong values go through functions (`Fn::FindInMap`, `Fn::Select`, `Fn::Join`, nested
+  conditions), 4.3 % of its lines, all warnings about such a value, are not reported yet.
 
 ## Extra checks (`--extra-rules`)
 
@@ -171,8 +210,9 @@ exit code 4):
 | W9106 | an unknown key in a rule or an assertion of `Rules`, with a "did you mean" |
 | W9107 | a condition defined exactly like an earlier one |
 
-`--keep-going` (cfnrs only): a template whose `Metadata` names a region cfn-lint does not know is skipped with the same
-error line instead of stopping the whole run; the exit code then also carries 32.
+`--keep-going` (cfnrs only): a template that stops cfn-lint's whole run (its `Metadata` names a region cfn-lint does not
+know, or cfn-lint dies on it with a Python error) is skipped with an error line, and the others are reported; the exit
+code then also carries 32.
 
 ## Fix suggestions (`--hints`)
 

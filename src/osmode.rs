@@ -23,9 +23,10 @@ static OS: AtomicU8 = AtomicU8::new(if cfg!(windows) { 1 } else if cfg!(target_o
 static KEEP_GOING: AtomicBool = AtomicBool::new(false);
 static SKIPPED: AtomicBool = AtomicBool::new(false);
 
-/// `--keep-going` (cfnrs only, off by default): a template whose own `Metadata: cfn-lint: config` names a region
-/// cfn-lint does not know is skipped with the same error line instead of stopping the whole run (cfn-lint stops and
-/// prints nothing: one bad file among 2,000 hides every finding). The exit code then also carries 32.
+/// `--keep-going` (cfnrs only, off by default): a template that stops cfn-lint's whole run is skipped instead, with an
+/// error line, and the others are reported (cfn-lint stops and prints nothing: one bad file among 2,000 hides every
+/// finding). That is a template whose own `Metadata: cfn-lint: config` names a region cfn-lint does not know (cfn-lint
+/// exits 32), or one cfn-lint dies on with a Python error (exit 1). The exit code then also carries 32.
 pub fn keep_going() -> bool {
     KEEP_GOING.load(Ordering::Relaxed)
 }
@@ -35,6 +36,16 @@ pub fn skipped(set: bool) -> bool {
         SKIPPED.store(true, Ordering::Relaxed);
     }
     SKIPPED.load(Ordering::Relaxed)
+}
+
+static FATAL: AtomicBool = AtomicBool::new(false);
+
+/// cfn-lint died with a Python error on a template (see `cli::graph_raises`): the run prints nothing and exits 1.
+pub fn fatal(set: bool) -> bool {
+    if set {
+        FATAL.store(true, Ordering::Relaxed);
+    }
+    FATAL.load(Ordering::Relaxed)
 }
 
 /// Take `--keep-going` out of the arguments (not past `--`).

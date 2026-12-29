@@ -1,6 +1,6 @@
 [package]
 name = "cfn-fast-rs"
-version = "0.2.3"
+version = "0.2.4"
 edition = "2024"
 description = "Fast CloudFormation linter in Rust with cfn-lint compatible output"
 license = "MIT"
@@ -9,7 +9,6 @@ repository = "https://github.com/Ginn1512/cfn-fast-rs"
 rust-version = "1.88"
 keywords = ["cloudformation", "aws", "linter", "cfn-lint", "iac"]
 categories = ["command-line-utilities", "development-tools"]
-homepage = "https://github.com/Ginn1512/cfn-fast-rs"
 # the crate is the program and the data it reads; tests, corpora and recordings stay in the repository (14 MB),
 # so `cargo test` runs from a clone of the repository, not from the downloaded crate
 include = ["/src/**", "/data/**", "/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE"]
@@ -19,7 +18,6 @@ name = "cfnrs"
 path = "src/main.rs"
 
 [dependencies]
-libyaml-safer = "0.3.0"
 
 # musl's allocator is slow when the workers allocate in parallel (the static Linux release ran ~16x slower than the glibc
 # build on 300 templates); mimalloc only there, every other target keeps the system allocator

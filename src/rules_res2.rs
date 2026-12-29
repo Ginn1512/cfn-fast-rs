@@ -21,7 +21,7 @@ pub fn run(template: &Node, t: &Node, out: &mut Vec<Finding>) {
     if reported("E3039") {
         e3039(t, out);
     }
-    if reported("E3026") && template.get("Transform").is_none() && !crate::transform::applies(template) {
+    if reported("E3026") && template.get("Transform").is_none_or(crate::rules_sections::sam_only) && !crate::transform::applies(template) {
         e3026(t, out);
     }
 }
@@ -63,16 +63,15 @@ fn get<'a>(n: &'a Node, k: &str) -> Option<&'a Node> {
 }
 
 /// `get_value_from_scenario` for one value: `None` when dropped (`AWS::NoValue`, null).
-fn pick<'t>(v: &'t Node, sc: Option<(&str, bool)>) -> Option<&'t Node> {
+fn pick<'t>(v: &'t Node, sc: &[(String, bool)]) -> Option<&'t Node> {
     if let [(k, x)] = v.entries() {
         match sval(k) {
             Some("Fn::If") => {
                 if let [c, a, b] = x.items()
                     && let Some(c) = c.as_str()
-                    && let Some((n, val)) = sc
-                    && n == c
+                    && let Some((_, val)) = sc.iter().find(|(n, _)| n == c)
                 {
-                    return pick(if val { a } else { b }, sc);
+                    return pick(if *val { a } else { b }, sc);
                 }
             }
             Some("Ref") if x.as_str() == Some("AWS::NoValue") => return None,
@@ -82,24 +81,36 @@ fn pick<'t>(v: &'t Node, sc: Option<(&str, bool)>) -> Option<&'t Node> {
     if matches!(py(v), Py::None) { None } else { Some(v) }
 }
 
-/// Condition names of `get_conditions_from_property`, in order of appearance.
-fn if_names<'t>(v: &'t Node, out: &mut Vec<&'t str>) {
-    match &v.kind {
-        Kind::Map(m) => {
-            if let [(k, x)] = m.as_slice()
-                && let (Some("Fn::If"), [c, a, b]) = (sval(k), x.items())
-                && let Some(name) = c.as_str()
-            {
-                if !out.contains(&name) {
-                    out.push(name);
-                }
-                if_names(a, out);
-                if_names(b, out);
+/// `Conditions.build_scenarios` of the names, in the order of `list(con)` (`None`: the template solver is not ported);
+/// none when there are no names, or one `Conditions` did not build (`KeyError` on the first product: pc-205 lo/004765
+/// `ReplicasPerNodeGroup: {"Fn::If": ["Missing", ...]}` beside `IsTesting`).
+fn build_scenarios(mut free: Vec<String>) -> Option<Vec<Vec<(String, bool)>>> {
+    use crate::conditions::{built, tpl_sat};
+    let mut out = Vec::new();
+    if free.is_empty() || free.iter().any(|n| built(n) == Some(false)) {
+        return Some(out);
+    }
+    // past the 128 scenarios, a condition that can only have one value is fixed first and named last
+    let mut fixed = Vec::new();
+    if free.len() > 7 {
+        let mut left = Vec::new();
+        for n in free {
+            match (tpl_sat(&[(n.clone(), true)])?, tpl_sat(&[(n.clone(), false)])?) {
+                (t, f) if t != f => fixed.push((n, t)),
+                _ => left.push(n),
             }
         }
-        Kind::Seq(s) => s.iter().for_each(|i| if_names(i, out)),
-        Kind::Scalar { .. } => {}
+        free = left;
     }
+    // `itertools.product([True, False], ...)`: the last name changes first; it stops after 128 attempts
+    for idx in 0..1usize << free.len().min(7) {
+        let value = |i: usize| idx >> (free.len() - 1 - i).min(7) & 1 == 0;
+        let sc: Vec<(String, bool)> = free.iter().enumerate().map(|(i, n)| (n.clone(), value(i))).chain(fixed.iter().cloned()).collect();
+        if tpl_sat(&sc)? {
+            out.push(sc);
+        }
+    }
+    Some(out)
 }
 
 /// A mapping with the single key `k`.
@@ -112,12 +123,11 @@ fn single<'a>(n: &'a Node, k: &str) -> Option<&'a Node> {
 
 /// E3026 `CacheClusterFailover`: a Redis replication group whose parameter group (`Ref` in
 /// `CacheParameterGroupName`) sets `cluster-enabled: yes` needs automatic failover and more than one cache cluster.
-/// Silent where the original raises (the whole resource is lost then), where a scenario names two or more
-/// conditions (their order comes from a Python `set`) and for forms of `check_value` not ported.
+/// A scenario names its conditions in the order of a Python `set` (`PYTHONHASHSEED=0`, or `--python-hash-seed`).
+/// Silent where the original raises (the whole resource is lost then) and for forms of `check_value` not ported.
 fn e3026(t: &Node, out: &mut Vec<Finding>) {
     use crate::rules_sections::{Step, locate};
     let Some(res) = t.get("Resources").filter(|r| r.is_map()) else { return };
-    let conds = t.get("Conditions");
     for (name, r) in crate::rules_misc::resources(t) {
         if get(r, "Type").and_then(sval) != Some("AWS::ElastiCache::ReplicationGroup") {
             continue;
@@ -125,7 +135,7 @@ fn e3026(t: &Node, out: &mut Vec<Finding>) {
         let Some(props) = get(r, "Properties").filter(|p| p.is_map()) else { continue };
         let mut found = Vec::new();
         let mut raised = None;
-        if e3026_one(res, conds, name, r, props, &mut found, &mut raised).is_none() {
+        if e3026_one(res, name, r, props, &mut found, &mut raised).is_none() {
             // the original's exception loses the whole resource and leaves one E0002 line (identical lines print once)
             if let Some(e) = raised {
                 let f = Finding { path: None, parent: None, rule: "E0002", message: format!("Unknown exception while processing rule E3026: {}", crate::load::py_repr(&e)), start: crate::load::Pos { line: 1, col: 1 }, end: crate::load::Pos { line: 1, col: 2 } };
@@ -156,10 +166,10 @@ type Steps = Vec<Result<&'static str, usize>>;
 
 /// The exception text `Template.get_value_from_scenario(obj, scenario)` raises on `obj`, if any: a one-key `Fn::If`
 /// whose value has no `len()` (a number, a bool, null), a three-key mapping (`if_values[0]` is a `KeyError: 0`), or a
-/// well-formed one with no scenario (`None.get`). Mirrors its walk: top-level values, lists, and the branch the scenario
-/// picks; mappings of other shapes are taken as they are.
-pub(crate) fn scenario_raise(obj: &Node, sc: Option<(&str, bool)>) -> Option<String> {
-    fn value(v: &Node, sc: Option<(&str, bool)>) -> Option<String> {
+/// well-formed one with no scenario (`None.get`; `sc` is empty then). Mirrors its walk: top-level values, lists, and
+/// the branch the scenario picks; mappings of other shapes are taken as they are.
+pub(crate) fn scenario_raise(obj: &Node, sc: &[(String, bool)]) -> Option<String> {
+    fn value(v: &Node, sc: &[(String, bool)]) -> Option<String> {
         match &v.kind {
             Kind::Seq(items) => items.iter().find_map(|i| value(i, sc)),
             Kind::Map(m) if m.len() == 1 && sval(&m[0].0) == Some("Fn::If") => {
@@ -181,11 +191,11 @@ pub(crate) fn scenario_raise(obj: &Node, sc: Option<(&str, bool)>) -> Option<Str
                 }
                 let Some(first) = first else { return Some("0".into()) };
                 let cond = first?;
-                let Some((n, b)) = sc else { return Some("'NoneType' object has no attribute 'get'".into()) };
-                match &x.kind {
-                    Kind::Seq(items) if cond == n => value(&items[if b { 1 } else { 2 }], sc),
-                    _ => None,
+                if sc.is_empty() {
+                    return Some("'NoneType' object has no attribute 'get'".into());
                 }
+                let (_, b) = sc.iter().find(|(n, _)| n == cond)?;
+                value(x.items().get(if *b { 1 } else { 2 })?, sc)
             }
             _ => None,
         }
@@ -199,7 +209,7 @@ pub(crate) fn scenario_raise(obj: &Node, sc: Option<(&str, bool)>) -> Option<Str
 }
 
 /// The matches of one replication group; `None` where the original raises or the case is not ported.
-fn e3026_one(res: &Node, conds: Option<&Node>, name: &Node, r: &Node, props: &Node, found: &mut Vec<(Steps, String)>, raised: &mut Option<String>) -> Option<()> {
+fn e3026_one(res: &Node, name: &Node, r: &Node, props: &Node, found: &mut Vec<(Steps, String)>, raised: &mut Option<String>) -> Option<()> {
     let value = get(props, "CacheParameterGroupName")?;
     // `get_values` + `check_value`: a `Ref` straight away, or one `Fn::If` whose branches are `Ref`s or scalars
     let (if_cond, branches): (Option<&str>, Vec<(Steps, &Node)>) = match single(value, "Fn::If") {
@@ -271,43 +281,18 @@ fn e3026_one(res: &Node, conds: Option<&Node>, name: &Node, r: &Node, props: &No
             }
             Some(_) => return None,
         };
-        if pg_props.is_some_and(|p| single(p, "Fn::If").is_some()) {
+        // `cfn.get_conditions_scenarios_from_object([properties, pg_properties])`
+        let both = Node { kind: Kind::Seq([Some(props), pg_props].into_iter().flatten().cloned().collect()), start: props.start, end: props.end };
+        let Ok(names) = crate::rules_e3019::object_conditions(&both) else {
+            // the parameter group's `Properties` is a malformed `Fn::If`: the original raises on its `len()`
+            *raised = pg_props.and_then(|p| scenario_raise(p, &[]));
             return None;
-        }
-        let mut names = Vec::new();
-        for o in [Some(props), pg_props].into_iter().flatten().filter(|o| o.is_map()) {
-            for (_, v) in o.entries() {
-                if_names(v, &mut names);
-            }
-        }
-        // a name `Conditions` did not build: `build_scenarios` meets the KeyError on its first product whatever the
-        // other names, no scenario (pc-205 lo/004765 `ReplicasPerNodeGroup: {"Fn::If": ["Missing", ...]}` beside `IsTesting`)
-        let unbuilt = names.iter().any(|n| crate::conditions::built(n) == Some(false));
-        if names.len() > 1 && !unbuilt {
-            return None;
-        }
-        let scen: Vec<Option<(&str, bool)>> = match names.first() {
-            _ if unbuilt => vec![None],
-            None => vec![None],
-            // a condition `Conditions` could not build (or no such name): `build_scenarios` meets a KeyError and gives
-            // no scenario, so the walk runs with `scenario=None` and an `Fn::If` raises `None.get` (pc-205 lo/003523)
-            Some(n) if crate::conditions::built(n) == Some(false) => vec![None],
-            Some(n) => {
-                conds.and_then(|c| get(c, n))?;
-                // `cfn.get_conditions_scenarios_from_object` → `Conditions.build_scenarios` (the template solver, where
-                // two literals are a constant: `Equals ["{{resolve:ssm:x}}", "yes"]` is never true; pc-208 lo/003565)
-                let mut sc = Vec::new();
-                for v in [true, false] {
-                    if crate::conditions::tpl_sat(&[(n.to_string(), v)])? {
-                        sc.push(Some((*n, v)));
-                    }
-                }
-                if sc.is_empty() {
-                    return None;
-                }
-                sc
-            }
         };
+        let mut scen = build_scenarios(names)?;
+        // no scenario: the walk runs once with `scenario=None`, and an `Fn::If` raises `None.get` (pc-205 lo/003523)
+        if scen.is_empty() {
+            scen.push(Vec::new());
+        }
         // `get_conditions_from_path` of the `Ref`: the branch of the `Fn::If`, and the resource's own `Condition`
         let mut pinned: Vec<(&str, bool)> = Vec::new();
         if let Some(c) = if_cond {
@@ -330,11 +315,8 @@ fn e3026_one(res: &Node, conds: Option<&Node>, name: &Node, r: &Node, props: &No
             s.push(Ok(k));
             (s, format!("{at_path}/Ref/{k}"))
         };
-        for sc in scen {
-            if let Some((n, v)) = sc
-                && pinned.iter().any(|(p, _)| *p == n)
-                && !pinned.iter().any(|(p, pv)| *p == n && *pv == v)
-            {
+        for sc in &scen {
+            if sc.iter().any(|(n, v)| pinned.iter().any(|(p, _)| p == n) && !pinned.contains(&(n.as_str(), *v))) {
                 continue;
             }
             // `get_value_from_scenario` walks every value first and raises on a malformed `Fn::If` (its `len()`)
@@ -342,8 +324,13 @@ fn e3026_one(res: &Node, conds: Option<&Node>, name: &Node, r: &Node, props: &No
                 *raised = Some(e);
                 return None;
             }
-            let cluster = pg_props.filter(|p| p.is_map()).is_some_and(|p| {
-                p.entries().iter().any(|(k, v)| sval(k) == Some("cluster-enabled") && pick(v, sc).is_some_and(|v| matches!(py(v), Py::Str(s) if s == "yes")))
+            // a whole map picked by its `Fn::If` is taken as written: an `Fn::If` inside it is not resolved
+            let whole = pg_props.is_some_and(|p| single(p, "Fn::If").is_some());
+            let cluster = pg_props.and_then(|p| if whole { pick(p, sc) } else { Some(p) }).is_some_and(|p| {
+                p.entries().iter().any(|(k, v)| {
+                    let v = if whole { Some(v) } else { pick(v, sc) };
+                    sval(k) == Some("cluster-enabled") && v.is_some_and(|v| matches!(py(v), Py::Str(s) if s == "yes"))
+                })
             });
             if !cluster {
                 continue;
@@ -352,7 +339,8 @@ fn e3026_one(res: &Node, conds: Option<&Node>, name: &Node, r: &Node, props: &No
                 *raised = Some(e);
                 return None;
             }
-            let when = sc.map(|(n, v)| format!(" when when condition \"{n}\" is {}", if v { "True" } else { "False" })).unwrap_or_default();
+            let text: Vec<String> = sc.iter().map(|(n, v)| format!("when condition \"{n}\" is {}", if *v { "True" } else { "False" })).collect();
+            let when = if text.is_empty() { String::new() } else { format!(" when {}", text.join(" and ")) };
             let c = |k: &str| get(props, k).and_then(|v| pick(v, sc));
             let failover_off = match c("AutomaticFailoverEnabled").map(py) {
                 Some(Py::Bool(b)) => !b,

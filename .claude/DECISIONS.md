@@ -1,5 +1,7 @@
 # Quyết định của anh Ginn về CFN-Fast-RS (mới nhất trên cùng; điều nào hết hiệu lực thì gạch)
 
+- 29/12: "Repo phải chạy được trên Mac nữa nha. Windows, Mac, Linux." Và: phiên cloud, phiên PC và Claude Duet cùng làm repo này, như làm app
+  (cloud sửa mã, PC thử trên Windows thật, Duet làm người mới và tra mạng).
 - 22/12: "Tự phát hành luôn đi em" (bản 0.2.3 trên GitHub). PyPI và crates.io để riêng, chưa đăng: publish.yml đổi sang chạy tay.
 - 22/12: "Chỗ nào còn yếu và mọi thứ khác em tự làm luôn nha, bóc tách nó và làm cho thật hiệu quả đi."
 - 18/12: "Mình làm nhưng mà mình phải xài thì mình mới biết được tâm lý của khách hàng." Mọi thứ làm ra phải tự

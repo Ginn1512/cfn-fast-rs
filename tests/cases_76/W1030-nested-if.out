@@ -1,0 +1,5 @@
+21:7:21:25:W1030:{'Ref': 'Password'} is shorter than 8 when 'Ref' is resolved
+44:62:44:68:W1030:{'Ref': 'AWS::Region'} is not a 'ipv4-network-non-strict' when 'Ref' is resolved
+45:62:45:68:W1030:{'Ref': 'AWS::Region'} is not a 'ipv4-network-non-strict' when 'Ref' is resolved
+49:5:49:17:E1020:{'Ref': 'AWS::Region'} is not of type 'object'
+50:5:50:15:E3014:Only one of ['InstanceId', 'LaunchConfigurationName', 'LaunchTemplate', 'MixedInstancesPolicy'] is a required property

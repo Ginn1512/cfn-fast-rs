@@ -1,0 +1,42 @@
+# ten conditions: Never and Always are fixed first and named last, the other eight stop at the 128th scenario
+Parameters:
+  A: {Type: String}
+  B: {Type: String}
+  D: {Type: String}
+  F: {Type: String}
+  G: {Type: String}
+  H: {Type: String}
+  I: {Type: String}
+  J: {Type: String}
+Conditions:
+  KA: !Equals [!Ref A, x]
+  KB: !Equals [!Ref B, x]
+  Never: !Equals [a, b]
+  KD: !Equals [!Ref D, x]
+  Always: !Equals [a, a]
+  KF: !Equals [!Ref F, x]
+  KG: !Equals [!Ref G, x]
+  KH: !Equals [!Ref H, x]
+  KI: !Equals [!Ref I, x]
+  KJ: !Equals [!Ref J, x]
+Resources:
+  ParameterGroup:
+    Type: AWS::ElastiCache::ParameterGroup
+    Properties:
+      CacheParameterGroupFamily: redis7
+      Description: example
+      Properties:
+        cluster-enabled: !If [KA, !If [KB, !If [KD, !If [KF, !If [KG, 'yes', 'no'], 'no'], 'no'], 'no'], 'no']
+  ReplicationGroup:
+    Type: AWS::ElastiCache::ReplicationGroup
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+    Properties:
+      ReplicationGroupDescription: example
+      AutomaticFailoverEnabled: !If [Never, true, !If [Always, false, true]]
+      CacheParameterGroupName: !Ref ParameterGroup
+      Engine: redis
+      Tags:
+        - !If [KH, {Key: H, Value: v}, !Ref AWS::NoValue]
+        - !If [KI, {Key: I, Value: v}, !Ref AWS::NoValue]
+        - !If [KJ, {Key: J, Value: v}, !Ref AWS::NoValue]
