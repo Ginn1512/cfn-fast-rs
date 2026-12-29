@@ -679,7 +679,7 @@ fn equal_unbool(a: &Py, b: &Py) -> bool {
 }
 
 /// Python's `float(str)`.
-fn py_float_parse(s: &str) -> Option<f64> {
+pub fn py_float_parse(s: &str) -> Option<f64> {
     let t = s.trim_matches(|c: char| c.is_whitespace());
     let (neg, body) = match t.as_bytes().first()? {
         b'-' => (true, &t[1..]),
@@ -1080,6 +1080,8 @@ pub const SWAP_PATTERN_LINT: u8 = 8;
 pub const SWAP_PARAMETER_VALUE: u8 = 16;
 /// `Policy._unique_named_sids` (E3510, E3530): `uniqueKeys` takes any number of statements with an empty `Sid`.
 pub const SWAP_NAMED_SIDS: u8 = 32;
+/// A value a `Ref` resolved to: `FunctionFilter.filter` sees `Ref` in its path and looks for no pseudo-parameter there.
+pub const SWAP_IN_REF: u8 = 64;
 /// The keywords those three rules take over.
 pub const PARAMETER_KEYWORDS: [&str; 7] = ["pattern", "enum", "enumCaseInsensitive", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum"];
 
@@ -1426,7 +1428,7 @@ impl<'s, 'h> Validator<'s, 'h> {
                     return one(Sch::one("dynamicReferenceSpaces", Cow::Borrowed(schema)));
                 }
             }
-            if PSEUDOPARAMS.contains(&s) && !ctx.path.iter().any(|p| p.is("Ref")) {
+            if PSEUDOPARAMS.contains(&s) && ctx.swaps & SWAP_IN_REF == 0 && !ctx.path.iter().any(|p| p.is("Ref")) {
                 return one(Sch::one("rawPseudoParameter", Cow::Borrowed(schema)));
             }
         }

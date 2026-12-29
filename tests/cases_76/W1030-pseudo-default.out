@@ -1,0 +1,3 @@
+3:24:3:31:W1030:{'Ref': 'Name'} does not match '^[.\\-_/#A-Za-z0-9]{1,512}\\Z' when 'Ref' is resolved at 'Resources/Group/Properties/LogGroupName'
+3:24:3:31:W1054:'AWS::NoValue' is a pseudo-parameter and should probably be used as 'Ref: AWS::NoValue' instead of a plain string
+8:7:8:19:W1030:{'Ref': 'Name'} is not a 'AWS::Logs::LogGroup.Name' with pattern '^[\\.\\-_\\/#A-Za-z0-9]{1,512}\\Z' when 'Ref' is resolved

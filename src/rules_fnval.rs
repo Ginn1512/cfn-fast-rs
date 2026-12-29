@@ -262,7 +262,7 @@ pub fn fn_ref<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, mut ba
     }
     let Some(r) = crate::resolve::ref_value(name) else { return base };
     let from = if r.from_parameters { crate::schema::SWAP_PARAMETER_VALUE } else { 0 };
-    let c = Ctx { strict_types: false, swaps: ctx.swaps | from, ..ctx.clone() };
+    let c = Ctx { strict_types: false, swaps: ctx.swaps | from | crate::schema::SWAP_IN_REF, ..ctx.clone() };
     let scalar = |x: &String| Node { kind: Kind::Scalar { value: x.clone(), plain: false }, start: entry.1.start, end: entry.1.end };
     let mut out: Vec<VError<'t>> = Vec::new();
     let mut moved: Vec<Finding> = Vec::new();

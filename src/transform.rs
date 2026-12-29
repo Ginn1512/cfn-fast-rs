@@ -64,7 +64,7 @@ pub fn apply(t: &Node) -> Result<Node, Failure> {
 /// [`apply`], with the random names it made up for unresolvable collections: cfn-lint draws its own from an unseeded
 /// `random`, so a finding that quotes one can never be reproduced and is better left out.
 pub fn apply_named(t: &Node) -> Result<(Node, Vec<String>), Failure> {
-    let mut cx = Cx { tpl: t, account_id: None, cache: HashMap::new(), rng: 0x9E37_79B9_7F4A_7C15, names: Vec::new() };
+    let mut cx = Cx { tpl: t, account_id: None, cache: HashMap::new(), rng: 0x9E37_79B9_7F4A_7C15, names: Vec::new(), expanded: 0 };
     let n = walk(&mut cx, t, &Vec::new()).map_err(|f| Failure {
         message: format!("Error transforming template: {}", f.msg),
         start: f.at.0,
@@ -372,6 +372,16 @@ struct Cx<'a> {
     cache: HashMap<String, Vec<Node>>,
     rng: u64,
     names: Vec<String>,
+    /// `_Transform._expanded_nodes`: what every `Fn::ForEach` of the template has made so far.
+    expanded: u64,
+}
+
+/// `_MAX_EXPANDED_NODES` of the transform.
+const MAX_EXPANDED_NODES: u64 = 250_000;
+
+/// `_node_count`: a value and every value under it.
+fn node_count(n: &Node) -> u64 {
+    1 + n.items().iter().map(node_count).sum::<u64>() + n.entries().iter().map(|(_, v)| node_count(v)).sum::<u64>()
 }
 
 impl Cx<'_> {
@@ -1136,7 +1146,12 @@ fn expand(cx: &mut Cx, k: &Node, v: &Node, params: &Params, obj: &mut Vec<(Node,
         return Err(fatal("Output must be a dict".into(), &items[2]));
     }
     let mut values = Values { c: &collection, st: St::Start };
+    let body = node_count(&items[2]);
     while let Some(value) = values.next(cx, params)? {
+        cx.expanded += body;
+        if cx.expanded > MAX_EXPANDED_NODES {
+            return Err(fatal(format!("Fn::ForEach expansion exceeds the maximum size of {MAX_EXPANDED_NODES} nodes"), v));
+        }
         hashable(&items[0])?;
         let mut inner = params.clone();
         let name = match &items[0].kind {

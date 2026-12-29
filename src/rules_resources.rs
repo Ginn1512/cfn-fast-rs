@@ -139,7 +139,7 @@ fn last<'a>(map: &'a Node, name: &str) -> Option<&'a Node> {
     map.entries().iter().rev().find(|(k, _)| matches!(py(k), Py::Str(s) if s == name)).map(|(_, v)| v)
 }
 
-/// `Conditions._init_parameters`: the parameters with a non-empty `AllowedValues` list, each with `str()` of the
+/// `Conditions._init_parameters`: the parameters with a non-empty `AllowedValues` list, each with the text of the
 /// scalar items (a list of only non-scalars is kept empty, as cfn-lint does).
 fn allowed_values(template: &Node) -> Vec<(String, Vec<String>)> {
     let mut out: Vec<(String, Vec<String>)> = Vec::new();
@@ -150,7 +150,8 @@ fn allowed_values(template: &Node) -> Vec<(String, Vec<String>)> {
         let Some(list) = v.get("AllowedValues").filter(|l| v.is_map() && l.is_seq() && !l.items().is_empty()) else { continue };
         let text = |n: &Node| match py(n) {
             Py::Str(s) => Some(s.to_string()),
-            Py::Bool(b) => Some(if b { "True" } else { "False" }.to_string()),
+            // `equals_string`: what CloudFormation compares
+            Py::Bool(b) => Some(if b { "true" } else { "false" }.to_string()),
             p @ (Py::Int(_) | Py::BigInt(_) | Py::Float(_)) => Some(p.repr()),
             _ => None,
         };

@@ -326,15 +326,6 @@ pub fn prepare(template: &Node) {
     crate::rules_bulk2::prepare(template);
 }
 
-/// cfn-lint's runner drops a match at `Resources/<name>/...` when that resource lists the rule in its own
-/// `Metadata: cfn-lint: config: ignore_checks`, unless a template `mandatory_checks` prefix keeps it.
-pub fn suppressed(_template: &Node, rule: &str, path: &[Seg]) -> bool {
-    if !data().rules.iter().any(|b| b.rule.id == rule) {
-        return false;
-    }
-    crate::rules_resources::ignored_by_resource(rule, path)
-}
-
 /// The rule's `message(instance, err)`.
 fn message<'t>(b: &Bulk, inst: Inst<'t>, e: &VError<'t>, ctx: &Ctx<'t>) -> String {
     match &b.msg {
