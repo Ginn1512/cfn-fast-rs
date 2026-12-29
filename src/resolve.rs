@@ -426,15 +426,26 @@ fn zones(region: &str) -> Option<Node> {
 /// The parameters of several values read twice in `n`, each with its number of values: one has one value at a time
 /// (`ref_values`).
 fn tied(n: &Node) -> Vec<(String, usize)> {
-    fn reads(n: &Node, name: &str) -> usize {
+    /// How often each text is read in `n`, and how many strings cannot be told.
+    fn reads(n: &Node, found: &mut HashMap<String, usize>, unknown: &mut usize) {
         match &n.kind {
-            Kind::Map(m) => m.iter().map(|(_, v)| reads(v, name)).sum(),
-            Kind::Seq(s) => s.iter().map(|v| reads(v, name)).sum(),
-            Kind::Scalar { .. } => n.as_str().map_or(0, |s| usize::from(s == name || sub_parameters(s).is_none_or(|v| v.iter().any(|v| v == name)))),
+            Kind::Map(m) => m.iter().for_each(|(_, v)| reads(v, found, unknown)),
+            Kind::Seq(s) => s.iter().for_each(|v| reads(v, found, unknown)),
+            Kind::Scalar { .. } => {
+                let Some(s) = n.as_str() else { return };
+                let mut names = HashSet::from([s.to_string()]);
+                match sub_parameters(s) {
+                    Some(v) => names.extend(v),
+                    None => *unknown += 1,
+                }
+                names.into_iter().for_each(|name| *found.entry(name).or_default() += 1);
+            }
         }
     }
+    let (mut read, mut unknown) = (HashMap::new(), 0);
+    reads(n, &mut read, &mut unknown);
     let mut found: Vec<(String, usize)> = TEMPLATE.with(|c| c.borrow().as_ref().map_or_else(Vec::new, |t| {
-        t.parameters.iter().map(|(name, values)| (name, values.as_ref().map_or(usize::MAX, Vec::len))).filter(|(name, n_values)| *n_values > 1 && reads(n, name) > 1).map(|(name, n)| (name.clone(), n)).collect()
+        t.parameters.iter().map(|(name, values)| (name, values.as_ref().map_or(usize::MAX, Vec::len))).filter(|(name, values)| *values > 1 && read.get(*name).copied().unwrap_or(0) + unknown > 1).map(|(name, n)| (name.clone(), n)).collect()
     }));
     found.sort();
     found
@@ -520,15 +531,20 @@ fn resolve_function(n: &Node, name: &str, arg: &Node, depth: usize) -> Option<Ve
     let mut out = Vec::new();
     let two = arg.is_seq() && arg.items().len() == 2;
     let tied = if two && matches!(name, "Fn::Select" | "Fn::Join") { tied(arg) } else { Vec::new() };
-    if let Some((first, _)) = tied.first() {
+    if !tied.is_empty() {
         // every combination is resolved on its own; cfn-lint stops at 512 values
-        if tied.iter().try_fold(1usize, |all, (_, n)| all.checked_mul(*n)).is_none_or(|all| all > 512) {
-            return None;
-        }
-        let set = |v: Option<Vec<(Val, At)>>| TEMPLATE.with(|c| c.borrow_mut().as_mut()?.parameters.insert(first.clone(), v)?);
-        let values = TEMPLATE.with(|c| c.borrow().as_ref()?.parameters.get(first)?.clone())?;
-        let found: Option<Vec<Vec<Value>>> = values.iter().map(|v| { set(Some(vec![v.clone()])); resolve(n, depth + 1) }).collect();
-        set(Some(values));
+        let all = tied.iter().try_fold(1usize, |all, (_, n)| all.checked_mul(*n)).filter(|all| *all <= 512)?;
+        let set = |name: &String, v: Vec<(Val, At)>| TEMPLATE.with(|c| c.borrow_mut().as_mut().and_then(|t| t.parameters.insert(name.clone(), Some(v))));
+        let values: Vec<Vec<(Val, At)>> = TEMPLATE.with(|c| tied.iter().map(|(name, _)| c.borrow().as_ref()?.parameters.get(name)?.clone()).collect::<Option<_>>())?;
+        let found: Option<Vec<Vec<Value>>> = (0..all).map(|mut i| {
+            // the first name changes slowest
+            for ((name, _), values) in tied.iter().zip(&values).rev() {
+                set(name, vec![values[i % values.len()].clone()]);
+                i /= values.len();
+            }
+            resolve(n, depth + 1)
+        }).collect();
+        tied.iter().zip(values).for_each(|((name, _), values)| { set(name, values); });
         return Some(found?.into_iter().flatten().collect());
     }
     match name {
@@ -616,8 +632,8 @@ fn resolve_function(n: &Node, name: &str, arg: &Node, depth: usize) -> Option<Ve
                         continue;
                     }
                     // `_join_expansion`: every combination of the items' values, in order
-                    let mut combos: Vec<(Vec<String>, bool)> = vec![(Vec::new(), list.from_parameters || d.from_parameters)];
-                    for item in list.node.items() {
+                    let mut combos: Vec<(String, bool)> = vec![(String::new(), list.from_parameters || d.from_parameters)];
+                    for (at, item) in list.node.items().iter().enumerate() {
                         let mut values = Vec::new();
                         for v in resolve(item, depth + 1)? {
                             let s = match py(&v.node) {
@@ -627,20 +643,22 @@ fn resolve_function(n: &Node, name: &str, arg: &Node, depth: usize) -> Option<Ve
                             };
                             values.push((s, v.from_parameters));
                         }
-                        let mut next = Vec::new();
-                        for (c, f) in &combos {
-                            for (s, from) in &values {
-                                let mut c = c.clone();
-                                c.push(s.clone());
-                                next.push((c, *f || *from));
-                            }
-                        }
-                        if next.len() > 512 {
+                        if combos.len() * values.len() > 512 {
                             return None;
                         }
-                        combos = next;
+                        let between = if at == 0 { "" } else { delimiter.as_ref() };
+                        if let [(s, from)] = &values[..] {
+                            // one value: added in place, a list can have hundreds of items
+                            for (c, f) in &mut combos {
+                                c.push_str(between);
+                                c.push_str(s);
+                                *f |= *from;
+                            }
+                            continue;
+                        }
+                        combos = combos.iter().flat_map(|(c, f)| values.iter().map(move |(s, from)| (format!("{c}{between}{s}"), *f || *from))).collect();
                     }
-                    out.extend(combos.into_iter().map(|(c, f)| Value { node: text(c.join(delimiter.as_ref())), from_parameters: f, at: Some(CLEARED) }));
+                    out.extend(combos.into_iter().map(|(c, f)| Value { node: text(c), from_parameters: f, at: Some(CLEARED) }));
                 }
             }
         }
