@@ -1,0 +1,7 @@
+Transform: Foo
+Resources:
+  T:
+    Type: AWS::SNS::Topic
+Outputs:
+  O:
+    Value: !Sub [[1], {}]

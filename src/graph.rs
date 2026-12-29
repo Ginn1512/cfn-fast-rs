@@ -222,7 +222,8 @@ impl Graph {
             }
         }
         for (path, value) in deep(t, "Fn::Sub") {
-            if path[0] != "Resources" {
+            // `__supported_types`: a Sub under Parameters or Outputs adds no edge we keep, but it can still raise
+            if !["Resources", "Parameters", "Outputs"].contains(&path[0].as_str()) {
                 continue;
             }
             let (text, vars) = match value.items() {
@@ -245,7 +246,7 @@ impl Graph {
                     }
                 }
                 let target = name.split('.').next().unwrap_or("");
-                if is_resource(target) {
+                if path[0] == "Resources" && is_resource(target) {
                     add(&path, target, if name.contains('.') { Label::GetAtt } else { Label::Ref });
                 }
             }

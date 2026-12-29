@@ -813,6 +813,8 @@ pub struct Config {
     file: Layer,
     tmpl: RefCell<Layer>,
     abort: Cell<bool>,
+    /// The template that stopped the run is one cfn-lint dies on (exit 1), not an unknown region (exit 32).
+    fatal: Cell<bool>,
     /// Worker threads keep their log lines here; the main thread prints them in file order (None: print at once).
     logbuf: RefCell<Option<String>>,
 }
@@ -822,7 +824,7 @@ const STR_KEYS: [&str; 6] = ["format", "output_file", "custom_rules", "override_
 
 impl Config {
     fn new(args: Args, file: Layer) -> Config {
-        Config { args, file, tmpl: RefCell::new(Vec::new()), abort: Cell::new(false), logbuf: RefCell::new(None) }
+        Config { args, file, tmpl: RefCell::new(Vec::new()), abort: Cell::new(false), fatal: Cell::new(false), logbuf: RefCell::new(None) }
     }
 
     /// A fresh copy for a worker thread: same command line and config file, no per-template state.
@@ -1100,8 +1102,45 @@ fn lint_template(t: &Node, cfg: &Config, file: &Option<String>, used: &mut BTree
             cfg.abort.set(true);
             return Vec::new();
         }
+        if graph_raises(t) {
+            let name = file.as_deref().unwrap_or("-");
+            if crate::osmode::keep_going() {
+                cfg.log(40, "cfnrs", &format!("Skipped {name} (--keep-going): cfn-lint stops the whole run with a Python error on it"));
+                crate::osmode::skipped(true);
+                return Vec::new();
+            }
+            cfg.log(40, "cfnrs", &format!("cfn-lint 1.64.0 stops with a Python error on {name} (it cannot build the resource graph of a template with a Transform), so like cfn-lint nothing is reported and the exit code is 1; --keep-going skips this template and reports the others"));
+            cfg.fatal.set(true);
+            cfg.abort.set(true);
+            return Vec::new();
+        }
     }
     lint_node(t, cfg, file, used)
+}
+
+/// `Transform.transform` builds `Graph(cfn)` with no `try` around it (the one in `Template.__init__` has one): with a
+/// non-empty `Transform` declaration, a template whose graph build raises (`Graph::build` gives `None`: a `Resources` or
+/// `Parameters` section that is not a mapping, a brace in a label, a `Fn::Sub` that raises) ends cfn-lint's whole run
+/// with a traceback, before any rule.
+fn graph_raises(t: &Node) -> bool {
+    let Some(decl) = t.get("Transform") else { return false };
+    let names: Vec<&Node> = if decl.is_seq() { decl.items().iter().collect() } else { vec![decl] };
+    if names.is_empty() {
+        return false;
+    }
+    // the same order as `rules::run_file`: SAM `Globals` folded into the resources, then the language extensions
+    let merged;
+    let base = if names.iter().any(|n| n.as_str() == Some("AWS::Serverless-2016-10-31")) {
+        merged = crate::graph::merge_globals(t);
+        &merged
+    } else {
+        t
+    };
+    if crate::transform::applies(base) {
+        // an expansion that fails returns its E0001 before the graph is built
+        return crate::transform::apply(base).is_ok_and(|n| crate::graph::Graph::build(&n).is_none());
+    }
+    crate::graph::Graph::build(base).is_none()
 }
 
 fn lint_text(file: Option<String>, bytes: &[u8], cfg: &Config, bad_ok: bool, used: &mut BTreeSet<&'static str>) -> Vec<Match> {
@@ -1396,7 +1435,7 @@ pub fn run(argv: &[String]) -> i32 {
             n += found.len();
             rules_params::set(sets);
             if lint_list(&found, &cfg, bad_ok, &mut all, &mut used) {
-                return 32;
+                return stop_code();
             }
         }
         return emit(&cfg, all, n, &used);
@@ -1415,13 +1454,13 @@ pub fn run(argv: &[String]) -> i32 {
                 if !sets.is_empty() {
                     rules_params::set(sets);
                     if lint_list(&list, &cfg, bad_ok, &mut all, &mut used) {
-                        return 32;
+                        return stop_code();
                     }
                 }
             }
             rules_params::set(cfg.args.param_groups.iter().map(|g| rules_params::cli_set(g)).collect());
             if lint_list(&list, &cfg, bad_ok, &mut all, &mut used) {
-                return 32;
+                return stop_code();
             }
         }
         None => {
@@ -1435,7 +1474,8 @@ pub fn run(argv: &[String]) -> i32 {
             let _ = std::io::stdin().read_to_end(&mut bytes);
             all.extend(lint_text(None, &bytes, &cfg, false, &mut used));
             if cfg.abort.get() {
-                return 32;
+                crate::osmode::fatal(cfg.fatal.get());
+                return stop_code();
             }
         }
     }
@@ -1443,9 +1483,15 @@ pub fn run(argv: &[String]) -> i32 {
     if crate::osmode::skipped(false) { code | 32 } else { code }
 }
 
+/// The exit code of a run that stopped early: 1 when cfn-lint died with a Python error, 32 for an unknown region.
+fn stop_code() -> i32 {
+    if crate::osmode::fatal(false) { 1 } else { 32 }
+}
+
 /// Lints each file; true when a region cfn-lint does not know stopped the whole run.
 /// One template file: its matches, the rules it used, and whether it asks the run to stop (`abort`).
-type Linted = (Vec<Match>, BTreeSet<&'static str>, bool, String);
+/// Findings, rules used, whether the file stopped the run (and whether cfn-lint dies on it), log lines.
+type Linted = (Vec<Match>, BTreeSet<&'static str>, (bool, bool), String);
 
 fn lint_one(f: &str, cfg: &Config, bad_ok: bool) -> Linted {
     let name = Some(f.to_string());
@@ -1454,13 +1500,13 @@ fn lint_one(f: &str, cfg: &Config, bad_ok: bool) -> Linted {
         // Windows opens a directory with PermissionError, which cfn-lint words its own way (PC 09/12, `g/**`)
         let message = if crate::osmode::windows() { format!("Permission denied when accessing template file: {f}") } else { format!("Template references a directory, not a file: {f}") };
         let m = Match { file: name, rule: "E0000".into(), message, start: (1, 1), end: (1, 2), path: None, parent: None };
-        return (if bad_ok || bad_ignored(cfg) { Vec::new() } else { vec![m] }, used, false, String::new());
+        return (if bad_ok || bad_ignored(cfg) { Vec::new() } else { vec![m] }, used, (false, false), String::new());
     }
     let bytes = std::fs::read(fs_path(f).as_ref()).unwrap_or_default();
     let ok = bad_ok || bad_ignored(cfg);
     let found = lint_text(name, &bytes, cfg, ok, &mut used);
     let log = cfg.logbuf.borrow_mut().as_mut().map(std::mem::take).unwrap_or_default();
-    (found, used, cfg.abort.get(), log)
+    (found, used, (cfg.abort.get(), cfg.fatal.get()), log)
 }
 
 /// Worker threads for a list of templates: `CFNRS_JOBS` if set, else every core (cfn-lint itself uses one).
@@ -1478,7 +1524,7 @@ fn lint_list(list: &[String], cfg: &Config, bad_ok: bool, all: &mut Vec<Match>, 
         let mut out = Vec::new();
         for f in list {
             let r = lint_one(f, cfg, bad_ok);
-            let stop = r.2;
+            let stop = r.2.0;
             out.push(r);
             if stop {
                 break;
@@ -1505,7 +1551,7 @@ fn lint_list(list: &[String], cfg: &Config, bad_ok: bool, all: &mut Vec<Match>, 
                                 break;
                             }
                             let r = lint_one(&list[i], &mine, bad_ok);
-                            if r.2 {
+                            if r.2.0 {
                                 stop_at.fetch_min(i, std::sync::atomic::Ordering::Relaxed);
                             }
                             if let Ok(mut slot) = slots[i].lock() {
@@ -1519,7 +1565,7 @@ fn lint_list(list: &[String], cfg: &Config, bad_ok: bool, all: &mut Vec<Match>, 
         let mut out = Vec::new();
         for slot in slots {
             let Some(r) = slot.into_inner().ok().flatten() else { break };
-            let stop = r.2;
+            let stop = r.2.0;
             out.push(r);
             if stop {
                 break;
@@ -1528,11 +1574,12 @@ fn lint_list(list: &[String], cfg: &Config, bad_ok: bool, all: &mut Vec<Match>, 
         out
     };
     let mut stopped = false;
-    for (found, u, stop, log) in results {
+    for (found, u, (stop, fatal), log) in results {
         eprint!("{log}");
         all.extend(found);
         used.extend(u);
         if stop {
+            crate::osmode::fatal(fatal);
             stopped = true;
             cfg.abort.set(true);
             break;

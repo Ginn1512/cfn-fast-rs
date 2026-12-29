@@ -1,0 +1,1 @@
+eof_odd_flow_map_tag.yaml:5:7:5:16:E3012:{'a': {'Fn::Sub': ''}, 'b': {'Ref': ''}} is not of type 'string'

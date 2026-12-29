@@ -3,7 +3,7 @@
 //! The parser is a Rust port of libyaml, the library cfn-lint itself parses with, so positions and syntax-error
 //! messages are the same by construction. CloudFormation short tags are rewritten the way cfn-lint does it:
 //! `!Ref x` -> `{"Ref": x}`, `!Sub x` -> `{"Fn::Sub": x}`.
-use libyaml_safer::{ErrorKind, EventData, MappingStyle, Mark, Parser, ScalarStyle, SequenceStyle};
+use crate::libyaml::{ErrorKind, EventData, MappingStyle, Mark, Parser, ScalarStyle, SequenceStyle};
 use std::cell::RefCell;
 use std::collections::HashMap;
 
@@ -222,7 +222,7 @@ fn yaml_kind(n: &Node) -> &'static str {
 
 struct Loader {
     marks: Marks,
-    events: std::vec::IntoIter<libyaml_safer::Event>,
+    events: std::vec::IntoIter<crate::libyaml::Event>,
     /// Anchored nodes with their expanded size (nodes counted the way cfn-lint's alias guard counts them).
     anchors: HashMap<String, (Node, u64)>,
     /// Value nodes of the template so far, aliases expanded. Mapping keys are not counted, as in cfn-lint.
@@ -233,7 +233,7 @@ struct Loader {
 type Loaded = Result<Node, Vec<Problem>>;
 
 impl Loader {
-    fn next(&mut self) -> Result<libyaml_safer::Event, Vec<Problem>> {
+    fn next(&mut self) -> Result<crate::libyaml::Event, Vec<Problem>> {
         self.events.next().ok_or_else(|| problem(Pos { line: 1, col: 1 }, 1, "unexpected end of document".into()))
     }
 
@@ -247,7 +247,7 @@ impl Loader {
     }
 
     /// Builds one node. `counted` is false for mapping keys, which the alias guard does not count.
-    fn node(&mut self, ev: libyaml_safer::Event, counted: bool) -> Loaded {
+    fn node(&mut self, ev: crate::libyaml::Event, counted: bool) -> Loaded {
         let (start, end) = (pos(&ev.start_mark), pos(&ev.end_mark));
         let before = self.total;
         self.count(counted && !matches!(ev.data, EventData::Alias { .. }), 1);
@@ -270,7 +270,7 @@ impl Loader {
             EventData::MappingStart { anchor, tag, style, .. } => {
                 // a single-pair mapping in a flow sequence (`[a: b]`) starts on a zero-width KEY token; PyYAML ends it
                 // where the next token (`,` or `]`) starts, libyaml-safer where that token ends
-                let pair = matches!(style, libyaml_safer::MappingStyle::Flow) && start == end;
+                let pair = matches!(style, crate::libyaml::MappingStyle::Flow) && start == end;
                 let mut entries: Vec<(Node, Node)> = Vec::new();
                 let mut duplicates: Vec<Problem> = Vec::new();
                 // PyYAML's flatten_mapping: entries of `<<` values (a mapping or a list of them, the later ones
@@ -474,7 +474,7 @@ fn parse(text: &str) -> (Result<Option<Node>, Vec<Problem>>, Marks) {
 /// `construct_mapping`); a node then reaches 17 more for a string, 16 for a number, bool, null, timestamp or tagged
 /// scalar, 16 for an empty plain sequence, 18 for an empty plain mapping, 15 / 17 for an empty tagged sequence /
 /// mapping, 13 for an alias. Past 1000 the load fails.
-fn python_recursion(events: &[libyaml_safer::Event]) -> Option<usize> {
+fn python_recursion(events: &[crate::libyaml::Event]) -> Option<usize> {
     const LIMIT: usize = 1000;
     // (frames of the level, has a child, plain sequence / plain mapping / tagged)
     let mut stack: Vec<(usize, bool, u8)> = Vec::new();
@@ -529,7 +529,7 @@ fn python_recursion(events: &[libyaml_safer::Event]) -> Option<usize> {
 /// The first node (document order, the order PyYAML constructs in) whose tag no constructor of cfn-lint's loader
 /// takes: a `tag:yaml.org,2002:` tag outside `SafeConstructor`'s (`!!python/...`), or a verbatim one not starting
 /// with `!`; `construct_undefined` raises, and cfn-lint reports `str()` of the `ConstructorError`.
-fn undefined_tag(events: &[libyaml_safer::Event]) -> Option<(usize, String)> {
+fn undefined_tag(events: &[crate::libyaml::Event]) -> Option<(usize, String)> {
     const SAFE: [&str; 12] = ["null", "bool", "int", "float", "binary", "timestamp", "omap", "pairs", "set", "str", "seq", "map"];
     events.iter().enumerate().find_map(|(i, e)| {
         let tag = match &e.data {
@@ -660,25 +660,11 @@ fn timestamp_error(v: &str) -> Option<String> {
         .or_else(|| (second > 59).then(|| "second must be in 0..59".to_string()))
 }
 
-/// Whether the text ends inside a block scalar (`|`, `>`) with no line break after its last line: libyaml-safer
-/// panics there ("unexpected end of input"), where libyaml reads the scalar up to the end of the text.
-fn ends_in_block_scalar(text: &str) -> bool {
-    if text.ends_with(['\n', '\r', '\u{85}', '\u{2028}', '\u{2029}']) {
-        return false;
-    }
-    let closed = format!("{text}\n");
-    let mut input = closed.as_bytes();
-    let mut parser = Parser::new();
-    parser.set_input_string(&mut input);
-    let last = parser.by_ref().map_while(Result::ok).filter(|e| matches!(e.data, EventData::Scalar { .. })).last();
-    last.is_some_and(|e| matches!(e.data, EventData::Scalar { style: ScalarStyle::Literal | ScalarStyle::Folded, .. }) && e.end_mark.index as usize >= text.len())
-}
-
 impl Loader {
 fn document(&mut self, text: &str) -> Result<Option<Node>, Vec<Problem>> {
-    let open = ends_in_block_scalar(text);
-    let closed = if open { format!("{text}\n") } else { String::new() };
-    let mut input = if open { closed.as_bytes() } else { text.as_bytes() };
+    // a block scalar on the last line with no line break after it is read as libyaml reads it: `src/libyaml` no longer
+    // panics there (adding a line break instead moved the scalar's end to the next line)
+    let mut input = text.as_bytes();
     let mut parser = Parser::new();
     parser.set_input_string(&mut input);
     let mut events = Vec::new();
@@ -739,13 +725,6 @@ fn document(&mut self, text: &str) -> Result<Option<Node>, Vec<Problem>> {
     }
     if let Some(at) = block_map_at {
         return Err(problem(at, 1, "exceeded maximum nesting depth".into()));
-    }
-    // the line break added above is not in the template: libyaml's value ends without one
-    if open
-        && let Some(EventData::Scalar { value, .. }) = events.iter_mut().rev().map(|e| &mut e.data).find(|d| matches!(d, EventData::Scalar { .. }))
-        && value.ends_with('\n')
-    {
-        value.pop();
     }
     // construction runs in document order: the first of a tag no constructor takes and the frame limit wins
     let undefined = undefined_tag(&events);
