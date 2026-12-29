@@ -409,9 +409,11 @@ fn combine<'t>(v: &Validator, schema: &Json, entries: &[(String, Found, Option<S
         if !pins.is_empty() && !possible(&pins, ctx)? {
             continue;
         }
+        // the values are checked under the conditions that chose them: a list they hold is split under the same ones
+        let under = if pins.is_empty() { ctx.clone() } else { crate::rules_resources::assume(ctx, pins.iter().map(|(c, v)| (c.as_str(), *v))) };
         let mut chosen = chosen.into_iter();
         let one: Vec<(String, Entry, Option<String>)> = entries.iter().map(|(n, e, r)| (n.clone(), e.iter().zip(chosen.by_ref()).map(|((k, _, p), v)| (k.clone(), v.clone(), p.clone())).collect(), r.clone())).collect();
-        validate(v, schema, &one, ctx, out)?;
+        validate(v, schema, &one, &under, out)?;
     }
     Ok(())
 }

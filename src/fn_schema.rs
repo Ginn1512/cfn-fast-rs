@@ -69,7 +69,7 @@ struct Targets {
     /// No `regions` in the template's cfn-lint config: the check runs in us-east-1 alone.
     default_region: bool,
     /// Security groups by name: `Properties/VpcId` set (`RefFormat._filter_schema`); `None` when unclear.
-    sg_vpc: Vec<(String, Option<bool>)>,
+    sg_vpc: Vec<(String, Vpc)>,
     /// Parameters with `NoEcho` (`Parameter.no_echo`).
     no_echo: Vec<String>,
 }
@@ -557,7 +557,7 @@ pub fn ref_no_echo<'t>(types: &[String], inst: Inst<'t>, ctx: &Ctx<'t>) -> Optio
 }
 
 /// `get_cfn_path(["Resources", id, "Properties", "VpcId"])` of every `AWS::EC2::SecurityGroup`, plainly read.
-fn sg_vpc(resources: Option<&Node>) -> Vec<(String, Option<bool>)> {
+fn sg_vpc(resources: Option<&Node>) -> Vec<(String, Vpc)> {
     let Some(resources) = resources.filter(|r| r.is_map()) else { return Vec::new() };
     let mut out = Vec::new();
     for (k, v) in resources.entries() {
@@ -565,19 +565,90 @@ fn sg_vpc(resources: Option<&Node>) -> Vec<(String, Option<bool>)> {
         if !v.is_map() || v.get("Type").and_then(str_of).as_deref() != Some("AWS::EC2::SecurityGroup") {
             continue;
         }
-        let vpc = match v.get("Properties") {
+        let split = |n: &Node| n.entries().first().is_some_and(|(k, _)| str_of(k).as_deref() == Some("Fn::If"));
+        let props = v.get("Properties");
+        if v.get("Condition").is_some() || props.is_some_and(|p| split(p) || p.get("VpcId").is_some_and(split)) {
+            out.push((name, Vpc::Depends(Box::new(v.clone()))));
+            continue;
+        }
+        let vpc = match props {
             None => Some(false),
             Some(p) if p.is_map() => match p.get("VpcId") {
                 None => Some(false),
-                Some(x) if matches!(py(x), Py::None) || x.entries().first().is_some_and(|(k, v)| str_of(k).as_deref() == Some("Ref") && str_of(v).as_deref() == Some("AWS::NoValue")) => None,
+                // (a null is a value for cfn-lint, `AWS::NoValue` is none)
+                Some(x) if x.entries().first().is_some_and(|(k, v)| str_of(k).as_deref() == Some("Ref") && str_of(v).as_deref() == Some("AWS::NoValue")) => Some(false),
                 Some(_) => Some(true),
             },
             // `Properties` that is not a mapping (a string, list, number or null) has no `VpcId` (Linux lot 3023 lo/007468)
             Some(_) => Some(false),
         };
-        out.push((name, vpc));
+        out.push((name, Vpc::Is(vpc)));
     }
     out
+}
+
+/// Whether a security group has a `VpcId`.
+#[derive(Clone)]
+enum Vpc {
+    /// The same under every condition (`None`: unsure).
+    Is(Option<bool>),
+    /// The resource, which has a `Condition` or an `Fn::If` around `VpcId`: see [`vpc_under`].
+    Depends(Box<Node>),
+}
+
+/// `cfn.get_cfn_path(["Resources", id, "Properties", "VpcId"], validator.context)`: whether some value of `VpcId` can be
+/// met where the `Ref` stands, that is with the conditions pinned there, that of the group itself and those of the
+/// `Fn::If`s on the way (`None`: the solver is not ported).
+fn vpc_under(group: &Node, ctx: &Ctx) -> Option<bool> {
+    type Pins = Vec<(String, bool)>;
+    type Evolve<'a> = dyn Fn(&Pins, &str, bool) -> Option<Option<Pins>> + 'a;
+    let known = crate::rules_resources::conditions()?;
+    // the context with one more condition (`None` inside: `Unsatisfiable`)
+    let evolve = |pins: &Pins, c: &str, v: bool| -> Option<Option<Pins>> {
+        let mut next = pins.clone();
+        match next.iter().find(|p| p.0 == c) {
+            _ if !known.iter().any(|k| k == c) => {}
+            Some(p) if p.1 != v => return Some(None),
+            Some(_) => {}
+            None => {
+                next.push((c.to_string(), v));
+                if !crate::rules_resources::satisfiable(&next)? {
+                    return Some(None);
+                }
+            }
+        }
+        Some(Some(next))
+    };
+    fn walk(n: &Node, path: &[&str], pins: &Pins, evolve: &Evolve) -> Option<bool> {
+        if let [(k, v)] = n.entries() {
+            match str_of(k).as_deref() {
+                Some("Fn::If") => {
+                    let [c, yes, no] = v.items() else { return Some(false) };
+                    let Some(c) = str_of(c) else { return Some(false) };
+                    for (value, branch) in [(true, yes), (false, no)] {
+                        if let Some(next) = evolve(pins, &c, value)?
+                            && walk(branch, path, &next, evolve)?
+                        {
+                            return Some(true);
+                        }
+                    }
+                    return Some(false);
+                }
+                Some("Ref") if str_of(v).as_deref() == Some("AWS::NoValue") => return Some(false),
+                _ => {}
+            }
+        }
+        let Some((key, rest)) = path.split_first() else { return Some(true) };
+        n.get(key).map_or(Some(false), |v| walk(v, rest, pins, evolve))
+    }
+    let mut pins = crate::rules_resources::context_pins(ctx, &known)?.all;
+    if let Some(c) = group.get("Condition").and_then(str_of) {
+        match evolve(&pins, &c, true)? {
+            Some(next) => pins = next,
+            None => return Some(false),
+        }
+    }
+    walk(group, &["Properties", "VpcId"], &pins, &evolve)
 }
 
 /// The two patterns of `FunctionFilter.filter` that send a string to `dynamicReference`/`dynamicReferenceSpaces`.
@@ -1876,7 +1947,7 @@ pub fn getatt_unresolvable<'t>(schema: &Json, inst: Inst<'t>) -> Vec<VError<'t>>
 
 /// E1041 `RefFormat.validate`, after `Ref.ref` let a resource name through: the place's `format` against the
 /// format of the resource's `primaryIdentifier` (a security group: `.Id` with `VpcId`, else `.Name`).
-pub fn ref_format<'t>(schema: &Json, types: &[String], inst: Inst<'t>) -> Vec<VError<'t>> {
+pub fn ref_format<'t>(schema: &Json, types: &[String], inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
     let Some(formats) = place_formats(schema) else { return Vec::new() };
     let Some(t) = TARGETS.with(|t| t.borrow().clone()) else { return Vec::new() };
     let Some((_, v)) = inst.node.entries().first() else { return Vec::new() };
@@ -1915,7 +1986,11 @@ pub fn ref_format<'t>(schema: &Json, types: &[String], inst: Inst<'t>) -> Vec<VE
     let sg;
     let dest = if ty == "AWS::EC2::SecurityGroup" {
         // (us-east-1's `/properties/Id` has the `anyOf` that cfn-lint pops)
-        let Some(vpc) = t.sg_vpc.iter().find(|(n, _)| *n == name).and_then(|(_, v)| *v) else { return Vec::new() };
+        let vpc = t.sg_vpc.iter().find(|(n, _)| *n == name).and_then(|(_, v)| match v {
+            Vpc::Is(v) => *v,
+            Vpc::Depends(group) => vpc_under(group, ctx),
+        });
+        let Some(vpc) = vpc else { return Vec::new() };
         let f = if vpc { "AWS::EC2::SecurityGroup.Id" } else { "AWS::EC2::SecurityGroup.Name" };
         sg = Json::Obj(vec![("format".into(), Json::Str(f.into()))]);
         &sg

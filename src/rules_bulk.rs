@@ -108,11 +108,16 @@ pub(crate) fn no_get(inst: Inst, ctx: &Ctx) -> String {
     format!("Exception {} raised while validating 'cfnLint'", crate::load::py_repr(&format!("'{name}' object has no attribute 'get'")))
 }
 
+/// The end of the message of `contains`, after the list.
+const NO_ITEM: &str = " does not contain items matching the given schema";
+
 fn render<'t>(parts: &[Part], inst: Inst<'t>, e: &VError<'t>) -> Option<String> {
     let mut out = String::new();
     for p in parts {
         match p {
             Part::Lit(s) => out.push_str(s),
+            // `contains` ran on the list of one scenario (its `Fn::If`s resolved): the error's own message shows it
+            Part::Val(Src::ErrInstance, true) if e.keyword.as_deref() == Some("contains") && e.message.ends_with(NO_ITEM) => out.push_str(&e.message[..e.message.len() - NO_ITEM.len()]),
             Part::Val(src, repr) => {
                 let v = match src {
                     Src::Get(k, d) => match inst.py() {
@@ -381,13 +386,14 @@ pub fn cfn_lint<'t>(keyword: &str, inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<
     }
     let d = data();
     let truthy = Json::Bool(true);
-    let mut lower = false;
+    // the rules lowering `Engine` change the template for every rule after them, reported or not: the order is the one
+    // cfn-lint loads its rules in, which is not the same on the three systems (E3707 comes first on Linux only)
+    let lowering: Vec<&str> = d.rules.iter().filter(|b| b.lower_engine && b.rule.keywords.contains(&keyword)).map(|b| b.rule.id).collect();
     for b in d.rules.iter().filter(|b| b.rule.keywords.contains(&keyword)) {
-        // the rules lowering `Engine` change the template for every rule after them, reported or not
-        lower |= b.lower_engine;
         if !(b.on || crate::rules::unproven()) {
             continue;
         }
+        let lower = b.lower_engine || lowering.iter().any(|a| crate::osmode::loads_after(b.rule.id, a));
         let inst = if lower { crate::rules_bulk2::lowered(inst) } else { inst };
         let functions = if b.no_functions { Vec::new() } else { ctx.functions.clone() };
         let mut errs = Vec::new();

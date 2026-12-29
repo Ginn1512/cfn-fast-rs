@@ -1,0 +1,2 @@
+engine_in_capitals.yaml:8:7:8:13:E3690:'Aurora-MySQL' is not one of ['aurora-mysql', 'aurora-postgresql', 'mysql', 'neptune', 'postgres']
+engine_in_capitals.yaml:22:7:22:13:E3707:'Aurora-MySQL' was expected

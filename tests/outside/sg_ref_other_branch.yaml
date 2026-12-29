@@ -1,0 +1,30 @@
+# E1041 looks `VpcId` up under the conditions of the place the `Ref` stands in
+Parameters:
+  P: {Type: String}
+Conditions:
+  C1: !Equals [!Ref P, x]
+  C2: !Not [!Condition C1]
+Resources:
+  Whole:
+    Type: AWS::EC2::SecurityGroup
+    Condition: C1
+    Properties: {GroupDescription: d, VpcId: vpc-12345678}
+  Part:
+    Type: AWS::EC2::SecurityGroup
+    Properties: {GroupDescription: d, VpcId: !If [C1, vpc-12345678, !Ref AWS::NoValue]}
+  Empty:
+    Type: AWS::EC2::SecurityGroup
+    Properties: {GroupDescription: d, VpcId: }
+  Here:
+    Type: AWS::EC2::Instance
+    Properties: {ImageId: ami-12345678, SecurityGroups: [!If [C1, !Ref Whole, a], !If [C1, !Ref Part, b]]}
+  There:
+    Type: AWS::EC2::Instance
+    Properties: {ImageId: ami-12345678, SecurityGroups: [!If [C1, a, !Ref Whole], !If [C1, b, !Ref Part]]}
+  Under:
+    Type: AWS::EC2::Instance
+    Condition: C2
+    Properties: {ImageId: ami-12345678, SecurityGroups: [!Ref Part]}
+  Always:
+    Type: AWS::EC2::Instance
+    Properties: {ImageId: ami-12345678, SecurityGroups: [!Ref Part, !Ref Empty], SubnetId: !If [C1, a, !Ref Part]}

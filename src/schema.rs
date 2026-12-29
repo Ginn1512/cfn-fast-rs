@@ -2012,7 +2012,7 @@ impl<'s, 'h> Validator<'s, 'h> {
                 let mut out = crate::rules_fnval::fn_ref(self, v, inst, ctx, self.hooks.fn_ref(&self.resolve_type(v, 0), inst));
                 out.extend(crate::fn_schema::ref_no_echo(&self.resolve_type(v, 0), inst, ctx));
                 out.extend(crate::rules_keyword::ref_child(inst, ctx));
-                out.extend(crate::fn_schema::ref_format(v, &self.resolve_type(v, 0), inst));
+                out.extend(crate::fn_schema::ref_format(v, &self.resolve_type(v, 0), inst, ctx));
                 ok(out)
             }
             // `cfnContext` and `dynamicValidation` (`_keywords_cfn.py`), as the function schemas use them
@@ -2064,7 +2064,7 @@ impl<'s, 'h> Validator<'s, 'h> {
                     // the format rules still run there: E1040 replaces the unknown error, E1041 follows it
                     let mut out = match k {
                         "fn_getatt" => crate::fn_schema::getatt_unresolvable(v, inst),
-                        "ref" => crate::fn_schema::ref_format(v, &self.resolve_type(v, 0), inst),
+                        "ref" => crate::fn_schema::ref_format(v, &self.resolve_type(v, 0), inst, ctx),
                         _ => Vec::new(),
                     };
                     if k != "fn_getatt" || out.is_empty() {

@@ -208,6 +208,10 @@ fn sat(pins: &[(String, bool)], names: &Names) -> Option<bool> {
             return Some(false);
         }
     }
+    // the template's own solver, where it is ported: the very test `build_scenarios` makes
+    if let Some(r) = crate::conditions::tpl_sat(pins) {
+        return Some(r);
+    }
     if let Some(i) = pins.iter().position(|p| !p.1) {
         let rest: Pins = pins.iter().enumerate().filter(|(j, _)| *j != i).map(|(_, p)| p.clone()).collect();
         return crate::rules_resources::implies(&rest, &pins[i].0).map(|b| !b);
