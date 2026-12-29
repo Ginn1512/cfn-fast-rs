@@ -270,7 +270,8 @@ fn dpll(n: usize, clauses: &[Vec<i32>], assume: &[i32]) -> bool {
 }
 
 /// `_make_hashable` of a loaded value as text: mappings as their items sorted by key, lists as tuples, scalars as
-/// `repr()` (what makes two `get_hash` equal).
+/// `repr()` (what makes two `get_hash` equal). `_cached_hash` is an `lru_cache`, so values Python calls equal share one
+/// hash: `True` is `1` is `1.0`.
 fn hk(n: &Node) -> String {
     match &n.kind {
         Kind::Map(m) => {
@@ -279,7 +280,11 @@ fn hk(n: &Node) -> String {
             format!("({})", kv.iter().map(|(k, v)| format!("({},{v})", py_repr(k))).collect::<Vec<_>>().join(","))
         }
         Kind::Seq(s) => format!("[{}]", s.iter().map(hk).collect::<Vec<_>>().join(",")),
-        Kind::Scalar { .. } => py(n).repr(),
+        Kind::Scalar { .. } => match py(n) {
+            Py::Bool(b) => u8::from(b).to_string(),
+            Py::Float(f) if f.fract() == 0.0 => format!("{:.0}", f + 0.0),
+            p => p.repr(),
+        },
     }
 }
 

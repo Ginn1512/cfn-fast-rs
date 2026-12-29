@@ -1,0 +1,3 @@
+{"Parameters":{"Env":{"Type":"String"}},
+"Conditions":{"C1":{"Condition":{"Fn::Not":[{"Fn::Equals":[0,{"Fn::Join":["",[{"Ref":"Env"},"x"]]}]}]}}},
+"Resources":{"R1":{"Type":"AWS::SNS::Topic","Condition":"C1"}}}

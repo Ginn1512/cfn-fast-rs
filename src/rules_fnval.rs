@@ -346,7 +346,10 @@ pub fn fn_value<'t>(v: &Validator, s: &Json, k: &str, inst: Inst<'t>, ctx: &Ctx<
                 Seg::Index(i) => Py::Int(*i as i128),
             }));
             let first = &entry.1.items()[0];
-            let f = Finding { path: Some(path.collect()), parent: None, rule: "I1022", message: I1022_MESSAGE.into(), start: first.start, end: first.end };
+            // under the `Condition` function, `Condition.validate` stamps E8007 on every error from below
+            let stamped = !metadata && ctx.path.iter().skip(2).any(|p| p.is("Condition"));
+            let rule = if stamped { "E8007" } else { "I1022" };
+            let f = Finding { path: Some(path.collect()), parent: None, rule, message: I1022_MESSAGE.into(), start: first.start, end: first.end };
             let at = f.start;
             MOVED.with(|m| m.borrow_mut().push((f, at)));
         }
@@ -370,7 +373,7 @@ fn i1022_ignored(t: &Node, f: &Finding) -> bool {
 fn i1022_ids(t: &Node, out: &mut Vec<Finding>) {
     let mut seen: HashSet<(usize, usize, usize, usize)> = HashSet::new();
     out.retain_mut(|f| {
-        if f.message != I1022_MESSAGE {
+        if f.message != I1022_MESSAGE || f.rule == "E8007" {
             return true;
         }
         if f.rule != "I1022" && i1022_ignored(t, f) {

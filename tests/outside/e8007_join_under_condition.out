@@ -1,0 +1,1 @@
+e8007_join_under_condition.json:2:75:2:77:E8007:Prefer using Fn::Sub over Fn::Join with an empty delimiter

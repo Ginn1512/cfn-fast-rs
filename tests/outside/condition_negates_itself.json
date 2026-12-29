@@ -1,0 +1,1 @@
+{"Conditions":{"C2":{"Fn::Not":[{"Condition":"C2"}]},"C1":{"Fn::Equals":["a","b"]}},"Resources":{"T":{"Type":"AWS::SNS::Topic"}},"Outputs":{"O1":{"Value":{"Fn::GetAZs":""},"Condition":"C3"}}}

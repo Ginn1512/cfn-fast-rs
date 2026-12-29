@@ -7,7 +7,7 @@
 use crate::graph::sval;
 use crate::load::{Kind, Node, Pos, py_str};
 use crate::rules::{Finding, PathSeg, seg_key};
-use crate::schema::{Inst, Py, py};
+use crate::schema::{Py, py};
 
 /// Rules proven on every yardstick.
 pub const PROVEN: &[&str] = &[
@@ -45,6 +45,10 @@ pub(crate) fn locate(t: &Node, path: &[Step]) -> (Pos, Pos) {
 }
 
 fn written(k: &Node) -> bool {
+    // no width: the `Properties` that folding `Globals` in added (`graph::merge_globals`), a key with no place
+    if k.start == k.end {
+        return false;
+    }
     let Some(text) = crate::graph::kstr(k).filter(|s| s.starts_with("Fn::") || *s == "Ref") else { return true };
     let len = text.chars().count();
     k.start.line == k.end.line && (k.end.col - k.start.col == len || k.end.col - k.start.col == len + 2)
@@ -506,7 +510,7 @@ fn i3042(t: &Node, out: &mut Vec<Finding>) {
 /// I3010: more than 90 % of the 500 resources a template can have, those `Fn::ForEach` makes included.
 fn resources_limit(t: &Node, out: &mut Vec<Finding>) {
     let Some((k, v)) = section_any(t, "Resources").filter(|(_, v)| v.is_map()) else { return };
-    if !crate::rules_resources::count_unknown(v) && (451..=500).contains(&Inst::of(v).entries().len()) && reported("I3010") {
+    if (451..=500).contains(&crate::rules_resources::resource_count(v)) && reported("I3010") {
         out.push(found(t, "I3010", &[Step::Key(k)], format!("{} is approaching the limit of 500 properties", py_repr_path(&[Step::Key(k)]))));
     }
 }

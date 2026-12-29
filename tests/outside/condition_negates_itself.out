@@ -1,0 +1,4 @@
+condition_negates_itself.json:1:173:1:184:E6005:'C3' is not one of ['C2', 'C1']
+condition_negates_itself.json:1:147:1:154:E6101:{'Fn::GetAZs': ''} is not of type 'string'
+condition_negates_itself.json:1:54:1:58:W8001:Condition C1 not used
+condition_negates_itself.json:1:54:1:58:W8003:['a', 'b'] will always return False

@@ -1,0 +1,16 @@
+Transform: AWS::Serverless-2016-10-31
+Globals:
+  Function:
+    Runtime: java17
+    Handler: a.b
+    CodeUri: s3://b/k
+Resources:
+  Fn:
+    Type: AWS::Serverless::Function
+  Fn2:
+    Type: AWS::Serverless::Function
+    Properties: {}
+  Fn3:
+    Type: AWS::Serverless::Function
+    Properties:
+      MemorySize: 128

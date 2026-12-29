@@ -1,0 +1,2 @@
+conditions_one_is_true.json:2:93:2:105:E8003:True is not of type 'integer'
+conditions_one_is_true.json:3:105:3:108:W1028:['Fn::If', 1] is not reachable. When setting condition 'C2' to True. Where existing status for condition 'C1' is True

@@ -1547,7 +1547,7 @@ impl<'s, 'h> Validator<'s, 'h> {
                 // E3010 (`rules/jsonschema/MaxProperties.py`); nearing the limit is I3010, not reported by default
                 "maxProperties" => {
                     // cfn-lint 1.63: "has N properties, more than the limit of M" (N after the SAM transform)
-                    return match count_obj().filter(|_| !crate::rules_resources::count_unknown(inst.node)) {
+                    return match count_obj().map(|_| crate::rules_resources::resource_count(inst.node)) {
                         Some(n) if n as f64 > num(v) => {
                             let path: Vec<String> = ctx.path.iter().map(|p| p.py().str()).collect();
                             msg(format!("{} has {n} properties, more than the limit of {}", py_repr(&path.join("/")), jrepr(v)))

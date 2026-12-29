@@ -54,6 +54,16 @@ fn each_case_answers_as_cfn_lint() {
     assert!(n >= 16, "{n} cases");
 }
 
+/// `<case>.info`: what cfn-lint prints with `-c I`, where the point of the case is an informational rule.
+#[test]
+fn each_informational_case_answers_as_cfn_lint() {
+    for (stem, ext) in [("i2530_globals_without_properties", "yaml"), ("sam_resources_near_the_limit", "json")] {
+        let want = std::fs::read_to_string(format!("{}/{stem}.info", dir())).unwrap();
+        let (out, err, _) = run(&["-f", "parseable", "-c", "I", "--", &format!("{stem}.{ext}")]);
+        assert_eq!(out.lines().collect::<Vec<_>>(), want.lines().collect::<Vec<_>>(), "{stem}: {err}");
+    }
+}
+
 #[test]
 fn a_template_cfn_lint_dies_on_stops_the_run_unless_keep_going() {
     let good = std::fs::read_to_string(format!("{}/webfunction.out", dir())).unwrap();

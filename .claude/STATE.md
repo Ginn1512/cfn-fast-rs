@@ -29,6 +29,11 @@ Cập nhật: 29/12/2026
   đọc vùng vừa đọc tham số, hay đọc chính tham số trong giá trị (thử nới 29/12 thì thừa 14 dòng ở bộ người soát, đã gỡ:
   `Conditions.satisfiable` của cfn-lint xét từng giá trị, phải viết trọn mới được nới); sót I3010 ở mẫu SAM 450 tới 500 tài nguyên; điều kiện tự gọi mình.
 
+- 29/12, nhánh `claude/0.2.5` (chờ người soát độc lập): sửa hàm dưới `Condition` (I1022 thành E8007), `Ref` lồng `Fn::If`, I2530 khi hàm SAM
+  không có `Properties`, điều kiện tự phủ định, `True == 1`, đếm tài nguyên sau SAM transform (I3010, E3010). Bộ người soát
+  19.837 mẫu: thừa 83 còn 4, sót 11.106 còn 10.990. Còn: E8007 trong `Rules` (`{"Condition": "Nope"}` ở `Assert`), 4 dòng thừa cũ
+  (E1041 1, E1020 ['x'] trong Ref lồng Ref 2, W1032 1; đều có từ 0.2.4), W1030 tới W1036.
+
 ## Chờ anh (Claude ghi kèm chữ sẵn cho từng ô)
 - [ ] 1. PyPI (một lần): tạo tài khoản pypi.org nếu chưa có, bật xác thực hai bước, rồi vào
       https://pypi.org/manage/account/publishing/ , mục "Add a new pending publisher", chọn GitHub và điền:

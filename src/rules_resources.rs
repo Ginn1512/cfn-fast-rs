@@ -10,6 +10,7 @@
 use crate::load::{Kind, Node, Pos};
 use crate::schema::{Ctx, FUNCTIONS, Inst, Json, Py, SWAP_PROPERTIES, SWAP_RESOURCES, Seg, VError, Validator, is_novalue, parse_json, py};
 use std::cell::RefCell;
+use std::collections::HashSet;
 use std::sync::OnceLock;
 
 /// Rules this module reports: 0 extra on the fixtures, the public templates and the 11,921 mutants (cfn-lint 1.61.0).
@@ -31,11 +32,80 @@ thread_local! {
     static SAM: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
-/// cfn-lint 1.63 E3010 counts `Resources` after the SAM transform (`post_sam_transform_resource_count`) when the
-/// template has it; that count is not ported: true there when a serverless resource is listed.
-pub fn count_unknown(resources: &Node) -> bool {
-    let serverless = |(_, v): &(Node, Node)| matches!(v.get("Type").filter(|_| v.is_map()).map(py), Some(Py::Str(t)) if t.starts_with("AWS::Serverless::"));
-    SAM.with(|c| c.get()) && resources.entries().iter().any(serverless)
+/// cfn-lint 1.63 E3010 and I3010 count `Resources` as they will be after the SAM transform, when the template has it
+/// (`post_sam_transform_resource_count` and `context.sam_generated_resources`).
+pub fn resource_count(resources: &Node) -> usize {
+    if !SAM.with(|c| c.get()) {
+        return resources.entries().len();
+    }
+    let has = |n: Option<&Node>, k: &str| n.is_some_and(|n| n.get(k).is_some());
+    let mut count = 0;
+    let mut made: HashSet<String> = HashSet::new();
+    let (mut rest, mut http) = (false, false);
+    for (key, resource) in resources.entries() {
+        let id = key.as_str().map_or_else(|| py(key).str(), str::to_string);
+        let ty = resource.get("Type").and_then(Node::as_str).filter(|_| resource.is_map()).unwrap_or("");
+        count += usize::from(ty != "AWS::Serverless::Connector");
+        let props = resource.get("Properties").filter(|p| p.is_map());
+        let function = ty == "AWS::Serverless::Function";
+        if function || ty == "AWS::Serverless::StateMachine" {
+            if !has(props, "Role") {
+                made.insert(format!("{id}Role"));
+            }
+            let events = props.and_then(|p| p.get("Events")).filter(|e| e.is_map());
+            for (name, event) in events.map_or(&[][..], Node::entries).iter().filter(|e| e.1.is_map()) {
+                if function {
+                    made.insert(format!("{id}{}Permission", name.as_str().map_or_else(|| py(name).str(), str::to_string)));
+                }
+                let api = event.get("Properties").filter(|p| p.is_map());
+                match event.get("Type").and_then(Node::as_str) {
+                    Some("Api") => rest |= !has(api, "RestApiId"),
+                    Some("HttpApi") => http |= !has(api, "ApiId"),
+                    _ => {}
+                }
+            }
+        }
+        if function {
+            if has(props, "AutoPublishAlias") || has(props, "DeploymentPreference") {
+                made.extend([format!("{id}.Version"), format!("{id}.Alias")]);
+            }
+            if has(props, "FunctionUrlConfig") {
+                made.insert(format!("{id}Url"));
+            }
+            if let Some(dp) = props.and_then(|p| p.get("DeploymentPreference")).filter(|d| d.is_map())
+                && dp.get("Enabled").is_none_or(|e| matches!(py(e), Py::Bool(true)))
+            {
+                made.extend(["ServerlessDeploymentApplication".to_string(), format!("{id}DeploymentGroup")]);
+                if dp.get("Role").is_none() {
+                    made.insert("CodeDeployServiceRole".to_string());
+                }
+            }
+        }
+        if ty == "AWS::Serverless::Api" {
+            made.insert(format!("{id}Stage"));
+            if has(props, "Domain") {
+                made.insert(format!("{id}DomainName"));
+            }
+            if has(props, "Auth") {
+                made.insert(format!("{id}UsagePlan"));
+            }
+        }
+        if ty == "AWS::Serverless::HttpApi" {
+            made.insert(format!("{id}Stage"));
+        }
+    }
+    if rest {
+        made.extend(["ServerlessRestApi".to_string(), "ServerlessRestApiStage".to_string()]);
+    }
+    if http {
+        made.extend(["ServerlessHttpApi".to_string(), "ServerlessHttpApiStage".to_string()]);
+    }
+    for (key, _) in resources.entries() {
+        if let Some(k) = key.as_str() {
+            made.remove(k);
+        }
+    }
+    count + made.len()
 }
 
 /// What the rules need from the whole template, set by [`prepare`] before the walk.
@@ -391,6 +461,11 @@ pub fn implies(scenario: &[(String, bool)], target: &str) -> Option<bool> {
 /// The context's solver (`context.conditions._is_satisfiable`, W1028): whether the pins can hold together. None where a
 /// formula is not ported.
 pub fn satisfiable(pins: &[(String, bool)]) -> Option<bool> {
+    // a name that is no condition of the template is never solved for (`evolve` skips it), so a template whose
+    // conditions can never hold together (one that negates itself) does not make it unsatisfiable
+    if conditions().is_some_and(|known| pins.iter().all(|p| !known.contains(&p.0))) {
+        return Some(true);
+    }
     crate::conditions::context_sat(pins)
 }
 

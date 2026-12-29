@@ -1,0 +1,7 @@
+{"Parameters":{"Env":{"Type":"String"}},
+"Conditions":{"C1":{"Fn::Equals":[{"Ref":"Env"},"z"]},
+"C2":{"Fn::Equals":["aws",{"Ref":{"Fn::If":["C1","Env"]}}]},
+"C3":{"Fn::Equals":["aws",{"Ref":{"Fn::If":["C1","Env","Env"]}}]},
+"C4":{"Fn::Equals":["aws",{"Ref":{"Fn::If":"C1"}}]}},
+"Resources":{"T":{"Type":"AWS::SNS::Topic","Condition":"C2","Properties":{"DisplayName":{"Fn::If":["C3",{"Ref":{"Ref":{"Fn::If":["C3",["a"],["x"]]}}},"y"]},"TopicName":{"Fn::If":["C3",{"Ref":{"Fn::If":["C3",["a"],["x"]]}},"y"]}}},
+"U":{"Type":"AWS::SNS::Topic","Condition":"C4"}}}

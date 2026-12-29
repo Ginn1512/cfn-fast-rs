@@ -1,0 +1,3 @@
+{"Parameters":{"L":{"Type":"CommaDelimitedList"}},
+"Conditions":{"C1":{"Fn::Equals":[{"Fn::Select":[1,{"Ref":"L"}]},"a"]},"C2":{"Fn::Equals":[{"Fn::Select":[true,{"Ref":"L"}]},"b"]}},
+"Resources":{"T":{"Type":"AWS::SNS::Topic","Condition":"C1","Properties":{"DisplayName":{"Fn::If":["C2","x","y"]}}}}}

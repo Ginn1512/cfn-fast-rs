@@ -1,0 +1,12 @@
+ref_of_if.json:3:28:3:33:E1020:{'Fn::If': ['C1', 'Env']} is not one of ['Env', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+ref_of_if.json:3:28:3:33:E1020:{'Fn::If': ['C1', 'Env']} is not of type 'string'
+ref_of_if.json:4:28:4:33:E1020:{'Fn::If': ['C1', 'Env', 'Env']} is not one of ['Env', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+ref_of_if.json:4:28:4:33:E1020:{'Fn::If': ['C1', 'Env', 'Env']} is not of type 'string'
+ref_of_if.json:5:28:5:33:E1020:{'Fn::If': 'C1'} is not one of ['Env', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+ref_of_if.json:5:28:5:33:E1020:{'Fn::If': 'C1'} is not of type 'string'
+ref_of_if.json:6:113:6:118:E1020:['a'] is not one of ['Env', 'T', 'U', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+ref_of_if.json:6:113:6:118:E1020:['a'] is not of type 'string'
+ref_of_if.json:6:186:6:191:E1020:['a'] is not one of ['Env', 'T', 'U', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+ref_of_if.json:6:186:6:191:E1020:['a'] is not of type 'string'
+ref_of_if.json:6:141:6:146:W1028:['Fn::If', 2] is not reachable. When setting condition 'C3' to False from current status True. Where existing status for condition 'C2' is True
+ref_of_if.json:6:214:6:219:W1028:['Fn::If', 2] is not reachable. When setting condition 'C3' to False from current status True. Where existing status for condition 'C2' is True

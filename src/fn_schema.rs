@@ -751,7 +751,18 @@ fn ref_if<'t>(t: &Targets, entry: &'t (Node, Node), ctx: &Ctx<'t>) -> Option<Vec
             return None;
         }
         let mut out: Vec<VError<'t>> = Vec::new();
-        for item in items[1..].iter().filter(|i| !i.is_map()) {
+        for (i, item) in items.iter().enumerate().skip(1) {
+            // a branch the conditions pinned here rule out is not one of the scenarios; `If.fn_if` says so (W1028)
+            if let Some(name) = items[0].as_str()
+                && let Some(mut e) = crate::rules_fnval::if_unreachable(name, i, f, ctx)
+            {
+                e.path.push_front(Seg::Key(entry));
+                out.push(e);
+                continue;
+            }
+            if item.is_map() {
+                continue;
+            }
             for e in ref_value(t, entry, item)? {
                 if !out.iter().any(|o| o.message == e.message) {
                     out.push(e);
@@ -1161,7 +1172,9 @@ pub fn ref_fn<'t>(hooks: &dyn Hooks, inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VErro
     if !ctx.functions.contains(&name) || ["Fn::If", "Fn::ToJsonString", "Fn::Length"].contains(&name) {
         let t = TARGETS.with(|t| t.borrow().clone());
         let Some(t) = t else { return Vec::new() };
-        let mut out = if name == "Fn::If" { ref_if(&t, entry, ctx) } else { ref_value(&t, entry, &entry.1) }.unwrap_or_default();
+        // in `Conditions` no `Fn::If` is allowed and the context knows no condition to split on: a plain object
+        let split = name == "Fn::If" && !ctx.path.first().is_some_and(|p| p.is("Conditions"));
+        let mut out = if split { ref_if(&t, entry, ctx) } else { ref_value(&t, entry, &entry.1) }.unwrap_or_default();
         // `BaseFn.validate` runs the function itself first: its rule asks for the transform (E1030, E1031 keep their id)
         // (inside another function's arguments it is a plain object: its rule never runs)
         out.extend(transform_error(name).filter(|_| ctx.functions.contains(&name)).map(|mut e| {
