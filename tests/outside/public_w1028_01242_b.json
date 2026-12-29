@@ -1,0 +1,17 @@
+{
+ "Conditions": {
+  "cCreateBastionHost": {}
+ },
+ "Outputs": {
+  "rBastionInstanceIP": {
+   "Condition": "cCreateBastionHost",
+   "Value": {
+    "Fn::If": [
+     "cCreateBastionHost",
+     {},
+     ""
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,4 @@
+public_w1030_01242.json:5:4:5:13:W1030:{'Ref': 'pFlowLogGroup'} does not match '^[\\.\\-_/#A-Za-z0-9]+$' when 'Ref' is resolved at 'Resources/rManagementVpcFlowLogStream/Properties/LogGroupName'
+public_w1030_01242.json:10:4:10:15:E3015:'cEnableFlowLogs' is not one of []
+public_w1030_01242.json:14:6:14:11:W1030:{'Ref': 'pFlowLogGroup'} is not a 'AWS::Logs::LogGroup.Name' with pattern '^[\\.\\-_\\/#A-Za-z0-9]{1,512}\\Z' when 'Ref' is resolved
+public_w1030_01242.json:14:6:14:11:W1030:{'Ref': 'pFlowLogGroup'} is shorter than 1 when 'Ref' is resolved

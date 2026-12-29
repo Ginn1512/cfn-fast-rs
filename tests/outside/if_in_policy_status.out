@@ -1,0 +1,2 @@
+if_in_policy_status.json:15:3:15:7:W8001:Condition C1 not used
+if_in_policy_status.json:43:4:43:16:E3014:Only one of ['InstanceId', 'LaunchConfigurationName', 'LaunchTemplate', 'MixedInstancesPolicy'] is a required property

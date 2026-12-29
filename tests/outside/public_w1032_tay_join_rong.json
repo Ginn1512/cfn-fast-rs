@@ -1,0 +1,26 @@
+{
+ "Parameters": {
+  "P": {
+   "Type": "String",
+   "Default": ""
+  }
+ },
+ "Resources": {
+  "R": {
+   "Type": "AWS::Logs::LogStream",
+   "Properties": {
+    "LogGroupName": {
+     "Fn::Join": [
+      "",
+      [
+       {
+        "Ref": "P"
+       },
+       ""
+      ]
+     ]
+    }
+   }
+  }
+ }
+}

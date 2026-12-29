@@ -242,7 +242,7 @@ pub fn validate<'t>(custom: &str, id: &'static str, schema: &Json, inst: Inst<'t
                 Some(e)
             })
             .collect(),
-        "W3664" => crate::rules_schema::best_match(own_errors(id, schema, inst, ctx))
+        "W3664" => crate::rules_schema::best_match(raw_errors(schema, inst, ctx), ctx)
             .map(|mut e| {
                 let friendly = PRINCIPALS.iter().find(|(p, _)| e.keyword.as_deref() == Some("pattern") && e.message.ends_with(&format!(" does not match {}", crate::load::py_repr(p))));
                 if let Some((_, f)) = friendly {
@@ -273,7 +273,7 @@ pub fn validate<'t>(custom: &str, id: &'static str, schema: &Json, inst: Inst<'t
         }
         // E3682: the best error, its message the instance's Aurora-only keys
         "E3682" if !inst.node.is_map() => Vec::new(),
-        "E3682" => crate::rules_schema::best_match(own_errors(id, schema, inst, ctx))
+        "E3682" => crate::rules_schema::best_match(raw_errors(schema, inst, ctx), ctx)
             .map(|mut e| {
                 const KEYS: [&str; 7] = ["AllocatedStorage", "BackupRetentionPeriod", "CopyTagsToSnapshot", "DeletionProtection", "EnableIAMDatabaseAuthentication", "MasterUserPassword", "StorageEncrypted"];
                 let extra: Vec<Py> = inst.node.entries().iter().map(|(k, _)| py(k)).filter(|k| matches!(k, Py::Str(s) if KEYS.contains(&&**s))).collect();
@@ -286,7 +286,7 @@ pub fn validate<'t>(custom: &str, id: &'static str, schema: &Json, inst: Inst<'t
             .collect(),
         // E3686: a false schema names the property (`err.path[0]`), with the engine mode when it is one of two
         "E3686" if !inst.node.is_map() => Vec::new(),
-        "E3686" => crate::rules_schema::best_match(own_errors(id, schema, inst, ctx))
+        "E3686" => crate::rules_schema::best_match(raw_errors(schema, inst, ctx), ctx)
             .map(|mut e| {
                 if e.keyword.as_deref() == Some("") {
                     let first = match e.path.front() {
@@ -396,12 +396,14 @@ const PRINCIPALS: [(&str, &str); 9] = [
     ("^sns\\.amazonaws\\.com$", "sns.amazonaws.com"),
 ];
 
+fn raw_errors<'t>(schema: &Json, inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
+    Validator::new(schema, &crate::rules_schema::Registry).iter_errors(inst, schema, ctx).into_iter().filter(|e| !e.unknown).collect()
+}
+
 /// `CfnLintJsonSchema._iter_errors` before the rule's `message`: the errors and their rule (`_clean_error`).
 fn own_errors<'t>(id: &'static str, schema: &Json, inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
-    Validator::new(schema, &crate::rules_schema::Registry)
-        .iter_errors(inst, schema, ctx)
+    raw_errors(schema, inst, ctx)
         .into_iter()
-        .filter(|e| !e.unknown)
         .map(|mut e| {
             if e.rule.is_none() && !e.keyword.as_deref().is_some_and(|k| k.starts_with("fn") || k == "ref") {
                 e.rule = Some(id);
@@ -426,9 +428,14 @@ fn value<'t>(id: &'static str, inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>>
     if let Some((_, c)) = entry(inst.node, "Condition").filter(|c| !matches!(c.1.kind, Kind::Scalar { .. }) && truthy(&py(&c.1))) {
         return vec![raised(format!("unhashable type: '{}'", type_name(c)))];
     }
-    // cfn-lint pins the output's own condition true; cfn-rs does not narrow the scenarios that way: silent then
-    if entry(inst.node, "Condition").is_some_and(|c| truthy(&py(&c.1))) && has_if(&kv.1) {
-        return Vec::new();
+    // the output's own condition is pinned true ([`crate::rules_fnval::if_unreachable`] reads it); one that never is
+    // leaves the output unchecked
+    if let Some(Py::Str(c)) = entry(inst.node, "Condition").map(|c| py(&c.1)).filter(|c| truthy(c)) {
+        match crate::rules_resources::satisfiable(&[(c.to_string(), true)]) {
+            Some(true) => {}
+            None if !has_if(&kv.1) => {}
+            _ => return Vec::new(),
+        }
     }
     let schema = Json::Obj(vec![("type".to_string(), Json::Arr(vec![Json::Str("string".to_string())]))]);
     let c = Ctx { functions: crate::schema::FUNCTIONS.to_vec(), strict_types: false, ..ctx.clone() };
@@ -438,7 +445,7 @@ fn value<'t>(id: &'static str, inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>>
         .filter(|e| !e.unknown)
         .map(|mut e| {
             // the dynamic reference rules name their own errors before E6101 sees them (cfn-lint: `if err.rule is None`)
-            if e.rule.is_none_or(|r| r.starts_with("E10") && !matches!(r, "E1031" | "E1030" | "E1050" | "E1027" | "E1051")) {
+            if e.rule.is_none_or(|r| r.starts_with("E10") && !crate::fn_schema::stamped(r)) {
                 e.rule = Some(id);
             }
             e

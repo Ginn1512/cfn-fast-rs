@@ -1,0 +1,26 @@
+{
+ "Resources": {
+  "Authorizer1": {
+   "Type": "AWS::ApiGateway::Authorizer",
+   "Properties": {
+    "RestApiId": {
+     "Fn::GetAtt": [
+      "RestApi1",
+      "RestApiId"
+     ]
+    }
+   }
+  },
+  "Method1": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "RestApiId": {
+     "Ref": "RestApi1"
+    },
+    "AuthorizerId": {
+     "Ref": "Authorizer1"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,86 @@
+{
+ "Parameters": {
+  "GitProtocol": {
+   "Type": "String"
+  },
+  "GitHost": {
+   "Type": "String"
+  },
+  "GitRepo": {
+   "Type": "String"
+  },
+  "GitAdminUserid": {
+   "Type": "String"
+  },
+  "GitAdminPassword": {
+   "Type": "String",
+   "NoEcho": "true"
+  }
+ },
+ "Mappings": {
+  "Talend": {
+   "baseline": {
+    "baselineTarget": "/home/ec2-user/baseline"
+   },
+   "tui": {
+    "talendRepoDir": "/opt/repo"
+   },
+   "cfn": {
+    "workDir": "/home/ec2-user/work"
+   },
+   "demojobs": {
+    "path": "demo_jobs/oodlejobs.tgz"
+   }
+  }
+ },
+ "Resources": {
+  "TalendServerInstance": {
+   "Metadata": {
+    "AWS::CloudFormation::Init": {
+     "Install": {
+      "commands": {
+       "11-load-git": {
+        "command": {
+         "Fn::Sub": [
+          ". ${baselineTarget}/git/load-git.sh; load_git ${talendRepoDir}/${demo_jobs_path} ${workDir} ${GitProtocol} ${GitHost} ${GitAdminUserid} ${GitRepo} ${GitAdminUserid} ${GitAdminPassword}",
+          {
+           "skipCondition": "false",
+           "baselineTarget": {
+            "Fn::FindInMap": [
+             "Talend",
+             "baseline",
+             "baselineTarget"
+            ]
+           },
+           "talendRepoDir": {
+            "Fn::FindInMap": [
+             "Talend",
+             "tui",
+             "talendRepoDir"
+            ]
+           },
+           "demo_jobs_path": {
+            "Fn::FindInMap": [
+             "Talend",
+             "demojobs",
+             "path"
+            ]
+           },
+           "workDir": {
+            "Fn::FindInMap": [
+             "Talend",
+             "cfn",
+             "workDir"
+            ]
+           }
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,4 @@
+public_e3505_02567.json:5:4:5:16:E3678:'Runtime' is a required property
+public_e3505_02567.json:10:5:10:11:W2533:Properties ['Handler', 'Runtime'] missing for zip file deployment at Resources/FunctionAtSixtySeconds/Properties
+public_e3505_02567.json:17:4:17:16:E3505:Queue visibility timeout (10) is less than Function timeout (60) seconds
+public_e3505_02567.json:19:6:19:20:E1028:'IsProduction' is not one of []

@@ -1,0 +1,49 @@
+{
+ "Parameters": {
+  "Name": {
+   "Type": "String",
+   "Default": "my app"
+  },
+  "Size": {
+   "Type": "Number",
+   "AllowedValues": [
+    0,
+    1
+   ]
+  }
+ },
+ "Conditions": {
+  "Never": {
+   "Fn::And": [
+    {
+     "Fn::Equals": [
+      "dev",
+      {
+       "Ref": "Size"
+      }
+     ]
+    },
+    {
+     "Fn::Equals": [
+      {
+       "Ref": "AWS::Partition"
+      },
+      "aws"
+     ]
+    }
+   ]
+  }
+ },
+ "Resources": {
+  "M": {
+   "Type": "AWS::EC2::Instance",
+   "Condition": "Never",
+   "Properties": {
+    "ImageId": "ami-0123456789abcdef0",
+    "SubnetId": {
+     "Ref": "Name"
+    }
+   }
+  }
+ }
+}

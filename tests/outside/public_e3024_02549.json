@@ -1,0 +1,14 @@
+{
+ "Resources": {
+  "MyBucket": {
+   "Type": "AWS::S3::Bucket",
+   "Properties": {
+    "Tags": [
+     {
+      "Value": "{{resolve:secretsmanager:arn:aws:secretsmanager:us-east-1:123456789012:notsecret:name}}"
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,4 @@
+public_w1028_02433_b.json:1:1:17:2:E1001:'Resources' is a required property
+public_w1028_02433_b.json:3:3:3:24:E8001:{} is not of type 'boolean'
+public_w1028_02433_b.json:11:6:11:8:E6101:{} is not of type 'string'
+public_w1028_02433_b.json:12:6:12:8:W1028:['Fn::If', 2] is not reachable. When setting condition 'CreateTransitSubnet' to False from current status True

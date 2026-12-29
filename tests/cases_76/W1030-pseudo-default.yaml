@@ -1,0 +1,8 @@
+# the default is checked as the value of the property: no W1054 under a `Ref`
+Parameters:
+  Name: {Type: String, Default: AWS::NoValue}
+Resources:
+  Group:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Ref Name

@@ -1,0 +1,4 @@
+if_in_policy_sub.json:23:3:23:7:W8001:Condition C3 not used
+if_in_policy_sub.json:31:3:31:7:W8001:Condition D3 not used
+if_in_policy_sub.json:43:4:43:16:E3014:Only one of ['InstanceId', 'LaunchConfigurationName', 'LaunchTemplate', 'MixedInstancesPolicy'] is a required property
+if_in_policy_sub.json:47:4:47:18:W1020:'Fn::Sub' isn't needed because there are no variables

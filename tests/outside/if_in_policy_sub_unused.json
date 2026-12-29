@@ -1,0 +1,67 @@
+{
+ "Parameters": {
+  "P": {
+   "Type": "String"
+  }
+ },
+ "Conditions": {
+  "C": {
+   "Fn::Equals": [
+    {
+     "Ref": "P"
+    },
+    "x"
+   ]
+  }
+ },
+ "Resources": {
+  "A": {
+   "Type": "AWS::AutoScaling::AutoScalingGroup",
+   "Properties": {
+    "MinSize": "1",
+    "MaxSize": "1",
+    "AvailabilityZones": [
+     "us-east-1a"
+    ],
+    "LaunchConfigurationName": {
+     "Fn::Join": [
+      "-",
+      [
+       "a",
+       {
+        "Fn::Sub": [
+         "a",
+         {
+          "X": "c",
+          "Y": "b"
+         }
+        ]
+       }
+      ]
+     ]
+    }
+   },
+   "UpdatePolicy": {
+    "Fn::If": [
+     "C",
+     {
+      "AutoScalingRollingUpdate": {
+       "PauseTime": {
+        "Fn::Sub": [
+         "a",
+         {
+          "X": "d",
+          "Y": "b"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "Ref": "AWS::NoValue"
+     }
+    ]
+   }
+  }
+ }
+}

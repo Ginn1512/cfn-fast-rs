@@ -1,0 +1,52 @@
+{
+ "Conditions": {
+  "CA": {},
+  "CB": {
+   "Fn::Equals": [
+    {},
+    "t"
+   ]
+  },
+  "CF": {
+   "Fn::Equals": [
+    {},
+    "t"
+   ]
+  }
+ },
+ "Resources": {
+  "Task": {
+   "Type": "AWS::ECS::TaskDefinition",
+   "Properties": {
+    "RequiresCompatibilities": {
+     "Fn::If": [
+      "CF",
+      [],
+      [
+       "FARGATE"
+      ]
+     ]
+    },
+    "ContainerDefinitions": [
+     {
+      "LogConfiguration": {
+       "LogDriver": {
+        "Fn::If": [
+         "CA",
+         {
+          "Fn::If": [
+           "CB",
+           "awslogs",
+           "syslog"
+          ]
+         },
+         "awslogs"
+        ]
+       }
+      }
+     }
+    ]
+   }
+  }
+ }
+}

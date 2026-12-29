@@ -115,9 +115,11 @@ fn relevance(e: &VError) -> (isize, bool, bool) {
     (-(e.path.len() as isize), !weak, !e.matches_type)
 }
 
-/// jsonschema's `best_match`.
-pub(crate) fn best_match<'t>(errs: Vec<VError<'t>>) -> Option<VError<'t>> {
-    let mut best = errs.into_iter().reduce(|a, b| if relevance(&b) > relevance(&a) { b } else { a })?;
+/// jsonschema's `best_match`, as `CfnLintJsonSchema._iter_errors` calls it (cfn-lint 1.63): warnings and informational
+/// findings of other rules (W1028 for an unreachable branch, W2030 for the value of a parameter...) are not this rule's
+/// finding and leave the best match.
+pub(crate) fn best_match<'t>(errs: Vec<VError<'t>>, ctx: &Ctx) -> Option<VError<'t>> {
+    let mut best = errs.into_iter().filter(|e| !e.is_warning(ctx)).reduce(|a, b| if relevance(&b) > relevance(&a) { b } else { a })?;
     while !best.context.is_empty() {
         let mut ctx = std::mem::take(&mut best.context);
         let first = (0..ctx.len()).reduce(|a, b| if relevance(&ctx[b]) < relevance(&ctx[a]) { b } else { a }).unwrap_or(0);
@@ -142,7 +144,7 @@ impl SchemaRule {
         if self.all_matches {
             return errs.into_iter().map(|e| clean(e, self)).collect();
         }
-        best_match(errs)
+        best_match(errs, ctx)
             .map(|mut e| {
                 e.message = self.shortdesc.to_string();
                 e.context.clear();
@@ -233,7 +235,7 @@ pub(crate) fn convert(e: &VError, prefix: &[Seg], template: &Node, parent: &Opti
     };
     let (start, end) = own.or_else(|| location(template, &full)).unwrap_or((Pos { line: 1, col: 1 }, Pos { line: 1, col: 2 }));
     let id = Some((format!("[{rule}: {}] ({})", crate::format::short(rule), e.message), start.line));
-    if crate::rules_resources::suppressed(template, rule, &full) || crate::rules_keyword::suppressed(template, rule, &full) || crate::fn_schema::suppressed(template, rule, &full) || crate::rules_bulk::suppressed(template, rule, &full) {
+    if crate::rules_resources::ignored_by_resource(rule, &full) {
     } else if let Some(rule) = IMPLEMENTED.iter().chain(&crate::rules_resources::PROVEN).chain(&crate::rules_resources::UNPROVEN).chain(crate::rules_keyword::PROVEN.iter().chain(crate::rules_keyword::UNPROVEN)).chain(crate::fn_schema::PROVEN.iter().chain(&crate::fn_schema::UNPROVEN)).find(|r| **r == rule && (IMPLEMENTED.contains(r) || crate::rules_resources::reported(r) || crate::rules_keyword::reported(r) || crate::fn_schema::reported(r))).copied().or_else(|| crate::rules_bulk::reported(rule)).or_else(|| crate::rules_policy::reported_id(rule)).or_else(|| crate::rules_fnval::static_id(rule)).or_else(|| crate::rules_e3601::reported(rule)).or_else(|| crate::rules_i2003::reported(rule)) {
         out.push(Finding { path: Some(json_path(&full, e)), parent: parent.clone(), rule, message: e.message.clone(), start, end });
     }

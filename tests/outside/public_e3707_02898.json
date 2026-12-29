@@ -1,0 +1,70 @@
+{
+ "Resources": {
+  "Cluster": {
+   "Type": "AWS::RDS::DBCluster",
+   "Properties": {
+    "Engine": "aurora-mysql",
+    "StorageEncrypted": true
+   }
+  },
+  "MissingEncryption": {
+   "Type": "AWS::RDS::DBInstance",
+   "Properties": {
+    "Engine": "mysql"
+   }
+  },
+  "KmsKeyWithoutEncryption": {
+   "Type": "AWS::RDS::DBInstance",
+   "Properties": {
+    "Engine": "mysql",
+    "KmsKeyId": "alias/rds"
+   }
+  },
+  "FalseEncryption": {
+   "Type": "AWS::RDS::DBInstance",
+   "Properties": {
+    "Engine": "mysql",
+    "StorageEncrypted": false
+   }
+  },
+  "EngineAllowedValuesMissingEncryption": {
+   "Type": "AWS::RDS::DBInstance",
+   "Properties": {
+    "Engine": {
+     "Ref": "EngineChoice"
+    }
+   }
+  },
+  "ConditionalClusterOrStandalone": {
+   "Type": "AWS::RDS::DBInstance",
+   "Properties": {
+    "Engine": "mysql",
+    "DBClusterIdentifier": {
+     "Fn::If": [
+      "UseClusterCondition",
+      {
+       "Ref": "Cluster"
+      },
+      {
+       "Ref": "AWS::NoValue"
+      }
+     ]
+    }
+   }
+  },
+  "CustomFalseEncryption": {
+   "Type": "AWS::RDS::DBInstance",
+   "Properties": {
+    "Engine": "custom-oracle-ee",
+    "StorageEncrypted": false
+   }
+  },
+  "CustomStringFalseEncryption": {
+   "Type": "AWS::RDS::DBInstance",
+   "Properties": {
+    "Engine": "custom-oracle-ee",
+    "StorageEncrypted": "false"
+   }
+  }
+ }
+}

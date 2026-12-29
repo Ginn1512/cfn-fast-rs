@@ -1,0 +1,2 @@
+public_w1034_02870.json:17:7:17:69:E1010:'CustomVpcRestrictDefaultSGCustomResourceProviderRole26592FE0' is not one of ['CustomVpcRestrictDefaultSGCustomResourceProviderHandlerDC833E5E']
+public_w1034_02870.json:22:6:22:21:W1034:Runtime {'Fn::FindInMap': ['LatestNodeRuntimeMap', {'Ref': 'AWS::Region'}, 'value']} was deprecated on '2026-04-30'. Creation was disabled on '2027-07-29' and update on '2027-08-31'. Please consider updating to 'nodejs24.x' when 'Fn::FindInMap' is resolved

@@ -108,11 +108,16 @@ pub(crate) fn no_get(inst: Inst, ctx: &Ctx) -> String {
     format!("Exception {} raised while validating 'cfnLint'", crate::load::py_repr(&format!("'{name}' object has no attribute 'get'")))
 }
 
+/// The end of the message of `contains`, after the list.
+const NO_ITEM: &str = " does not contain items matching the given schema";
+
 fn render<'t>(parts: &[Part], inst: Inst<'t>, e: &VError<'t>) -> Option<String> {
     let mut out = String::new();
     for p in parts {
         match p {
             Part::Lit(s) => out.push_str(s),
+            // `contains` ran on the list of one scenario (its `Fn::If`s resolved): the error's own message shows it
+            Part::Val(Src::ErrInstance, true) if e.keyword.as_deref() == Some("contains") && e.message.ends_with(NO_ITEM) => out.push_str(&e.message[..e.message.len() - NO_ITEM.len()]),
             Part::Val(src, repr) => {
                 let v = match src {
                     Src::Get(k, d) => match inst.py() {
@@ -326,15 +331,6 @@ pub fn prepare(template: &Node) {
     crate::rules_bulk2::prepare(template);
 }
 
-/// cfn-lint's runner drops a match at `Resources/<name>/...` when that resource lists the rule in its own
-/// `Metadata: cfn-lint: config: ignore_checks`, unless a template `mandatory_checks` prefix keeps it.
-pub fn suppressed(_template: &Node, rule: &str, path: &[Seg]) -> bool {
-    if !data().rules.iter().any(|b| b.rule.id == rule) {
-        return false;
-    }
-    crate::rules_resources::ignored_by_resource(rule, path)
-}
-
 /// The rule's `message(instance, err)`.
 fn message<'t>(b: &Bulk, inst: Inst<'t>, e: &VError<'t>, ctx: &Ctx<'t>) -> String {
     match &b.msg {
@@ -364,17 +360,12 @@ fn iter_errors<'t>(b: &Bulk, schema: &Json, inst: Inst<'t>, ctx: &Ctx<'t>) -> Ve
     // E3724 (cfn-lint 1.63 `GlobalsTransform._iter_errors`): errors that already carry a rule (function validators met
     // inside `Globals`) keep it and follow; only the rule's own schema errors compete for the best match
     let (own, foreign): (Vec<VError>, Vec<VError>) = if b.custom.as_deref() == Some("E3724") {
-        // the errors cfn-lint creates with `rule=self` or stamps (`err.rule = self`): Fn::Length, Fn::ToJsonString, the
-        // dynamic references, the GetAtt/Ref formats, W1028, the resolved-value rules, E8007; a `Ref` to an unknown
-        // name has none (mut/007781: E3724 `'KhongCo' is not one of []`)
-        const STAMPED: [&str; 20] = ["E1030", "E1031", "E1050", "E1051", "E1052", "E1027", "W1051", "W1053", "W1054", "E1040", "E1041", "W1028", "W1030", "W1031", "W1032", "W1033", "W1034", "W1035", "W1036", "E8007"];
-        errs.into_iter().partition(|e| e.rule.is_none_or(|r| !STAMPED.contains(&r)))
+        // a `Ref` to an unknown name has none (mut/007781: E3724 `'KhongCo' is not one of []`)
+        errs.into_iter().partition(|e| !e.rule.is_some_and(crate::fn_schema::stamped))
     } else {
-        // cfn-lint 1.63 `CfnLintJsonSchema._iter_errors`: warnings and informational findings of other rules (W1028 for
-        // an unreachable branch...) are not this rule's finding and leave the best match
-        (errs.into_iter().filter(|e| e.rule.is_none_or(|r| r.starts_with('E'))).collect(), Vec::new())
+        (errs, Vec::new())
     };
-    best_match(own)
+    best_match(own, ctx)
         .map(|mut e| {
             e.message = message(b, inst, &e, ctx);
             e.context.clear();
@@ -395,13 +386,14 @@ pub fn cfn_lint<'t>(keyword: &str, inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<
     }
     let d = data();
     let truthy = Json::Bool(true);
-    let mut lower = false;
+    // the rules lowering `Engine` change the template for every rule after them, reported or not: the order is the one
+    // cfn-lint loads its rules in, which is not the same on the three systems (E3707 comes first on Linux only)
+    let lowering: Vec<&str> = d.rules.iter().filter(|b| b.lower_engine && b.rule.keywords.contains(&keyword)).map(|b| b.rule.id).collect();
     for b in d.rules.iter().filter(|b| b.rule.keywords.contains(&keyword)) {
-        // the rules lowering `Engine` change the template for every rule after them, reported or not
-        lower |= b.lower_engine;
         if !(b.on || crate::rules::unproven()) {
             continue;
         }
+        let lower = b.lower_engine || lowering.iter().any(|a| crate::osmode::loads_after(b.rule.id, a));
         let inst = if lower { crate::rules_bulk2::lowered(inst) } else { inst };
         let functions = if b.no_functions { Vec::new() } else { ctx.functions.clone() };
         let mut errs = Vec::new();

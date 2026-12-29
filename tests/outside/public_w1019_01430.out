@@ -1,0 +1,2 @@
+public_w1019_01430.json:11:3:11:22:E8001:{} is not of type 'boolean'
+public_w1019_01430.json:17:5:17:18:W1019:Parameter 'QSS3Region' not used in 'Fn::Sub'

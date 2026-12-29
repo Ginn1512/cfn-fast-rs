@@ -1,0 +1,6 @@
+public_w1031_02460_b.json:10:4:10:15:E3015:'CreateFirehose' is not one of []
+public_w1031_02460_b.json:12:4:12:16:E3003:'AssumeRolePolicyDocument' is a required property
+public_w1031_02460_b.json:14:6:26:7:E3003:'PolicyName' is a required property
+public_w1031_02460_b.json:17:9:23:10:E3510:Only one of ['Action', 'NotAction'] is a required property
+public_w1031_02460_b.json:17:9:23:10:E3510:'Effect' is a required property
+public_w1031_02460_b.json:20:12:20:21:W1031:{'Fn::Sub': 'arn:aws:s3:::${CentralizedLogBucketName}'} does not match '^(arn:(aws[A-Za-z\\-]*?|\\*):[^:]+:[^:]*(:(?:\\d{12}|\\*|aws)?:.+|)|\\*)$' when 'Fn::Sub' is resolved

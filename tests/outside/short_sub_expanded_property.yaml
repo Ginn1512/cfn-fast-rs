@@ -1,0 +1,12 @@
+Transform: AWS::LanguageExtensions
+Resources:
+  Fea: {Type: AWS::SNS::Topic}
+  T:
+    Type: AWS::SNS::Topic
+    Properties:
+      DisplayName: !GetAtt [!Sub "FeA", TopicArn]
+      TopicName: !GetAtt [!Sub "Fea", Nope]
+      KmsMasterKeyId: !Ref {"Fn::Sub": "Bad"}
+      Tags:
+        - Key: a
+          Value: !GetAtt [!Sub "FeA", TopicArn]

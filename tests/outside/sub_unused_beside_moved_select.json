@@ -1,0 +1,33 @@
+{
+    "Parameters": {
+        "NumA": {
+            "Type": "Number",
+            "Default": 5
+        }
+    },
+    "Resources": {
+        "T": {
+            "Type": "AWS::SNS::Topic",
+            "Properties": {
+                "DisplayName": {
+                    "Fn::Sub": [
+                        "${X}",
+                        {
+                            "X": "1",
+                            "Y": {
+                                "Fn::Select": [
+                                    {
+                                        "Ref": "NumA"
+                                    },
+                                    [
+                                        "a"
+                                    ]
+                                ]
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    }
+}

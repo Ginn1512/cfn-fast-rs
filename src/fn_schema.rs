@@ -69,7 +69,9 @@ struct Targets {
     /// No `regions` in the template's cfn-lint config: the check runs in us-east-1 alone.
     default_region: bool,
     /// Security groups by name: `Properties/VpcId` set (`RefFormat._filter_schema`); `None` when unclear.
-    sg_vpc: Vec<(String, Option<bool>)>,
+    sg_vpc: Vec<(String, Vpc)>,
+    /// Parameters with `NoEcho` (`Parameter.no_echo`).
+    no_echo: Vec<String>,
 }
 
 thread_local! {
@@ -505,7 +507,7 @@ pub fn prepare(template: &Node) {
             sam_implicit(template.get("Resources"), &mut resources)?;
         }
         let modules = resources.iter().filter(|(_, t)| t.ends_with("::MODULE") || t.starts_with("AWS::Serverless::")).map(|(n, _)| n.clone()).collect();
-        Some(Targets { parameters, resources: resources.iter().map(|(n, _)| n.clone()).collect(), modules, types: resources, default_region, sg_vpc: sg_vpc(template.get("Resources")) })
+        Some(Targets { parameters, resources: resources.iter().map(|(n, _)| n.clone()).collect(), modules, types: resources, default_region, sg_vpc: sg_vpc(template.get("Resources")), no_echo: no_echo_names(template.get("Parameters")) })
     })();
     TARGETS.with(|t| *t.borrow_mut() = targets.map(std::rc::Rc::new));
     let cdk = template.get("Resources").filter(|r| r.is_map()).is_some_and(|r| r.entries().iter().any(|(k, v)| py_str(k) == "CDKMetadata" || v.is_map() && (v.get("Type").and_then(str_of).as_deref() == Some("AWS::CDK::Metadata") || v.get("Metadata").is_some_and(|m| m.is_map() && m.get("aws:cdk:path").is_some()))));
@@ -516,8 +518,46 @@ pub fn prepare(template: &Node) {
     TRANSFORMS.with(|t| *t.borrow_mut() = names);
 }
 
+/// The parameters `Parameter.no_echo` is set for: `NoEcho in ["true", "True", "TRUE", True]` (1 equals `True` in Python).
+/// `Parameter.__post_init__` returns before it reads `NoEcho` of a type that starts with `AWS::SSM::Parameter::`.
+fn no_echo_names(parameters: Option<&Node>) -> Vec<String> {
+    let ssm = |p: &Node| p.get("Type").and_then(str_of).is_some_and(|t| t.starts_with("AWS::SSM::Parameter::"));
+    let on = |p: &Node| p.is_map() && !ssm(p) && p.get("NoEcho").map(py).is_some_and(|x| matches!(&x, Py::Str(s) if matches!(&**s, "true" | "True" | "TRUE")) || equal(&x, &Py::Int(1)) || matches!(x, Py::Bool(true)));
+    parameters.map(Node::entries).unwrap_or_default().iter().filter(|(_, p)| on(p)).filter_map(|(k, _)| str_of(k)).collect()
+}
+
+/// W2010 (`NoEcho.validate`), the child rule `Ref.ref` runs on a name that passed its type check: a `NoEcho` parameter
+/// in a resource's `Metadata`, the template's `Metadata` or `Outputs`. `key` is the plain key the error sits on.
+fn no_echo<'t>(t: &Targets, name: &str, ctx: &Ctx<'t>, key: &'static (Node, Node)) -> Option<VError<'t>> {
+    let place = match (ctx.path.first(), ctx.path.get(2)) {
+        (Some(r), Some(m)) if r.is("Resources") && m.is("Metadata") => "in resource metadata",
+        (Some(s), _) if s.is("Metadata") => "in 'Metadata'",
+        (Some(s), _) if s.is("Outputs") => "in 'Outputs'",
+        _ => return None,
+    };
+    if !t.no_echo.iter().any(|n| n == name) || !t.parameters.iter().any(|(n, _)| n == name) {
+        return None;
+    }
+    let mut e = VError::new(format!("Don't use 'NoEcho' parameter {} {place}", py_repr(name)));
+    e.path.push_back(Seg::Key(key));
+    e.rule = Some("W2010");
+    Some(e)
+}
+
+/// [`no_echo`] of a plain `{"Ref": name}`.
+pub fn ref_no_echo<'t>(types: &[String], inst: Inst<'t>, ctx: &Ctx<'t>) -> Option<VError<'t>> {
+    let t = TARGETS.with(|t| t.borrow().clone())?;
+    let name = str_of(&inst.node.entries().first()?.1)?;
+    if !types.is_empty() && ref_wrong_type(&t, &name, types) {
+        return None;
+    }
+    let mut e = no_echo(&t, &name, ctx, plain_key("Ref"))?;
+    e.keyword = Some("ref".into());
+    Some(e)
+}
+
 /// `get_cfn_path(["Resources", id, "Properties", "VpcId"])` of every `AWS::EC2::SecurityGroup`, plainly read.
-fn sg_vpc(resources: Option<&Node>) -> Vec<(String, Option<bool>)> {
+fn sg_vpc(resources: Option<&Node>) -> Vec<(String, Vpc)> {
     let Some(resources) = resources.filter(|r| r.is_map()) else { return Vec::new() };
     let mut out = Vec::new();
     for (k, v) in resources.entries() {
@@ -525,19 +565,90 @@ fn sg_vpc(resources: Option<&Node>) -> Vec<(String, Option<bool>)> {
         if !v.is_map() || v.get("Type").and_then(str_of).as_deref() != Some("AWS::EC2::SecurityGroup") {
             continue;
         }
-        let vpc = match v.get("Properties") {
+        let split = |n: &Node| n.entries().first().is_some_and(|(k, _)| str_of(k).as_deref() == Some("Fn::If"));
+        let props = v.get("Properties");
+        if v.get("Condition").is_some() || props.is_some_and(|p| split(p) || p.get("VpcId").is_some_and(split)) {
+            out.push((name, Vpc::Depends(Box::new(v.clone()))));
+            continue;
+        }
+        let vpc = match props {
             None => Some(false),
             Some(p) if p.is_map() => match p.get("VpcId") {
                 None => Some(false),
-                Some(x) if matches!(py(x), Py::None) || x.entries().first().is_some_and(|(k, v)| str_of(k).as_deref() == Some("Ref") && str_of(v).as_deref() == Some("AWS::NoValue")) => None,
+                // (a null is a value for cfn-lint, `AWS::NoValue` is none)
+                Some(x) if x.entries().first().is_some_and(|(k, v)| str_of(k).as_deref() == Some("Ref") && str_of(v).as_deref() == Some("AWS::NoValue")) => Some(false),
                 Some(_) => Some(true),
             },
             // `Properties` that is not a mapping (a string, list, number or null) has no `VpcId` (Linux lot 3023 lo/007468)
             Some(_) => Some(false),
         };
-        out.push((name, vpc));
+        out.push((name, Vpc::Is(vpc)));
     }
     out
+}
+
+/// Whether a security group has a `VpcId`.
+#[derive(Clone)]
+enum Vpc {
+    /// The same under every condition (`None`: unsure).
+    Is(Option<bool>),
+    /// The resource, which has a `Condition` or an `Fn::If` around `VpcId`: see [`vpc_under`].
+    Depends(Box<Node>),
+}
+
+/// `cfn.get_cfn_path(["Resources", id, "Properties", "VpcId"], validator.context)`: whether some value of `VpcId` can be
+/// met where the `Ref` stands, that is with the conditions pinned there, that of the group itself and those of the
+/// `Fn::If`s on the way (`None`: the solver is not ported).
+fn vpc_under(group: &Node, ctx: &Ctx) -> Option<bool> {
+    type Pins = Vec<(String, bool)>;
+    type Evolve<'a> = dyn Fn(&Pins, &str, bool) -> Option<Option<Pins>> + 'a;
+    let known = crate::rules_resources::conditions()?;
+    // the context with one more condition (`None` inside: `Unsatisfiable`)
+    let evolve = |pins: &Pins, c: &str, v: bool| -> Option<Option<Pins>> {
+        let mut next = pins.clone();
+        match next.iter().find(|p| p.0 == c) {
+            _ if !known.iter().any(|k| k == c) => {}
+            Some(p) if p.1 != v => return Some(None),
+            Some(_) => {}
+            None => {
+                next.push((c.to_string(), v));
+                if !crate::rules_resources::satisfiable(&next)? {
+                    return Some(None);
+                }
+            }
+        }
+        Some(Some(next))
+    };
+    fn walk(n: &Node, path: &[&str], pins: &Pins, evolve: &Evolve) -> Option<bool> {
+        if let [(k, v)] = n.entries() {
+            match str_of(k).as_deref() {
+                Some("Fn::If") => {
+                    let [c, yes, no] = v.items() else { return Some(false) };
+                    let Some(c) = str_of(c) else { return Some(false) };
+                    for (value, branch) in [(true, yes), (false, no)] {
+                        if let Some(next) = evolve(pins, &c, value)?
+                            && walk(branch, path, &next, evolve)?
+                        {
+                            return Some(true);
+                        }
+                    }
+                    return Some(false);
+                }
+                Some("Ref") if str_of(v).as_deref() == Some("AWS::NoValue") => return Some(false),
+                _ => {}
+            }
+        }
+        let Some((key, rest)) = path.split_first() else { return Some(true) };
+        n.get(key).map_or(Some(false), |v| walk(v, rest, pins, evolve))
+    }
+    let mut pins = crate::rules_resources::context_pins(ctx, &known)?.all;
+    if let Some(c) = group.get("Condition").and_then(str_of) {
+        match evolve(&pins, &c, true)? {
+            Some(next) => pins = next,
+            None => return Some(false),
+        }
+    }
+    walk(group, &["Properties", "VpcId"], &pins, &evolve)
 }
 
 /// The two patterns of `FunctionFilter.filter` that send a string to `dynamicReference`/`dynamicReferenceSpaces`.
@@ -743,16 +854,13 @@ fn sub_parameters(s: &str) -> Vec<String> {
 /// `Sub._validate_string`: each `${name}` that is not a key of the parameter map (a `Ref` to itself does not count)
 /// is a `Ref` checked against `{"type": ["string"]}`, reported at `Fn::Sub` with the name for `{'Ref': name}`. A
 /// name with a dot that is not a resource is a `Fn::GetAtt` (`sub_getatt`).
-fn sub_strings<'t>(t: &Targets, entry: &'t (Node, Node), getatt: bool) -> Vec<VError<'t>> {
+fn sub_strings<'t>(t: &Targets, entry: &'t (Node, Node), ctx: &Ctx<'t>) -> Vec<VError<'t>> {
+    let getatt = ctx.functions.contains(&"Fn::GetAtt");
     let (string, map) = match &entry.1.kind {
         crate::load::Kind::Seq(items) => (items.first(), items.get(1)),
         _ => (Some(&entry.1), None),
     };
     let Some(Py::Str(string)) = string.map(py) else { return Vec::new() };
-    // a function as the variable map: its own errors (`Fn::GetAtt` not ported) would stop the check; left silent
-    if map.is_some_and(|m| crate::schema::is_function(&Inst::of(m)).is_some()) {
-        return Vec::new();
-    }
     let keys: Vec<Py> = map.map(Node::entries).unwrap_or_default().iter().filter(|(k, v)| !matches!(crate::schema::is_function(&Inst::of(v)), Some(("Ref", r)) if equal(&py(r), &py(k)))).map(|(k, _)| py(k)).collect();
     let refs = refs_of(t);
     let mut out = Vec::new();
@@ -778,13 +886,14 @@ fn sub_strings<'t>(t: &Targets, entry: &'t (Node, Node), getatt: bool) -> Vec<VE
         } else if ref_wrong_type(t, &p, &[String::from("string")]) {
             format!("{} is not of type 'string'", py_repr(&p))
         } else {
+            out.extend(no_echo(t, &p, ctx, plain_key("Fn::Sub")).map(|e| VError { keyword: Some("fn_sub".into()), ..e }));
             continue;
         };
         let mut e = VError::new(message);
         // `Sub` builds these paths from the literal "Fn::Sub" (a plain `str`, no marks): the position comes from
         // looking the path up in the template, which falls back to an outer key when the path left a resolved
         // `Fn::If` out (an `UpdatePolicy` that is an `Fn::If`: pc-208 lo/016747)
-        e.path.push_back(Seg::Key(plain_sub_key()));
+        e.path.push_back(Seg::Key(plain_key("Fn::Sub")));
         e.keyword = Some("fn_sub".into());
         e.rule = Some("E1019");
         e.context = context;
@@ -793,14 +902,15 @@ fn sub_strings<'t>(t: &Targets, entry: &'t (Node, Node), getatt: bool) -> Vec<VE
     out
 }
 
-/// The key "Fn::Sub" as a plain Python `str` (no position of its own; see `key_position`).
-fn plain_sub_key() -> &'static (Node, Node) {
-    static K: std::sync::OnceLock<(Node, Node)> = std::sync::OnceLock::new();
-    K.get_or_init(|| {
+/// The key "Fn::Sub" or "Ref" as a plain Python `str` (no position of its own; see `key_position`).
+pub fn plain_key(name: &str) -> &'static (Node, Node) {
+    static K: std::sync::OnceLock<[(Node, Node); 2]> = std::sync::OnceLock::new();
+    let keys = K.get_or_init(|| {
         let at = crate::load::Pos { line: 0, col: 0 };
-        let node = |kind| Node { kind, start: at, end: at };
-        (node(crate::load::Kind::Scalar { value: "Fn::Sub".into(), plain: false }), node(crate::load::Kind::Scalar { value: String::new(), plain: false }))
-    })
+        let node = |text: &str| Node { kind: crate::load::Kind::Scalar { value: text.into(), plain: false }, start: at, end: at };
+        ["Fn::Sub", "Ref"].map(|k| (node(k), node("")))
+    });
+    &keys[usize::from(name == "Ref")]
 }
 
 /// `Fn::Equals` items in `Conditions` (`conditions/Configuration.py` evolves the context with `resources={}`, non-strict
@@ -826,6 +936,7 @@ pub fn equals_item<'t>(template: &'t Node, item: &'t Node, path: &[Seg<'t>], rul
         add_cfn_lint_keyword: false,
         validate_dynamic_references: true,
         swaps: 0,
+        assumed: None,
     };
     let errs = Validator::new(schema, &crate::rules_schema::Registry).iter_errors(Inst::of(item), schema, &ctx);
     TARGETS.with(|t| *t.borrow_mut() = Some(saved));
@@ -921,7 +1032,7 @@ pub fn cfn_lint<'t>(keyword: &str, inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<
     // (W1030 too: a `Ref` resolved inside `AWS::CloudFormation::Init`, pc-205 lo/001200 `config: {Ref: AWS::Region}`)
     let only_fn = |errs: Vec<VError<'t>>| -> Vec<VError<'t>> {
         errs.into_iter()
-            .filter(|e| e.rule.is_some_and(|r| reported(r) || (r == "E1051" && crate::rules_res2::reported(r)) || (matches!(r, "W1030" | "W1020" | "W1019") && crate::rules_fnval::reported(r))))
+            .filter(|e| e.rule.is_some_and(|r| reported(r) || (r == "E1051" && crate::rules_res2::reported(r)) || (matches!(r, "W1030" | "W1020" | "W1019" | "W2010") && crate::rules_fnval::reported(r))))
             .collect()
     };
     let text = match keyword {
@@ -1069,7 +1180,7 @@ pub fn ref_fn<'t>(hooks: &dyn Hooks, inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VErro
         if e.keyword.as_deref() != Some("ref") {
             e.keyword = Some("ref".into());
             // `fix_errors` only renames the validator: W6001 and W1020 (`rule=self`) keep their id
-            if !matches!(e.rule, Some("W6001" | "W1020" | "W1019")) {
+            if !e.rule.is_some_and(stamped) {
                 e.rule = Some("E1020");
             }
             e.context.clear();
@@ -1195,6 +1306,13 @@ fn compatible(t: &str) -> &'static [&'static str] {
     }
 }
 
+/// Whether cfn-lint itself puts this rule on the error (`rule=self`, `err.rule = ...`): a parent that renames the
+/// validator or fills in a missing rule leaves it. The other ids on function errors (E1010, E1019, E1022...) are put
+/// there ahead of time by this engine, and are the parent's to replace.
+pub fn stamped(rule: &str) -> bool {
+    !rule.starts_with('E') || matches!(rule, "E1027" | "E1030" | "E1031" | "E1040" | "E1041" | "E1050" | "E1051" | "E1052" | "E8007")
+}
+
 /// `BaseFn.validate` past its output-type check (that check and `resolve`, W1030 and kin, only report under the
 /// function's own rule): the value against the function's schema, non-strict types, no `cfnLint` keyword, and
 /// `fix_errors` naming every error after the function except those of `ref`. The renamed errors keep no children:
@@ -1228,10 +1346,8 @@ pub fn base_fn<'t>(hooks: &dyn Hooks, keyword: &str, types: &[String], inst: Ins
     for e in &mut out {
         if e.keyword.as_deref() != Some("ref") {
             e.keyword = Some(keyword.into());
-            // E1031 names its own error (`err.rule = self`): the outer function keeps it (lo/008053); so does W6001 (`rule=self`)
-            // and every dynamic reference rule (`_clean_errors`, `rule=self`: E1050 and its children; pc-207 lo/003980)
-            // W1020 too (`rule=self`): `{"Fn::Join": ["", [{"Fn::Sub": "z"}]]}` prints it (cfn-lint 1.61.0)
-            if !matches!(e.rule, Some("E1031" | "E1030" | "W6001" | "E1050" | "E1027" | "E1051" | "W1051" | "E1052" | "W1053" | "W1020" | "W1019" | "W1028")) {
+            // the outer function keeps E1031 (lo/008053), E1050 and its children (pc-207 lo/003980), W1020 of a `Fn::Sub`...
+            if !e.rule.is_some_and(stamped) {
                 e.rule = FUNCTION_RULES.iter().find(|(k, _)| *k == keyword).map(|(_, r)| *r);
             }
         }
@@ -1273,7 +1389,7 @@ pub fn base_fn<'t>(hooks: &dyn Hooks, keyword: &str, types: &[String], inst: Ins
     }
     if keyword == "fn_sub" && out.is_empty() {
         let t = TARGETS.with(|t| t.borrow().clone()).unwrap_or_default();
-        out = sub_strings(&t, entry, ctx.functions.contains(&"Fn::GetAtt"));
+        out = sub_strings(&t, entry, ctx);
     }
     out
 }
@@ -1757,44 +1873,60 @@ pub fn in_resource<R>(ty: &str, f: impl FnOnce() -> R) -> R {
     out
 }
 
-fn format_error<'t>(rule: &'static str, what: String, formats: Vec<String>, source: &str) -> VError<'t> {
-    let message = if formats.is_empty() {
-        format!("{what} does not match destination format of {}", py_repr(compat(source)))
-    } else {
-        let list: Vec<String> = formats.iter().map(|f| py_repr(f)).collect();
-        format!("{what} with formats [{}] does not match destination format of {}", list.join(", "), py_repr(compat(source)))
-    };
-    let mut e = VError::new(message);
-    e.rule = Some(rule);
-    e
+/// What `compare_schemas` reads of the place: its `format`, else those of its `anyOf` (1.64), and how the message shows it.
+fn place_formats(place: &Json) -> Option<(Vec<&str>, String)> {
+    match place.get("format") {
+        Some(Json::Str(f)) if !f.is_empty() => Some((vec![f], py_repr(compat(f)))),
+        Some(_) => None,
+        None => {
+            let formats: Vec<&str> = place.get("anyOf")?.items().iter().filter_map(|s| s.get("format").and_then(Json::as_str)).collect();
+            let shown = formats.iter().map(|f| py_repr(compat(f))).collect::<Vec<_>>().join(", ");
+            (!formats.is_empty()).then(|| (formats, format!("[{shown}]")))
+        }
+    }
 }
+
+/// `compare_schemas`: an error when `dest` fits none of the place's formats (the last one's comparison is shown).
+fn format_error<'t>(rule: &'static str, what: String, (formats, shown): (Vec<&str>, String), dest: &Json) -> Vec<VError<'t>> {
+    let mut with = String::new();
+    for f in formats {
+        let Some(Some(found)) = format_mismatch(f, dest) else { return Vec::new() };
+        let list: Vec<String> = found.iter().map(|f| py_repr(f)).collect();
+        with = if list.is_empty() { String::new() } else { format!(" with formats [{}]", list.join(", ")) };
+    }
+    vec![VError { rule: Some(rule), ..VError::new(format!("{what}{with} does not match destination format of {shown}")) }]
+}
+
+/// Resource types whose attributes are the outputs of something else.
+const UNTYPED_GETATT: [&str; 4] = ["AWS::CloudFormation::CustomResource", "AWS::CloudFormation::Stack", "AWS::Serverless::Application", "AWS::ServiceCatalog::CloudFormationProvisionedProduct"];
 
 /// E1040 `GetAttFormat.validate`: the place's `format` against the format of the attribute's schema.
 fn getatt_format<'t>(t: &Targets, schema: &Json, value: &[Option<String>]) -> Vec<VError<'t>> {
-    let (Some(Json::Str(fmt)), [Some(resource), Some(attr)]) = (schema.get("format"), value) else { return Vec::new() };
-    if fmt.is_empty() || !reported("E1040") {
+    let [Some(resource), Some(attr)] = value else { return Vec::new() };
+    if !reported("E1040") {
         return Vec::new();
     }
     let Some((_, ty)) = t.types.iter().rev().find(|(n, _)| n == resource) else { return Vec::new() };
     if !default_schema_region(t, ty) {
         return Vec::new();
     }
-    let skip = ["AWS::CloudFormation::CustomResource", "AWS::CloudFormation::Stack", "AWS::Serverless::Application", "AWS::ServiceCatalog::CloudFormationProvisionedProduct"];
-    if skip.contains(&ty.as_str()) || ty.starts_with("AWS::Serverless::") || ty.starts_with("Custom::") || (ty == "AWS::SSM::Parameter" && attr == "Value") {
+    if UNTYPED_GETATT.contains(&ty.as_str()) || ty.starts_with("Custom::") || (ty == "AWS::SSM::Parameter" && attr == "Value") {
         return Vec::new();
     }
     let Some(names) = getatt_names(ty, true) else { return Vec::new() };
-    let Some(name) = names.iter().rev().find(|n| fullmatch_dotted(n, attr)) else { return Vec::new() };
+    // an attribute the type lacks gets here only unchecked (composite validation, a name another module's name starts):
+    // `get_atts(region)[attr]` raises
+    let Some(name) = names.iter().rev().find(|n| fullmatch_dotted(n, attr)) else {
+        let mut e = VError::new(format!("Exception {} raised while validating 'fn_getatt'", py_repr(&py_repr(attr))));
+        e.keyword = Some("fn_getatt".into());
+        e.rule = Some("E1010");
+        return vec![e];
+    };
+    let Some(formats) = place_formats(schema) else { return Vec::new() };
     let Some(root) = crate::providers::schema("us-east-1", ty) else { return Vec::new() };
     let ptr: Vec<&str> = name.split('.').collect();
     let Some(dest) = cfn_pointer(root, root, &ptr, 0) else { return Vec::new() };
-    match format_mismatch(fmt, dest) {
-        Some(Some(formats)) => {
-            let what = format!("{{'Fn::GetAtt': [{}, {}]}}", py_repr(resource), py_repr(attr));
-            vec![format_error("E1040", what, formats, fmt)]
-        }
-        _ => Vec::new(),
-    }
+    format_error("E1040", format!("{{'Fn::GetAtt': [{}, {}]}}", py_repr(resource), py_repr(attr)), formats, dest)
 }
 
 /// `GetAtt.fn_getatt` in unresolvable mode (composite keywords, `CfnLintJsonSchema` rules): `BaseFn.validate` gives
@@ -1815,8 +1947,8 @@ pub fn getatt_unresolvable<'t>(schema: &Json, inst: Inst<'t>) -> Vec<VError<'t>>
 
 /// E1041 `RefFormat.validate`, after `Ref.ref` let a resource name through: the place's `format` against the
 /// format of the resource's `primaryIdentifier` (a security group: `.Id` with `VpcId`, else `.Name`).
-pub fn ref_format<'t>(schema: &Json, types: &[String], inst: Inst<'t>) -> Vec<VError<'t>> {
-    let Some(Json::Str(fmt)) = schema.get("format") else { return Vec::new() };
+pub fn ref_format<'t>(schema: &Json, types: &[String], inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
+    let Some(formats) = place_formats(schema) else { return Vec::new() };
     let Some(t) = TARGETS.with(|t| t.borrow().clone()) else { return Vec::new() };
     let Some((_, v)) = inst.node.entries().first() else { return Vec::new() };
     let Some(name) = str_of(v) else { return Vec::new() };
@@ -1827,7 +1959,7 @@ pub fn ref_format<'t>(schema: &Json, types: &[String], inst: Inst<'t>) -> Vec<VE
     if !default_schema_region(&t, ty) {
         return Vec::new();
     }
-    if ty.starts_with("Custom::") || ty == "AWS::CloudFormation::CustomResource" || ty.starts_with("AWS::Serverless::") || ty.ends_with("::MODULE") {
+    if ty.starts_with("Custom::") || ty == "AWS::CloudFormation::CustomResource" || ty.ends_with("::MODULE") {
         return Vec::new();
     }
     // `Ref.ref` stops before its child rules when the place takes no scalar
@@ -1854,17 +1986,18 @@ pub fn ref_format<'t>(schema: &Json, types: &[String], inst: Inst<'t>) -> Vec<VE
     let sg;
     let dest = if ty == "AWS::EC2::SecurityGroup" {
         // (us-east-1's `/properties/Id` has the `anyOf` that cfn-lint pops)
-        let Some(vpc) = t.sg_vpc.iter().find(|(n, _)| *n == name).and_then(|(_, v)| *v) else { return Vec::new() };
+        let vpc = t.sg_vpc.iter().find(|(n, _)| *n == name).and_then(|(_, v)| match v {
+            Vpc::Is(v) => *v,
+            Vpc::Depends(group) => vpc_under(group, ctx),
+        });
+        let Some(vpc) = vpc else { return Vec::new() };
         let f = if vpc { "AWS::EC2::SecurityGroup.Id" } else { "AWS::EC2::SecurityGroup.Name" };
         sg = Json::Obj(vec![("format".into(), Json::Str(f.into()))]);
         &sg
     } else {
         dest
     };
-    match format_mismatch(fmt, dest) {
-        Some(Some(formats)) => vec![format_error("E1041", format!("{{'Ref': {}}}", py_repr(&name)), formats, fmt)],
-        _ => Vec::new(),
-    }
+    format_error("E1041", format!("{{'Ref': {}}}", py_repr(&name)), formats, dest)
 }
 
 /// `GetAtt._resolve_getatt` on a list whose items are not both strings (`ref.json` lets a number or boolean pass as
@@ -1921,20 +2054,23 @@ fn getatt_odd(t: &Targets, value: &Node) -> Option<(String, bool, bool)> {
     Some((format!("'us-east-1' is not one of [{}] in ['us-east-1'] when {} is resolved", list.join(", "), Inst::of(a).py().repr()), false, true))
 }
 
-/// The strict type check at the end of `GetAtt._resolve_getatt`: the attribute's own `type` (a plain top-level
-/// property with `type` written on it; `$ref` and nested names are left silent) against the place's `type`, skipped
-/// when the place takes a boolean or integer. Returns the place's types as cfn-lint prints them.
+/// The strict type check at the end of `GetAtt._resolve_getatt`: the `type` of the attribute's schema
+/// (`resolve_cfn_pointer`) against the place's `type`, skipped when the place takes a boolean or integer. Returns the place's types as cfn-lint prints them.
 fn getatt_type(t: &Targets, value: Option<&[Option<String>]>, types: &[String]) -> Option<String> {
     let [Some(name), Some(attribute)] = value? else { return None };
     let (_, ty) = t.types.iter().rev().find(|(n, _)| n == name)?;
     if !default_schema_region(t, ty) {
         return None;
     }
-    if types.is_empty() || types.iter().any(|x| x == "boolean" || x == "integer") || attribute.contains('.') || !getatt_names(ty, t.default_region)?.contains(attribute) {
+    if types.is_empty() || types.iter().any(|x| x == "boolean" || x == "integer") || UNTYPED_GETATT.contains(&ty.as_str()) || ty.starts_with("Custom::") {
         return None;
     }
-    let own = crate::providers::schema("us-east-1", ty)?.get("properties")?.get(attribute)?.get("type")?.clone();
-    let own: Vec<&str> = match &own {
+    let names = getatt_names(ty, t.default_region)?;
+    let name = names.iter().rev().find(|n| fullmatch_dotted(n, attribute))?;
+    let root = crate::providers::schema("us-east-1", ty)?;
+    let docdb_port = Json::Str("string".into());
+    let own = if ty == "AWS::DocDB::DBCluster" && attribute == "Port" { &docdb_port } else { cfn_pointer(root, root, &name.split('.').collect::<Vec<_>>(), 0)?.get("type")? };
+    let own: Vec<&str> = match own {
         Json::Arr(a) => a.iter().filter_map(Json::as_str).collect(),
         x => vec![x.as_str()?],
     };

@@ -32,13 +32,10 @@ thread_local! {
 }
 
 /// cfn-lint 1.63 E3010 counts `Resources` after the SAM transform (`post_sam_transform_resource_count`) when the
-/// template has it; that count is not ported, so `None` there when a serverless resource is listed.
-pub fn resource_count(resources: &Node) -> Option<usize> {
+/// template has it; that count is not ported: true there when a serverless resource is listed.
+pub fn count_unknown(resources: &Node) -> bool {
     let serverless = |(_, v): &(Node, Node)| matches!(v.get("Type").filter(|_| v.is_map()).map(py), Some(Py::Str(t)) if t.starts_with("AWS::Serverless::"));
-    if SAM.with(|c| c.get()) && resources.entries().iter().any(serverless) {
-        return None;
-    }
-    Some(resources.entries().len())
+    SAM.with(|c| c.get()) && resources.entries().iter().any(serverless)
 }
 
 /// What the rules need from the whole template, set by [`prepare`] before the walk.
@@ -142,7 +139,7 @@ fn last<'a>(map: &'a Node, name: &str) -> Option<&'a Node> {
     map.entries().iter().rev().find(|(k, _)| matches!(py(k), Py::Str(s) if s == name)).map(|(_, v)| v)
 }
 
-/// `Conditions._init_parameters`: the parameters with a non-empty `AllowedValues` list, each with `str()` of the
+/// `Conditions._init_parameters`: the parameters with a non-empty `AllowedValues` list, each with the text of the
 /// scalar items (a list of only non-scalars is kept empty, as cfn-lint does).
 fn allowed_values(template: &Node) -> Vec<(String, Vec<String>)> {
     let mut out: Vec<(String, Vec<String>)> = Vec::new();
@@ -153,7 +150,8 @@ fn allowed_values(template: &Node) -> Vec<(String, Vec<String>)> {
         let Some(list) = v.get("AllowedValues").filter(|l| v.is_map() && l.is_seq() && !l.items().is_empty()) else { continue };
         let text = |n: &Node| match py(n) {
             Py::Str(s) => Some(s.to_string()),
-            Py::Bool(b) => Some(if b { "True" } else { "False" }.to_string()),
+            // `equals_string`: what CloudFormation compares
+            Py::Bool(b) => Some(if b { "true" } else { "false" }.to_string()),
             p @ (Py::Int(_) | Py::BigInt(_) | Py::Float(_)) => Some(p.repr()),
             _ => None,
         };
@@ -261,7 +259,7 @@ fn ref_pairs(n: &Node, out: &mut Vec<(String, String)>) {
 
 fn formulas(template: &Node, allowed: bool) -> Solver {
     let (mut out, mut atoms, mut unknown) = (Vec::new(), Vec::new(), Vec::new());
-    let (Some(conditions), None) = (template.get("Conditions").filter(|c| c.is_map()), template.get("Rules")) else { return (out, atoms, unknown) };
+    let Some(conditions) = template.get("Conditions").filter(|c| c.is_map() && !crate::conditions::rules_built(template)) else { return (out, atoms, unknown) };
     if template.get("Parameters").is_some_and(|p| !p.is_map()) {
         return (out, atoms, unknown);
     }
@@ -305,34 +303,30 @@ pub fn scenarios(names: &[&str], ctx: &Ctx) -> Option<Vec<u32>> {
 /// The conditions the context pins where `ctx` is (as W1028 reads them): the resource's `Condition` for `Properties`,
 /// the output's for `Value`, then each enclosing `Fn::If` branch; a pin that would be unsatisfiable is not taken
 /// (cfn-lint falls back to the unpinned context). None where unsure.
-fn context_pins(ctx: &Ctx, known: &[String]) -> Option<Vec<(String, bool)>> {
-    let mut pins: Vec<(String, bool)> = Vec::new();
+pub fn context_pins(ctx: &Ctx, known: &[String]) -> Option<crate::schema::Pins> {
+    // (those of a scenario come first, then the branches taken below it)
+    let (from, mut pins) = ctx.assumed.as_deref().map_or((0, crate::schema::Pins::default()), |(n, p)| (n.saturating_sub(1), p.clone()));
     let mut pin = |c: &str, v: bool| -> Option<()> {
-        if known.iter().any(|n| n == c) && !pins.iter().any(|p| p.0 == c) {
-            let mut next = pins.clone();
+        if known.iter().any(|n| n == c) && !pins.all.iter().any(|p| p.0 == c) {
+            let mut next = pins.all.clone();
             next.push((c.to_string(), v));
             if satisfiable(&next)? {
-                pins = next;
+                pins.all = next;
+                pins.hard.push((c.to_string(), v));
             }
         }
         Some(())
     };
-    if let (Some(Seg::Key(sec)), Some(Seg::Key(src)), Some(Seg::Key(third))) = (ctx.path.first(), ctx.path.get(1), ctx.path.get(2)) {
+    if let (Some(Seg::Key(sec)), Some(Seg::Key(src)), Some(Seg::Key(third)), None) = (ctx.path.first(), ctx.path.get(1), ctx.path.get(2), &ctx.assumed) {
         let at = |n: &Node, s: &str| matches!(py(n), Py::Str(x) if x == s);
         let cond = crate::graph::child(&src.1, "Condition");
-        if at(&sec.0, "Resources") && at(&third.0, "Properties") {
-            if let Some(Py::Str(c)) = cond.map(py) {
-                pin(&c, true)?;
-            }
-        } else if at(&sec.0, "Outputs") && at(&third.0, "Value") {
-            match cond.map(py) {
-                Some(Py::Str(c)) => pin(&c, true)?,
-                Some(_) if cond.is_some_and(crate::graph::truthy) => return None,
-                _ => {}
-            }
+        if (at(&sec.0, "Resources") && at(&third.0, "Properties") || at(&sec.0, "Outputs") && at(&third.0, "Value"))
+            && let Some(Py::Str(c)) = cond.map(py)
+        {
+            pin(&c, true)?;
         }
     }
-    for w in ctx.path.windows(2) {
+    for w in ctx.path.get(from..).unwrap_or_default().windows(2) {
         if let [Seg::Key(e), Seg::Index(j @ (1 | 2))] = w
             && matches!(py(&e.0), Py::Str(k) if k == "Fn::If")
             && let Some(Py::Str(c)) = e.1.items().first().map(py)
@@ -341,6 +335,19 @@ fn context_pins(ctx: &Ctx, known: &[String]) -> Option<Vec<(String, bool)>> {
         }
     }
     Some(pins)
+}
+
+/// `ctx` inside the scenario that gives `set` its values (`None` pins where the solver is not ported: unchanged).
+pub fn assume<'t, 'a>(ctx: &Ctx<'t>, set: impl Iterator<Item = (&'a str, bool)>) -> Ctx<'t> {
+    let pins = conditions().and_then(|known| context_pins(ctx, &known)).map(|mut pins| {
+        for (c, v) in set {
+            if !pins.all.iter().any(|p| p.0 == c) {
+                pins.all.push((c.to_string(), v));
+            }
+        }
+        std::rc::Rc::new((ctx.path.len(), pins))
+    });
+    Ctx { assumed: pins, ..ctx.clone() }
 }
 
 /// cfn-lint's `Conditions.evolve_from_instance` for the conditions used directly in a value (`names`, in order):
@@ -354,7 +361,7 @@ pub fn context_scenarios(names: &[&str], ctx: &Ctx) -> Option<Vec<(u32, u32)>> {
         return None;
     }
     let known = conditions()?;
-    let pins = context_pins(ctx, &known)?;
+    let pins = context_pins(ctx, &known)?.all;
     let mask = (0..n).filter(|&i| known.iter().any(|k| k == names[i])).fold(0u32, |m, i| m | 1 << i);
     let mut out: Vec<(u32, u32)> = Vec::new();
     for idx in 0..1u32 << n {
@@ -563,16 +570,17 @@ fn str_of(n: &Node) -> Option<String> {
 fn e3006<'t>(inst: Inst<'t>) -> Vec<VError<'t>> {
     let Some(entry) = get(inst.node, "Type") else { return Vec::new() };
     let Some(t) = str_of(&entry.1) else { return Vec::new() };
-    // `build_scenerios_on_region`: [True, False] for a name that is no condition (reported, rut 15-E3006); a condition
-    // on `AWS::Region` alone is decided for us-east-1 (`region_pin`); anything else is left silent
+    // `build_scenerios_on_region`: [True, False] for a name that is no condition (reported, rut 15-E3006) and for a
+    // condition that reads neither `AWS::Region` nor `AWS::Partition`; one on those alone is decided for the region
+    // (`region_pin`); anything else is left silent
     let cond = get(inst.node, "Condition").and_then(|(_, c)| str_of(c)).filter(|c| conditions().is_none_or(|k| k.contains(c)));
-    let cond = cond.filter(|_| facts().region_conditions);
+    let cond = cond.filter(|c| facts().region_conditions && condition_refs(c).is_none_or(|refs| refs.iter().any(|r| r == "AWS::Region" || r == "AWS::Partition")));
     if t.starts_with("Custom::") || t.ends_with("::MODULE") {
         return Vec::new();
     }
     let mut out = Vec::new();
     for region in facts().regions.unwrap_or_default() {
-        if let Some(c) = &cond && (region != "us-east-1" || region_pin(c, true, &region) != Some(true)) {
+        if let Some(c) = &cond && region_pin(c, true, &region) != Some(true) {
             continue;
         }
         if !crate::providers::has_type_now(&region, &t) {

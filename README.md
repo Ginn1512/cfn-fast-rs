@@ -6,7 +6,7 @@
 **Checks AWS CloudFormation and SAM templates for mistakes before you deploy them. A drop-in replacement for
 [cfn-lint](https://github.com/aws-cloudformation/cfn-lint), written in Rust.**
 Same rule ids, same messages, same line and column, same order, same exit code, in a fraction of the time. On cfn-lint's
-own fixtures and 316 AWS sample files the output is the same byte for byte; on templates broken on purpose it can miss a
+own fixtures and 316 AWS sample files the output is the same byte for byte; on other people's templates it can miss a
 line now and then ([Known differences](#known-differences)).
 
 Package `cfn-fast-rs`, command `cfnrs`. Matches cfn-lint **1.64.0**.
@@ -163,10 +163,15 @@ command line: 27/29 flags, 6/6 output formats
   run (`scripts/compare.py`): 1,107 of 1,107 lines, same order, on all three systems. Linux and Windows run on every
   pull request; macOS on every change to main and every night (Intel), and on Apple silicon and Intel before every
   release, because GitHub's Apple silicon runners are scarce.
+- **6,123 public templates from open-source repositories**, as people wrote them, against cfn-lint 1.64.0 with
+  its default rules (on Windows; the first half on Linux too): 24,198 lines, none added, 364 left out (1.5 %), no crash. The second half
+  (2,877 templates) was collected separately and judged once before anyone looked at it: that run found one template
+  cfnrs never finished and four lines cfn-lint does not print, all fixed before this release. What is left out is mostly
+  a warning about a value that goes through several functions or conditions (W1030, W1033, W1001).
 - **Over a million broken templates.** `scripts/mutate.py` and a condition generator break templates in one place each,
   and cfn-lint judges every variant: cfn-lint 1.61.0 judged about 1.67 million on Linux, Windows and ARM machines,
-  cfn-lint 1.63.0 about 250,000 (1.29 million lines), cfn-lint 1.64.0 another 444,000 (2,272,799 lines: 2,028 left out, none added). cfnrs
-  prints **no line cfn-lint does not** on any of them. It still misses about 0.1 % of cfn-lint's lines on these
+  cfn-lint 1.63.0 about 250,000 (1.29 million lines), cfn-lint 1.64.0 another 455,000 (2,330,531 lines: 1,930 left out, none added). cfnrs
+  adds no line on any of them. It still misses about 0.1 % of cfn-lint's lines on these
   deliberately broken templates (mostly exotic `Fn::If`, `AWS::LanguageExtensions` and SAM shapes); each one becomes a test when fixed.
 - **Templates written by a language model** (about 1,900, run through cfn-lint 1.61.0): no extra line.
 - **The operating system matters, and is reproduced.** cfn-lint's output differs by system: the order of `E0002` lines

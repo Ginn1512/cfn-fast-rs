@@ -1,0 +1,4 @@
+public_w3005_01743.json:3:3:3:13:E3001:'Type' is a required property
+public_w3005_01743.json:6:3:6:24:E3001:'Type' is a required property
+public_w3005_01743.json:7:4:7:15:E3005:'VPCStack' is not one of []
+public_w3005_01743.json:7:4:7:15:W3005:'VPCStack' dependency already enforced by a 'GetAtt' at 'Resources/InfrastructureStack/Properties/Parameters/RDSSubnets'

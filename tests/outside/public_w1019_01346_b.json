@@ -1,0 +1,30 @@
+{
+ "Parameters": {
+  "P": {
+   "Type": "String",
+   "NoEcho": "true"
+  }
+ },
+ "Resources": {
+  "T": {
+   "Metadata": {
+    "AWS::CloudFormation::Init": {
+     "I": {
+      "commands": {
+       "x": {
+        "command": {
+         "Fn::Sub": [
+          "run ${P}",
+          {
+           "skipCondition": "y"
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

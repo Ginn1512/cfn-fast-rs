@@ -1,0 +1,48 @@
+{
+ "Parameters": {
+  "PackagePrefix": {
+   "Type": "String",
+   "AllowedValues": [
+    "Zi",
+    "Im"
+   ]
+  }
+ },
+ "Resources": {
+  "ComposedConsumers": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "PackageType": {
+     "Fn::Join": [
+      "",
+      [
+       {
+        "Ref": "PackagePrefix"
+       },
+       "p"
+      ]
+     ]
+    },
+    "Timeout": {
+     "Fn::Select": [
+      0,
+      [
+       {
+        "Ref": "Timeout"
+       },
+       3
+      ]
+     ]
+    },
+    "Role": {
+     "Ref": "RoleArn"
+    },
+    "Runtime": "python3.12",
+    "Handler": "index.handler",
+    "Code": {
+     "ZipFile": "x"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,35 @@
+# E3054 reads the list of the scenario it fails in, under the conditions that chose the other values
+Parameters:
+  P: {Type: String}
+  Env: {Type: String, AllowedValues: [dev, prod]}
+Conditions:
+  C1: !Equals [!Ref P, x]
+  Dev: !Equals [!Ref Env, dev]
+Resources:
+  One:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      RequiresCompatibilities: [!If [C1, FARGATE, EC2]]
+  OneService:
+    Type: AWS::ECS::Service
+    Properties: {TaskDefinition: !Ref One, LaunchType: FARGATE}
+  Nested:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      RequiresCompatibilities: [!If [C1, !If [Dev, FARGATE, EC2], EXTERNAL]]
+  NestedService:
+    Type: AWS::ECS::Service
+    Properties: {TaskDefinition: !Ref Nested, LaunchType: FARGATE}
+  Removed:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      RequiresCompatibilities: [!If [C1, !Ref AWS::NoValue, EC2]]
+  RemovedService:
+    Type: AWS::ECS::Service
+    Properties: {TaskDefinition: !Ref Removed, LaunchType: FARGATE}
+  Agrees:
+    Type: AWS::ECS::Service
+    Properties: {TaskDefinition: !Ref One, LaunchType: !If [C1, FARGATE, EC2]}
+  Disagrees:
+    Type: AWS::ECS::Service
+    Properties: {TaskDefinition: !Ref One, LaunchType: !If [C1, EC2, FARGATE]}

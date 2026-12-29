@@ -1,0 +1,25 @@
+{
+ "Parameters": {
+  "K": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "NoEcho": "true"
+  }
+ },
+ "Resources": {
+  "V": {
+   "Metadata": {
+    "AWS::CloudFormation::Init": {
+     "c": {
+      "commands": {
+       "x": {
+        "command": {
+         "Fn::Sub": "run '${K}'"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

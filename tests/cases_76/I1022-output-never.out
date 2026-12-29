@@ -1,0 +1,2 @@
+3:3:3:8:W8003:['0', '1'] will always return False
+14:19:14:21:I1022:Prefer using Fn::Sub over Fn::Join with an empty delimiter

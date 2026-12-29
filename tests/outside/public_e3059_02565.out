@@ -1,0 +1,3 @@
+public_e3059_02565.json:17:7:17:15:E1028:'IsProd' is not one of []
+public_e3059_02565.json:18:7:18:22:E3059:'172.16.0.0/24' is not a valid subnet of ['10.0.0.0/16']
+public_e3059_02565.json:19:7:19:20:E3059:'10.1.1.0/24' is not a valid subnet of ['10.0.0.0/16']

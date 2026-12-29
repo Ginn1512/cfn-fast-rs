@@ -1,0 +1,10 @@
+{
+ "Outputs": {
+  "LogicalConditionalOutput": {
+   "Condition": "NotProduction",
+   "Value": {
+    "Fn::If": []
+   }
+  }
+ }
+}

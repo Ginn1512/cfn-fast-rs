@@ -1,0 +1,2 @@
+w1035_select_beside_ifs.json:1:523:1:535:W1035:{'Fn::Select': [0, ['x-y', {'Fn::If': ['C0', 'a', 'b']}, {'Fn::If': ['C1', 'a', 'b']}]]} does not match '^arn:(aws[a-zA-Z-]*)?:iam::\\d{12}:role/?[a-zA-Z_0-9+=,.@\\-_/]+$' when 'Fn::Select' is resolved
+w1035_select_beside_ifs.json:1:334:1:338:W8001:Condition C2 not used

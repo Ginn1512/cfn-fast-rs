@@ -39,14 +39,10 @@ struct Template {
     /// Parameters whose `ref_value` raises: `for i, allowed_value in enumerate(self.allowed_values)` on a truthy
     /// number or bool `AllowedValues` (a non-list type keeps it as written; pc-208 lo/008087 `AllowedValues: 99999999999`)
     raising: HashMap<String, String>,
-    /// Parameters a condition reads: `Conditions.satisfiable` may drop their values inside `Fn::If`.
-    in_conditions: HashSet<String>,
-    /// Condition names of the template.
-    conditions: HashSet<String>,
     /// `Rules` makes `satisfiable` solve them even without a condition; `AWS::LanguageExtensions` rewrites the
     /// template first.
     unsupported: bool,
-    /// The template has `Rules` (its `AWS::LanguageExtensions` alone leaves `Parameters` as written: [`parameter_ref`]).
+    /// The template has `Rules` cfn-lint builds (its `AWS::LanguageExtensions` alone leaves `Parameters` as written: [`parameter_ref`]).
     rules: bool,
     /// The regions the values are resolved in; `None` when not known here.
     regions: Option<Vec<String>>,
@@ -61,7 +57,11 @@ struct Template {
     value_paths: Vec<(At, Vec<crate::rules::PathSeg>, Option<String>)>,
 }
 
+/// Functions resolved and values made for one value before it is given up (cfn-lint reads at most 512 values of one).
+const MOST_STEPS: usize = 500_000;
+
 thread_local! {
+    static STEPS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static TEMPLATE: RefCell<Option<Template>> = const { RefCell::new(None) };
 }
 
@@ -164,6 +164,11 @@ fn collect_refs(n: &Node, out: &mut HashSet<String>) {
             {
                 out.insert(s.to_string());
             }
+            if k.as_str() == Some("Fn::Sub")
+                && let Some(s) = v.items().first().unwrap_or(v).as_str()
+            {
+                out.extend(sub_parameters(s).unwrap_or_default());
+            }
             collect_refs(v, out);
         }
     } else if n.is_seq() {
@@ -233,17 +238,11 @@ pub fn prepare(template: &Node) {
             }
         }
     }
-    if let Some(c) = template.get("Conditions") {
-        collect_refs(c, &mut t.in_conditions);
-        if c.is_map() {
-            t.conditions = c.entries().iter().filter_map(|(k, _)| k.as_str().map(str::to_string)).collect();
-        }
-    }
     let lang = template.get("Transform").is_some_and(|x| {
         let has = |n: &Node| n.as_str() == Some("AWS::LanguageExtensions");
         if x.is_seq() { x.items().iter().any(has) } else { has(x) }
     });
-    t.rules = template.get("Rules").is_some();
+    t.rules = crate::conditions::rules_built(template);
     let _ = lang;
     t.unsupported = t.rules;
     // the regions being checked: `-r` first, then the template's cfn-lint config, else us-east-1 (as rules_resources)
@@ -286,7 +285,7 @@ fn has_key(n: &Node, key: &str) -> bool {
     }
 }
 
-/// The `Ref` names inside `n` (a resource `Condition` may drop their values: [`conditional`]).
+/// The names `n` reads: its `Ref`s and the variables of its `Fn::Sub`s (a condition may drop their values).
 pub fn refs(n: &Node) -> HashSet<String> {
     let mut out = HashSet::new();
     collect_refs(n, &mut out);
@@ -306,8 +305,11 @@ pub struct Value {
     pub node: Node,
     pub from_parameters: bool,
     /// `value_path`: the parameter key the value comes from (`Default`...), where a `path_override` error lands.
+    /// [`CLEARED`] inside this module: a function that sets its own `value_path`, which is no parameter's.
     pub at: Option<At>,
 }
+
+const CLEARED: At = (Pos { line: 0, col: 0 }, Pos { line: 0, col: 0 });
 
 fn text(s: String) -> Node {
     Node { kind: Kind::Scalar { value: s, plain: false }, start: Pos::default(), end: Pos::default() }
@@ -317,16 +319,85 @@ fn seq(items: Vec<Node>) -> Node {
     Node { kind: Kind::Seq(items), start: Pos::default(), end: Pos::default() }
 }
 
-/// `Validator.resolve_value(instance)` with one region (each function value is yielded once, `_RESOLVE_MAX_YIELDS`
+/// `Validator.resolve_value(instance)` (each function value is yielded once, `_RESOLVE_MAX_YIELDS`
 /// not reached); `None` when part of it is not ported (or would make cfn-lint raise).
 pub fn value(n: &Node) -> Option<Vec<Value>> {
     let regions = TEMPLATE.with(|c| c.borrow().as_ref().filter(|t| !t.unsupported).and_then(|t| t.regions.as_ref().map(Vec::len)));
     // with several regions each value is yielded once per region; the same values when nothing reads the region
-    match regions {
+    let mut values = match regions {
         Some(1) => resolve(n, 0).filter(|v| v.len() <= 512),
         Some(r) if r > 1 && region_free(n) => resolve(n, 0).filter(|v| v.len() * r <= 512),
+        Some(r) if r > 1 => regional(n, r),
         _ => None,
+    }?;
+    values.iter_mut().for_each(|v| v.at = v.at.filter(|a| *a != CLEARED));
+    Some(values)
+}
+
+/// `resolve_value` of a value that reads the region being checked, with several (`count`) of them. The first function
+/// resolved settles the region for the rest of an expression, so it is resolved once per region; the variables of an
+/// `Fn::Sub` are each resolved from the start (`_sub_parameter_expansion`), so there every pair of regions is tried.
+/// `None` for the mixes of the two that are not ported.
+fn regional(n: &Node, count: usize) -> Option<Vec<Value>> {
+    if let Some(("Fn::Sub", arg)) = is_function(&Inst::of(n)) {
+        let map = arg.items().get(1).filter(|m| m.is_map());
+        let one = |v: &Node| { let mut k = (0, false); region_reads(v, &mut k); k.0 <= 1 && !k.1 };
+        if !map.is_none_or(|m| m.entries().iter().all(|(_, v)| one(v))) {
+            return None;
+        }
+        // what cfn-lint yields before it stops at 512: a value that does not read the region comes once per region
+        let string = if arg.is_seq() { arg.items().first() } else { Some(arg) };
+        let mut names = string.and_then(Node::as_str).and_then(sub_parameters)?;
+        names.sort();
+        names.dedup();
+        let given = |k: &String| map.and_then(|m| m.get(k));
+        let settled = names.iter().any(|k| given(k).is_none() && k == "AWS::Region");
+        let free = names.iter().filter(|k| given(k).is_none() && !k.starts_with("AWS::")).count()
+            + map.map_or(0, |m| m.entries().iter().filter(|(_, v)| { let mut k = (0, false); region_reads(v, &mut k); k.0 == 0 && is_function(&Inst::of(v)).is_some() }).count())
+            + names.iter().filter(|k| given(k).is_none() && matches!(k.as_str(), "AWS::AccountId" | "AWS::StackName")).count()
+            + usize::from(!settled);
+        return resolve(n, 0).filter(|v| count.checked_pow(free as u32).and_then(|c| c.checked_mul(v.len().max(1))).is_some_and(|c| c <= 512));
     }
+    let mut reads = (0, false);
+    region_reads(n, &mut reads);
+    if reads.0 > 1 && reads.1 {
+        return None;
+    }
+    let regions = TEMPLATE.with(|c| c.borrow().as_ref()?.regions.clone())?;
+    let set = |r: Vec<String>| TEMPLATE.with(|c| if let Some(t) = c.borrow_mut().as_mut() { t.regions = Some(r) });
+    let values: Vec<Option<Vec<Value>>> = regions.iter().map(|r| { set(vec![r.clone()]); resolve(n, 0) }).collect();
+    set(regions);
+    let values: Vec<Value> = values.into_iter().collect::<Option<Vec<_>>>()?.into_iter().flatten().collect();
+    (values.len() * count <= 512).then_some(values)
+}
+
+/// How many places in `n` read the region, and whether one of them leaves it open for what follows (the variables of an
+/// `Fn::Sub`, `Fn::GetAZs: ""`).
+fn region_reads(n: &Node, found: &mut (usize, bool)) {
+    let regional = |s: &str| matches!(s, "AWS::Region" | "AWS::Partition" | "AWS::URLSuffix" | "AWS::StackId" | "AWS::NotificationARNs");
+    match is_function(&Inst::of(n)) {
+        Some(("Ref", a)) => found.0 += usize::from(a.as_str().is_some_and(regional)),
+        Some(("Fn::GetAZs", a)) if a.as_str() == Some("") => *found = (found.0 + 1, true),
+        Some(("Fn::Sub", a)) => {
+            let s = if a.is_seq() { a.items().first() } else { Some(a) };
+            let k = s.and_then(Node::as_str).and_then(sub_parameters).map_or(2, |v| v.iter().filter(|v| regional(v)).count());
+            *found = (found.0 + k, found.1 || k > 0);
+            let before = found.0;
+            a.items().iter().skip(1).for_each(|m| m.entries().iter().for_each(|(_, v)| region_reads(v, found)));
+            found.1 |= found.0 > before;
+        }
+        _ => {
+            n.entries().iter().for_each(|(_, v)| region_reads(v, found));
+            n.items().iter().for_each(|v| region_reads(v, found));
+        }
+    }
+}
+
+/// Whether a resolved value of `n` can differ from one region checked to another.
+pub fn reads_region(n: &Node) -> bool {
+    let mut found = (0, false);
+    region_reads(n, &mut found);
+    found.0 > 0 && TEMPLATE.with(|c| c.borrow().as_ref().is_none_or(|t| t.regions.as_ref().is_none_or(|r| r.len() > 1)))
 }
 
 /// Whether `n` resolves the same in every region: only `Fn::Sub` and `Ref` to template parameters.
@@ -350,6 +421,82 @@ fn region_free(n: &Node) -> bool {
 fn zones(region: &str) -> Option<Node> {
     let letters = AZS.split(';').find_map(|e| e.strip_prefix(region).and_then(|x| x.strip_prefix('=')))?;
     Some(seq(letters.chars().map(|c| text(format!("{region}{c}"))).collect()))
+}
+
+/// The parameters of several values read twice in `n`, each with its number of values: one has one value at a time
+/// (`ref_values`).
+fn tied(n: &Node) -> Vec<(String, usize)> {
+    /// How often each text is read in `n`, and how many strings cannot be told.
+    fn reads(n: &Node, found: &mut HashMap<String, usize>, unknown: &mut usize) {
+        match &n.kind {
+            Kind::Map(m) => m.iter().for_each(|(_, v)| reads(v, found, unknown)),
+            Kind::Seq(s) => s.iter().for_each(|v| reads(v, found, unknown)),
+            Kind::Scalar { .. } => {
+                let Some(s) = n.as_str() else { return };
+                let mut names = HashSet::from([s.to_string()]);
+                match sub_parameters(s) {
+                    Some(v) => names.extend(v),
+                    None => *unknown += 1,
+                }
+                names.into_iter().for_each(|name| *found.entry(name).or_default() += 1);
+            }
+        }
+    }
+    let (mut read, mut unknown) = (HashMap::new(), 0);
+    reads(n, &mut read, &mut unknown);
+    let mut found: Vec<(String, usize)> = TEMPLATE.with(|c| c.borrow().as_ref().map_or_else(Vec::new, |t| {
+        t.parameters.iter().map(|(name, values)| (name, values.as_ref().map_or(usize::MAX, Vec::len))).filter(|(name, values)| *values > 1 && read.get(*name).copied().unwrap_or(0) + unknown > 1).map(|(name, n)| (name.clone(), n)).collect()
+    }));
+    found.sort();
+    found
+}
+
+/// The conditions of the `Fn::If`s in `n`.
+fn if_names<'a>(n: &'a Node, out: &mut Vec<&'a Node>) {
+    if let Some(("Fn::If", a)) = is_function(&Inst::of(n)) {
+        out.extend(a.items().first());
+    }
+    // an index written out picks one item, the others are not read
+    if let [(k, v)] = n.entries()
+        && k.as_str() == Some("Fn::Select")
+        && let [index, list] = v.items()
+        && let Some(Some(index)) = py_int(index)
+        && list.is_seq()
+    {
+        usize::try_from(index).ok().and_then(|i| list.items().get(i)).into_iter().for_each(|v| if_names(v, out));
+        return;
+    }
+    n.entries().iter().for_each(|(_, v)| if_names(v, out));
+    n.items().iter().for_each(|v| if_names(v, out));
+}
+
+/// Whether the values of `n` are followed here past its `Fn::If`s: at most one, whose condition reads no parameter of `n`
+/// (`Conditions.satisfiable(status, ref_values)`), and no condition pinned around it.
+pub fn ifs_followed(n: &Node, names: &HashSet<String>, pinned: bool) -> bool {
+    let mut ifs = Vec::new();
+    if_names(n, &mut ifs);
+    match ifs.as_slice() {
+        [] => true,
+        [c] if !pinned => c.as_str().is_some_and(|c| crate::rules_resources::condition_refs(c).is_none_or(|refs| !refs.iter().any(|r| names.contains(r) && !r.starts_with("AWS::")))),
+        _ => false,
+    }
+}
+
+/// Whether `Fn::If` yields the values of a branch: `Conditions.evolve` accepts the pin and `satisfiable` the region.
+fn branch_kept(name: &str, holds: bool) -> Option<bool> {
+    use crate::rules_resources as R;
+    if !R::conditions()?.iter().any(|c| c == name) {
+        return Some(true);
+    }
+    // a condition the template's solver could not build raises `UnknownSatisfisfaction`: nothing is yielded
+    if !crate::conditions::built(name)? || !R::satisfiable(&[(name.to_string(), holds)])? {
+        return Some(false);
+    }
+    if !R::condition_refs(name)?.iter().any(|r| r.starts_with("AWS::")) {
+        return Some(true);
+    }
+    let region = TEMPLATE.with(|c| c.borrow().as_ref()?.regions.as_ref()?.first().cloned())?;
+    R::region_pin(name, holds, &region)
 }
 
 /// Python's `int(x)` of a `Fn::Select` index: `Some(None)` for the `ValueError`/`TypeError` it skips, `None` when
@@ -376,12 +523,40 @@ fn py_int(n: &Node) -> Option<Option<i128>> {
 }
 
 fn resolve(n: &Node, depth: usize) -> Option<Vec<Value>> {
+    if depth == 0 {
+        STEPS.with(|s| s.set(0));
+    }
     let Some((name, arg)) = is_function(&Inst::of(n)) else { return Some(vec![Value { node: n.clone(), from_parameters: false, at: None }]) };
-    if depth > 16 {
+    // functions inside functions multiply: a value that takes more work than this is left silent
+    let steps = STEPS.with(|s| { s.set(s.get() + 1); s.get() });
+    if depth > 16 || steps > MOST_STEPS {
         return None;
     }
+    let found = resolve_function(n, name, arg, depth)?;
+    STEPS.with(|s| s.set(s.get() + found.len()));
+    Some(found)
+}
+
+fn resolve_function(n: &Node, name: &str, arg: &Node, depth: usize) -> Option<Vec<Value>> {
     let mut out = Vec::new();
     let two = arg.is_seq() && arg.items().len() == 2;
+    let tied = if two && matches!(name, "Fn::Select" | "Fn::Join") { tied(arg) } else { Vec::new() };
+    if !tied.is_empty() {
+        // every combination is resolved on its own; cfn-lint stops at 512 values
+        let all = tied.iter().try_fold(1usize, |all, (_, n)| all.checked_mul(*n)).filter(|all| *all <= 512)?;
+        let set = |name: &String, v: Vec<(Val, At)>| TEMPLATE.with(|c| c.borrow_mut().as_mut().and_then(|t| t.parameters.insert(name.clone(), Some(v))));
+        let values: Vec<Vec<(Val, At)>> = TEMPLATE.with(|c| tied.iter().map(|(name, _)| c.borrow().as_ref()?.parameters.get(name)?.clone()).collect::<Option<_>>())?;
+        let found: Option<Vec<Vec<Value>>> = (0..all).map(|mut i| {
+            // the first name changes slowest
+            for ((name, _), values) in tied.iter().zip(&values).rev() {
+                set(name, vec![values[i % values.len()].clone()]);
+                i /= values.len();
+            }
+            resolve(n, depth + 1)
+        }).collect();
+        tied.iter().zip(values).for_each(|((name, _), values)| { set(name, values); });
+        return Some(found?.into_iter().flatten().collect());
+    }
     match name {
         "Ref" => {
             let r = ref_value(arg.as_str().filter(|_| matches!(py(arg), Py::Str(_)))?)?;
@@ -417,12 +592,21 @@ fn resolve(n: &Node, depth: usize) -> Option<Vec<Value>> {
                 } else {
                     continue;
                 };
-                out.push(Value { node, from_parameters: v.from_parameters, at: None });
+                out.push(Value { node, from_parameters: v.from_parameters, at: v.at });
             }
         }
         // `_resolve_fn` resolves the argument first: a function there is not ported
         "Fn::Select" | "Fn::Split" | "Fn::Join" if arg.is_map() => return None,
         "Fn::Select" | "Fn::Split" | "Fn::Join" if !two => {}
+        // each branch under its condition, whose `value_path` is the branch's index
+        "Fn::If" if arg.is_seq() && arg.items().len() == 3 => {
+            let Py::Str(name) = py(&arg.items()[0]) else { return None };
+            for (i, holds) in [(1, true), (2, false)] {
+                if branch_kept(&name, holds)? {
+                    out.extend(resolve(&arg.items()[i], depth + 1)?.into_iter().map(|v| Value { at: Some(CLEARED), ..v }));
+                }
+            }
+        }
         "Fn::Select" => {
             for i in resolve(&arg.items()[0], depth + 1)? {
                 let Some(index) = py_int(&i.node)? else { continue };
@@ -434,7 +618,7 @@ fn resolve(n: &Node, depth: usize) -> Option<Vec<Value>> {
                         continue;
                     }
                     for x in resolve(&list.node.items()[index as usize], depth + 1)? {
-                        out.push(Value { node: x.node, from_parameters: x.from_parameters || list.from_parameters || i.from_parameters, at: x.at.or(list.at) });
+                        out.push(Value { node: x.node, from_parameters: x.from_parameters || list.from_parameters || i.from_parameters, at: x.at.or(list.at).or(i.at) });
                     }
                 }
             }
@@ -458,27 +642,33 @@ fn resolve(n: &Node, depth: usize) -> Option<Vec<Value>> {
                         continue;
                     }
                     // `_join_expansion`: every combination of the items' values, in order
-                    let mut combos: Vec<(Vec<String>, bool)> = vec![(Vec::new(), list.from_parameters || d.from_parameters)];
-                    for item in list.node.items() {
-                        let mut next = Vec::new();
+                    let mut combos: Vec<(String, bool)> = vec![(String::new(), list.from_parameters || d.from_parameters)];
+                    for (at, item) in list.node.items().iter().enumerate() {
+                        let mut values = Vec::new();
                         for v in resolve(item, depth + 1)? {
                             let s = match py(&v.node) {
                                 Py::Str(s) => s.into_owned(),
                                 p @ (Py::Int(_) | Py::Bool(_) | Py::Float(_)) => p.str(),
                                 _ => return None,
                             };
-                            for (c, f) in &combos {
-                                let mut c = c.clone();
-                                c.push(s.clone());
-                                next.push((c, *f || v.from_parameters));
-                            }
+                            values.push((s, v.from_parameters));
                         }
-                        if next.len() > 512 {
+                        if combos.len() * values.len() > 512 {
                             return None;
                         }
-                        combos = next;
+                        let between = if at == 0 { "" } else { delimiter.as_ref() };
+                        if let [(s, from)] = &values[..] {
+                            // one value: added in place, a list can have hundreds of items
+                            for (c, f) in &mut combos {
+                                c.push_str(between);
+                                c.push_str(s);
+                                *f |= *from;
+                            }
+                            continue;
+                        }
+                        combos = combos.iter().flat_map(|(c, f)| values.iter().map(move |(s, from)| (format!("{c}{between}{s}"), *f || *from))).collect();
                     }
-                    out.extend(combos.into_iter().map(|(c, f)| Value { node: text(c.join(delimiter.as_ref())), from_parameters: f, at: None }));
+                    out.extend(combos.into_iter().map(|(c, f)| Value { node: text(c), from_parameters: f, at: Some(CLEARED) }));
                 }
             }
         }
@@ -504,7 +694,7 @@ fn resolve(n: &Node, depth: usize) -> Option<Vec<Value>> {
             if found.is_map() {
                 return None;
             }
-            out.push(Value { node: found, from_parameters: false, at: None });
+            out.push(Value { node: found, from_parameters: false, at: Some(CLEARED) });
         }
         "Fn::Sub" => return sub(arg, depth),
         _ => return None,
@@ -536,7 +726,7 @@ fn find_in_map_ref(map: &Node, name: &Node, last: &Node) -> Option<Vec<Value>> {
         if found.is_empty() || found.iter().any(Node::is_map) {
             return None;
         }
-        Some(found.into_iter().map(|node| Value { node, from_parameters, at: None }).collect())
+        Some(found.into_iter().map(|node| Value { node, from_parameters, at: Some(CLEARED) }).collect())
     })
 }
 
@@ -767,16 +957,6 @@ pub fn value_path(at: At, value: Option<&str>) -> Option<Vec<crate::rules::PathS
         }
         // equal items: cfn-lint reports the first
         all.into_iter().find(|(_, _, v)| value.is_some() && v.as_deref() == value).map(|(_, path, _)| path.clone())
-    })
-}
-
-/// Whether `Conditions.satisfiable` could drop values of `name` under the condition `condition` (an unknown
-/// condition name raises `UnknownSatisfisfaction` there and nothing is yielded).
-pub fn conditional(name: &str, condition: Option<&str>) -> bool {
-    TEMPLATE.with(|c| {
-        let c = c.borrow();
-        let Some(t) = c.as_ref() else { return true };
-        t.in_conditions.contains(name) || !condition.is_some_and(|k| t.conditions.contains(k))
     })
 }
 

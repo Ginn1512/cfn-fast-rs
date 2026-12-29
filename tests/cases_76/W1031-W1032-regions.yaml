@@ -1,0 +1,37 @@
+# values that read the region, with several regions checked (cfn-lint 1.64.0 `Validator.resolve_value`)
+Parameters:
+  Env:
+    Type: String
+    Default: Dev
+Resources:
+  Join:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Join ["-", [!Ref AWS::Region, bucketName]]
+  JoinTwice:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Join ["", [A, !Ref AWS::Region, !Ref AWS::Partition]]
+  Sub:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "Bucket-${AWS::Region}-${Env}"
+  SubMap:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub ["B-${X}", {X: !Ref AWS::Region}]
+  Unused:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub ["my-${AWS::AccountId}-bucket", {UnusedKey: !Ref AWS::Region}]
+  # good in one of the two regions: nothing
+  OneRegion:
+    Type: AWS::SNS::Subscription
+    Properties:
+      Protocol: sqs
+      Endpoint: x
+      TopicArn: !Sub "arn:aws:sns:${AWS::Region}:123456789012:t"
+  Literal:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Join ["", [My, Bucket]]

@@ -7,12 +7,12 @@
 use crate::graph::sval;
 use crate::load::{Kind, Node, Pos, py_str};
 use crate::rules::{Finding, PathSeg, seg_key};
-use crate::schema::{Py, py};
+use crate::schema::{Inst, Py, py};
 
 /// Rules proven on every yardstick.
 pub const PROVEN: &[&str] = &[
     "I4010", "W4011", "I3100", "I3042", "E6010", "I6010", "E7010", "I7010", "E6011", "I6011", "E7002", "I7002", "E2011", "I2011",
-    "E1003", "I1003", "I3010", "I3012", "W2010", "E2529", "E3050", "I2530", "W4012", "E2010", "I2010",
+    "E1003", "I1003", "I3010", "I3012", "E2529", "E3050", "I2530", "W4012", "E2010", "I2010",
 ];
 /// Ported, reported only with `CFNRS_UNPROVEN`.
 pub const UNPROVEN: &[&str] = &[];
@@ -195,7 +195,7 @@ fn w4011(t: &Node, out: &mut Vec<Finding>) {
 }
 
 /// W4012 `ContextSchemaViolation`: every Context block against `other/metadata/context.json` (schema v1), in the
-/// rule's own words. The `oneOf` of a `ref` entry is not followed (silent there).
+/// rule's own words.
 fn w4012(t: &Node, out: &mut Vec<Finding>) {
     for (id, key, r) in primary(t) {
         let Some(c) = context(r).filter(|c| !matches!(py(c), Py::None)) else { continue };
@@ -232,7 +232,10 @@ fn context_block<'t>(t: &'t Node, block: &'t Node, resource: bool, base: &[Step<
             }
             e.pop();
         }
-        out.push(found(t, "W4012", &[base, &e].concat(), message));
+        // only the place moves up: the json `Path` keeps the whole way
+        let mut f = found(t, "W4012", &[base, &e].concat(), message);
+        f.path = Some(base.iter().chain(extra).map(seg).collect());
+        out.push(f);
     };
     if !block.is_map() {
         let m = format!("{loc}: 'Context' does not match expected shape. Expected a mapping of Context fields, got a scalar/list. Fix the field to match the expected shape: object.");
@@ -267,6 +270,13 @@ fn context_block<'t>(t: &'t Node, block: &'t Node, resource: bool, base: &[Step<
         match *f {
             "why" | "arch" | "owner" if !is_str(v) => errs.push((at, false, not_type(v, "string"))),
             "deps" | "must" | "ref" if !v.is_seq() => errs.push((at, false, not_type(v, "array"))),
+            // `oneOf` a string, or a mapping of strings with `at` and maybe `has` and `scope`
+            "ref" => {
+                let entry = |x: &'t Node| x.is_map() && get(x, "at").is_some() && x.entries().iter().all(|(k, v)| name(k).is_some_and(|n| ["at", "has", "scope"].contains(&n)) && is_str(v));
+                for (i, x) in v.items().iter().enumerate().filter(|(_, x)| !is_str(x) && !entry(x)) {
+                    errs.push((vec![Step::Key(k), Step::Index(i)], false, format!("{} is not valid under any of the given schemas", py(x).repr())));
+                }
+            }
             "deps" | "must" => {
                 for (i, x) in v.items().iter().enumerate().filter(|(_, x)| !is_str(x)) {
                     errs.push((vec![Step::Key(k), Step::Index(i)], false, not_type(x, "string")));
@@ -493,6 +503,14 @@ fn i3042(t: &Node, out: &mut Vec<Finding>) {
     }
 }
 
+/// I3010: more than 90 % of the 500 resources a template can have, those `Fn::ForEach` makes included.
+fn resources_limit(t: &Node, out: &mut Vec<Finding>) {
+    let Some((k, v)) = section_any(t, "Resources").filter(|(_, v)| v.is_map()) else { return };
+    if !crate::rules_resources::count_unknown(v) && (451..=500).contains(&Inst::of(v).entries().len()) && reported("I3010") {
+        out.push(found(t, "I3010", &[Step::Key(k)], format!("{} is approaching the limit of 500 properties", py_repr_path(&[Step::Key(k)]))));
+    }
+}
+
 /// Run the rules of this module that are on. `template` is the template as written, `t` the one the rules run on.
 /// `rules/jsonschema/MaxProperties.py` and `PropertyNames.py` on the section schemas (`other/{outputs,mappings,
 /// parameters}/configuration.json`, the template's `Resources`): E6010/I6010, E7010/I7010, E6011/I6011, E7002/I7002,
@@ -511,11 +529,8 @@ fn limits(t: &Node, out: &mut Vec<Finding>) {
             out.push(found(t, "I1003", &[Step::Key(k)], format!("{} is approaching the max length of 1024", crate::load::py_repr(s))));
         }
     }
+    resources_limit(t, out);
     if let Some((k, v)) = section("Resources") {
-        let count = v.entries().len() as f64;
-        if count <= 500.0 && count / 500.0 > 0.9 && reported("I3010") {
-            out.push(found(t, "I3010", &[Step::Key(k)], format!("{} is approaching the limit of 500 properties", py_repr_path(&[Step::Key(k)]))));
-        }
         for (name, _) in v.entries() {
             let Py::Str(_) = py(name) else { continue };
             let s = sval(name).unwrap_or("");
@@ -581,117 +596,6 @@ fn limits(t: &Node, out: &mut Vec<Finding>) {
                 out.push(found(t, near, &at, format!("{} is approaching the max length of 255", crate::load::py_repr(s))));
             }
         }
-    }
-}
-
-/// W2010 `NoEcho` (on `Ref`, and the `${Name}` of `Fn::Sub`): a parameter with `NoEcho` named in a resource's
-/// `Metadata`, the template's `Metadata` or `Outputs`. The match is at the `Ref` under the function.
-fn w2010(t: &Node, out: &mut Vec<Finding>) {
-    let Some((_, params)) = section_any(t, "Parameters").filter(|(_, p)| p.is_map()) else { return };
-    // with whether the `Ref` that `Fn::Sub` builds for `${Name}` (schema type string) gets to W2010: cfn-lint's Ref
-    // stops at "is not of type 'string'" first when the parameter's type is not a scalar one (pc_74)
-    let secret: Vec<(&str, bool)> = params
-        .entries()
-        .iter()
-        .filter(|(_, p)| p.is_map() && p.get("Type").is_some_and(|x| matches!(py(x), Py::Str(_))))
-        .filter(|(_, p)| p.get("NoEcho").is_some_and(|x| matches!(py(x), Py::Bool(true)) || matches!(py(x), Py::Str(_)) && matches!(sval(x), Some("true" | "True"))))
-        .filter_map(|(k, p)| Some((sval(k)?, p.get("Type").and_then(sval).is_some_and(crate::fn_schema::single_type))))
-        .collect();
-    if secret.is_empty() {
-        return;
-    }
-    fn walk<'t>(n: &'t Node, path: &mut Vec<Step<'t>>, secret: &[(&str, bool)], hits: &mut Vec<(Vec<Step<'t>>, String)>) {
-        match &n.kind {
-            Kind::Map(m) if m.len() == 1 && sval(&m[0].0) == Some("Ref") => {
-                if let Some(p) = sval(&m[0].1).filter(|p| matches!(py(&m[0].1), Py::Str(_)) && secret.iter().any(|(s, _)| s == p)) {
-                    let mut at = path.clone();
-                    at.push(Step::Key(&m[0].0));
-                    hits.push((at, p.to_string()));
-                }
-            }
-            Kind::Map(m) if m.len() == 1 && sval(&m[0].0) == Some("Fn::Sub") => {
-                let v = &m[0].1;
-                let (text, vars) = match &v.kind {
-                    Kind::Scalar { .. } => (Some(v), None),
-                    Kind::Seq(s) if s.len() == 2 => (Some(&s[0]), Some(&s[1])),
-                    _ => (None, None),
-                };
-                // cfn-lint 1.61.0 reads the names of the list form's text without W2010 (snip43/noecho.yaml)
-                let text = text.filter(|_| vars.is_none());
-                let s = text.filter(|x| matches!(py(x), Py::Str(_))).and_then(sval).unwrap_or("");
-                let mut rest = s;
-                while let Some(i) = rest.find("${") {
-                    rest = &rest[i + 2..];
-                    let Some(j) = rest.find('}') else { break };
-                    let name = &rest[..j];
-                    if !name.starts_with('!') && secret.contains(&(name, true)) && !vars.is_some_and(|v| v.get(name).is_some()) {
-                        let mut at = path.clone();
-                        at.push(Step::Key(&m[0].0));
-                        hits.push((at, name.to_string()));
-                    }
-                }
-                if let Some(v) = vars.filter(|v| v.is_map()) {
-                    path.push(Step::Key(&m[0].0));
-                    path.push(Step::Index(1));
-                    walk(v, path, secret, hits);
-                    path.truncate(path.len() - 2);
-                }
-            }
-            // `Fn::Join` checks its arguments by position: [0] the delimiter (a string: anything else fails its type and
-            // is not walked), [1] the list. With one argument the list sits at [0] and its `Ref`s are never reached
-            // (Linux lot 3016 lo/004785)
-            Kind::Map(m) if m.len() == 1 && sval(&m[0].0) == Some("Fn::Join") => {
-                if let Some(list) = m[0].1.items().get(1).filter(|_| m[0].1.is_seq()) {
-                    path.push(Step::Key(&m[0].0));
-                    path.push(Step::Index(1));
-                    walk(list, path, secret, hits);
-                    path.truncate(path.len() - 2);
-                }
-            }
-            Kind::Map(m) => {
-                for (k, v) in m {
-                    path.push(Step::Key(k));
-                    walk(v, path, secret, hits);
-                    path.pop();
-                }
-            }
-            Kind::Seq(s) => {
-                for (i, v) in s.iter().enumerate() {
-                    path.push(Step::Index(i));
-                    walk(v, path, secret, hits);
-                    path.pop();
-                }
-            }
-            Kind::Scalar { .. } => {}
-        }
-    }
-    let mut hits = Vec::new();
-    let mut where_: Vec<(usize, &str)> = Vec::new();
-    if let Some((rk, resources)) = section_any(t, "Resources").filter(|(_, r)| r.is_map()) {
-        // only through the patternProperties '^[a-zA-Z0-9]+$' of Resources (`$` also before a final newline, pc_70)
-        let named = |k: &Node| sval(k).map(|n| n.strip_suffix('\n').unwrap_or(n)).is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_alphanumeric()));
-        for (name, r) in resources.entries().iter().filter(|(k, r)| r.is_map() && named(k)) {
-            if let Some((mk, m)) = r.entries().iter().rev().find(|(k, _)| sval(k) == Some("Metadata")).map(|(k, v)| (k, v)) {
-                walk(m, &mut vec![Step::Key(rk), Step::Key(name), Step::Key(mk)], &secret, &mut hits);
-                where_.push((hits.len(), "in resource metadata"));
-            }
-        }
-    }
-    // the template's own `Metadata` is not validated with functions (snip43/noecho.yaml): Outputs only
-    if let Some((k, v)) = section_any(t, "Outputs") {
-        walk(v, &mut vec![Step::Key(k)], &secret, &mut hits);
-        where_.push((hits.len(), "in 'Outputs'"));
-    }
-    let mut seen = std::collections::HashSet::new();
-    let mut from = 0;
-    for (to, place) in where_ {
-        for (path, p) in &hits[from..to] {
-            let f = found(t, "W2010", path, format!("Don't use 'NoEcho' parameter {} {place}", crate::load::py_repr(p)));
-            if seen.insert((f.start.line, f.start.col, f.message.clone())) {
-                out.push(f);
-            }
-        }
-        from = to;
     }
 }
 
@@ -913,15 +817,25 @@ fn i2530(t: &Node, out: &mut Vec<Finding>) {
         let Some((pk, props)) = prop(r, "Properties").filter(|(_, p)| p.is_map()) else { continue };
         let runtime = prop(props, "Runtime").map(|(_, v)| v);
         let snap = prop(props, "SnapStart").map(|(_, v)| v);
-        if [runtime, snap].iter().flatten().any(|v| mentions(v, "Fn::If") || mentions(v, "AWS::NoValue")) || snap.is_some_and(|s| !matches!(py(s), Py::None) && !(s.is_map() && s.entries().is_empty())) {
+        if snap.is_none() && runtime.is_none() || crate::rules_76::never(r) {
             continue;
         }
-        let Some(rt) = runtime.filter(|v| matches!(py(v), Py::Str(_))).and_then(sval) else { continue };
-        if !rt.starts_with("java") || rt == "java8" || rt == "java8.al2" {
-            continue;
+        let at = match props.entry("SnapStart") {
+            Some((k, _)) => vec![Step::Key(rk), Step::Key(name), Step::Key(pk), Step::Key(k), Step::Name("ApplyOn")],
+            None => vec![Step::Key(rk), Step::Key(name), Step::Key(pk), Step::Name("SnapStart"), Step::Name("ApplyOn")],
+        };
+        let mut said: Vec<String> = Vec::new();
+        for props in crate::rules_76::snap_scenarios(props).unwrap_or_default() {
+            if props.get("SnapStart").is_some_and(|s| !matches!(py(s), Py::None) && !(s.is_map() && s.entries().is_empty())) {
+                continue;
+            }
+            let Some(rt) = props.get("Runtime").filter(|v| matches!(py(v), Py::Str(_))).and_then(sval) else { continue };
+            if !rt.starts_with("java") || rt == "java8" || rt == "java8.al2" || said.iter().any(|s| s == rt) {
+                continue;
+            }
+            out.push(found(t, "I2530", &at, format!("{} runtime should consider using 'SnapStart'", crate::load::py_repr(rt))));
+            said.push(rt.to_string());
         }
-        let at = [Step::Key(rk), Step::Key(name), Step::Key(pk), Step::Name("SnapStart"), Step::Name("ApplyOn")];
-        out.push(found(t, "I2530", &at, format!("{} runtime should consider using 'SnapStart'", crate::load::py_repr(rt))));
     }
 }
 
@@ -947,12 +861,11 @@ fn py_repr_path(path: &[Step]) -> String {
 }
 
 pub fn run(template: &Node, t: &Node, out: &mut Vec<Finding>) {
-    if !crate::transform::applies(template) {
+    if crate::transform::applies(template) {
+        resources_limit(t, out);
+    } else {
         limits(t, out);
         if template.get("Transform").is_none_or(sam_only) && t.get("Metadata").and_then(|m| m.get("cfn-lint")).is_none() {
-            if reported("W2010") {
-                w2010(t, out);
-            }
             if reported("E2529") {
                 e2529(t, out);
             }
@@ -966,6 +879,8 @@ pub fn run(template: &Node, t: &Node, out: &mut Vec<Finding>) {
     }
     // the rules read the SAM resources as written: cfn-lint 1.61.0 lists `AWS::Serverless::*` types
     let sam = template.get("Transform").is_some_and(|x| mentions(x, "AWS::Serverless"));
+    // but after AWS::LanguageExtensions made its copies, which the Context rules list too
+    let made = t;
     let t = if sam { template } else { t };
     let config = t.get("Metadata").and_then(|m| m.get("cfn-lint")).and_then(|c| c.get("config"));
     if config.and_then(|c| c.get("configure_rules")).is_some_and(|c| mentions(c, "I4010") || mentions(c, "W4011") || mentions(c, "W4012")) {
@@ -985,7 +900,7 @@ pub fn run(template: &Node, t: &Node, out: &mut Vec<Finding>) {
     if !is_cdk(t) {
         if reported("I4010") {
             let mut found = Vec::new();
-            if i4010(t, &mut found).is_some() {
+            if i4010(if crate::transform::applies(template) { made } else { t }, &mut found).is_some() {
                 out.extend(found);
             }
         }
@@ -1063,7 +978,9 @@ mod tests {
     fn w2010_follows_cfn_lint_on_metadata_and_outputs() {
         // snip43/noecho.yaml: cfn-lint 1.61.0 gives exactly these six lines
         let y = "Parameters:\n  P:\n    Type: String\n    NoEcho: \"true\"\n  Q:\n    Type: String\n    NoEcho: True\nConditions:\n  C: !Equals [!Ref AWS::Region, us-east-1]\nMetadata:\n  Top: !Ref P\n  Deep:\n    - Fn::Sub: \"${P}-${Q}-${P}\"\nResources:\n  T:\n    Type: AWS::SNS::Topic\n    Metadata:\n      A:\n        Fn::Sub:\n          - \"${P}${X}\"\n          - X: !Ref Q\n      B: !If [C, !Ref P, x]\n      C: {Ref: Q}\nOutputs:\n  O:\n    Value: !Ref P\n  O2:\n    Value: !Sub \"${Q}\"\n    Export: {Name: !Ref Q}\n";
-        let got: Vec<String> = lint(y, "W2010").iter().map(|l| l.split(":Don't").next().unwrap().to_string()).collect();
+        let t = crate::load::load(y).ok().flatten().unwrap();
+        let mut got: Vec<String> = crate::rules::run(&t).iter().filter(|f| f.rule == "W2010").map(|f| format!("{}:{}:{}:{}", f.start.line, f.start.col, f.end.line, f.end.col)).collect();
+        got.sort();
         assert_eq!(got, ["21:13:21:14", "22:7:22:8", "23:11:23:14", "26:5:26:10", "28:5:28:10", "29:14:29:18"]);
     }
 

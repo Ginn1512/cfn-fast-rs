@@ -182,7 +182,7 @@ fn stack(name: &Node, props: &Node, location_key: &str, base: &str, out: &mut Ve
     let names: Vec<&str> = con.iter().filter_map(|n| [loc_node, params_entry.map(|e| &e.1)].into_iter().flatten().find_map(|v| find_name(v, n))).collect();
     let mut groups: Vec<Group> = Vec::new();
     let fake = (name.clone(), empty_map());
-    let ctx = Ctx { path: vec![Seg::Key(&fake), Seg::Key(&fake)], cfn_path: Vec::new(), functions: Vec::new(), strict_types: false, unresolvable: false, add_cfn_lint_keyword: false, validate_dynamic_references: false, swaps: 0 };
+    let ctx = Ctx { path: vec![Seg::Key(&fake), Seg::Key(&fake)], cfn_path: Vec::new(), functions: Vec::new(), strict_types: false, unresolvable: false, add_cfn_lint_keyword: false, validate_dynamic_references: false, swaps: 0, assumed: None };
     let masks = if names.is_empty() { Vec::new() } else { crate::rules_resources::scenarios(&names, &ctx).ok_or(None)? };
     if masks.is_empty() {
         let l = loc_node.map(|n| resolve(n, &|_| None)).transpose().map_err(Some)?.flatten();

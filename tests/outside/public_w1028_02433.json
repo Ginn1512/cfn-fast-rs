@@ -1,0 +1,20 @@
+{
+ "Conditions": {
+  "CreateTransitSubnet": {}
+ },
+ "Outputs": {
+  "TransitSubnetId": {
+   "Condition": "CreateTransitSubnet",
+   "Description": "The ID of the transit subnet",
+   "Value": {
+    "Fn::If": [
+     "CreateTransitSubnet",
+     {
+      "Ref": "SubnetTransit"
+     },
+     ""
+    ]
+   }
+  }
+ }
+}

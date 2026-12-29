@@ -17,6 +17,15 @@
 //!   ends the run with a traceback, nothing printed and exit 1. `no_raise_*` are the near misses that do not.
 //! - `graph_dropped_by_output_sub`: an output's `Fn::Sub` whose variables are a number makes the graph build raise
 //!   (without a `Transform` the error is caught and the graph is dropped, so W3005 says nothing).
+//! - `if_in_policy_*`: an `Fn::If` that is a whole `UpdatePolicy`: the scenario tried is no fact for W1028, and W1019 and
+//!   W1020 sit on the policy's key. `short_sub_*`: the text of a `!Sub` that `AWS::LanguageExtensions` expands has no
+//!   position. `sub_unused_beside_moved_select`: an error moved to a parameter stops W1019. `foreach_too_many`: nested
+//!   loops of 100,000 resources (E0001), which used to take minutes.
+//!   `w1035_select_beside_ifs`: only the item an `Fn::Select` picks is read. `w8001_section_is_a_tag`: its key has no place.
+//!   `w1030_condition_that_cannot_hold`: no value where the resource never exists.
+//!   All found by a reviewer's generator (29/12).
+//! - `engine_in_capitals`, `contains_under_if`, `sg_ref_other_branch`, `allowed_values_not_text`: values read under the
+//!   wrong conditions, or before another rule changed them, found by feeding variants to both tools (29/12).
 use std::process::Command;
 
 fn dir() -> String {
@@ -55,4 +64,11 @@ fn a_template_cfn_lint_dies_on_stops_the_run_unless_keep_going() {
     assert_eq!(out.lines().collect::<Vec<_>>(), good.lines().collect::<Vec<_>>());
     assert_eq!(code, 2 | 32);
     assert!(err.contains("Skipped raise_resources_null.yaml (--keep-going)"), "{err}");
+}
+
+/// cfn-lint on Windows loads E3682, which lowers `Engine` in the template, before E3707; on Linux after it.
+#[test]
+fn a_lowered_engine_follows_the_rule_order_of_the_system() {
+    let count = |os: &str| run(&["--cfn-lint-os", os, "-f", "parseable", "engine_in_capitals.yaml"]).0.lines().filter(|l| l.contains(":E3707:")).count();
+    assert_eq!((count("linux"), count("windows")), (1, 2));
 }

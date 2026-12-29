@@ -1,0 +1,1 @@
+foreach_too_many.json:1:433:1:596:E0001:Error transforming template: Fn::ForEach expansion exceeds the maximum size of 250000 nodes

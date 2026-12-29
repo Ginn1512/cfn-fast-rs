@@ -1,0 +1,3 @@
+allowed_values_not_text.yaml:35:19:35:26:E2530:'python3.9' is not supported for 'SnapStart' enabled functions
+allowed_values_not_text.yaml:41:18:41:28:E3019:Primary identifiers {'BucketName': 'aaa'} should have unique values across the resources {'B2', 'B1'}
+allowed_values_not_text.yaml:47:18:47:28:E3019:Primary identifiers {'BucketName': 'aaa'} should have unique values across the resources {'B2', 'B1'}

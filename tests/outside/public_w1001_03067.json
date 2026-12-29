@@ -1,0 +1,26 @@
+{
+ "Conditions": {
+  "IsProductionOrStaging": {}
+ },
+ "Rules": {
+  "ValidateParameterCombinations": {}
+ },
+ "Resources": {
+  "PublicSubnet": {
+   "Condition": "IsProductionOrStaging"
+  },
+  "AutoScalingGroup": {
+   "Properties": {
+    "VPCZoneIdentifier": [
+     {
+      "Fn::If": [
+       {
+        "Ref": "PublicSubnet"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

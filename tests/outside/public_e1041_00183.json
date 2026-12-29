@@ -1,0 +1,15 @@
+{
+ "Resources": {
+  "FunctionWithReferenceToKeyArn": {
+   "Type": "AWS::Serverless::Function",
+   "Properties": {
+    "KmsKeyArn": {
+     "Ref": "myKey"
+    }
+   }
+  },
+  "myKey": {
+   "Type": "AWS::KMS::Key"
+  }
+ }
+}

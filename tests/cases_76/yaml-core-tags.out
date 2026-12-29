@@ -1,0 +1,4 @@
+6:7:6:17:E3019:Primary identifiers {'BucketName': 12} should have unique values across the resources {'Number', 'Text'}
+10:7:10:17:E1161:'12' is not a 'AWS::S3::Bucket.Name' with pattern '^(?![.\\-])(?!.*\\.\\.)(?!.*\\-\\.)(?!.*\\.\\-)[a-z0-9.\\-]{3,63}(?<![.\\-])$'
+10:7:10:17:E3019:Primary identifiers {'BucketName': 12} should have unique values across the resources {'Number', 'Text'}
+23:7:23:17:E3034:5.0 is less than the minimum of 128
