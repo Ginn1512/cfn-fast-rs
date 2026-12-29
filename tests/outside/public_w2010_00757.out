@@ -1,0 +1,3 @@
+public_w2010_00757.json:1:1:15:2:E1001:'Resources' is a required property
+public_w2010_00757.json:9:3:9:32:E1032:Missing Transform: Declare the AWS::LanguageExtensions Transform globally to enable use of the intrinsic function Fn::ForEach at Outputs/Fn::ForEach::UniqueLoopName
+public_w2010_00757.json:9:3:9:32:E6001:'Fn::ForEach::UniqueLoopName' does not match any of the regexes: '^[a-zA-Z0-9]+$'

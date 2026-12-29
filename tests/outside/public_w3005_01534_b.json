@@ -1,0 +1,19 @@
+{
+ "Resources": {
+  "ProductionVpc": {
+   "Type": "AWS::CloudFormation::Stack"
+  },
+  "Application": {
+   "DependsOn": [
+    "ProductionVpc"
+   ],
+   "Properties": {
+    "Parameters": {
+     "PublicSubnetIds": {
+      "Fn::Sub": "${ProductionVpc.Outputs.PublicSubnet1ID},${ProductionVpc.Outputs.PublicSubnet2ID}"
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "Parameters": {
+  "CentralizedLogBucketName": {
+   "Type": "String",
+   "Default": ""
+  }
+ },
+ "Resources": {
+  "IAMRoleForFirehose": {
+   "Condition": "CreateFirehose",
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "Policies": [
+     {
+      "PolicyDocument": {
+       "Statement": [
+        {
+         "Resource": [
+          {
+           "Fn::Sub": "arn:aws:s3:::${CentralizedLogBucketName}"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ }
+}

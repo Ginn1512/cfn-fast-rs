@@ -1,0 +1,3 @@
+public_w8003_00850_b.json:1:1:11:2:E1001:'Resources' is a required property
+public_w8003_00850_b.json:4:3:4:26:W8001:Condition ExpectedTrueCondition not used
+public_w8003_00850_b.json:4:3:4:26:W8003:['0', 0] will always return True

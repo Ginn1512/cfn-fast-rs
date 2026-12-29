@@ -1,0 +1,3 @@
+public_w1032_02609.json:16:6:16:16:W1032:{'Fn::Join': ['', [{'Ref': 'PackagePrefix'}, 'p']]} is not one of ['Image', 'Zip'] when 'Fn::Join' is resolved
+public_w1032_02609.json:31:9:31:14:E1020:'Timeout' is not one of ['PackagePrefix', 'ComposedConsumers', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+public_w1032_02609.json:38:6:38:11:E1020:'RoleArn' is not one of ['PackagePrefix', 'ComposedConsumers', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']

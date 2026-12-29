@@ -95,6 +95,8 @@ fn walk<'t>(n: Option<&'t Node>, path: &[&str], pins: &Pins, ctx: &Ctx, out: &mu
             for (i, value) in [(1, true), (2, false)] {
                 let mut p = pins.clone();
                 match p.iter().find(|(c, _)| *c == cond) {
+                    // a name `Conditions` does not have pins nothing
+                    _ if crate::rules_fnval::undefined(&cond) => {}
                     Some((_, b)) if *b != value => continue,
                     Some(_) => {}
                     None => {
@@ -423,18 +425,10 @@ pub fn cfn_gather<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>) ->
     }
 }
 
-fn has_if(n: &Node) -> bool {
-    n.entries().iter().any(|(k, v)| matches!(py(k), Py::Str(s) if s == "Fn::If") || has_if(v)) || n.items().iter().any(has_if)
-}
-
 fn run<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, out: &mut Vec<VError<'t>>) -> Result<(), GiveUp> {
     let empty = Json::Obj(Vec::new());
     let spec = s.get("gather").unwrap_or(&empty);
     let schema = s.get("schema").unwrap_or(&empty);
-    // the scenarios cfn-lint builds for the resource's own `Fn::If`s are not followed here
-    if has_if(inst.node) {
-        return Err(GiveUp);
-    }
     let local: Vec<(&String, &Json)> = spec.entries().iter().filter(|(_, e)| e.get("reference").is_none()).map(|(k, e)| (k, e)).collect();
     let remote: Vec<(&String, &Json)> = spec.entries().iter().filter(|(_, e)| e.get("reference").is_some()).map(|(k, e)| (k, e)).collect();
     let locals = |pins: &Pins| -> Result<Vec<(String, Found, Option<String>)>, GiveUp> {

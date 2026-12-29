@@ -712,6 +712,82 @@ fn value_at<'a>(node: Option<&'a Node>, path: &[&str]) -> Vec<Option<&'a Node>> 
     }
 }
 
+/// Where `get_value_from_path` stands: `context.path.path` and the conditions pinned (`context.conditions.status`).
+#[derive(Clone)]
+struct Place {
+    path: Vec<crate::rules::PathSeg>,
+    pins: Vec<(String, bool)>,
+}
+
+impl Place {
+    fn of(ctx: &Ctx) -> Option<Self> {
+        let pins = crate::rules_resources::context_pins(ctx, &crate::rules_resources::conditions()?)?;
+        Some(Place { path: ctx.path.iter().map(crate::rules_schema::path_seg).collect(), pins })
+    }
+
+    fn down(&self, step: impl Into<crate::rules::PathSeg>) -> Self {
+        let mut p = self.clone();
+        p.path.push(step.into());
+        p
+    }
+
+    /// `context.conditions.evolve`: `Some(None)` where it raises `Unsatisfiable`, `None` where that is not known.
+    fn evolve(&self, status: &[(String, bool)]) -> Option<Option<Self>> {
+        let known = crate::rules_resources::conditions()?;
+        let mut p = self.clone();
+        for (c, v) in status.iter().filter(|(c, _)| known.contains(c)) {
+            match p.pins.iter().find(|(n, _)| n == c) {
+                Some((_, now)) if now != v => return Some(None),
+                Some(_) => {}
+                None => p.pins.push((c.clone(), *v)),
+            }
+        }
+        if p.pins.len() > self.pins.len() && !crate::rules_resources::satisfiable(&p.pins)? {
+            return Some(None);
+        }
+        Some(Some(p))
+    }
+
+    /// The place as a `path_override`.
+    fn segs(&self) -> Box<[Seg<'static>]> {
+        self.path.iter().map(|s| match s {
+            crate::rules::PathSeg::Num(i) => Seg::Index(i.parse().unwrap_or_default()),
+            crate::rules::PathSeg::Key(k) => key_seg(k),
+            _ => key_seg(""),
+        }).collect()
+    }
+}
+
+/// `get_value_from_path`: every value with its place, each `Fn::If` branch under its condition ([`value_at`] is the same
+/// without them); `None` where the conditions are not followed.
+fn values_at<'a>(node: Option<&'a Node>, path: &[&str], at: &Place) -> Option<Vec<(Option<&'a Node>, Place)>> {
+    let node = node.filter(|n| !matches!(py(n), Py::None));
+    let one = |v| Some(vec![(v, at.clone())]);
+    if let Some((f, arg)) = node.and_then(|n| crate::schema::is_function(&Inst::of(n))) {
+        if f == "Fn::If" {
+            let ([c, _, _], true) = (arg.items(), arg.is_seq()) else { return Some(Vec::new()) };
+            let c = str_of(c)?;
+            let mut out = Vec::new();
+            for (i, holds) in [(1, true), (2, false)] {
+                if let Some(p) = at.evolve(&[(c.clone(), holds)])? {
+                    out.extend(values_at(arg.items().get(i), path, &p.down("Fn::If").down(i))?);
+                }
+            }
+            return Some(out);
+        }
+        return if node.is_some_and(is_novalue) { Some(vec![(None, at.down("Ref"))]) } else if path.is_empty() { one(node) } else { Some(Vec::new()) };
+    }
+    match (path.split_first(), node) {
+        (None, _) => one(node),
+        (Some((&"*", rest)), Some(n)) if n.is_seq() => {
+            let all: Option<Vec<_>> = n.items().iter().enumerate().map(|(i, v)| values_at(Some(v), rest, &at.down(i))).collect();
+            all.map(|v| v.into_iter().flatten().collect())
+        }
+        (Some((key, rest)), Some(n)) if n.is_map() => values_at(last(n, key).map(|(_, v)| v), rest, &at.down(*key)),
+        _ => one(None),
+    }
+}
+
 /// The resource (name, entry) of the template the keyword stands in, from the path.
 fn own_resource<'t>(ctx: &Ctx<'t>) -> Option<(String, &'t Node)> {
     match ctx.path.get(1) {
@@ -817,8 +893,8 @@ thread_local! {
     static SEEN: RefCell<Vec<Seen>> = const { RefCell::new(Vec::new()) };
 }
 
-/// (rule, VPC, CIDR or service, network bits).
-type Seen = (&'static str, String, String, (u32, u32));
+/// (rule, VPC, CIDR or service, network bits, the conditions pinned there).
+type Seen = (&'static str, String, String, (u32, u32), Vec<(String, bool)>);
 
 /// `ipaddress.ip_network(s)` for IPv4 (strict: no host bits), as (address, prefix length).
 /// E3732 (`PrefixListMaxEntries`, cfn-lint 1.63): more literal `Entries` than a literal `MaxEntries`.
@@ -851,43 +927,50 @@ fn ipv4_network(s: &str) -> Option<(u32, u32)> {
     (ip & !mask == 0).then_some((ip, len))
 }
 
-/// E3060: the IPv4 CIDRs of the subnets of one VPC do not overlap (IPv6 is left silent).
+/// E3060: the IPv4 CIDRs of the subnets of one VPC do not overlap (IPv6 is left silent), under conditions that can hold
+/// together.
 fn e3060<'t>(inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
-    // `get_value_from_path` walks `VpcId`, `CidrBlock` and `Ipv6CidrBlock` only: an `Fn::If` elsewhere (`AvailabilityZone`,
-    // `Tags`) changes nothing (rut 16-E3060, tests/cases_76/E3060-if-elsewhere)
-    let walked = ["VpcId", "CidrBlock", "Ipv6CidrBlock"].iter().all(|k| last(inst.node, k).is_none_or(|(_, v)| !has_if(v)));
-    if !inst.is_map() || last(inst.node, "Fn::If").is_some() || !walked || own_resource(ctx).is_none_or(|(_, own)| last(own, "Condition").is_some()) {
-        return Vec::new();
+    let mut out = Vec::new();
+    if inst.is_map() && last(inst.node, "Fn::If").is_none() {
+        let _ = subnet_overlaps(inst.node, ctx, &mut out);
     }
-    let Some((_, vpc)) = last(inst.node, "VpcId") else { return Vec::new() };
-    let vpc = match crate::schema::is_function(&Inst::of(vpc)) {
-        Some(("Fn::GetAtt", v)) => v.items().first().map_or_else(|| str_of(v), str_of).map(|n| n.split('.').next().unwrap_or_default().to_string()),
-        Some(("Ref", v)) => str_of(v),
-        Some(_) => None,
-        None => str_of(vpc),
-    };
-    let Some(vpc) = vpc else { return Vec::new() };
-    let Some(net) = last(inst.node, "CidrBlock").and_then(|(_, c)| str_of(c)).and_then(|c| ipv4_network(&c)) else { return Vec::new() };
-    let text = format!("{}/{}", std::net::Ipv4Addr::from(net.0), net.1);
-    SEEN.with(|seen| {
-        let mut seen = seen.borrow_mut();
-        let mut out = Vec::new();
-        for (rule, v, saved, (ip, len)) in seen.iter() {
-            let shorter = net.1.min(*len);
-            let mask = if shorter == 0 { 0 } else { u32::MAX << (32 - shorter) };
-            if *rule == "E3060" && *v == vpc && (net.0 & mask) == (ip & mask) {
+    out
+}
+
+/// `VpcSubnetOverlap.validate`; `None` where it stops.
+fn subnet_overlaps<'t>(subnet: &'t Node, ctx: &Ctx<'t>, out: &mut Vec<VError<'t>>) -> Option<()> {
+    for (vpc, at) in values_at(Some(subnet), &["VpcId"], &Place::of(ctx)?)? {
+        let vpc = match crate::schema::is_function(&Inst::of(vpc?)) {
+            Some(("Fn::GetAtt", v)) => v.items().first().map_or_else(|| str_of(v), str_of)?.split('.').next()?.to_string(),
+            Some(("Ref", v)) => str_of(v)?,
+            Some(_) => return None,
+            None => str_of(vpc?)?,
+        };
+        for (cidr, at) in values_at(Some(subnet), &["CidrBlock"], &at)? {
+            let Some(net) = cidr.and_then(str_of).and_then(|c| ipv4_network(&c)) else { continue };
+            let text = cidr_text(net);
+            let seen = SEEN.with(|s| s.borrow().clone());
+            for (_, _, saved, (ip, len), pins) in seen.iter().filter(|(rule, v, ..)| *rule == "E3060" && *v == vpc) {
+                let shorter = net.1.min(*len);
+                let mask = if shorter == 0 { 0 } else { u32::MAX << (32 - shorter) };
+                if (net.0 & mask) != (ip & mask) || at.evolve(pins)?.is_none() {
+                    continue;
+                }
                 // `path=deque(cidr_block_validator.context.path.path[1:])`: a path from the root, minus `Resources`,
                 // under the properties' own path; json shows it, the position falls back to the resource
-                let mut e = err(format!("{} overlaps with {}", repr(&text), repr(saved)), None);
-                for e in &mut e {
-                    e.json_tail = ctx.path.iter().skip(1).map(crate::rules_schema::path_seg).chain(["VpcId".into(), "CidrBlock".into()]).collect();
+                let mut e = VError::new(format!("{} overlaps with {}", repr(&text), repr(saved)));
+                e.json_tail = at.path[1..].to_vec();
+                // (in a branch of a `Properties` that is an `Fn::If`, to that key)
+                if let Some((Seg::Index(i), above)) = ctx.path.split_last() {
+                    e.path_override = Some(above.into());
+                    e.json_below_override = std::iter::once((*i).into()).chain(e.json_tail.drain(..)).collect();
                 }
-                out.extend(e);
+                out.push(e);
             }
+            SEEN.with(|s| s.borrow_mut().push(("E3060", vpc.clone(), text, net, at.pins)));
         }
-        seen.push(("E3060", vpc, text, net));
-        out
-    })
+    }
+    Some(())
 }
 
 /// E3027: a `rate(Value Unit)` or a six-field `cron(...)` (`RuleScheduleExpression`).
@@ -1151,8 +1234,8 @@ fn e3064<'t>(inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
         let mut seen = seen.borrow_mut();
         // the service key carries the endpoint's pinned condition after a NUL: an earlier endpoint counts when both
         // pins can hold together (`conditions.evolve(saved)` does not raise `Unsatisfiable`)
-        let earlier: Vec<String> = seen.iter().filter(|(r, v, _, _)| *r == "E3064" && *v == vpc).filter_map(|(_, _, s, _)| s.split_once('\0').filter(|(x, _)| *x == service).map(|(_, c)| c.to_string())).collect();
-        seen.push(("E3064", vpc, format!("{service}\0{pin}"), (0, 0)));
+        let earlier: Vec<String> = seen.iter().filter(|(r, v, ..)| *r == "E3064" && *v == vpc).filter_map(|(_, _, s, ..)| s.split_once('\0').filter(|(x, _)| *x == service).map(|(_, c)| c.to_string())).collect();
+        seen.push(("E3064", vpc, format!("{service}\0{pin}"), (0, 0), Vec::new()));
         // `conditions.evolve(saved)` over the context that pins the endpoint's own condition: the context's
         // `_is_satisfiable` (a broken condition is the shared symbol of `Equals [None, None]`, Linux lot 3022 lo/000126)
         let together = |c: &str| -> Option<bool> {
@@ -1620,49 +1703,31 @@ fn w2530<'t>(inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
     })
 }
 
-/// `graph.in_edges(name)` one entry per edge (parallel edges repeat their source), grouped by source as networkx does.
-fn in_edges(g: &crate::graph::Graph, name: &str) -> Vec<String> {
-    sources(g, name).into_iter().flat_map(|s| {
-        let n = g.edges.iter().filter(|e| e.to == name && e.from == s).count();
-        std::iter::repeat_n(s, n)
-    }).collect()
-}
-
 /// A value `get_value_from_path` would branch on or drop: an `Fn::If` or `AWS::NoValue` anywhere in it.
 fn mentions(n: &Node) -> bool {
     matches!(py(n), Py::Str(s) if s == "AWS::NoValue") || n.entries().iter().any(|(k, v)| str_of(k).as_deref() == Some("Fn::If") || mentions(v)) || n.items().iter().any(mentions)
 }
 
-/// `VpcSubnetCidr._get_vpc_cidrs` on a plain mapping: `None` = an IPAM pool or a CIDR `ip_network` refuses, a network
-/// otherwise. `Err` where the port gives up: a function that `get_value_from_path` would branch on (`Fn::If`), an
-/// IPv6 network (not ported) or a value that is not a mapping.
-#[allow(clippy::type_complexity)]
-fn vpc_cidrs(props: &Node) -> Result<Vec<(Option<(u32, u32)>, &(Node, Node))>, ()> {
-    if !props.is_map() || crate::schema::is_function(&Inst::of(props)).is_some() {
-        return Err(());
-    }
+/// A CIDR (`None`: not a plain one) and where it stands.
+type PlacedCidr = (Option<(u32, u32)>, Place);
+
+/// `VpcSubnetCidr._get_vpc_cidrs`: `None` = an IPAM pool or a CIDR `ip_network` refuses, a network otherwise, with its
+/// place. `None` overall where the port gives up: conditions it does not follow, an IPv6 network.
+fn vpc_cidrs(props: Option<&Node>, at: &Place) -> Option<Vec<PlacedCidr>> {
     let mut out = Vec::new();
     for key in ["Ipv4IpamPoolId", "Ipv6IpamPoolId", "Ipv6Pool", "AmazonProvidedIpv6CidrBlock", "CidrBlock", "Ipv6CidrBlock"] {
-        let Some(entry) = last(props, key) else { continue };
-        let v = &entry.1;
-        if mentions(v) {
-            return Err(());
+        for (v, at) in values_at(props, &[key], at)? {
+            let Some(v) = v else { continue };
+            let net = match py(v) {
+                _ if !["CidrBlock", "Ipv6CidrBlock"].contains(&key) => None,
+                Py::Str(c) if c.contains(':') => return None,
+                Py::Str(c) => ipv4_network(&c),
+                _ => None,
+            };
+            out.push((net, at));
         }
-        if matches!(py(v), Py::None) {
-            continue;
-        }
-        if !key.contains("CidrBlock") || key == "AmazonProvidedIpv6CidrBlock" {
-            out.push((None, entry));
-            continue;
-        }
-        let net = match py(v) {
-            Py::Str(c) if c.contains(':') => return Err(()),
-            Py::Str(c) => ipv4_network(&c),
-            _ => None,
-        };
-        out.push((net, entry));
     }
-    Ok(out)
+    Some(out)
 }
 
 fn cidr_text((ip, len): (u32, u32)) -> String {
@@ -1670,56 +1735,42 @@ fn cidr_text((ip, len): (u32, u32)) -> String {
 }
 
 /// E3059 `VpcSubnetCidr`: an IPv4 subnet CIDR outside every IPv4 CIDR of its VPC (the VPC's own and those of the
-/// `AWS::EC2::VPCCidrBlock` resources pointing at it). The error moves to the subnet's CIDR key.
+/// `AWS::EC2::VPCCidrBlock` resources whose `VpcId` names it). The error moves to the subnet's CIDR.
 fn e3059<'t>(inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
-    let Some(vpc) = path_key(ctx, 1) else { return Vec::new() };
-    let Ok(own) = vpc_cidrs(inst.node) else { return Vec::new() };
-    let mut nets: Vec<(u32, u32)> = Vec::new();
-    for (n, _) in own {
-        match n {
-            None => return Vec::new(),
-            Some(n) => nets.push(n),
-        }
-    }
+    subnets_outside(inst, ctx).unwrap_or_default()
+}
+
+fn subnets_outside<'t>(inst: Inst<'t>, ctx: &Ctx<'t>) -> Option<Vec<VError<'t>>> {
+    let vpc = path_key(ctx, 1)?;
+    let own = Place::of(ctx)?;
+    let mut nets = vpc_cidrs(Some(inst.node), &own)?.into_iter().map(|(n, _)| n).collect::<Option<Vec<_>>>()?;
     TPL.with(|t| {
         let t = t.borrow();
-        let Some(g) = &t.graph else { return Vec::new() };
-        let edges = in_edges(g, &vpc);
-        let props = |src: &str| t.vpc_parts.iter().rev().find(|(n, _)| n == src).map(|(_, p)| p);
-        let mut dynamic = false;
-        for src in edges.iter().filter(|s| resource_type(&t, s).as_deref() == Some("AWS::EC2::VPCCidrBlock")) {
-            let Some(p) = props(src) else { return Vec::new() };
-            let Some(p) = p else { continue };
-            let Ok(cidrs) = vpc_cidrs(p) else { return Vec::new() };
-            for (n, _) in cidrs {
-                match n {
-                    None => dynamic = true,
-                    Some(n) => nets.push(n),
+        let g = t.graph.as_ref()?;
+        let attached = |src: &str| g.edges.iter().any(|e| e.to == vpc && e.from == src && e.path.starts_with(&["Properties".into(), "VpcId".into()]));
+        // every CIDR of the attached resources of a type
+        let cidrs = |ty: &str| -> Option<Vec<PlacedCidr>> {
+            let mut out = Vec::new();
+            for src in sources(g, &vpc).iter().filter(|s| resource_type(&t, s).as_deref() == Some(ty) && attached(s)) {
+                let props = t.vpc_parts.iter().rev().find(|(n, _)| n == src).and_then(|(_, p)| p.as_ref());
+                let at = Place { path: vec!["Resources".into(), src.as_str().into(), "Properties".into()], pins: own.pins.clone() };
+                for (props, at) in values_at(props, &[], &at)? {
+                    out.extend(vpc_cidrs(props, &at)?);
                 }
             }
+            Some(out)
+        };
+        let more = cidrs("AWS::EC2::VPCCidrBlock")?;
+        let dynamic = more.iter().any(|(n, _)| n.is_none());
+        nets.extend(more.into_iter().filter_map(|(n, _)| n));
+        if dynamic || nets.is_empty() {
+            return None;
         }
-        let mut out = Vec::new();
-        for src in edges.iter().filter(|s| resource_type(&t, s).as_deref() == Some("AWS::EC2::Subnet")) {
-            let Some(p) = props(src) else { return Vec::new() };
-            let Some(p) = p else { continue };
-            let Ok(cidrs) = vpc_cidrs(p) else { return Vec::new() };
-            for (n, entry) in cidrs {
-                let Some((ip, len)) = n else { continue };
-                if dynamic || nets.is_empty() {
-                    continue;
-                }
-                let inside = nets.iter().any(|(vip, vlen)| len >= *vlen && (ip & if *vlen == 0 { 0 } else { u32::MAX << (32 - vlen) }) == *vip);
-                if inside {
-                    continue;
-                }
-                let list = nets.iter().map(|n| repr(&cidr_text(*n))).collect::<Vec<_>>().join(", ");
-                let mut e = VError::new(format!("{} is not a valid subnet of [{list}]", repr(&cidr_text((ip, len)))));
-                let key = str_of(&entry.0).unwrap_or_default();
-                e.path_override = Some(Box::new([key_seg("Resources"), key_seg(src), key_seg("Properties"), key_seg(&key)]));
-                out.push(e);
-            }
-        }
-        out
+        let list = nets.iter().map(|n| repr(&cidr_text(*n))).collect::<Vec<_>>().join(", ");
+        let inside = |(ip, len): (u32, u32)| nets.iter().any(|(vip, vlen)| len >= *vlen && (ip & if *vlen == 0 { 0 } else { u32::MAX << (32 - vlen) }) == *vip);
+        Some(cidrs("AWS::EC2::Subnet")?.into_iter().filter_map(|(n, at)| n.map(|n| (n, at))).filter(|(n, _)| !inside(*n)).map(|(n, at)| {
+            VError { path_override: Some(at.segs()), ..VError::new(format!("{} is not a valid subnet of [{list}]", repr(&cidr_text(n)))) }
+        }).collect())
     })
 }
 
@@ -1865,93 +1916,75 @@ fn port_text(n: &Node) -> Option<String> {
 }
 
 /// E3049 `ServiceDynamicPorts`: a load balancer container whose port mapping has host port 0 needs a target group
-/// whose `HealthCheckPort` is `traffic-port`. Left silent where a resource has a `Condition` or a value an `Fn::If`.
+/// whose `HealthCheckPort` is `traffic-port`.
 fn e3049<'t>(inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>> {
+    let mut out = Vec::new();
+    let _ = dynamic_ports(inst.node, ctx, &mut out);
+    out
+}
+
+/// `ServiceDynamicPorts.validate`; `None` where cfn-lint raises or the conditions are not followed.
+fn dynamic_ports<'t>(service: &'t Node, ctx: &Ctx<'t>, out: &mut Vec<VError<'t>>) -> Option<()> {
     const TRAFFIC: [&str; 8] = ["HTTP", "HTTPS", "TCP", "TLS", "UDP", "TCP_UDP", "QUIC", "TCP_QUIC"];
-    if plain_map(inst.node) != Ok(true) {
-        return Vec::new();
-    }
-    let (Some((_, td)), Some((_, lbs))) = (last(inst.node, "TaskDefinition"), last(inst.node, "LoadBalancers")) else { return Vec::new() };
-    if mentions(td) || mentions(lbs) || own_resource(ctx).is_some_and(|(_, r)| last(r, "Condition").is_some()) {
-        return Vec::new();
-    }
-    let Ok(Some(td)) = named(td) else { return Vec::new() };
-    TPL.with(|t| {
-        let t = t.borrow();
-        let find = |name: &str, ty: &str| -> Result<Option<&Node>, ()> {
-            let Some(r) = t.resources.as_ref().and_then(|r| r.iter().find(|(n, _, _)| n == name)) else { return Ok(None) };
-            if r.1 != ty {
-                return Ok(None);
-            }
-            if r.2 {
-                return Err(());
-            }
-            let node = t.ecs_parts.iter().rev().find(|(n, _, _)| n == name).map(|(_, _, v)| v).ok_or(())?;
-            if mentions(node) {
-                return Err(());
-            }
-            Ok(Some(node))
-        };
-        let mut out = Vec::new();
-        for lb in lbs.items() {
-            if !lb.is_map() || crate::schema::is_function(&Inst::of(lb)).is_some() {
-                continue;
-            }
-            let Some(name) = last(lb, "ContainerName").and_then(|(_, n)| str_of(n)) else { continue };
-            let Some(port) = last(lb, "ContainerPort").and_then(|(_, p)| port_text(p)) else { continue };
-            let Some((_, tg)) = last(lb, "TargetGroupArn") else { continue };
-            let Ok(tg) = named(tg) else { return Vec::new() };
-            let Some(tg) = tg else { continue };
-            let Ok(task) = find(&td, "AWS::ECS::TaskDefinition") else { return Vec::new() };
-            let Some(task) = task else { continue };
-            let Some((_, props)) = last(task, "Properties") else { continue };
-            if plain_map(props) != Ok(true) {
-                continue;
-            }
-            let mut hits = 0;
-            for c in last(props, "ContainerDefinitions").map(|(_, c)| c.items()).unwrap_or_default() {
-                if plain_map(c) != Ok(true) || last(c, "Name").and_then(|(_, n)| str_of(n)).as_deref() != Some(name.as_str()) {
-                    continue;
-                }
-                for m in last(c, "PortMappings").map(|(_, m)| m.items()).unwrap_or_default() {
-                    if plain_map(m) != Ok(true) || last(m, "ContainerPort").and_then(|(_, p)| port_text(p)).as_deref() != Some(port.as_str()) {
-                        continue;
-                    }
-                    let host = last(m, "HostPort").map(|(_, h)| h);
-                    if host.is_some_and(|h| port_text(h).as_deref() == Some("0")) {
-                        hits += 1;
-                    }
-                }
-            }
-            for _ in 0..hits {
-                let Ok(group) = find(&tg, "AWS::ElasticLoadBalancingV2::TargetGroup") else { return Vec::new() };
-                let Some(group) = group else { continue };
-                let props = last(group, "Properties").map(|(_, p)| p);
-                let hc = props.filter(|p| p.is_map() && crate::schema::is_function(&Inst::of(p)).is_none()).and_then(|p| last(p, "HealthCheckPort")).map(|(_, h)| h).filter(|h| !matches!(py(h), Py::None));
-                let keyword = match hc {
-                    None => {
-                        let Some(p) = props.filter(|p| p.is_map()) else { continue };
-                        if crate::schema::is_function(&Inst::of(p)).is_some() {
-                            continue;
-                        }
-                        match last(p, "Protocol").map(|(_, x)| py(x)) {
-                            Some(Py::Str(x)) if !TRAFFIC.contains(&x.as_ref()) => "required",
-                            _ => continue,
+    // `_get_service_properties`: (task definition, container, port, target group) and the conditions they hold under
+    let mut balanced = Vec::new();
+    for (task, at) in values_at(Some(service), &["TaskDefinition"], &Place::of(ctx)?)? {
+        let Some(task) = task.map(named).transpose().ok()?.flatten() else { continue };
+        for (lb, at) in values_at(Some(service), &["LoadBalancers", "*"], &at)? {
+            for (name, at) in values_at(lb, &["ContainerName"], &at)? {
+                let Some(name) = name.and_then(str_of) else { continue };
+                for (port, at) in values_at(lb, &["ContainerPort"], &at)? {
+                    let Some(port) = port.and_then(port_text) else { continue };
+                    for (group, at) in values_at(lb, &["TargetGroupArn"], &at)? {
+                        if let Some(group) = group.map(named).transpose().ok()?.flatten() {
+                            balanced.push((task.clone(), name.clone(), port.clone(), group, at));
                         }
                     }
-                    Some(h) => match port_text(h) {
-                        Some(x) if x == "traffic-port" && matches!(py(h), Py::Str(_)) => continue,
-                        Some(_) => "const",
-                        None => continue,
-                    },
-                };
-                let mut e = VError::new("When using an ECS task definition of host port 0 and associating that container to an ELB the target group has to have a 'HealthCheckPort' of 'traffic-port'");
-                e.keyword = Some(keyword.into());
-                e.path_override = Some(Box::new([key_seg("Resources"), key_seg(&tg), key_seg("Properties"), key_seg("HealthCheckPort")]));
-                out.push(e);
+                }
             }
         }
-        out
+    }
+    TPL.with(|t| {
+        let t = t.borrow();
+        // `get_resource_by_name`
+        let resource = |name: &str, ty: &str, at: &Place| -> Option<Option<(&Node, Place)>> {
+            let Some((_, _, node)) = t.ecs_parts.iter().rev().find(|(n, k, _)| n == name && k == ty) else { return Some(None) };
+            let status: Vec<(String, bool)> = last(node, "Condition").and_then(|(_, c)| str_of(c)).into_iter().map(|c| (c, true)).collect();
+            Some(at.evolve(&status)?.map(|p| (node, Place { path: vec!["Resources".into(), name.into()], ..p })))
+        };
+        for (task, name, port, group, at) in &balanced {
+            let Some((task, at)) = resource(task, "AWS::ECS::TaskDefinition", at)? else { continue };
+            // the containers of that name mapping that port to host port 0
+            let mut hits = Vec::new();
+            for (c, at) in values_at(Some(task), &["Properties", "ContainerDefinitions", "*"], &at)? {
+                for (_, at) in values_at(c, &["Name"], &at)?.iter().filter(|(n, _)| n.and_then(str_of).as_ref() == Some(name)) {
+                    for (m, at) in values_at(c, &["PortMappings", "*"], at)? {
+                        for (_, at) in values_at(m, &["ContainerPort"], &at)?.iter().filter(|(p, _)| p.and_then(port_text).as_ref() == Some(port)) {
+                            hits.extend(values_at(m, &["HostPort"], at)?.into_iter().filter(|(h, _)| h.and_then(port_text).as_deref() == Some("0")));
+                        }
+                    }
+                }
+            }
+            for (_, at) in hits {
+                let Some((group, at)) = resource(group, "AWS::ElasticLoadBalancingV2::TargetGroup", &at)? else { continue };
+                for (check, at) in values_at(Some(group), &["Properties", "HealthCheckPort"], &at)? {
+                    let keyword = match check {
+                        // left out, it is `traffic-port` for the protocols that have ports, or where the protocol is not known
+                        None => match last(group, "Properties").and_then(|(_, p)| last(p, "Protocol")).map(|(_, x)| py(x)) {
+                            Some(Py::Str(x)) if !TRAFFIC.contains(&x.as_ref()) => "required",
+                            _ => continue,
+                        },
+                        Some(h) if port_text(h).is_none() || matches!(py(h), Py::Str(s) if s == "traffic-port") => continue,
+                        Some(_) => "const",
+                    };
+                    let mut e = VError::new("When using an ECS task definition of host port 0 and associating that container to an ELB the target group has to have a 'HealthCheckPort' of 'traffic-port'");
+                    e.keyword = Some(keyword.into());
+                    e.path_override = Some(at.segs());
+                    out.push(e);
+                }
+            }
+        }
+        Some(())
     })
 }
 

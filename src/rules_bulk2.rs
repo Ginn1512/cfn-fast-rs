@@ -428,16 +428,14 @@ fn value<'t>(id: &'static str, inst: Inst<'t>, ctx: &Ctx<'t>) -> Vec<VError<'t>>
     if let Some((_, c)) = entry(inst.node, "Condition").filter(|c| !matches!(c.1.kind, Kind::Scalar { .. }) && truthy(&py(&c.1))) {
         return vec![raised(format!("unhashable type: '{}'", type_name(c)))];
     }
-    // an output whose own condition can never be true is never created: `conditions.evolve` raises `Unsatisfiable`
-    if let Some((_, c)) = entry(inst.node, "Condition")
-        && let Py::Str(c) = py(c)
-        && crate::rules_resources::satisfiable(&[(c.into_owned(), true)]) == Some(false)
-    {
-        return Vec::new();
-    }
-    // cfn-lint pins the output's own condition true; cfn-rs does not narrow the scenarios that way: silent then
-    if entry(inst.node, "Condition").is_some_and(|c| truthy(&py(&c.1))) && has_if(&kv.1) {
-        return Vec::new();
+    // the output's own condition is pinned true ([`crate::rules_fnval::if_unreachable`] reads it); one that never is
+    // leaves the output unchecked
+    if let Some(Py::Str(c)) = entry(inst.node, "Condition").map(|c| py(&c.1)).filter(|c| truthy(c)) {
+        match crate::rules_resources::satisfiable(&[(c.to_string(), true)]) {
+            Some(true) => {}
+            None if !has_if(&kv.1) => {}
+            _ => return Vec::new(),
+        }
     }
     let schema = Json::Obj(vec![("type".to_string(), Json::Arr(vec![Json::Str("string".to_string())]))]);
     let c = Ctx { functions: crate::schema::FUNCTIONS.to_vec(), strict_types: false, ..ctx.clone() };

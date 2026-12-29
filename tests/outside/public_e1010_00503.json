@@ -1,0 +1,23 @@
+{
+ "Resources": {
+  "LMICapacityProvider": {
+   "Type": "AWS::Serverless::CapacityProvider"
+  },
+  "LMICapacityProviderTwo": {
+   "Type": "AWS::Serverless::CapacityProvider"
+  },
+  "LMIFunction": {
+   "Type": "AWS::Serverless::Function",
+   "Properties": {
+    "CapacityProviderConfig": {
+     "Arn": {
+      "Fn::GetAtt": [
+       "LMICapacityProviderTwo",
+       "Arn"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

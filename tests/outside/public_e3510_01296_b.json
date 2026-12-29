@@ -1,0 +1,23 @@
+{
+ "Resources": {
+  "RedshiftDeliveryRole": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "Policies": [
+     {
+      "PolicyDocument": {
+       "Statement": [
+        {
+         "Sid": ""
+        },
+        {
+         "Sid": ""
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,18 @@
+public_e3048_02628.json:3:3:3:7:E8001:{} is not of type 'boolean'
+public_e3048_02628.json:7:6:7:11:E1020:'PCB' is not one of ['AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+public_e3048_02628.json:15:6:15:11:E1020:'PCF' is not one of ['AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+public_e3048_02628.json:24:4:24:16:E3048:'Cpu' is a required property
+public_e3048_02628.json:24:4:24:16:E3048:'Memory' is a required property
+public_e3048_02628.json:42:7:42:25:E3046:'Options' is a required property
+public_e3048_02628.json:43:8:43:19:E3048:'syslog' is not one of ['awslogs', 'splunk', 'awsfirelens']
+public_e3048_02628.json:71:9:71:14:E1028:'C02' is not one of ['CA', 'CB', 'CF']
+public_e3048_02628.json:81:9:81:14:E1028:'C03' is not one of ['CA', 'CB', 'CF']
+public_e3048_02628.json:91:9:91:14:E1028:'C04' is not one of ['CA', 'CB', 'CF']
+public_e3048_02628.json:101:9:101:14:E1028:'C05' is not one of ['CA', 'CB', 'CF']
+public_e3048_02628.json:111:9:111:14:E1028:'C06' is not one of ['CA', 'CB', 'CF']
+public_e3048_02628.json:121:9:121:14:E1028:'C07' is not one of ['CA', 'CB', 'CF']
+public_e3048_02628.json:131:9:131:14:E1028:'C08' is not one of ['CA', 'CB', 'CF']
+public_e3048_02628.json:141:9:141:14:E1028:'C09' is not one of ['CA', 'CB', 'CF']
+public_e3048_02628.json:151:9:151:14:E1028:'C10' is not one of ['CA', 'CB', 'CF']
+public_e3048_02628.json:161:9:161:14:E1028:'C11' is not one of ['CA', 'CB', 'CF']
+public_e3048_02628.json:171:9:171:14:E1028:'C12' is not one of ['CA', 'CB', 'CF']

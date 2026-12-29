@@ -1,0 +1,9 @@
+{
+ "Conditions": {
+  "ComplexCondition": {
+   "Fn::And": [
+    true
+   ]
+  }
+ }
+}

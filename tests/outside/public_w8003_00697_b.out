@@ -1,0 +1,4 @@
+public_w8003_00697_b.json:1:1:10:2:E1001:'Resources' is a required property
+public_w8003_00697_b.json:2:2:2:14:E8007:{'Condition': {'Fn::Equals': ['', '1']}} is not of type 'object'
+public_w8003_00697_b.json:3:3:3:14:E8007:['', '1'] will always return False
+public_w8003_00697_b.json:3:3:3:14:W8001:Condition Condition not used

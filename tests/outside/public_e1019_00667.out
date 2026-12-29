@@ -1,0 +1,1 @@
+public_e1019_00667.json:7:6:7:15:E1019:'test' is not one of ['Topic', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']

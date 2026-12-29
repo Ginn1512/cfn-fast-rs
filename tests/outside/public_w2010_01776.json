@@ -1,0 +1,33 @@
+{
+ "Parameters": {
+  "AdminPassword": {
+   "Type": "String",
+   "NoEcho": true
+  }
+ },
+ "Resources": {
+  "LinuxBastion": {
+   "Metadata": {
+    "AWS::CloudFormation::Init": {
+     "config": {
+      "files": {
+       "/tmp/install.sh": {
+        "context": {
+         "AdminPassword": {
+          "Ref": "AdminPassword"
+         },
+         "SASSoftwareDepot": {
+          "Ref": "SASSoftwareDepot"
+         },
+         "SASSoftwareDepotName": {
+          "Ref": "SASSoftwareDepotName"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,4 @@
+public_w1028_02291.json:1:1:22:2:E1001:'Resources' is a required property
+public_w1028_02291.json:3:3:3:22:W8003:['ALBProtocol', 'HTTPS'] will always return False
+public_w1028_02291.json:13:5:13:13:W1028:['Fn::If', 1] is not reachable. When setting condition 'EncryptedProtocol' to True
+public_w1028_02291.json:19:4:19:15:E6005:'DeployServers' is not one of ['EncryptedProtocol']

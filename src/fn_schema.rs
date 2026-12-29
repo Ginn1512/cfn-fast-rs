@@ -790,10 +790,6 @@ fn sub_strings<'t>(t: &Targets, entry: &'t (Node, Node), ctx: &Ctx<'t>) -> Vec<V
         _ => (Some(&entry.1), None),
     };
     let Some(Py::Str(string)) = string.map(py) else { return Vec::new() };
-    // a function as the variable map: its own errors (`Fn::GetAtt` not ported) would stop the check; left silent
-    if map.is_some_and(|m| crate::schema::is_function(&Inst::of(m)).is_some()) {
-        return Vec::new();
-    }
     let keys: Vec<Py> = map.map(Node::entries).unwrap_or_default().iter().filter(|(k, v)| !matches!(crate::schema::is_function(&Inst::of(v)), Some(("Ref", r)) if equal(&py(r), &py(k)))).map(|(k, _)| py(k)).collect();
     let refs = refs_of(t);
     let mut out = Vec::new();
@@ -869,6 +865,7 @@ pub fn equals_item<'t>(template: &'t Node, item: &'t Node, path: &[Seg<'t>], rul
         add_cfn_lint_keyword: false,
         validate_dynamic_references: true,
         swaps: 0,
+        assumed: None,
     };
     let errs = Validator::new(schema, &crate::rules_schema::Registry).iter_errors(Inst::of(item), schema, &ctx);
     TARGETS.with(|t| *t.borrow_mut() = Some(saved));
@@ -1805,44 +1802,60 @@ pub fn in_resource<R>(ty: &str, f: impl FnOnce() -> R) -> R {
     out
 }
 
-fn format_error<'t>(rule: &'static str, what: String, formats: Vec<String>, source: &str) -> VError<'t> {
-    let message = if formats.is_empty() {
-        format!("{what} does not match destination format of {}", py_repr(compat(source)))
-    } else {
-        let list: Vec<String> = formats.iter().map(|f| py_repr(f)).collect();
-        format!("{what} with formats [{}] does not match destination format of {}", list.join(", "), py_repr(compat(source)))
-    };
-    let mut e = VError::new(message);
-    e.rule = Some(rule);
-    e
+/// What `compare_schemas` reads of the place: its `format`, else those of its `anyOf` (1.64), and how the message shows it.
+fn place_formats(place: &Json) -> Option<(Vec<&str>, String)> {
+    match place.get("format") {
+        Some(Json::Str(f)) if !f.is_empty() => Some((vec![f], py_repr(compat(f)))),
+        Some(_) => None,
+        None => {
+            let formats: Vec<&str> = place.get("anyOf")?.items().iter().filter_map(|s| s.get("format").and_then(Json::as_str)).collect();
+            let shown = formats.iter().map(|f| py_repr(compat(f))).collect::<Vec<_>>().join(", ");
+            (!formats.is_empty()).then(|| (formats, format!("[{shown}]")))
+        }
+    }
 }
+
+/// `compare_schemas`: an error when `dest` fits none of the place's formats (the last one's comparison is shown).
+fn format_error<'t>(rule: &'static str, what: String, (formats, shown): (Vec<&str>, String), dest: &Json) -> Vec<VError<'t>> {
+    let mut with = String::new();
+    for f in formats {
+        let Some(Some(found)) = format_mismatch(f, dest) else { return Vec::new() };
+        let list: Vec<String> = found.iter().map(|f| py_repr(f)).collect();
+        with = if list.is_empty() { String::new() } else { format!(" with formats [{}]", list.join(", ")) };
+    }
+    vec![VError { rule: Some(rule), ..VError::new(format!("{what}{with} does not match destination format of {shown}")) }]
+}
+
+/// Resource types whose attributes are the outputs of something else.
+const UNTYPED_GETATT: [&str; 4] = ["AWS::CloudFormation::CustomResource", "AWS::CloudFormation::Stack", "AWS::Serverless::Application", "AWS::ServiceCatalog::CloudFormationProvisionedProduct"];
 
 /// E1040 `GetAttFormat.validate`: the place's `format` against the format of the attribute's schema.
 fn getatt_format<'t>(t: &Targets, schema: &Json, value: &[Option<String>]) -> Vec<VError<'t>> {
-    let (Some(Json::Str(fmt)), [Some(resource), Some(attr)]) = (schema.get("format"), value) else { return Vec::new() };
-    if fmt.is_empty() || !reported("E1040") {
+    let [Some(resource), Some(attr)] = value else { return Vec::new() };
+    if !reported("E1040") {
         return Vec::new();
     }
     let Some((_, ty)) = t.types.iter().rev().find(|(n, _)| n == resource) else { return Vec::new() };
     if !default_schema_region(t, ty) {
         return Vec::new();
     }
-    let skip = ["AWS::CloudFormation::CustomResource", "AWS::CloudFormation::Stack", "AWS::Serverless::Application", "AWS::ServiceCatalog::CloudFormationProvisionedProduct"];
-    if skip.contains(&ty.as_str()) || ty.starts_with("AWS::Serverless::") || ty.starts_with("Custom::") || (ty == "AWS::SSM::Parameter" && attr == "Value") {
+    if UNTYPED_GETATT.contains(&ty.as_str()) || ty.starts_with("Custom::") || (ty == "AWS::SSM::Parameter" && attr == "Value") {
         return Vec::new();
     }
     let Some(names) = getatt_names(ty, true) else { return Vec::new() };
-    let Some(name) = names.iter().rev().find(|n| fullmatch_dotted(n, attr)) else { return Vec::new() };
+    // an attribute the type lacks gets here only unchecked (composite validation, a name another module's name starts):
+    // `get_atts(region)[attr]` raises
+    let Some(name) = names.iter().rev().find(|n| fullmatch_dotted(n, attr)) else {
+        let mut e = VError::new(format!("Exception {} raised while validating 'fn_getatt'", py_repr(&py_repr(attr))));
+        e.keyword = Some("fn_getatt".into());
+        e.rule = Some("E1010");
+        return vec![e];
+    };
+    let Some(formats) = place_formats(schema) else { return Vec::new() };
     let Some(root) = crate::providers::schema("us-east-1", ty) else { return Vec::new() };
     let ptr: Vec<&str> = name.split('.').collect();
     let Some(dest) = cfn_pointer(root, root, &ptr, 0) else { return Vec::new() };
-    match format_mismatch(fmt, dest) {
-        Some(Some(formats)) => {
-            let what = format!("{{'Fn::GetAtt': [{}, {}]}}", py_repr(resource), py_repr(attr));
-            vec![format_error("E1040", what, formats, fmt)]
-        }
-        _ => Vec::new(),
-    }
+    format_error("E1040", format!("{{'Fn::GetAtt': [{}, {}]}}", py_repr(resource), py_repr(attr)), formats, dest)
 }
 
 /// `GetAtt.fn_getatt` in unresolvable mode (composite keywords, `CfnLintJsonSchema` rules): `BaseFn.validate` gives
@@ -1864,7 +1877,7 @@ pub fn getatt_unresolvable<'t>(schema: &Json, inst: Inst<'t>) -> Vec<VError<'t>>
 /// E1041 `RefFormat.validate`, after `Ref.ref` let a resource name through: the place's `format` against the
 /// format of the resource's `primaryIdentifier` (a security group: `.Id` with `VpcId`, else `.Name`).
 pub fn ref_format<'t>(schema: &Json, types: &[String], inst: Inst<'t>) -> Vec<VError<'t>> {
-    let Some(Json::Str(fmt)) = schema.get("format") else { return Vec::new() };
+    let Some(formats) = place_formats(schema) else { return Vec::new() };
     let Some(t) = TARGETS.with(|t| t.borrow().clone()) else { return Vec::new() };
     let Some((_, v)) = inst.node.entries().first() else { return Vec::new() };
     let Some(name) = str_of(v) else { return Vec::new() };
@@ -1875,7 +1888,7 @@ pub fn ref_format<'t>(schema: &Json, types: &[String], inst: Inst<'t>) -> Vec<VE
     if !default_schema_region(&t, ty) {
         return Vec::new();
     }
-    if ty.starts_with("Custom::") || ty == "AWS::CloudFormation::CustomResource" || ty.starts_with("AWS::Serverless::") || ty.ends_with("::MODULE") {
+    if ty.starts_with("Custom::") || ty == "AWS::CloudFormation::CustomResource" || ty.ends_with("::MODULE") {
         return Vec::new();
     }
     // `Ref.ref` stops before its child rules when the place takes no scalar
@@ -1909,10 +1922,7 @@ pub fn ref_format<'t>(schema: &Json, types: &[String], inst: Inst<'t>) -> Vec<VE
     } else {
         dest
     };
-    match format_mismatch(fmt, dest) {
-        Some(Some(formats)) => vec![format_error("E1041", format!("{{'Ref': {}}}", py_repr(&name)), formats, fmt)],
-        _ => Vec::new(),
-    }
+    format_error("E1041", format!("{{'Ref': {}}}", py_repr(&name)), formats, dest)
 }
 
 /// `GetAtt._resolve_getatt` on a list whose items are not both strings (`ref.json` lets a number or boolean pass as
@@ -1969,20 +1979,23 @@ fn getatt_odd(t: &Targets, value: &Node) -> Option<(String, bool, bool)> {
     Some((format!("'us-east-1' is not one of [{}] in ['us-east-1'] when {} is resolved", list.join(", "), Inst::of(a).py().repr()), false, true))
 }
 
-/// The strict type check at the end of `GetAtt._resolve_getatt`: the attribute's own `type` (a plain top-level
-/// property with `type` written on it; `$ref` and nested names are left silent) against the place's `type`, skipped
-/// when the place takes a boolean or integer. Returns the place's types as cfn-lint prints them.
+/// The strict type check at the end of `GetAtt._resolve_getatt`: the `type` of the attribute's schema
+/// (`resolve_cfn_pointer`) against the place's `type`, skipped when the place takes a boolean or integer. Returns the place's types as cfn-lint prints them.
 fn getatt_type(t: &Targets, value: Option<&[Option<String>]>, types: &[String]) -> Option<String> {
     let [Some(name), Some(attribute)] = value? else { return None };
     let (_, ty) = t.types.iter().rev().find(|(n, _)| n == name)?;
     if !default_schema_region(t, ty) {
         return None;
     }
-    if types.is_empty() || types.iter().any(|x| x == "boolean" || x == "integer") || attribute.contains('.') || !getatt_names(ty, t.default_region)?.contains(attribute) {
+    if types.is_empty() || types.iter().any(|x| x == "boolean" || x == "integer") || UNTYPED_GETATT.contains(&ty.as_str()) || ty.starts_with("Custom::") {
         return None;
     }
-    let own = crate::providers::schema("us-east-1", ty)?.get("properties")?.get(attribute)?.get("type")?.clone();
-    let own: Vec<&str> = match &own {
+    let names = getatt_names(ty, t.default_region)?;
+    let name = names.iter().rev().find(|n| fullmatch_dotted(n, attribute))?;
+    let root = crate::providers::schema("us-east-1", ty)?;
+    let docdb_port = Json::Str("string".into());
+    let own = if ty == "AWS::DocDB::DBCluster" && attribute == "Port" { &docdb_port } else { cfn_pointer(root, root, &name.split('.').collect::<Vec<_>>(), 0)?.get("type")? };
+    let own: Vec<&str> = match own {
         Json::Arr(a) => a.iter().filter_map(Json::as_str).collect(),
         x => vec![x.as_str()?],
     };

@@ -1,0 +1,25 @@
+{
+ "Resources": {
+  "Vpc": {
+   "Type": "AWS::EC2::VPC",
+   "Properties": {
+    "CidrBlock": "10.0.0.0/16"
+   }
+  },
+  "OutsideOnlyInProd": {
+   "Type": "AWS::EC2::Subnet",
+   "Properties": {
+    "VpcId": {
+     "Ref": "Vpc"
+    },
+    "CidrBlock": {
+     "Fn::If": [
+      "IsProd",
+      "172.16.0.0/24",
+      "10.1.1.0/24"
+     ]
+    }
+   }
+  }
+ }
+}

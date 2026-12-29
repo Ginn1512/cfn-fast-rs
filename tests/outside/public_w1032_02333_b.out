@@ -1,0 +1,5 @@
+public_w1032_02333_b.json:11:4:11:16:E3003:'AssumeRolePolicyDocument' is a required property
+public_w1032_02333_b.json:13:6:30:7:E3003:'PolicyName' is a required property
+public_w1032_02333_b.json:16:9:27:10:E3510:Only one of ['Action', 'NotAction'] is a required property
+public_w1032_02333_b.json:16:9:27:10:E3510:'Effect' is a required property
+public_w1032_02333_b.json:18:11:18:21:W1032:{'Fn::Join': ['', [{'Ref': 's3Bucket'}]]} does not match '^(arn:(aws[A-Za-z\\-]*?|\\*):[^:]+:[^:]*(:(?:\\d{12}|\\*|aws)?:.+|)|\\*)$' when 'Fn::Join' is resolved

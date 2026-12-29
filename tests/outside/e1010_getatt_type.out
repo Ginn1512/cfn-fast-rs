@@ -1,0 +1,1 @@
+e1010_getatt_type.json:4:75:4:87:E1010:{'Fn::GetAtt': ['B', 'Arn']} is not of type 'array'

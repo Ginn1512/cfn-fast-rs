@@ -1,0 +1,2 @@
+public_e3049_02914.json:25:7:25:25:E1028:'FixedHealthCheck' is not one of []
+public_e3049_02914.json:26:7:26:13:E3049:When using an ECS task definition of host port 0 and associating that container to an ELB the target group has to have a 'HealthCheckPort' of 'traffic-port'

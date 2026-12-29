@@ -13,6 +13,10 @@ Cập nhật: 29/12/2026
   bấm Publish release KHÔNG đẩy lên đâu cả. PyPI cần bước 1 dưới, crates.io bước 2.
 - GitHub Marketplace: chưa. Bài ra mắt: chưa đăng, nháp còn số của 1.61.0.
 
+- 29/12, nhánh `claude/real-templates`: 3.246 mẫu thật từ 14 kho công khai (Duet gom, PC và Duet chạy) lộ 97 dòng thừa, 176 dòng
+  sót mà kho mẫu bẻ hỏng không có. Hai thợ và phiên PC sửa ba phần, ghép lại; 66 mẫu cắt nhỏ thành `tests/outside/public_*`. Mỗi bản
+  phải qua CẢ HAI thước: kho bẻ hỏng và mẫu thật. Còn sót có ý: W1019 (02953), W1030 (02396), E3019 (02637).
+
 ## Chờ anh (Claude ghi kèm chữ sẵn cho từng ô)
 - [ ] 1. PyPI (một lần): tạo tài khoản pypi.org nếu chưa có, bật xác thực hai bước, rồi vào
       https://pypi.org/manage/account/publishing/ , mục "Add a new pending publisher", chọn GitHub và điền:

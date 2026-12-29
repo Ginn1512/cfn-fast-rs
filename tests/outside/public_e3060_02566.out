@@ -1,0 +1,4 @@
+public_e3060_02566.json:7:6:7:11:E1020:'Vpc' is not one of ['Fixed', 'CollidesInProd', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+public_e3060_02566.json:14:4:14:16:E3060:'10.0.1.0/25' overlaps with '10.0.1.0/24'
+public_e3060_02566.json:16:6:16:18:E1010:{'Fn::GetAtt': ['Vpc']} is not a valid GetAtt. It must specify a resource and an attribute name
+public_e3060_02566.json:22:7:22:15:E1028:'IsProd' is not one of []

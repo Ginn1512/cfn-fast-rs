@@ -1,0 +1,35 @@
+{
+ "Parameters": {
+  "s3Bucket": {
+   "Default": "",
+   "Type": "String"
+  }
+ },
+ "Resources": {
+  "BigIpSecretS3AccessRole": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "Policies": [
+     {
+      "PolicyDocument": {
+       "Statement": [
+        {
+         "Resource": {
+          "Fn::Join": [
+           "",
+           [
+            {
+             "Ref": "s3Bucket"
+            }
+           ]
+          ]
+         }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ }
+}

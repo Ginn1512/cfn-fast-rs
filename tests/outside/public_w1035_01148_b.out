@@ -1,0 +1,5 @@
+public_w1035_01148_b.json:4:4:4:13:W1035:{'Fn::Select': ['0', {'Ref': 'WebServerSubnets'}]} does not match '^subnet-[0-9a-f]{8,40}$' when 'Fn::Select' is resolved at 'Resources/WordpressEFSMountTarget1/Properties/SubnetId'
+public_w1035_01148_b.json:12:4:12:16:E3003:'FileSystemId' is a required property
+public_w1035_01148_b.json:12:4:12:16:E3003:'SecurityGroups' is a required property
+public_w1035_01148_b.json:14:6:14:18:W1035:{'Fn::Select': ['0', {'Ref': 'WebServerSubnets'}]} is not a 'AWS::EC2::Subnet.Id' with pattern '^subnet-(([0-9A-Fa-f]{8})|([0-9A-Fa-f]{17}))$' when 'Fn::Select' is resolved
+public_w1035_01148_b.json:14:6:14:18:W1035:{'Fn::Select': ['0', {'Ref': 'WebServerSubnets'}]} is shorter than 15 when 'Fn::Select' is resolved

@@ -1,0 +1,8 @@
+public_e3510_01296.json:5:4:5:16:E3003:'AssumeRolePolicyDocument' is a required property
+public_e3510_01296.json:7:6:18:7:E3003:'PolicyName' is a required property
+public_e3510_01296.json:10:9:12:10:E3510:Only one of ['Action', 'NotAction'] is a required property
+public_e3510_01296.json:10:9:12:10:E3510:Only one of ['Resource', 'NotResource'] is a required property
+public_e3510_01296.json:10:9:12:10:E3510:'Effect' is a required property
+public_e3510_01296.json:13:9:15:10:E3510:Only one of ['Action', 'NotAction'] is a required property
+public_e3510_01296.json:13:9:15:10:E3510:Only one of ['Resource', 'NotResource'] is a required property
+public_e3510_01296.json:13:9:15:10:E3510:'Effect' is a required property

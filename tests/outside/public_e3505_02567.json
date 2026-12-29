@@ -1,0 +1,49 @@
+{
+ "Resources": {
+  "FunctionAtSixtySeconds": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Timeout": 60,
+    "Role": {
+     "Fn::Sub": "arn:${AWS::Partition}:iam::${AWS::AccountId}:role/role"
+    },
+    "Code": {
+     "ZipFile": "def handler(event, context): pass"
+    }
+   }
+  },
+  "QueueWithConditionalTransform": {
+   "Type": "AWS::SQS::Queue",
+   "Properties": {
+    "Fn::If": [
+     "IsProduction",
+     {
+      "Fn::Transform": {
+       "Name": "AWS::Include",
+       "Parameters": {
+        "Location": "s3://example-bucket/queue-properties.yaml"
+       }
+      }
+     },
+     {
+      "VisibilityTimeout": 10
+     }
+    ]
+   }
+  },
+  "ConditionalTransformQueueMapping": {
+   "Type": "AWS::Lambda::EventSourceMapping",
+   "Properties": {
+    "FunctionName": {
+     "Ref": "FunctionAtSixtySeconds"
+    },
+    "EventSourceArn": {
+     "Fn::GetAtt": [
+      "QueueWithConditionalTransform",
+      "Arn"
+     ]
+    }
+   }
+  }
+ }
+}

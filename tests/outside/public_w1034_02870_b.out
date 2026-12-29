@@ -1,0 +1,3 @@
+public_w1034_02870_b.json:5:4:5:16:E3003:'Code' is a required property
+public_w1034_02870_b.json:5:4:5:16:E3003:'Role' is a required property
+public_w1034_02870_b.json:7:6:7:21:W1034:Runtime {'Fn::FindInMap': ['LatestNodeRuntimeMap', {'Ref': 'AWS::Region'}, 'value']} was deprecated on '2026-04-30'. Creation was disabled on '2027-07-29' and update on '2027-08-31'. Please consider updating to 'nodejs24.x' when 'Fn::FindInMap' is resolved

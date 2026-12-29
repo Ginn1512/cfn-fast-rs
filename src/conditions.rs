@@ -561,11 +561,30 @@ fn texpr(t: &T, val: &[E], sym: &[i32]) -> E {
     }
 }
 
+/// Whether `Conditions._init_rules` may keep a rule, which the solver then holds true everywhere: a rule without
+/// assertions, or with a function other than the condition ones (`Fn::Contains`...) in one of them, raises and is dropped.
+pub fn rules_built(template: &Node) -> bool {
+    fn assertion(n: &Node) -> bool {
+        matches!(n.entries(), [(k, v)] if match k.as_str() {
+            Some("Fn::And" | "Fn::Or" | "Fn::Not") => v.is_seq() && v.items().iter().all(assertion),
+            Some("Fn::Equals") => v.is_seq(),
+            Some("Condition") => true,
+            _ => false,
+        })
+    }
+    let built = |r: &Node| {
+        let assertions = last(r, "Assertions").filter(|a| crate::graph::truthy(a));
+        last(r, "RuleCondition").filter(|c| crate::graph::truthy(c)).is_none_or(assertion)
+            && assertions.is_some_and(|a| a.items().iter().all(|x| last(x, "Assert").is_some_and(assertion)))
+    };
+    template.get("Rules").is_some_and(|r| r.is_map() && r.entries().iter().any(|(_, v)| v.is_map() && built(v)))
+}
+
 /// `Conditions.__init__` for a template; `None` where not ported (`Rules` with assertions, a condition name that is
 /// not a string).
 fn build_tpl(template: &Node, allowed: &[(String, Vec<String>)]) -> Option<Tpl> {
     let conds = template.get("Conditions").filter(|c| c.is_map());
-    if conds.is_some() && template.get("Rules").is_some_and(|r| r.is_map() && r.entries().iter().any(|(_, v)| v.is_map())) {
+    if conds.is_some() && rules_built(template) {
         return None;
     }
     let Some(conds) = conds else { return Some(Tpl { cnf: Cnf::new(), names: Vec::new(), pseudo: Vec::new() }) };

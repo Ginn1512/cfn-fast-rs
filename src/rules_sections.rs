@@ -979,7 +979,8 @@ mod tests {
         // snip43/noecho.yaml: cfn-lint 1.61.0 gives exactly these six lines
         let y = "Parameters:\n  P:\n    Type: String\n    NoEcho: \"true\"\n  Q:\n    Type: String\n    NoEcho: True\nConditions:\n  C: !Equals [!Ref AWS::Region, us-east-1]\nMetadata:\n  Top: !Ref P\n  Deep:\n    - Fn::Sub: \"${P}-${Q}-${P}\"\nResources:\n  T:\n    Type: AWS::SNS::Topic\n    Metadata:\n      A:\n        Fn::Sub:\n          - \"${P}${X}\"\n          - X: !Ref Q\n      B: !If [C, !Ref P, x]\n      C: {Ref: Q}\nOutputs:\n  O:\n    Value: !Ref P\n  O2:\n    Value: !Sub \"${Q}\"\n    Export: {Name: !Ref Q}\n";
         let t = crate::load::load(y).ok().flatten().unwrap();
-        let got: Vec<String> = crate::rules::run(&t).iter().filter(|f| f.rule == "W2010").map(|f| format!("{}:{}:{}:{}", f.start.line, f.start.col, f.end.line, f.end.col)).collect();
+        let mut got: Vec<String> = crate::rules::run(&t).iter().filter(|f| f.rule == "W2010").map(|f| format!("{}:{}:{}:{}", f.start.line, f.start.col, f.end.line, f.end.col)).collect();
+        got.sort();
         assert_eq!(got, ["21:13:21:14", "22:7:22:8", "23:11:23:14", "26:5:26:10", "28:5:28:10", "29:14:29:18"]);
     }
 

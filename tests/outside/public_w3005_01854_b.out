@@ -1,0 +1,4 @@
+public_w3005_01854_b.json:3:3:3:6:E3001:'Type' is a required property
+public_w3005_01854_b.json:5:5:5:8:W3005:'L' dependency already enforced by a 'GetAtt' at 'Resources/M/Properties/D'
+public_w3005_01854_b.json:13:3:13:6:E3003:'Code' is a required property
+public_w3005_01854_b.json:13:3:13:6:E3003:'Role' is a required property

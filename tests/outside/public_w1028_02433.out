@@ -1,0 +1,4 @@
+public_w1028_02433.json:1:1:20:2:E1001:'Resources' is a required property
+public_w1028_02433.json:3:3:3:24:E8001:{} is not of type 'boolean'
+public_w1028_02433.json:13:7:13:12:E6101:'SubnetTransit' is not one of ['AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+public_w1028_02433.json:15:6:15:8:W1028:['Fn::If', 2] is not reachable. When setting condition 'CreateTransitSubnet' to False from current status True

@@ -384,6 +384,14 @@ impl<'t> Walk<'t> {
             self.function(name, entry, path, owner);
         } else if !boolean_like(n) {
             self.err(owner.unwrap_or("E8001"), format!("{} is not of type 'boolean'", py(n).repr()), path, Some(n));
+        } else if let Some(rule) = owner {
+            // 1.64: an operand is a condition, not a constant; the outermost function words the message
+            let name = match rule {
+                "E8004" => "Fn::And",
+                "E8005" => "Fn::Not",
+                _ => "Fn::Or",
+            };
+            self.err(rule, format!("{} is not a valid {name} operand; operands must be a condition or a condition function", py(n).repr()), path, Some(n));
         }
     }
 

@@ -1,0 +1,4 @@
+public_e3707_02898.json:18:4:18:16:E3720:'StorageEncrypted' is a required property
+public_e3707_02898.json:34:6:34:11:E1020:'EngineChoice' is not one of ['Cluster', 'MissingEncryption', 'KmsKeyWithoutEncryption', 'FalseEncryption', 'EngineAllowedValuesMissingEncryption', 'ConditionalClusterOrStandalone', 'CustomFalseEncryption', 'CustomStringFalseEncryption', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+public_e3707_02898.json:41:5:41:13:E3707:'aurora-mysql' was expected
+public_e3707_02898.json:44:7:44:28:E1028:'UseClusterCondition' is not one of []

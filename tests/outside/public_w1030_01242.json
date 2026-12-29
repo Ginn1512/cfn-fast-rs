@@ -1,0 +1,19 @@
+{
+ "Parameters": {
+  "pFlowLogGroup": {
+   "Type": "String",
+   "Default": ""
+  }
+ },
+ "Resources": {
+  "rManagementVpcFlowLogStream": {
+   "Condition": "cEnableFlowLogs",
+   "Type": "AWS::Logs::LogStream",
+   "Properties": {
+    "LogGroupName": {
+     "Ref": "pFlowLogGroup"
+    }
+   }
+  }
+ }
+}

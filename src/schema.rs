@@ -1038,6 +1038,9 @@ impl<'t> VError<'t> {
 pub const MAX_WALK: usize = 180;
 pub const MAX_WALK_KEYS: usize = 120;
 
+/// How deep the path was where conditions were pinned, and what they were pinned to.
+pub type Assumed = (usize, Vec<(String, bool)>);
+
 /// cfn-lint's `Context` and `FunctionFilter` switches that the keywords read.
 #[derive(Clone)]
 pub struct Ctx<'t> {
@@ -1055,6 +1058,9 @@ pub struct Ctx<'t> {
     /// Keyword validators that rules swapped in on the way here ([`SWAP_RESOURCES`], [`SWAP_PROPERTIES`]): cfn-lint's
     /// `extend(validators=...)` keeps the swaps of the validator it extends, so they reach every rule called below.
     pub swaps: u8,
+    /// The length of `path` where the innermost condition scenario was built, and every condition pinned there
+    /// (`Conditions.evolve(assumed=True)`): read by `rules_resources::context_pins`.
+    pub assumed: Option<std::rc::Rc<Assumed>>,
 }
 
 /// Stands for the group keywords of a value whose `Fn::If` scenarios are not built (see `filter`).
@@ -1105,6 +1111,7 @@ impl Ctx<'_> {
             add_cfn_lint_keyword: true,
             validate_dynamic_references: true,
             swaps: 0,
+            assumed: None,
         }
     }
 }
@@ -1432,18 +1439,18 @@ impl<'s, 'h> Validator<'s, 'h> {
             // cfn-lint's `evolve_from_instance`: one instance per scenario of the conditions used directly here, its
             // `Fn::If`s resolved and `{"Ref": "AWS::NoValue"}` dropped (with Fn::If and Ref among the functions), for
             // every group keyword. A scenario instance found again has only conditions it cannot pin: it stays as it
-            // is. Unknown where the solver is not ported or a value below a scenario has conditions of its own
-            // (cfn-lint enumerates those under the assumed pins): composite keywords give up on it.
+            // is. A value below a scenario enumerates its own conditions under the pins assumed there. Unknown where the
+            // solver is not ported: composite keywords give up on it.
             let (fn_if, novalue) = (ctx.functions.contains(&"Fn::If"), ctx.functions.contains(&"Ref"));
             let resolved = inst.flat && inst.scenario.is_some();
             if fn_if && !resolved && has_conditions(inst.node, true) {
                 let mut names = Vec::new();
                 direct_conditions(inst.node, true, &mut names);
 
-                let found = if inst.scenario.is_some() || self.hooks.conditions().is_none() {
+                let found = if self.hooks.conditions().is_none() || inst.scenario.is_some() && ctx.assumed.is_none() {
                     None
                 } else {
-                    crate::rules_resources::context_scenarios(&names, ctx).or_else(|| Some(self.hooks.scenarios(&names, ctx)?.into_iter().map(|b| (b, u32::MAX)).collect()))
+                    crate::rules_resources::context_scenarios(&names, ctx).or_else(|| Some(self.hooks.scenarios(&names, ctx).filter(|_| ctx.assumed.is_none())?.into_iter().map(|b| (b, u32::MAX)).collect()))
                 };
                 // `_build_conditions` zips `itertools.product([True, False])` with the conditions in the order of
                 // their Python set (bit i of a scenario stays `names[i]`, document order): visit them in that order
@@ -1468,7 +1475,8 @@ impl<'s, 'h> Validator<'s, 'h> {
                         for (bits, mask) in list {
                             let s = Inst { node: inst.node, flat: true, novalue, scenario: Some((inst.node, bits, mask)) };
                             if let Some(node) = s.pick(inst.node) {
-                                out.push((Inst { node, ..s }, group.clone(), ctx.clone()));
+                                let pinned = (0..names.len()).filter(|i| mask >> i & 1 == 1).map(|i| (names[i], bits >> i & 1 == 1));
+                                out.push((Inst { node, ..s }, group.clone(), crate::rules_resources::assume(ctx, pinned)));
                             }
                         }
                     }
