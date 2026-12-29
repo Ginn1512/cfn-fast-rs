@@ -57,7 +57,11 @@ struct Template {
     value_paths: Vec<(At, Vec<crate::rules::PathSeg>, Option<String>)>,
 }
 
+/// Functions resolved and values made for one value before it is given up (cfn-lint reads at most 512 values of one).
+const MOST_STEPS: usize = 20_000;
+
 thread_local! {
+    static STEPS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static TEMPLATE: RefCell<Option<Template>> = const { RefCell::new(None) };
 }
 
@@ -498,10 +502,21 @@ fn py_int(n: &Node) -> Option<Option<i128>> {
 }
 
 fn resolve(n: &Node, depth: usize) -> Option<Vec<Value>> {
+    if depth == 0 {
+        STEPS.with(|s| s.set(0));
+    }
     let Some((name, arg)) = is_function(&Inst::of(n)) else { return Some(vec![Value { node: n.clone(), from_parameters: false, at: None }]) };
-    if depth > 16 {
+    // functions inside functions multiply: a value that takes more work than this is left silent
+    let steps = STEPS.with(|s| { s.set(s.get() + 1); s.get() });
+    if depth > 16 || steps > MOST_STEPS {
         return None;
     }
+    let found = resolve_function(n, name, arg, depth)?;
+    STEPS.with(|s| s.set(s.get() + found.len()));
+    Some(found)
+}
+
+fn resolve_function(n: &Node, name: &str, arg: &Node, depth: usize) -> Option<Vec<Value>> {
     let mut out = Vec::new();
     let two = arg.is_seq() && arg.items().len() == 2;
     let tied = if two && matches!(name, "Fn::Select" | "Fn::Join") { tied(arg) } else { Vec::new() };
@@ -512,9 +527,9 @@ fn resolve(n: &Node, depth: usize) -> Option<Vec<Value>> {
         }
         let set = |v: Option<Vec<(Val, At)>>| TEMPLATE.with(|c| c.borrow_mut().as_mut()?.parameters.insert(first.clone(), v)?);
         let values = TEMPLATE.with(|c| c.borrow().as_ref()?.parameters.get(first)?.clone())?;
-        let found: Vec<Option<Vec<Value>>> = values.iter().map(|v| { set(Some(vec![v.clone()])); resolve(n, depth + 1) }).collect();
+        let found: Option<Vec<Vec<Value>>> = values.iter().map(|v| { set(Some(vec![v.clone()])); resolve(n, depth + 1) }).collect();
         set(Some(values));
-        return Some(found.into_iter().collect::<Option<Vec<_>>>()?.into_iter().flatten().collect());
+        return Some(found?.into_iter().flatten().collect());
     }
     match name {
         "Ref" => {
