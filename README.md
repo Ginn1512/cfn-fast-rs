@@ -56,7 +56,8 @@ The `Explode` macro example of aws-cloudformation-templates, run once with each 
 ## Install
 
 Prebuilt binaries for Linux (x86_64, aarch64; static), macOS (Apple silicon, Intel) and Windows are attached to each
-[release](https://github.com/Ginn1512/cfn-fast-rs/releases), with `SHA256SUMS`. One file, nothing else to install:
+[release](https://github.com/Ginn1512/cfn-fast-rs/releases), with `SHA256SUMS`. One file, nothing else to install: no
+Python, and no network when it runs, since the resource data of cfn-lint 1.64.0 is inside:
 
 macOS and Linux, or Git Bash on Windows (picks the file for your machine):
 
@@ -81,8 +82,9 @@ Invoke-WebRequest "$u/cfnrs-x86_64-pc-windows-msvc.exe" -OutFile cfnrs.exe
 (Get-FileHash .\cfnrs.exe).Hash   # the same as in SHA256SUMS, upper or lower case does not matter
 ```
 
-The macOS files are not notarized by Apple. If you download one with a browser, macOS refuses to open it: check it
-against `SHA256SUMS`, then run `xattr -d com.apple.quarantine <file>` and `chmod +x <file>`.
+On a Mac, use the `curl` block above: macOS blocks a file downloaded with a browser ("Apple could not verify"), because
+these are not signed by Apple. Already downloaded it? Check it against `SHA256SUMS`, then
+`chmod +x cfnrs-aarch64-apple-darwin && xattr -d com.apple.quarantine cfnrs-aarch64-apple-darwin`.
 
 Move the file to a folder on your `PATH` to type just `cfnrs`, as below; until then it is `./cfnrs` (macOS, Linux) or
 `.\cfnrs.exe` (Windows).

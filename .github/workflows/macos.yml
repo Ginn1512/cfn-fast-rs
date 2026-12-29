@@ -91,3 +91,12 @@ jobs:
           print(re.search(r"^macOS and Linux.*?^```bash\n(.*?)^```", open("README.md", encoding="utf-8").read(), re.S | re.M)[1])
           PY
           mkdir "$RUNNER_TEMP/new" && cd "$RUNNER_TEMP/new" && bash -e "$RUNNER_TEMP/install.sh"
+      - name: README's line for a file downloaded with a browser
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          line=$(python3 -c 'import re; print(re.search(r"`(chmod \+x cfnrs-\S+ && xattr -d [^`]+)`", open("README.md", encoding="utf-8").read())[1])')
+          cd "$RUNNER_TEMP/new" && cp cfnrs cfnrs-aarch64-apple-darwin && chmod -x cfnrs-aarch64-apple-darwin
+          xattr -w com.apple.quarantine "0083;00000000;Safari;" cfnrs-aarch64-apple-darwin
+          bash -ec "$line" && ./cfnrs-aarch64-apple-darwin --version
+          ! xattr cfnrs-aarch64-apple-darwin | grep quarantine
