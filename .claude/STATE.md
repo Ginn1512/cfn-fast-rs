@@ -16,6 +16,8 @@ Cập nhật: 29/12/2026
 - 29/12, nhánh `claude/real-templates`: 3.246 mẫu thật từ 14 kho công khai (Duet gom, PC và Duet chạy) lộ 97 dòng thừa, 176 dòng
   sót mà kho mẫu bẻ hỏng không có. Hai thợ và phiên PC sửa ba phần, ghép lại; 66 mẫu cắt nhỏ thành `tests/outside/public_*`. Mỗi bản
   phải qua CẢ HAI thước: kho bẻ hỏng và mẫu thật. Còn sót có ý: W1019 (02953), W1030 (02396), E3019 (02637).
+  Bộ kín thứ hai (2.877 mẫu, Duet gom, PC chấm một lần rồi mới mở) bắt thêm một ca treo (`dpll` không học từ mâu thuẫn) và 4 dòng thừa; đã sửa.
+  Sót còn lại theo KQ 173: W1030 108, W1033 98, W1001 41, W1019 8. Bản phát hành sau: gom bộ kín mới, đừng dùng lại bộ này làm đề thi.
 
 ## Chờ anh (Claude ghi kèm chữ sẵn cho từng ô)
 - [ ] 1. PyPI (một lần): tạo tài khoản pypi.org nếu chưa có, bật xác thực hai bước, rồi vào
