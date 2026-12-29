@@ -1,0 +1,70 @@
+{
+ "Parameters": {
+  "P": {
+   "Type": "String"
+  },
+  "NumA": {
+   "Type": "Number",
+   "Default": 5
+  },
+  "Env": {
+   "Type": "String",
+   "AllowedValues": [
+    "dev",
+    "prod"
+   ]
+  }
+ },
+ "Conditions": {
+  "C1": {
+   "Fn::Equals": [
+    {
+     "Ref": "P"
+    },
+    "x"
+   ]
+  },
+  "C3": {
+   "Fn::Equals": [
+    {
+     "Ref": "Env"
+    },
+    "prod"
+   ]
+  }
+ },
+ "Resources": {
+  "Au": {
+   "Type": "AWS::AutoScaling::AutoScalingGroup",
+   "Properties": {
+    "MinSize": "1",
+    "MaxSize": "1"
+   },
+   "UpdatePolicy": {
+    "Fn::If": [
+     "C1",
+     {
+      "AutoScalingRollingUpdate": {
+       "MinInstancesInService": {
+        "Fn::If": [
+         "C1",
+         {
+          "Fn::If": [
+           "C1",
+           1,
+           2
+          ]
+         },
+         3
+        ]
+       }
+      }
+     },
+     {
+      "Ref": "AWS::NoValue"
+     }
+    ]
+   }
+  }
+ }
+}

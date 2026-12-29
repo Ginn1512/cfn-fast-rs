@@ -1061,9 +1061,13 @@ fn walk_map(cx: &mut Cx, item: &Node, entries: &[(Node, Node)], params: &Params)
             }
         } else if ks == "Fn::Sub" {
             if v.pystr().is_some() {
-                let (only, n) = replace_node(v, params)?;
+                let (only, mut n) = replace_node(v, params)?;
                 dict_set(&mut obj, k.clone(), n.clone());
                 if only {
+                    // `!Sub "x"` (its key spans what the value does): the tag's text is a plain string, with no marks
+                    if k.start == v.start && k.end == v.end {
+                        (n.start, n.end) = (Pos::default(), Pos::default());
+                    }
                     return Ok(n);
                 }
             }
@@ -1147,6 +1151,8 @@ fn expand(cx: &mut Cx, k: &Node, v: &Node, params: &Params, obj: &mut Vec<(Node,
     }
     let mut values = Values { c: &collection, st: St::Start };
     let body = node_count(&items[2]);
+    // the keys `obj` has: a loop can make tens of thousands
+    let mut keys: std::collections::HashSet<String> = obj.iter().filter_map(|(k, _)| k.pystr().map(str::to_string)).collect();
     while let Some(value) = values.next(cx, params)? {
         cx.expanded += body;
         if cx.expanded > MAX_EXPANDED_NODES {
@@ -1169,7 +1175,7 @@ fn expand(cx: &mut Cx, k: &Node, v: &Node, params: &Params, obj: &mut Vec<(Node,
             return Err(generic(format!("'{}' object has no attribute 'items'", tyname(&flat))));
         };
         for (fk, fv) in entries {
-            if dict_get(obj, fk).is_none() {
+            if match fk.pystr() { Some(k) => keys.insert(k.to_string()), None => dict_get(obj, fk).is_none() } {
                 obj.push((fk.clone(), fv.clone()));
             } else {
                 let shown = fk.pystr().map(str::to_string).unwrap_or_else(|| repr(fk));

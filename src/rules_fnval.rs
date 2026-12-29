@@ -180,7 +180,7 @@ pub fn fn_sub<'t>(v: &Validator, s: &Json, inst: Inst<'t>, ctx: &Ctx<'t>, base: 
     // cfn-lint 1.63 hands the whole `Fn::Sub` value to W1020: the two-item form's path `[0, 'Fn::Sub']` names no
     // node of the mapping, so the finding sits on the key above it
     if map.is_none() {
-        e.path.push_back(Seg::Key(entry));
+        e.path.push_back(Seg::Key(crate::fn_schema::plain_key("Fn::Sub")));
     }
     e.keyword = Some("fn_sub".into());
     e.rule = Some("W1020");
@@ -405,6 +405,10 @@ fn resolved<'t>(v: &Validator, s: &Json, k: &str, inst: Inst<'t>, ctx: &Ctx<'t>,
         "fn_tojsonstring" => ("W1040", "Fn::ToJsonString"),
         _ => return None,
     };
+    // an error moved to a parameter from a `Ref` in here stops `BaseFn.validate` as any other
+    if MOVED.with(|m| m.borrow().iter().any(|(_, at)| (inst.node.start..=inst.node.end).contains(at))) {
+        return None;
+    }
     if !constrains(s) {
         return Some(Vec::new());
     }
@@ -412,10 +416,6 @@ fn resolved<'t>(v: &Validator, s: &Json, k: &str, inst: Inst<'t>, ctx: &Ctx<'t>,
         return None;
     }
     let mut names = crate::resolve::refs(inst.node);
-    // an error moved to a parameter from a `Ref` in here stops `BaseFn.validate` as any other
-    if MOVED.with(|m| m.borrow().iter().any(|(_, at)| (inst.node.start..=inst.node.end).contains(at))) {
-        return None;
-    }
     let pins = pins(ctx, inst.node.start);
     // a value that reads the region needs the conditions to hold in each one checked
     if crate::resolve::reads_region(inst.node) {
@@ -974,52 +974,17 @@ pub fn if_unreachable<'t>(name: &str, i: usize, entry: &'t (Node, Node), ctx: &C
     if !names.iter().any(|n| n == name) {
         return None;
     }
-    let mut pins: Vec<(String, bool)> = Vec::new();
-    let pin = |pins: &mut Vec<(String, bool)>, c: &str, v: bool| -> Option<()> {
-        if !names.iter().any(|n| n == c) || pins.iter().any(|p| p.0 == c) {
-            return Some(());
-        }
-        let mut next = pins.clone();
-        next.push((c.to_string(), v));
-        if crate::rules_resources::satisfiable(&next)? {
-            *pins = next;
-        }
-        Some(())
-    };
-    if let (Some(Seg::Key(sec)), Some(Seg::Key(src)), Some(Seg::Key(third))) = (ctx.path.first(), ctx.path.get(1), ctx.path.get(2)) {
-        let at = |n: &Node, s: &str| matches!(py(n), Py::Str(x) if x == s);
-        let cond = graph_child(&src.1, "Condition");
-        if at(&sec.0, "Resources") && at(&third.0, "Properties") {
-            if let Some(Py::Str(c)) = cond.map(py) {
-                pin(&mut pins, &c, true)?;
-            }
-        } else if at(&sec.0, "Outputs") && at(&third.0, "Value") {
-            // (another scalar names no condition; a mapping or a list raises before `Value` is read)
-            if let Some(Py::Str(c)) = cond.map(py) {
-                pin(&mut pins, &c, true)?;
-            }
-        }
-    }
-    for w in ctx.path.windows(2) {
-        if let [Seg::Key(e), Seg::Index(j @ (1 | 2))] = w
-            && matches!(py(&e.0), Py::Str(k) if k == "Fn::If")
-            && let Some(Py::Str(c)) = e.1.items().first().map(py)
-        {
-            pin(&mut pins, &c, *j == 1)?;
-        }
-    }
+    let crate::schema::Pins { all: pins, hard } = crate::rules_resources::context_pins(ctx, &names)?;
     let v = i == 1;
-    let current = pins.iter().find(|p| p.0 == name).map(|p| p.1);
-    if current == Some(v) {
+    let holds = |pins: &[(String, bool)]| match pins.iter().find(|p| p.0 == name) {
+        Some(p) => Some(p.1 == v),
+        None => crate::rules_resources::satisfiable(&[pins, &[(name.to_string(), v)]].concat()),
+    };
+    // (`Conditions.is_reachable` asks the facts alone: a scenario being tried makes no branch unreachable)
+    if holds(&pins)? || holds(&hard)? {
         return None;
     }
-    if current.is_none() {
-        let mut next = pins.clone();
-        next.push((name.to_string(), v));
-        if crate::rules_resources::satisfiable(&next)? {
-            return None;
-        }
-    }
+    let current = pins.iter().find(|p| p.0 == name).map(|p| p.1);
     let b = |x: bool| if x { "True" } else { "False" };
     let mut message = format!("['Fn::If', {i}] is not reachable. When setting condition {} to {}", py_repr(name), b(v));
     if let Some(c) = current {
@@ -1034,10 +999,6 @@ pub fn if_unreachable<'t>(name: &str, i: usize, entry: &'t (Node, Node), ctx: &C
     e.path.push_back(Seg::Index(i));
     e.rule = Some("W1028");
     Some(e)
-}
-
-fn graph_child<'a>(n: &'a Node, key: &str) -> Option<&'a Node> {
-    crate::graph::child(n, key)
 }
 
 /// W8003 over `Conditions` and `Rules` of the template as linted (`t`); W1001 and W1028 too.

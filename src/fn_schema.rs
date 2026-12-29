@@ -832,7 +832,7 @@ fn sub_strings<'t>(t: &Targets, entry: &'t (Node, Node), ctx: &Ctx<'t>) -> Vec<V
 }
 
 /// The key "Fn::Sub" or "Ref" as a plain Python `str` (no position of its own; see `key_position`).
-fn plain_key(name: &str) -> &'static (Node, Node) {
+pub fn plain_key(name: &str) -> &'static (Node, Node) {
     static K: std::sync::OnceLock<[(Node, Node); 2]> = std::sync::OnceLock::new();
     let keys = K.get_or_init(|| {
         let at = crate::load::Pos { line: 0, col: 0 };

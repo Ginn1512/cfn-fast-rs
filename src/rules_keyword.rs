@@ -721,7 +721,7 @@ struct Place {
 
 impl Place {
     fn of(ctx: &Ctx) -> Option<Self> {
-        let pins = crate::rules_resources::context_pins(ctx, &crate::rules_resources::conditions()?)?;
+        let pins = crate::rules_resources::context_pins(ctx, &crate::rules_resources::conditions()?)?.all;
         Some(Place { path: ctx.path.iter().map(crate::rules_schema::path_seg).collect(), pins })
     }
 

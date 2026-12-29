@@ -1038,8 +1038,16 @@ impl<'t> VError<'t> {
 pub const MAX_WALK: usize = 180;
 pub const MAX_WALK_KEYS: usize = 120;
 
-/// How deep the path was where conditions were pinned, and what they were pinned to.
-pub type Assumed = (usize, Vec<(String, bool)>);
+/// How deep the path was where conditions were pinned, and the pins there.
+pub type Assumed = (usize, Pins);
+
+/// `Conditions._pins` and `_hard_pins`: what the conditions are pinned to, and which of those are facts (a resource's
+/// `Condition`, an `Fn::If` branch) rather than the scenario being tried.
+#[derive(Clone, Default)]
+pub struct Pins {
+    pub all: Vec<(String, bool)>,
+    pub hard: Vec<(String, bool)>,
+}
 
 /// cfn-lint's `Context` and `FunctionFilter` switches that the keywords read.
 #[derive(Clone)]
@@ -2395,7 +2403,7 @@ pub fn location(text: &Node, path: &[Seg]) -> Option<(crate::load::Pos, crate::l
         };
     }
     match (&text.kind, first) {
-        (Kind::Seq(s), Seg::Index(i)) => s.get(*i).filter(|n| !matches!(n.kind, Kind::Scalar { .. }) || matches!(py(n), Py::Str(_))).map(|n| (n.start, n.end)),
+        (Kind::Seq(s), Seg::Index(i)) => s.get(*i).filter(|n| !matches!(n.kind, Kind::Scalar { .. }) || matches!(py(n), Py::Str(_))).filter(|n| n.start != crate::load::Pos::default()).map(|n| (n.start, n.end)),
         (Kind::Map(m), _) => m.iter().rev().find(|(k, _)| key_matches(k, first)).and_then(key_position),
         _ => None,
     }

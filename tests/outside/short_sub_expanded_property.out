@@ -1,0 +1,5 @@
+short_sub_expanded_property.yaml:7:7:7:18:E1010:'FeA' is not one of ['Fea', 'T']
+short_sub_expanded_property.yaml:8:39:8:43:E1010:'Nope' is not one of ['ContentBasedDeduplication', 'DeliveryStatusLogging', 'DisplayName', 'FifoThroughputScope', 'FifoTopic', 'KmsMasterKeyId', 'MaximumMessageSize', 'SignatureVersion', 'Subscription', 'Tags', 'TopicArn', 'TopicName', 'TracingConfig'] in ['us-east-1']
+short_sub_expanded_property.yaml:9:7:9:21:E1020:'Bad' is not one of ['Fea', 'T', 'AWS::AccountId', 'AWS::NoValue', 'AWS::NotificationARNs', 'AWS::Partition', 'AWS::Region', 'AWS::StackId', 'AWS::StackName', 'AWS::URLSuffix']
+short_sub_expanded_property.yaml:12:11:12:16:E1010:'FeA' is not one of ['Fea', 'T']
+short_sub_expanded_property.yaml:12:11:12:16:E3024:'FeA' is not one of ['Fea', 'T']

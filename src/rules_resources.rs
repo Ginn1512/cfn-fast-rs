@@ -303,15 +303,16 @@ pub fn scenarios(names: &[&str], ctx: &Ctx) -> Option<Vec<u32>> {
 /// The conditions the context pins where `ctx` is (as W1028 reads them): the resource's `Condition` for `Properties`,
 /// the output's for `Value`, then each enclosing `Fn::If` branch; a pin that would be unsatisfiable is not taken
 /// (cfn-lint falls back to the unpinned context). None where unsure.
-pub fn context_pins(ctx: &Ctx, known: &[String]) -> Option<Vec<(String, bool)>> {
+pub fn context_pins(ctx: &Ctx, known: &[String]) -> Option<crate::schema::Pins> {
     // (those of a scenario come first, then the branches taken below it)
-    let (from, mut pins) = ctx.assumed.as_deref().map_or((0, Vec::new()), |(n, p)| (n.saturating_sub(1), p.clone()));
+    let (from, mut pins) = ctx.assumed.as_deref().map_or((0, crate::schema::Pins::default()), |(n, p)| (n.saturating_sub(1), p.clone()));
     let mut pin = |c: &str, v: bool| -> Option<()> {
-        if known.iter().any(|n| n == c) && !pins.iter().any(|p| p.0 == c) {
-            let mut next = pins.clone();
+        if known.iter().any(|n| n == c) && !pins.all.iter().any(|p| p.0 == c) {
+            let mut next = pins.all.clone();
             next.push((c.to_string(), v));
             if satisfiable(&next)? {
-                pins = next;
+                pins.all = next;
+                pins.hard.push((c.to_string(), v));
             }
         }
         Some(())
@@ -340,8 +341,8 @@ pub fn context_pins(ctx: &Ctx, known: &[String]) -> Option<Vec<(String, bool)>> 
 pub fn assume<'t, 'a>(ctx: &Ctx<'t>, set: impl Iterator<Item = (&'a str, bool)>) -> Ctx<'t> {
     let pins = conditions().and_then(|known| context_pins(ctx, &known)).map(|mut pins| {
         for (c, v) in set {
-            if !pins.iter().any(|p| p.0 == c) {
-                pins.push((c.to_string(), v));
+            if !pins.all.iter().any(|p| p.0 == c) {
+                pins.all.push((c.to_string(), v));
             }
         }
         std::rc::Rc::new((ctx.path.len(), pins))
@@ -360,7 +361,7 @@ pub fn context_scenarios(names: &[&str], ctx: &Ctx) -> Option<Vec<(u32, u32)>> {
         return None;
     }
     let known = conditions()?;
-    let pins = context_pins(ctx, &known)?;
+    let pins = context_pins(ctx, &known)?.all;
     let mask = (0..n).filter(|&i| known.iter().any(|k| k == names[i])).fold(0u32, |m, i| m | 1 << i);
     let mut out: Vec<(u32, u32)> = Vec::new();
     for idx in 0..1u32 << n {

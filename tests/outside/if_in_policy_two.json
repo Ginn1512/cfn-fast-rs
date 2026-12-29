@@ -1,0 +1,113 @@
+{
+ "Parameters": {
+  "P": {
+   "Type": "String"
+  },
+  "NumA": {
+   "Type": "Number",
+   "Default": 5
+  },
+  "Env": {
+   "Type": "String",
+   "AllowedValues": [
+    "dev",
+    "prod"
+   ]
+  }
+ },
+ "Conditions": {
+  "C1": {
+   "Fn::Equals": [
+    {
+     "Ref": "P"
+    },
+    "x"
+   ]
+  },
+  "C3": {
+   "Fn::Equals": [
+    {
+     "Ref": "Env"
+    },
+    "prod"
+   ]
+  }
+ },
+ "Resources": {
+  "Au": {
+   "Type": "AWS::AutoScaling::AutoScalingGroup",
+   "Properties": {
+    "MinSize": "1",
+    "MaxSize": "1"
+   },
+   "UpdatePolicy": {
+    "AutoScalingRollingUpdate": {
+     "PauseTime": {
+      "Fn::Sub": [
+       "PT${X}M",
+       {
+        "X": {
+         "Fn::If": [
+          "C3",
+          "1",
+          {
+           "Fn::If": [
+            "C3",
+            "2",
+            "3"
+           ]
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "Au2": {
+   "Type": "AWS::AutoScaling::AutoScalingGroup",
+   "Properties": {
+    "MinSize": "1",
+    "MaxSize": "1"
+   },
+   "UpdatePolicy": {
+    "AutoScalingRollingUpdate": {
+     "PauseTime": {
+      "Fn::Sub": [
+       "PT5M",
+       {
+        "X": {
+         "Fn::If": [
+          "C3",
+          "1",
+          {
+           "Fn::If": [
+            "C3",
+            "2",
+            "3"
+           ]
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "CreationPolicy": {
+    "Fn::If": [
+     "C3",
+     {
+      "ResourceSignal": {
+       "Count": 1
+      }
+     },
+     {
+      "Ref": "AWS::NoValue"
+     }
+    ]
+   }
+  }
+ }
+}

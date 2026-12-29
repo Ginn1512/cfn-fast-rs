@@ -467,7 +467,7 @@ impl<'t> Walk<'t> {
 fn position(path: &[Seg], leaf: Option<&Node>) -> (Pos, Pos) {
     let own = match (path.last(), leaf) {
         (Some(Seg::Key(entry)), _) => key_position(entry),
-        (Some(Seg::Index(_)), Some(n)) if !matches!(n.kind, crate::load::Kind::Scalar { .. }) || matches!(py(n), Py::Str(_)) => Some((n.start, n.end)),
+        (Some(Seg::Index(_)), Some(n)) if !matches!(n.kind, crate::load::Kind::Scalar { .. }) || matches!(py(n), Py::Str(_)) => (n.start != Pos::default()).then_some((n.start, n.end)),
         _ => None,
     };
     own.or_else(|| path.iter().rev().skip(1).find_map(|s| if let Seg::Key(entry) = s { key_position(entry) } else { None })).unwrap_or((Pos { line: 1, col: 1 }, Pos { line: 1, col: 2 }))
