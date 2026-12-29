@@ -54,6 +54,6 @@ jobs:
         run: |
           $t = [regex]::Match((Get-Content README.md -Raw), '(?ms)^Windows \(PowerShell\).*?^```powershell\r?\n(.*?)^```').Groups[1].Value
           if (-not $t) { throw "no Windows block in README" }
-          New-Item -ItemType Directory "$env:RUNNER_TEMP/new" | Set-Location
+          New-Item -ItemType Directory "$env:RUNNER_TEMP/new-ps" | Set-Location
           Invoke-Expression $t
           if ($LASTEXITCODE -ne 0) { exit 1 }
