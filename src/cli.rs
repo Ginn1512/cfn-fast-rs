@@ -6,6 +6,15 @@ use std::cell::{Cell, RefCell};
 use std::collections::BTreeSet;
 use std::io::{IsTerminal, Read, Write};
 
+/// Standard output as Python writes it: `\r\n` for `\n` on Windows (crate::osmode), and no panic when the reader has
+/// closed the pipe (`cfnrs -l | head`). Everything below that prints goes through these two.
+macro_rules! print {
+    ($($t:tt)*) => {{ let _ = write!(std::io::stdout().lock(), "{}", crate::osmode::text(&format!($($t)*))); }};
+}
+macro_rules! println {
+    ($($t:tt)*) => { print!("{}\n", format_args!($($t)*)) };
+}
+
 const HELP: &str = include_str!("../data/help.txt");
 // The one deliberate difference from cfn-lint's output: cfnrs says what it is, and which cfn-lint it reproduces.
 const VERSION: &str = concat!("cfnrs ", env!("CARGO_PKG_VERSION"), " (answers as cfn-lint 1.64.0)");
@@ -1138,10 +1147,8 @@ fn emit(cfg: &Config, mut m: Vec<Match>, templates: usize, used: &BTreeSet<&'sta
     }
     if let Some(text) = format::render(&cfg.format(), &m, templates, used) {
         let out = cfg.text("output_file", false, true);
-        // Python's text streams write `\r\n` for `\n` on Windows (crate::osmode)
         if out.is_empty() {
-            let mut stdout = std::io::stdout().lock();
-            let _ = write!(stdout, "{}", crate::osmode::text(&format!("{text}\n")));
+            println!("{text}");
         } else {
             let _ = std::fs::write(out, crate::osmode::text(&text).as_bytes());
         }
@@ -1150,8 +1157,7 @@ fn emit(cfg: &Config, mut m: Vec<Match>, templates: usize, used: &BTreeSet<&'sta
 }
 
 fn help_error(msg: &str) -> i32 {
-    eprint!("{HELP}");
-    eprintln!("cfn-lint: error: {msg}");
+    eprint!("{}", crate::osmode::text(&format!("{HELP}cfn-lint: error: {msg}\n")));
     1
 }
 

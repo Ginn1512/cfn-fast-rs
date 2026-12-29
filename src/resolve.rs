@@ -2,7 +2,7 @@
 //! shared by the `*Resolved` rules (src/rules_fnval.rs).
 //!
 //! Ported: `ref` with `Context.ref_value` for a parameter (`Parameter.ref_value`: every `AllowedValues` item,
-//! else the `Default`, then `MinValue` and `MaxValue`, all through Python's `str`; list types split on `,` and
+//! else the `Default` (booleans as `true`/`false`), then `MinValue` and `MaxValue`, all through Python's `str`; list types split on `,` and
 //! stripped; SSM types resolve to nothing) and the pseudo parameters that do not depend on the region
 //! (`AWS::AccountId`, `AWS::StackName`; `AWS::NoValue` resolves to nothing), the regional ones; and, through [`value`]
 //! with one region, `get_azs`, `select`, `split`, `join`, the plain-key case of `find_in_map` and the functions that
@@ -76,11 +76,17 @@ pub(crate) fn py_text(n: &Node) -> Option<String> {
     })
 }
 
-/// `_strip` then `str`: list items of a list-typed parameter.
+/// `equals_string`, since cfn-lint 1.64.0 for `Default` and `AllowedValues`: `str()`, but a boolean is `true` or `false`
+/// (seed 6471 lo/000184: `Default: true` in a `Fn::Sub`).
+fn value_text(n: &Node) -> Option<String> {
+    if let Py::Bool(b) = py(n) { Some(b.to_string()) } else { py_text(n) }
+}
+
+/// `_strip` then `equals_string`: list items of a list-typed parameter.
 fn list_of(n: &Node) -> Option<Vec<String>> {
     match py(n) {
         Py::Str(s) => Some(s.split(',').map(|x| x.trim_matches(PY_SPACE).to_string()).collect()),
-        _ => Some(vec![py_text(n)?]),
+        _ => Some(vec![value_text(n)?]),
     }
 }
 
@@ -101,9 +107,9 @@ fn parameter(p: &Node) -> Option<Option<Vec<(Val, At)>>> {
         if list {
             Some(Val::List(list_of(n)?))
         } else if n.is_seq() {
-            Some(Val::List(n.items().iter().map(py_text).collect::<Option<_>>()?))
+            Some(Val::List(n.items().iter().map(value_text).collect::<Option<_>>()?))
         } else {
-            Some(Val::Str(py_text(n)?))
+            Some(Val::Str(value_text(n)?))
         }
     };
     // the key of `Default`, `MinValue`, `MaxValue` (where a `path_override` error lands), with its value
@@ -788,7 +794,7 @@ mod tests {
         .unwrap();
         prepare(&t);
         let v = |n| ref_value(n).map(|r| r.values);
-        assert_eq!(v("A"), Some(vec![Val::Str("x".into()), Val::Str("1".into()), Val::Str("True".into())]));
+        assert_eq!(v("A"), Some(vec![Val::Str("x".into()), Val::Str("1".into()), Val::Str("true".into())]));
         assert_eq!(v("B"), Some(vec![Val::List(vec!["a".into(), "b".into()])]));
         assert_eq!(v("C"), Some(vec![Val::Str("5".into()), Val::Str("1.5".into())]));
         assert_eq!(v("D"), Some(vec![]));

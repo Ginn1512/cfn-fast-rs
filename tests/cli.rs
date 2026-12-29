@@ -82,3 +82,17 @@ fn the_commands_of_the_readme_run() {
     assert!(std::fs::metadata(dir.join("results.sarif")).unwrap().len() > 0);
     std::fs::remove_dir_all(dir).unwrap();
 }
+
+/// Python writes `\r\n` on Windows for the rule list and the help too, not only for findings.
+#[test]
+fn lists_and_help_end_their_lines_as_windows_does() {
+    let run = |os: &str, args: &[&str]| {
+        let out = Command::new(env!("CARGO_BIN_EXE_cfnrs")).args(["--cfn-lint-os", os]).args(args).current_dir(format!("{}/corpus", env!("CARGO_MANIFEST_DIR"))).output().unwrap();
+        String::from_utf8([out.stdout, out.stderr].concat()).unwrap()
+    };
+    for args in [&["-l"][..], &["-L", "templates/bad/dup*.yaml"], &["-f", "nonsense", "templates/bad/duplicate.yaml"]] {
+        let (linux, windows) = (run("linux", args), run("windows", args));
+        assert!(linux.contains('\n') && !linux.contains('\r'), "{args:?}");
+        assert_eq!(windows.replace('\\', "/"), linux.replace('\\', "/").replace('\n', "\r\n"), "{args:?}");
+    }
+}

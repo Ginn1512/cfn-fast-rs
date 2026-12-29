@@ -1,0 +1,16 @@
+Parameters:
+  Minutes:
+    Type: Number
+    Default: true
+  Size:
+    Type: String
+    AllowedValues: [true, 'x']
+Resources:
+  Rule:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: !Sub 'rate(${Minutes} minutes)'
+  Queue:
+    Type: AWS::SQS::Queue
+    Properties:
+      DelaySeconds: !Ref Size

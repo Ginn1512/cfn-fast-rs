@@ -39,8 +39,8 @@ jobs:
       - name: The bad template must have failed the step
         shell: bash
         run: test "${{ steps.bad.outcome }}" = failure
-      - name: README's install block for macOS and Linux, as a newcomer pastes it
-        if: ${{ !cancelled() && runner.os == 'Linux' }}
+      - name: README's install block for macOS, Linux and Git Bash, as a newcomer pastes it
+        if: ${{ !cancelled() }}
         shell: bash
         run: |
           python3 - <<'PY' > "$RUNNER_TEMP/install.sh"
