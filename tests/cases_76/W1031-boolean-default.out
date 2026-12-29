@@ -1,0 +1,2 @@
+12:7:12:25:W1031:'true' is not of type 'integer' when 'Fn::Sub' is resolved
+16:7:16:19:W1030:{'Ref': 'Size'} is not of type 'integer' when 'Ref' is resolved

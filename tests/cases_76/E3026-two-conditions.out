@@ -1,0 +1,1 @@
+27:7:27:30:E3026:"AutomaticFailoverEnabled" must be misssing or True when setting up a cluster when when condition "HasClusterMode" is True and when condition "HasFailover" is False at Resources/ReplicationGroup/Properties/CacheParameterGroupName/Ref/AutomaticFailoverEnabled

@@ -511,7 +511,7 @@ fn e3733(t: &Node, out: &mut Vec<Finding>) -> Option<()> {
         // `get_value_from_scenario` raises on a malformed `Fn::If` (its `len()`): the exception loses the resource and
         // leaves one E0002 line (pc-74 p002493: `{"Fn::If": 99999999999}` beside a well-formed one)
         let scenarios = crate::rules_e3019::scenarios_of(t, props)?;
-        let raised = scenarios.iter().find_map(|sc| crate::rules_res2::scenario_raise(props, sc.first().map(|(n, b)| (n.as_str(), *b))));
+        let raised = scenarios.iter().find_map(|sc| crate::rules_res2::scenario_raise(props, sc));
         if let Some(e) = raised {
             let f = Finding { path: None, parent: None, rule: "E0002", message: format!("Unknown exception while processing rule E3733: {}", crate::load::py_repr(&e)), start: Pos { line: 1, col: 1 }, end: Pos { line: 1, col: 2 } };
             if !out.iter().any(|o| o.rule == f.rule && o.message == f.message) {

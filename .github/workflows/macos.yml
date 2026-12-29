@@ -18,7 +18,7 @@ permissions:
   contents: read
 jobs:
   macos:
-    runs-on: macos-latest
+    runs-on: macos-15-intel  # Apple silicon runners are the scarce ones; release-check.yml runs those before a release
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -82,3 +82,12 @@ jobs:
         if: ${{ !cancelled() }}
         shell: bash
         run: test "${{ steps.bad.outcome }}" = failure
+      - name: README's install block for macOS and Linux, as a newcomer pastes it
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          python3 - <<'PY' > "$RUNNER_TEMP/install.sh"
+          import re
+          print(re.search(r"^macOS and Linux.*?^```bash\n(.*?)^```", open("README.md", encoding="utf-8").read(), re.S | re.M)[1])
+          PY
+          mkdir "$RUNNER_TEMP/new" && cd "$RUNNER_TEMP/new" && bash -e "$RUNNER_TEMP/install.sh"
