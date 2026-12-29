@@ -160,9 +160,9 @@ command line: 27/29 flags, 6/6 output formats
   (95.7 %). What it leaves out is a warning about a value inside nested functions or conditions, or a property set
   through `Fn::If`.
 - **On Linux, Windows and macOS**: CI installs cfn-lint 1.64.0 on each runner and compares every line of the fixture
-  run (`scripts/compare.py`): 1,107 of 1,107 lines, same order, on all three systems. Linux and Windows run on every
-  pull request; macOS on every change to main and every night (Intel), and on Apple silicon and Intel before every
-  release, because GitHub's Apple silicon runners are scarce.
+  run and of the single-rule cases (`scripts/compare.py`, text and json): 1,546 of 1,546 lines, same order, on all
+  three systems. Linux and Windows run on every pull request; macOS on every change to main and every night (Intel),
+  and on Apple silicon and Intel before every release, because GitHub's Apple silicon runners are scarce.
 - **6,123 public templates from open-source repositories**, as people wrote them, against cfn-lint 1.64.0 with
   its default rules (on Windows; the first half on Linux too): 24,198 lines, none added, 364 left out (1.5 %), no crash. The second half
   (2,877 templates) was collected separately and judged once before anyone looked at it: that run found one template
