@@ -1,0 +1,5 @@
+Transform: AWS::Serverless-2016-10-31
+Parameters:
+Resources:
+  T:
+    Type: AWS::SNS::Topic
